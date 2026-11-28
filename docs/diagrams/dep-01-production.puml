@@ -1,0 +1,98 @@
+@startuml
+' UML deployment diagram - Smart Order Button Production Multi-Cloud
+' Answers: Which devices, cloud nodes and execution environments host each artifact, and over which protocols/ports do they communicate?
+!pragma layout smetana
+!include style.iuml
+left to right direction
+title UML deployment diagram - Smart Order Button (Production multi-cloud)
+
+node "User PC / Smartphone" <<device>> as Client {
+  node "Web Browser (Web Bluetooth)" <<executionEnvironment>> as Browser {
+    artifact "spa: dist/index.html, assets/*.js\n(React 18, Vite 6)" as Spa
+  }
+  node "Android / iOS OS" <<executionEnvironment>> as MobileOS {
+    artifact "mobile: smart_order_mobile.apk\n(Flutter 3)" as Apk
+  }
+}
+
+node "Smart Order Button (ESP32-S3-DevKitC-1)" <<device>> as Esp32 {
+  node "ESP32-S3 Arduino / FreeRTOS" <<executionEnvironment>> as McuEnv {
+    artifact "firmware: firmware.bin (min_spiffs.csv)\nBLE GATT 0000FFF0..FFF4, HMAC-SHA256" as Firmware
+  }
+}
+
+node "Vercel Edge Network\n(buttontdash.vercel.app)" <<device>> as Vercel {
+  node "Vercel CDN & Edge Rewrite" <<executionEnvironment>> as VercelEnv {
+    artifact "static & vercel.json\nSPA bundle + rewrite /api/v1/*" as VercelArt
+  }
+}
+
+node "Cloudflare Edge\n(fragrant-mode-3a41.workers.dev)" <<device>> as Cf {
+  node "Cloudflare V8 Isolate" <<executionEnvironment>> as CfEnv {
+    artifact "worker: worker.js (wrangler.toml)\n50% N1 / 35% N2 / 15% N3 + Failover\nCron */5m keep-alive" as CfWorker
+  }
+}
+
+node "Render Node-1 Primary\n(backend-fae8.onrender.com)" <<device>> as N1 {
+  node "Render Web Service (Node.js 20, PORT 5000)" <<executionEnvironment>> as N1Env {
+    artifact "api: scripts/start-prod.js -> dist/src/main.js\nNestJS 10.4 + Socket.IO 4.8" as N1Api
+    artifact "workers: @nestjs/schedule & BullMQ\nOrdersLifecycle, RentalExpiry, BankRefund, Outbox" as N1Worker
+  }
+}
+
+node "Render Node-2 Secondary\n(backend-node2-ukib.onrender.com)" <<device>> as N2 {
+  node "Render Web Service (Node.js 20, PORT 5000)" <<executionEnvironment>> as N2Env {
+    artifact "replica: scripts/start-prod.js -> dist/src/main.js\nStateless NestJS 10.4 (35% Core + Failover)" as N2Api
+  }
+}
+
+node "AWS EC2 Node-3 Ubuntu\n(3.25.136.6, ap-southeast-2)" <<device>> as N3 {
+  node "Nginx + PM2 (Node.js 20, PORT 5000)" <<executionEnvironment>> as N3Env {
+    artifact "proxy: nginx reverse proxy" as N3Nginx
+    artifact "pm2: backend-node3 -> dist/src/main.js\nStatic-IP PayOS Payouts + 15% API" as N3Pm2
+  }
+}
+
+node "Managed PostgreSQL Cloud\n(Neon.tech / Supabase)" <<device>> as PgHost {
+  node "PostgreSQL 16 + PgBouncer" <<executionEnvironment>> as PgEnv {
+    database "smart_order_db (73 tables)\nPrisma 5.22 + Outbox Ledger" as PgDb
+  }
+}
+
+node "Redis Cloud Server" <<device>> as RedisHost {
+  node "Redis 7 (noeviction)" <<executionEnvironment>> as RedisEnv {
+    database "ioredis Cache, Rate-Limit,\nBullMQ mail-queue, Pub/Sub" as RedisDb
+  }
+}
+
+node "PayOS & VietQR Gateway" <<device>> as PayOS
+node "Didit eKYC Cloud" <<device>> as Didit
+node "Firebase & Google Cloud" <<device>> as Firebase
+node "Goong Maps API" <<device>> as Goong
+node "Cloudflare R2 / S3 & Cloudinary" <<device>> as Media
+node "Mail Server (Resend / Brevo / SMTP)" <<device>> as Mail
+
+Client -- Esp32 : BLE 5.0 GATT (2.4 GHz)
+Browser -- VercelArt : HTTPS 443 (TLS 1.3)
+VercelArt -- CfWorker : HTTPS 443 (/api/v1/*)
+Apk -- CfWorker : HTTPS 443 (REST JSON)
+Firmware -- CfWorker : HTTPS 443 (HMAC-SHA256)
+Browser -- N1Api : WSS 443 (Socket.IO direct)
+CfWorker -- N1Api : HTTPS 443 -> PORT 5000 (50% + Webhooks)
+CfWorker -- N2Api : HTTPS 443 -> PORT 5000 (35% + Failover)
+CfWorker -- N3Nginx : HTTP 80
+N3Nginx -- N3Pm2 : HTTP 127.0.0.1:5000
+N1Api -- PgDb : TCP 5432 / 6543 (TLS)
+N2Api -- PgDb : TCP 5432 / 6543 (TLS)
+N3Pm2 -- PgDb : TCP 5432 / 6543 (TLS)
+N1Api -- RedisDb : TCP 6379 (TLS)
+N2Api -- RedisDb : TCP 6379 (TLS)
+N3Pm2 -- RedisDb : TCP 6379 (TLS)
+N1Api -- PayOS : HTTPS 443 (Payment Link & Webhook)
+N3Pm2 -- PayOS : HTTPS 443 (Static-IP Payout & Sync)
+N1Api -- Didit : HTTPS 443 (eKYC & Webhook)
+N1Api -- Firebase : HTTPS 443 (OIDC / FCM)
+N1Api -- Goong : HTTPS 443 (Maps REST)
+N1Api -- Media : HTTPS 443 (Presigned S3 / Cloudinary)
+N1Worker -- Mail : HTTPS 443 / SMTP 587 (STARTTLS)
+@enduml

@@ -31,7 +31,7 @@ export class AdminService {
     private readonly payosPayoutService?: PayOSPayoutService,
     @Optional() private readonly cacheService?: DashboardCacheService,
     @Optional() private readonly eventsGateway?: EventsGateway,
-  ) {}
+  ) { }
 
   private async invalidateAdminAndStoreCaches(storeId?: string | number | bigint) {
     if (!this.cacheService || typeof this.cacheService.invalidatePrefix !== 'function') return;
@@ -53,8 +53,7 @@ export class AdminService {
       await Promise.all(promises);
     } catch (error) {
       this.logger.warn(
-        `Dashboard cache invalidation failed: ${
-          error instanceof Error ? error.message : 'unknown error'
+        `Dashboard cache invalidation failed: ${error instanceof Error ? error.message : 'unknown error'
         }`,
       );
     }
@@ -748,7 +747,7 @@ export class AdminService {
             WHERE withdrawal_id = ${rawWithdrawalId}
               AND status = 'PROCESSING'
               AND provider_payout_id IS NULL
-          `.catch(() => {});
+          `.catch(() => { });
         }
         await this.invalidateAdminAndStoreCaches(withdrawal.storeId);
         throw new BadRequestException(
@@ -855,7 +854,7 @@ export class AdminService {
             expectedPayoutId,
             null,
           )
-          ?.catch?.(() => {});
+          ?.catch?.(() => { });
 
         const hasInlineTransactions =
           Array.isArray(found?.transactions) &&
@@ -975,10 +974,10 @@ export class AdminService {
       let decryptedHmac = '';
       try {
         decryptedSha256 = CryptoVaultUtil.computeDeterministicAccountHash(decryptedAccount);
-      } catch {}
+      } catch { }
       try {
         decryptedHmac = CryptoVaultUtil.hashAccountNumber(decryptedAccount);
-      } catch {}
+      } catch { }
 
       const isConsistent = expectedHash === decryptedSha256 || (decryptedHmac && expectedHash === decryptedHmac);
       if (!isConsistent) {

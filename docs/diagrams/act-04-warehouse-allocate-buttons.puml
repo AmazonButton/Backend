@@ -1,0 +1,35 @@
+@startuml act-04-warehouse-allocate-buttons
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT04 — Warehouse Intake & Button Allocation
+
+state "SYSTEM_STAFF / ADMIN" as page_act04_warehouse_allocate_buttons_lane_0 {
+  state "Register Button Batch & Template" as a_import
+  state "Perform Hardware & Firmware QC" as a_qc
+  state "Hardware QC Passed?" as d_qc <<choice>>
+  state "Select Store & Allocate Stock" as a_sel_store
+}
+state "Store Owner" as page_act04_warehouse_allocate_buttons_lane_1 {
+  state "Receive Allocated Store Stock Event" as a_recv
+}
+state "System" as page_act04_warehouse_allocate_buttons_lane_2 {
+  state "Provision Keys & Insert Warehouse" as a_ins_btn
+  state "Quarantine Failed Units | (MAINTENANCE)" as a_hold
+  state "Allocate Stock in DB" as a_upd_alloc
+  state "Notify Store Shipment" as a_notify
+  state "Record Device Movement & Emit WS" as a_upd_recv
+}
+
+[*] --> a_import
+a_import --> a_ins_btn
+a_ins_btn --> a_qc
+a_qc --> d_qc
+d_qc --> a_hold : "[failed QC]"
+a_hold --> [*]
+d_qc --> a_sel_store : "[passed QC]"
+a_recv --> a_upd_recv
+a_upd_recv --> [*]
+
+caption [ACT04] Warehouse Intake & Button Allocation
+@enduml

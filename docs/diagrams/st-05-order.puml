@@ -1,0 +1,55 @@
+@startuml st-05-order
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST05 — Order Status & Payment Status Lifecycles
+
+state "Machine 1: Order.orderStatus" as f_ord_status {
+  state "PENDING" as o_pend
+  state "REJECTED" as o_rej
+  state "CONFIRMED" as o_conf
+  state "PREPARING" as o_prep
+  state "READY_FOR_DELIVERY" as o_ready
+  state "SHIPPING" as o_ship
+  state "DELIVERY_FAILED" as o_df
+  state "DELIVERED" as o_deliv
+  state "COMPLETED" as o_comp
+  state "CANCELLED" as o_canc
+}
+state "Machine 2: Order.paymentStatus" as f_pay_status {
+  state "UNPAID" as op_unpaid
+  state "PAID" as op_paid
+  state "REFUND_PENDING" as op_refp
+  state "REFUNDED" as op_refd
+}
+
+[*] --> o_pend : "createOrder()"
+o_pend --> o_rej : "reject()"
+o_conf --> o_rej : "reject()"
+o_pend --> o_conf : "worker(60s) | PayOS PAID | /status"
+o_conf --> o_prep : "PATCH /status"
+o_prep --> o_ready : "PATCH /status"
+o_ready --> o_ship : "POST /claim"
+o_ship --> o_df : "POST /fail [release stock]"
+o_ship --> o_deliv : "POST /deliver (POD)"
+o_deliv --> o_comp : "PATCH /status"
+o_pend --> o_canc : "cancel() | >15m UNPAID"
+o_conf --> o_canc : "cancel()"
+o_prep --> o_canc : "cancel() [Owner/Admin]"
+o_ready --> o_canc : "cancel()"
+o_ship --> o_canc : "cancel() [DB trigger only]"
+o_df --> o_canc : "cancel() | ≥24h paid auto-cancel"
+o_rej --> [*] : "rejected"
+o_canc --> [*] : "cancelled"
+o_comp --> [*] : "fulfilled"
+[*] --> op_unpaid : "createOrder()"
+op_unpaid --> op_paid : "PayOS webhook(00) [active] | | COD /deliver"
+op_unpaid --> op_refp : "late webhook(00) [CANCELLED / REJECTED / COD]"
+op_paid --> op_refp : "cancelOrder / rejectOrder [was PAID]"
+op_refp --> op_refd : "settleRefundSuccessAtomicTx() | [Node-3 Payout / Webhook / Sync | /refund]"
+op_refd --> [*] : "refund settled"
+op_paid --> [*] : "settled [order DELIVERED / COMPLETED]"
+op_unpaid --> [*] : "closed unpaid [order CANCELLED / REJECTED]"
+
+caption [ST05] Order Status & Payment
+@enduml

@@ -1,0 +1,89 @@
+@startuml cls-31-iot-telemetry-notifications
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – IoT Telemetry, WebSocket Room & FCM Push ([SEQ 31])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class HmacAuthGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class IotController <<controller>> {
+  - iotService : IotService
+  + handleTelemetry(req, dto : IotTelemetryDto)
+}
+class NotificationsController <<controller>> {
+  - notifService : NotificationsService
+  + registerFcmToken(dto, req)
+  + getNotifications(req, query)
+}
+class IotService <<service>> {
+  - LOW_BATTERY_PCT : int = 20
+  + handleTelemetry(btn, dto) : TelemetryAck
+  + checkAndDispatchDeviceAlerts(btn, dto)
+}
+class NotificationsService <<service>> {
+  - firebase : FirebaseService
+  - repo : NotificationsRepository
+  + sendPushToUser(uid, payload)
+  + registerFcmToken(uid, token)
+  + deactivateTokensOnLogout(uid)
+}
+class FirebaseService <<service>> {
+  - messaging : Messaging
+  + sendMulticast(tokens, msg) : BatchResult
+}
+class EventsGateway <<service>> {
+  - server : SocketIOServer
+  + emitStoreDeviceTelemetry(storeId, data)
+}
+class NotificationsRepository <<repository>> {
+  - prisma : PrismaService
+  + saveNotification(data)
+  + findActiveTokens(userId)
+}
+class IoTButton <<entity>> {
+  - batteryLevel : int
+  - lastVoltage : float
+  - rssi : int
+  + updateTelemetry(bat, volt, rssi)
+  + isLowBattery() : boolean
+}
+class Notification <<entity>> {
+  - type : NotificationType
+  - isRead : boolean
+  + markAsRead() : void
+}
+class FcmToken <<entity>> {
+  - token : string
+  - isActive : boolean
+  + deactivate() : void
+}
+enum NotificationType <<enumeration>> {
+  LOW_BATTERY
+  ORDER_CREATED
+  ORDER_STATUS
+  WARRANTY_ALERT
+}
+
+HmacAuthGuard ..|> CanActivate
+IotController --> "1" IotService
+NotificationsController --> "1" NotificationsService
+IotService --> "1" NotificationsService
+IotService --> "1" EventsGateway
+NotificationsService --> "1" FirebaseService
+NotificationsService --> "1" NotificationsRepository
+IotService ..> IoTButton
+Notification ..> FcmToken
+Notification --> "1" NotificationType : type
+
+note bottom of IotService
+  BR-TEL-01 (IotService): Accepts battery & optional voltage (0..24V); triggers LOW_BATTERY alert below 20% (3.55V)
+  BR-TEL-02 (EventsGateway): Broadcasts strictly to isolated room store_{storeId} without cross-tenant leak
+end note
+
+caption IotService kiểm định ngưỡng voltage 0..24V và cảnh báo pin yếu <20% (3.55V) trước khi bắn sự kiện WebSocket cô lập phòng và đẩy FCM.
+@enduml

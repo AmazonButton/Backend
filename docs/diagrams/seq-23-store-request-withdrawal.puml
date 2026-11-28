@@ -1,0 +1,43 @@
+@startuml seq-23-store-request-withdrawal
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 23]: Store Tạo Yêu cầu Rút tiền (POST /api/v1/store/wallet/withdrawals + LockStoreWallet FOR UPDATE)
+
+actor "StoreOwner" as P1
+participant ":JwtAuthGuard" as P2
+participant ":RolesGuard" as P3
+participant ":IdempotencyInterceptor" as P4
+participant ":StoreWalletController" as P5
+participant ":StoreWalletService" as P6
+participant "wdr:StoreWithdrawal" as P7
+participant "db:PostgreSQL" as P8
+
+P1 -> P2 : 1. POST /api/v1/store/wallet/ | withdrawals(X-Idempotency-Key, | RequestWithdrawalDto)
+P2 -> P3 : 2. JWT valid → check @Roles( | 'STORE_OWNER','STORE_MANAGER')
+P3 -> P4 : 3. intercept(@Idempotent({ | required: true, ttlSeconds: 86400 | }))
+P4 -> P8 : 4. SQL: IdempotencyService.acquire('store:{id}:user:{uid}', path, bodyHash)
+P8 --> P4 : 5. ACQUIRED (or CACHED → return early)
+P4 -> P5 : 6. requestWithdrawal(req, body, | query)
+P5 -> P6 : 7. requestWithdrawal(storeId, | body, idempotencyKey)
+P6 -> P6 : 8. validate integer amount ≥ | 50,000 VND (fee=0, netAmount= | amount)
+P6 -> P8 : 9. SQL: SELECT * FROM store_withdrawals WHERE store_id=$1 AND | idempotency_key=$2; | SELECT * FROM store_bank_accounts WHERE store_id=$1 AND | verification_status='OWNERSHIP_VERIFIED'
+P8 --> P6 : 10. verifiedAccount { accountNumberEncrypted, accountNumberHash, bankBin }
+P6 -> P6 : 11. CryptoVaultUtil.decrypt | AccountNumber() & verify | hashAccountNumber()== | accountNumberHash
+P6 -> P8 : 12. SQL: INSERT INTO store_wallets ON CONFLICT DO NOTHING; | BEGIN; SELECT * FROM store_withdrawals WHERE idempotency_key=$1; | SELECT wallet_id, store_id, balance, frozen_balance FROM store_wallets | WHERE wallet_id=$2 FOR UPDATE
+P8 --> P6 : 13. lockedWallet { balance, frozen_balance } (check Decimal(balance) ≥ | amount)
+P6 -> P8 : 14. SQL: UPDATE store_wallets SET balance -= amount, frozen_balance += | amount; | INSERT INTO store_withdrawals(PENDING, bankAccountNumber=NULL, encrypted, | hash, masked, binSnapshot); | INSERT INTO wallet_transactions(type='WITHDRAWAL_DEBIT', amount=-amount); | COMMIT
+P8 --> P6 : 15. committed { newWithdrawal }
+P6 --> P7 : «create» | StoreWithdrawal( | PENDING, bankSnapshot)
+P7 --> P6 : 16. newWithdrawal
+P6 -> P6 : 17. invalidateWalletCaches( | storeId)
+P6 --> P5 : 18. newWithdrawal
+P5 -> P5 : 19. WalletMapper.toWithdrawal | Dto(data)
+P5 --> P4 : 20. { success: true, data: | withdrawalDto }
+P4 -> P8 : 21. SQL: IdempotencyService.finalizeSuccess(cache 201 response)
+P8 --> P4 : 22. finalized
+P4 --> P3 : 23. 201 OK
+P3 --> P2 : 24. 201 OK
+P2 --> P1 : 25. 201 Withdrawal PENDING
+
+caption [SEQ 23] Store Wallet Withdrawal Request (8 lifelines, 26 messages)
+@enduml

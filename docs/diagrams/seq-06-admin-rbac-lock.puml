@@ -1,0 +1,64 @@
+@startuml seq-06-admin-rbac-lock
+!include style.iuml
+autonumber
+title SEQ 06 — Manage Roles and Account Access
+
+actor "SuperAdmin" as P1
+participant ":AdminController" as P2
+participant ":AdminService" as P3
+participant ":AdminRepository" as P4
+participant "db:PostgreSQL" as P5
+participant ":EventsGateway" as P6
+participant "redis:PubSub" as P7
+participant ":DashboardCacheService" as P8
+
+P1 -> P2 : POST /api/v1/admin/users/:id/toggle-status(@Roles( | 'SUPER_ADMIN'))
+P2 -> P3 : toggleUserStatus(id, undefined, | req.user)
+P3 -> P4 : findUserById(BigInt(userId))
+P4 -> P5 : Load target user
+P5 --> P4 : user (current status)
+P4 --> P3 : user
+P3 -> P4 : guard !selfLock & !lastSuperAdmin → updateUserStatus(targetUserId, nextStatus)
+P4 -> P5 : Update account status and token cutoff; revoke refresh tokens when inactive
+P5 --> P4 : updatedUser
+P4 --> P3 : updatedUser
+opt nextStatus != 'ACTIVE'
+  P3 -> P6 : disconnectUserSockets(targetUserId, 'Account deactivated')
+  P6 -> P6 : emit 'auth:revoked' & | disconnect local sockets
+  P6 -> P7 : Publish ws:auth:revoke for target user
+  P6 --> P3 : sockets terminated
+end
+P3 -> P8 : invalidateAdminAndStoreCaches()
+P8 --> P3 : ok
+P3 --> P2 : userDto
+P2 --> P1 : 201 Status Updated
+P1 -> P2 : POST /api/v1/admin/users/:id/platform-role( | GrantPlatformRoleDto)
+P2 -> P3 : grantPlatformRole(id, | body.roleCode, req.user, | body.reason)
+P3 -> P3 : validate isPlatformRoleCode | & protect bootstrap SUPER_ADMIN
+P3 -> P4 : Grant platform role (user, role, reason)
+P4 -> P5 : Reject staff/store-owner conflict; replace membership and revoke sessions
+P5 --> P4 : membership & monotonic | watermark committed
+P4 --> P3 : granted
+P3 -> P6 : disconnectUserSockets(targetUserId, 'System permissions updated')
+P6 -> P7 : Publish ws:auth:revoke for target user
+P6 --> P3 : sockets disconnected
+P3 -> P8 : invalidateAdminAndStoreCaches()
+P8 --> P3 : ok
+P3 --> P2 : membershipDto
+P2 --> P1 : 201 Role Granted
+P1 -> P2 : DELETE /api/v1/admin/users/:id/platform-role( | RevokePlatformRoleDto)
+P2 -> P3 : revokePlatformRole(id, | req.user, body?.reason)
+P3 -> P4 : guard !bootstrapSuperAdmin → revokePlatformMembershipTx(user, reason)
+P4 -> P5 : Revoke platform role, disable legacy store-staff access and end sessions
+P5 --> P4 : revoked & watermark updated
+P4 --> P3 : revoked
+P3 -> P6 : disconnectUserSockets(targetUserId, 'Platform role revoked')
+P6 -> P7 : Publish ws:auth:revoke for target user
+P6 --> P3 : disconnected
+P3 -> P8 : invalidateAdminAndStoreCaches()
+P8 --> P3 : ok
+P3 --> P2 : { newEffectiveRole }
+P2 --> P1 : 200 Role Revoked
+
+caption [SEQ 06] Admin RBAC & Account Lock (8 lifelines, 45 messages)
+@enduml

@@ -1,0 +1,82 @@
+@startuml cls-17-rental-extension
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Rental Contract Extension & Renewal ([SEQ 17])
+
+interface NestInterceptor <<interface>> {
+  + intercept(ctx, next : CallHandler)
+}
+class IdempotencyInterceptor <<interceptor>> {
+  + intercept(ctx, next) : Observable
+}
+class RentalsController <<controller>> {
+  - rentalsService : RentalsService
+  + extendRentalContract(id, dto, req)
+}
+class BillingChargesController <<controller>> {
+  - billingService : BillingChargesService
+  + createPaymentLink(id, req)
+  + settleCharge(id, dto, req)
+}
+class RentalsService <<service>> {
+  - repo : RentalsRepository
+  - billing : BillingChargesService
+  + extendRentalContract(id, dto, user)
+  + processRentalRenewalPaid(rentalId, months)
+}
+class BillingChargesService <<service>> {
+  - repo : BillingChargesRepository
+  + settleAndInvalidate(chargeId, meta)
+  + createPayosPaymentRequestForCharge()
+}
+class RentalsRepository <<repository>> {
+  - prisma : PrismaService
+  + findPendingExtensionCharge(rentalId)
+  + executeRenewalExtensionTx(id, months)
+}
+class ButtonRental <<entity>> {
+  - rentalId : bigint
+  - endDate : Date
+  - status : RentalStatus
+  + computeNewEndDate(now, months) : Date
+  + extendPeriod(months : int) : void
+}
+class BillingCharge <<entity>> {
+  - chargeType : string
+  - amount : Decimal
+  - status : BillingChargeStatus
+  + isUnpaidExtension() : boolean
+  + markPaid() : void
+}
+class RentalAuditLog <<entity>> {
+  - beforeState : string
+  - afterState : string
+  + logExtension(months : int)
+}
+enum BillingChargeStatus <<enumeration>> {
+  PENDING
+  PAID
+  CANCELLED
+  EXPIRED
+  OVERPAID
+}
+
+IdempotencyInterceptor ..|> NestInterceptor
+RentalsController --> "1" RentalsService
+BillingChargesController --> "1" BillingChargesService
+RentalsService --> "1" BillingChargesService
+RentalsService --> "1" RentalsRepository
+RentalsService ..> ButtonRental
+ButtonRental "1" *-- "0..*" BillingCharge : extensionCharges
+ButtonRental "1" *-- "0..*" RentalAuditLog : audits
+BillingCharge --> "1" BillingChargeStatus : status
+
+note left of RentalsService
+  BR-RNT-05 (RentalsService): New endDate extends from max(now, currentEndDate) + months
+  BR-RNT-06 (RentalsRepository): Rejects creating duplicate extension charge while one is PENDING
+end note
+
+caption RentalsService phối hợp BillingChargesService và RenewalTransaction tính ngày hết hạn nối tiếp và ngăn tạo hóa đơn gia hạn trùng lặp.
+@enduml

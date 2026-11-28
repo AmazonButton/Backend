@@ -1,0 +1,73 @@
+@startuml cls-07-allocate-devices
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – System Staff Device Allocation ([SEQ 07])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  - reflector : Reflector
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class DevicesController <<controller>> {
+  - devicesService : DevicesService
+  + registerDevice(dto, req) : ButtonDto
+  + allocateBatch(dto, req) : BatchResult
+  + list(query, req) : PageDto
+}
+class DevicesService <<service>> {
+  - devicesRepo : DevicesRepository
+  - gateway : EventsGateway
+  + registerDevice(dto, actor) : ButtonDto
+  + allocateToStore(dto, actor) : Ack
+  - assertDeviceAccess(btn, user) : void
+}
+class EventsGateway <<service>> {
+  - server : SocketIOServer
+  + emitStoreDeviceAllocated(storeId, dto)
+}
+class DevicesRepository <<repository>> {
+  - prisma : PrismaService
+  + lockUnassignedButtonsForUpdate(ids)
+  + recordAllocationMovementTx(ids, storeId)
+}
+class IoTButton <<entity>> {
+  - buttonId : bigint
+  - deviceId : string
+  - inventoryState : IoTInventoryState
+  - custodyStoreId : bigint
+  + allocateToStore(storeId : bigint) : void
+  + returnToWarehouse() : void
+}
+class DeviceMovement <<entity>> {
+  - fromState : string
+  - toState : string
+  - actorUserId : bigint
+  + buildAuditRecord() : DeviceMovement
+}
+enum IoTInventoryState <<enumeration>> {
+  UNASSIGNED
+  IN_WAREHOUSE
+  ALLOCATED_TO_STORE
+  IN_CUSTOMER_CUSTODY
+  DEFECTIVE_LOCKED
+}
+
+RolesGuard ..|> CanActivate
+DevicesController --> "1" DevicesService
+DevicesService --> "1" DevicesRepository
+DevicesService --> "1" EventsGateway
+DevicesService ..> IoTButton
+IoTButton "1" *-- "0..*" DeviceMovement : movements
+IoTButton --> "1" IoTInventoryState : inventoryState
+
+note left of DevicesService
+  BR-DEV-01 (DevicesService): SYSTEM_STAFF (no storeId) can only allocate UNASSIGNED/IN_WAREHOUSE devices
+  BR-DEV-02 (DevicesRepository): Every state change writes immutable DeviceMovement ledger row
+end note
+
+caption DevicesService thực thi chuyển kho thiết bị IoT hợp lệ và ghi nhận lịch sử dịch chuyển DeviceMovement khi System Staff cấp phát.
+@enduml

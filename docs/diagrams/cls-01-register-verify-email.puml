@@ -1,0 +1,89 @@
+@startuml cls-01-register-verify-email
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Register & Email Verification ([SEQ 01])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class AuthRateLimitGuard <<guard>> {
+  - ipBuckets : Map[string, Bucket]
+  + canActivate(ctx : ExecutionContext) : boolean
+  - extractTrustedClientIp(req) : string
+}
+class AuthController <<controller>> {
+  - authService : AuthService
+  + register(dto : RegisterDto) : AuthResp
+  + verifyEmail(dto : VerifyEmailDto) : Ack
+  + resendVerification(dto) : Ack
+}
+interface OnModuleInit <<interface>> {
+  + onModuleInit() : void
+}
+class AuthService <<service>> {
+  - authRepo : AuthRepository
+  - mailService : MailService
+  + register(body : RegisterDto) : AuthResp
+  + verifyEmail(body : VerifyDto) : Ack
+  - hashOtp(otp : string, purpose) : string
+  - getOtpPepper() : string
+}
+class MailService <<service>> {
+  - queueService : QueueService
+  + sendVerificationOtp(email, otp) : void
+}
+class QueueService <<service>> {
+  - deadLetters : DeadLetterJob[]
+  + onModuleInit() : void
+  + enqueue(name, payload, opts) : string
+}
+class AuthRepository <<repository>> {
+  - prisma : PrismaService
+  + findByEmail(email : string) : User
+  + countByUsername(username : string) : int
+  + createUserTx(data) : User
+  + markEmailVerified(userId : bigint)
+}
+class User <<entity>> {
+  - userId : bigint
+  - email : string
+  - passwordHash : string
+  - isVerified : boolean
+  - status : UserStatus
+  + verifyEmail() : void
+  + canAuthenticate() : boolean
+}
+class EmailVerificationToken <<entity>> {
+  - tokenHash : string
+  - expiresAt : Date
+  - usedAt : Date
+  + isExpired(now : Date) : boolean
+  + consume(now : Date) : void
+}
+enum UserStatus <<enumeration>> {
+  ACTIVE
+  PENDING_VERIFICATION
+  LOCKED
+  SUSPENDED
+}
+
+AuthRateLimitGuard ..|> CanActivate
+QueueService ..|> OnModuleInit
+AuthController --> "1" AuthService
+AuthService --> "1" AuthRepository
+AuthService --> "1" MailService
+MailService --> "1" QueueService
+AuthService ..> User
+User "1" *-- "0..*" EmailVerificationToken : otpTokens
+User --> "1" UserStatus : status
+
+note left of AuthService
+  BR-AUTH-01 (AuthService): Argon2/bcrypt ≥12 rounds; OTP hashed SHA-256 + pepper
+  BR-AUTH-02 (AuthRateLimitGuard): Dual-bucket 40/60s IP + 10/60s IP:email
+  BR-AUTH-03 (AuthRepository): Reject duplicate normalized email/username
+end note
+
+caption Quy trình đăng ký và xác thực OTP email tách biệt giới hạn tần suất tại AuthRateLimitGuard và băm mật khẩu/OTP tại AuthService.
+@enduml

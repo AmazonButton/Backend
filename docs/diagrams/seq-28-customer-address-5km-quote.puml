@@ -1,0 +1,44 @@
+@startuml seq-28-customer-address-5km-quote
+!include style.iuml
+autonumber
+title SEQ 28 — Customer Address Geocoding, Store Discovery & 5km Delivery Quote
+
+actor "Customer" as P1
+participant ":CustomerAddressesController" as P2
+participant ":CustomerStoresController" as P3
+participant ":OrdersController" as P4
+participant ":CustomerAddressesService" as P5
+participant ":DeliveryEligibilityService" as P6
+participant ":DashboardCacheService" as P7
+participant "goong:GoongMatrixV2API" as P8
+participant "db:PostgreSQL" as P9
+
+P1 -> P2 : POST /api/v1/customer-addresses (CreateAddressDto)
+P2 -> P5 : createAddress(req.user.userId, dto)
+P5 -> P9 : BEGIN; unset prior default if isDefault; INSERT customer_address(lat, lng); COMMIT
+P9 --> P5 : savedAddress
+P5 --> P2 : addressDto
+P2 --> P1 : 201 Address Saved
+P1 -> P3 : GET /api/v1/customers/me/stores
+P3 -> P9 : SELECT ACTIVE stores with active StoreSubscription & store_customer access
+P9 --> P3 : eligibleStores[]
+P3 --> P1 : 200 Eligible Stores
+P1 -> P4 : POST /api/v1/orders/delivery-quote (storeId, deliveryAddressId)
+P4 -> P6 : getDeliveryQuote(req.user.userId, dto)
+P6 -> P6 : checkQuoteRateLimit (30 req/min)
+P6 -> P9 : Load Store coords, Subscription eligibility & CustomerAddress coords
+P9 --> P6 : storeCoords, addrCoords
+alt Redis / Memory Cache Hit (15m TTL)
+  P6 -> P7 : get(goong:dist:v2:s:{id}:a:{id}:bike)
+  P7 --> P6 : cachedDistanceMeters | null
+else else: Cache Miss → Query Goong V2
+  P6 -> P8 : GET https://rsapi.goong.io/v2/distancematrix (vehicle=bike, 6s timeout)
+  P8 --> P6 : { rows[0].elements[0].distance.value }
+  P6 -> P7 : set(cacheKey, distanceMeters, 900s)
+  P7 --> P6 : cached
+end
+P6 --> P4 : { eligible: distance ≤ 5000, distanceMeters, shippingFee: 0 }
+P4 --> P1 : 200 OK (Delivery Quote)
+
+caption [SEQ 28] Customer Address & 5km Quote (9 lifelines, 23 messages)
+@enduml

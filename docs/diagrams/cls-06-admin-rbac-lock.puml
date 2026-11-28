@@ -1,0 +1,81 @@
+@startuml cls-06-admin-rbac-lock
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Admin RBAC & Multi-Node Session Revoke ([SEQ 06])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  - reflector : Reflector
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class AdminController <<controller>> {
+  - adminService : AdminService
+  + updatePlatformRole(id, dto, req)
+  + lockUserAccount(id, dto, req)
+  + listAuditLogs(query) : PageDto
+}
+class AdminService <<service>> {
+  - adminRepo : AdminRepository
+  - gateway : EventsGateway
+  + updatePlatformRole(userId, dto, actor)
+  + updateUserStatus(userId, status, actor)
+  - assertNotSelfDemotion(actor, target)
+}
+class EventsGateway <<service>> {
+  - server : SocketIOServer
+  + publishAuthRevoked(userId : bigint)
+  - handleRemoteRevocationMessage(raw)
+}
+class AdminRepository <<repository>> {
+  - prisma : PrismaService
+  + upsertPlatformMembershipTx(userId, role)
+  + revokeUserSessionsTx(userId : bigint)
+}
+class User <<entity>> {
+  - userId : bigint
+  - role : string
+  - status : string
+  + suspendAccount() : void
+  + bumpSessionEpoch(now : Date)
+}
+class PlatformMembership <<entity>> {
+  - role : PlatformRole
+  - status : string
+  - grantedBy : bigint
+  + activate() : void
+  + revoke() : void
+}
+class RoleTransitionBatch <<entity>> {
+  - status : string
+  - affectedCount : int
+  + finalizeBatch() : void
+}
+enum PlatformRole <<enumeration>> {
+  CUSTOMER
+  STORE_OWNER
+  SYSTEM_STAFF
+  ADMIN
+  SYSTEM_ADMIN
+  SUPER_ADMIN
+}
+
+RolesGuard ..|> CanActivate
+AdminController --> "1" AdminService
+AdminService --> "1" AdminRepository
+AdminService --> "1" EventsGateway
+AdminService ..> User
+User "1" *-- "0..*" PlatformMembership : memberships
+PlatformMembership ..> RoleTransitionBatch
+PlatformMembership --> "1" PlatformRole : role
+
+note left of AdminService
+  BR-RBAC-01 (AdminService): SUPER_ADMIN cannot self-demote or self-lock; STORE_STAFF deprecated (403)
+  BR-RBAC-02 (EventsGateway): Role revoke/lock publishes ws:auth:revoke across Redis Pub/Sub to disconnect sockets
+end note
+
+caption AdminService kiểm soát việc cấp/thu hồi vai trò SYSTEM_STAFF qua PlatformMembership và phát sự kiện ws:auth:revoke liên node qua EventsGateway.
+@enduml

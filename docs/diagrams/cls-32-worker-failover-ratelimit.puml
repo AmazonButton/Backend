@@ -1,0 +1,68 @@
+@startuml cls-32-worker-failover-ratelimit
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Edge Worker Failover & Dual-Bucket Rate Limit ([SEQ 32])
+
+class EdgeTrafficDirector <<service>> {
+  - UNHEALTHY_COOLDOWN_MS : int = 30000
+  - unhealthyOriginUntil : Map
+  + fetch(req, env, ctx) : Response
+  + selectWeightedOrigins(path) : Origin[]
+  + prioritizeHealthyOrigins(origins, now)
+}
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class AuthRateLimitGuard <<guard>> {
+  - IP_LIMIT : int = 40
+  - ID_LIMIT : int = 10
+  + canActivate(ctx : ExecutionContext) : boolean
+  - extractOriginatingIp(req) : string
+}
+class AppController <<controller>> {
+  - prisma : PrismaService
+  + getLiveness() : HealthDto
+  + getReadiness() : HealthDto
+  + getOutboundIp() : IpDto
+}
+class OriginNodeHealth <<entity>> {
+  - originUrl : string
+  - weightPercent : int
+  - cooldownUntil : number
+  + isCooling(now : number) : boolean
+  + markUnhealthyFor30s(now : number)
+}
+class AuthController <<controller>> {
+  - authService : AuthService
+  + login(dto, req) : TokenPair
+}
+class PrismaClient <<service>> {
+  + $queryRaw(sql) : Promise
+  + $disconnect() : void
+}
+class AuthService <<service>> {
+  - authRepo : AuthRepository
+  + login(body, ip, ua) : TokenPair
+}
+class PrismaService <<service>> {
+  - poolMax : int
+  + onModuleInit() : void
+  + onModuleDestroy() : void
+}
+
+AuthRateLimitGuard ..|> CanActivate
+PrismaService --|> PrismaClient
+EdgeTrafficDirector "1" *-- "3" OriginNodeHealth : nodes
+EdgeTrafficDirector ..> AuthRateLimitGuard : X-Edge-Client-IP
+AuthController --> "1" AuthService
+AppController --> "1" PrismaService
+
+note bottom of EdgeTrafficDirector
+  BR-EDG-01 (EdgeTrafficDirector): Routes 50/35/15% (N1/N2/N3), 100% Node-3 for static-IP payout, 30s cooldown on 502/503/504
+  BR-EDG-02 (AuthRateLimitGuard): Enforces dual bucket 40/60s per IP + 10/60s per IP:identifier returning 429 Retry-After
+end note
+
+caption EdgeTrafficDirector thực thi điều phối trọng số & failover đa cụm tại Edge, kết hợp AuthRateLimitGuard bảo vệ API đăng nhập.
+@enduml

@@ -1,0 +1,48 @@
+@startuml st-sup-01-didit-ekyc
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST-SUP1 — Didit eKYC Session & User KYC Lifecycles
+
+state "Machine 1: IdentityVerificationSession.status" as f_ek_sess {
+  state "PENDING" as ek_pend
+  state "IN_REVIEW" as ek_rev
+  state "EXPIRED | ABANDONED" as ek_exp
+  state "DECLINED" as ek_dec
+  state "APPROVED" as ek_app
+  state "DELETED" as ek_del
+}
+state "Machine 2: User.kycStatus" as f_usr_kyc {
+  state "UNVERIFIED" as uk_unv
+  state "PENDING" as uk_pend
+  state "DECLINED | ADMIN_DECLINED" as uk_dec
+  state "APPROVED" as uk_app
+  state "IN_REVIEW" as uk_rev
+}
+
+[*] --> ek_pend : "createSession()"
+ek_pend --> ek_rev : "webhook(IN_REVIEW)"
+ek_pend --> ek_exp : "EXPIRED | ABANDONED"
+ek_pend --> ek_dec : "DECLINED"
+ek_pend --> ek_app : "APPROVED"
+ek_rev --> ek_app : "webhook(APPROVED)"
+ek_rev --> ek_dec : "webhook(DECLINED)"
+ek_app --> ek_del : "DELETE /sessions/:id (Admin)"
+ek_exp --> [*] : "closed"
+ek_dec --> [*] : "closed"
+ek_app --> [*] : "session done"
+ek_del --> [*] : "deleted"
+[*] --> uk_unv : "userCreated()"
+uk_unv --> uk_pend : "createSession()"
+uk_pend --> uk_dec : "DECLINED | dup CCCD | [not APPROVED]"
+uk_dec --> uk_pend : "retry createSession()"
+uk_pend --> uk_app : "reconcile OK [1 CCCD & Name]"
+uk_app --> [*] : "kyc verified"
+uk_pend --> uk_rev : "OCR missing | name mismatch"
+uk_rev --> uk_app : "admin review(APPROVE)"
+uk_rev --> uk_dec : "admin review(DECLINE)"
+uk_app --> uk_dec : "POST /revoke | DELETE /sessions/:id"
+uk_dec --> [*] : "declined"
+
+caption [ST-SUP1] Didit eKYC Lifecycles
+@enduml

@@ -1,0 +1,49 @@
+@startuml seq-31-iot-telemetry-notifications
+!include style.iuml
+autonumber
+title SEQ 31 — IoT Telemetry Ingestion, Cross-Node WebSocket & FCM Push Notifications
+
+participant "iot:ESP32_Device" as P1
+participant ":HmacAuthGuard" as P2
+participant ":IotController" as P3
+participant ":IotService" as P4
+participant ":EventsGateway" as P5
+participant "redis:PubSub" as P6
+participant ":NotificationsController" as P7
+participant ":NotificationsService" as P8
+participant "fcm:FirebaseFCM" as P9
+participant "db:PostgreSQL" as P10
+actor "User (Owner/Customer)" as P11
+
+P1 -> P2 : POST /api/v1/iot/telemetry({ battery, voltage, rssi })
+P2 -> P2 : verify timestamp ≤ 300s, timingSafeEqual & nonce
+P2 -> P3 : handleTelemetry(req.device, body)
+P3 -> P4 : handleTelemetry(device, body)
+P4 -> P10 : UPDATE iot_button SET battery_level=$1 WHERE button_id=$2
+P10 --> P4 : ok
+opt battery below 20% OR faultCode
+  P4 -> P5 : emitToAdmin/Store/Customer(DEVICE_FAULT_ALERT)
+  P5 -> P6 : PUBLISH ws:events:broadcast (cross-node sync)
+  P5 --> P4 : emitted
+  P4 -> P10 : INSERT INTO notifications(idempotencyKey 5m window)
+  P10 --> P4 : saved
+end
+P4 --> P3 : telemetryDto
+P3 --> P1 : 201 Telemetry Recorded
+P11 -> P7 : POST /api/v1/notifications/fcm-token({ token, deviceType })
+P7 -> P8 : registerFcmToken(userId, dto)
+P8 -> P10 : UPSERT user_fcm_tokens(user_id, is_active=true) [P2002 safe]
+P10 --> P8 : tokenId
+P8 --> P7 : { success: true, tokenId }
+P7 --> P11 : 201 Token Registered
+P11 -> P7 : GET /api/v1/notifications -> PATCH /:id/read -> DELETE /fcm-token
+P7 -> P8 : dispatchPush / list / markAsRead / unregisterFcmToken
+P8 -> P9 : sendPushToUser() -> Firebase Multicast
+P9 --> P8 : SendPushResult
+P8 -> P10 : SELECT notifications; UPDATE is_read=true; UPDATE user_fcm_tokens is_active=false
+P10 --> P8 : updated
+P8 --> P7 : notificationListDto
+P7 --> P11 : 200 OK
+
+caption [SEQ 31] Telemetry, WS & FCM Notifications (11 lifelines, 27 messages)
+@enduml

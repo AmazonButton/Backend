@@ -1,0 +1,80 @@
+@startuml cls-11-payos-order-payment
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – PayOS Order Payment & Webhook Settlement ([SEQ 11])
+
+interface NestInterceptor <<interface>> {
+  + intercept(ctx, next : CallHandler)
+}
+class IdempotencyInterceptor <<interceptor>> {
+  - idempService : IdempotencyService
+  + intercept(ctx, next) : Observable
+}
+class PaymentsController <<controller>> {
+  - paymentsService : PaymentsService
+  + createLink(dto, req) : PaymentLinkDto
+  + handleWebhook(body, headers) : Ack
+}
+class PaymentsService <<service>> {
+  - payRepo : PaymentsRepository
+  - walletService : StoreWalletService
+  + createPayosPaymentLink(dto, user)
+  + handlePayosWebhook(rawBody, sig) : void
+  + persistLinkOrCancelOnRace(link) : void
+}
+class StoreWalletService <<service>> {
+  - walletRepo : StoreWalletRepository
+  + creditOrderRevenue(orderId, netAmt) : void
+}
+class PaymentsRepository <<repository>> {
+  - prisma : PrismaService
+  + createTransaction(data) : PaymentTx
+  + findTransactionByCode(code) : PaymentTx
+  + markTransactionPaidAtomicTx(code)
+}
+class Order <<entity>> {
+  - orderId : bigint
+  - totalAmount : Decimal
+  - commissionAmount : Decimal
+  + markPaid() : void
+  + computeNetAmount() : Decimal
+}
+class StoreWallet <<entity>> {
+  - walletId : bigint
+  - availableBalance : Decimal
+  + creditNetRevenue(amount : Decimal)
+}
+class PaymentTransaction <<entity>> {
+  - orderCode : bigint
+  - status : PaymentStatus
+  - payosSignature : string
+  + verifyHmac(key : string) : boolean
+  + markPaid() : void
+}
+enum PaymentStatus <<enumeration>> {
+  PENDING
+  PAID
+  CANCELLED
+  FAILED
+  EXPIRED
+  REFUNDED
+}
+
+IdempotencyInterceptor ..|> NestInterceptor
+PaymentsController --> "1" PaymentsService
+PaymentsService --> "1" PaymentsRepository
+PaymentsService --> "1" StoreWalletService
+StoreWalletService ..> StoreWallet
+PaymentsService ..> Order
+Order "1" *-- "0..*" PaymentTransaction : transactions
+PaymentTransaction --> "1" PaymentStatus : status
+
+note left of PaymentsService
+  BR-PAY-01 (PaymentsService): Timing-safe HMAC verification on canonical PayOS payload; duplicate webhooks are idempotent no-ops
+  BR-PAY-02 (Order/StoreWallet): Net store credit = totalAmount - commissionAmount; never double-credits
+end note
+
+caption PaymentsService xác thực chữ ký HMAC PayOS theo canonical query/buffer, đảm bảo idempotency và tách hoa hồng khi ghi có StoreWallet.
+@enduml

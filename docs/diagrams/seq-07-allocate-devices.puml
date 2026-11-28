@@ -1,0 +1,38 @@
+@startuml seq-07-allocate-devices
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 07]: SYSTEM_STAFF Cấp phát Nút IoT về Cửa hàng (POST /api/v1/devices/allocate-store)
+
+actor "SystemStaff" as P1
+participant ":JwtAuthGuard" as P2
+participant ":RolesGuard" as P3
+participant ":DevicesController" as P4
+participant ":DevicesService" as P5
+participant ":DevicesRepository" as P6
+participant "db:PostgreSQL" as P7
+participant ":EventsGateway" as P8
+
+P1 -> P2 : 1. POST /api/v1/devices/allocate- | store(AllocateStoreDto)
+P2 -> P3 : 2. JWT valid → check @Roles( | 'ADMIN','SUPER_ADMIN', | 'SYSTEM_ADMIN','SYSTEM_STAFF')
+P3 -> P4 : 3. role allowed → allocateToStore( | body, req)
+P4 -> P5 : 4. allocateDevicesToStore(body, | req.user)
+P5 -> P5 : 5. rawStoreId = | body.targetStoreId || | body.storeId (else 400)
+P5 -> P6 : 6. allocateDevicesToStoreTx( | targetStoreId, body.deviceIds)
+P6 -> P7 : 7. SQL: BEGIN; SELECT * FROM store | WHERE store_id = $1 (incl. owner)
+P7 --> P6 : 8. store (verify exists [404] & | ACTIVE [400])
+P6 -> P7 : 9. SQL: SELECT button_id, | device_id, store_id, | custody_store_id, inventory_state, | rental_id, customer_id, status | FROM iot_button WHERE device_id = | ANY($1::text[]) FOR UPDATE
+P7 --> P6 : 10. lockedButtons[] (check missing | [404], !rental/customer, | !RETURN_IN_TRANSIT, custody match)
+P6 -> P7 : 11. SQL: UPDATE iot_button SET | custody_store_id=$1, | inventory_state= | 'ALLOCATED_TO_STORE', status= | 'ACTIVE'; | INSERT INTO device_movements( | source_type= | 'PLATFORM_WAREHOUSE'|'STORE', | dest_type='STORE', dest_store_id= | $1); COMMIT
+P7 --> P6 : 12. committed { allocatedCount, | ownerUserId }
+P6 --> P5 : 13. allocResult
+P5 -> P8 : 14. emitToStore(targetStoreId, 'devices:allocated', { storeId, deviceIds })
+opt allocResult.ownerUserId present
+  P5 -> P8 : 15. emitToUser(ownerUserId, 'devices:allocated', { storeId, deviceIds })
+end
+P5 --> P4 : 16. allocResult
+P4 --> P3 : 17. 201 OK
+P3 --> P2 : 18. 201 OK
+P2 --> P1 : 19. 201 Devices Allocated
+
+caption [SEQ 07] System Staff Device Allocation (8 lifelines, 19 messages)
+@enduml

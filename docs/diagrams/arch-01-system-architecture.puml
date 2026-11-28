@@ -1,0 +1,33 @@
+@startuml arch-01-system-architecture
+!include style.iuml
+skinparam linetype ortho
+title [ARCH] System Architecture
+
+component "Customer | Mobile App (Flutter) & Portal Web" as rcd1IPY_jgWbkGFl_C_z_4
+component "Store Owner | Merchant, Self-Delivery & POD Web" as rcd1IPY_jgWbkGFl_C_z_6
+component "System Staff (SYSTEM_STAFF) | Hardware Fleet & Warranty Web" as rcd1IPY_jgWbkGFl_C_z_8
+component "Admin | System & Payout Web" as rcd1IPY_jgWbkGFl_C_z_10
+component "IoT Smart Order Button | ESP32 Firmware (BLE 5 · Wi-Fi · HMAC)" as rcd1IPY_jgWbkGFl_C_z_51
+component "Vercel Edge Proxy | SPA Static Assets & Cache-Control | Rewrite /api/v1/* → Worker" as arch_vercel
+component "Cloudflare Worker (fragrant-mode-3a41) | • Edge CORS (OPTIONS) & Cache (60s) | • Core APIs: 50% N1 · 35% N2 · 15% N3 | • 3rd-Party & Webhooks: 100% Node 1 | • Failover: 12s, 5xx, 429 cf-mitigated | • Cron */5m + waitUntil: keep N1 & N2 warm" as arch_cf_worker
+component "API / Controllers & Gateways | REST API (/api/v1/*), Socket.IO Gateway (Node 1 direct) | Helmet, CORS, JWT / RBAC / HMAC Guards, Zod & DTO" as rcd1IPY_jgWbkGFl_C_z_12
+component "Services, Business Logic & @Cron Workers | Orders, IoT, Rentals, Subscriptions, Payments, Warranty, | DeliveryEligibility (Goong 5 km), Outbox Refund Crons" as rcd1IPY_jgWbkGFl_C_z_13
+component "Repositories & Cache / Queue / PubSub Access | Prisma ORM, Raw SQL (SELECT FOR UPDATE), | ioredis Cache-Aside / PubSub & BullMQ Producers" as rcd1IPY_jgWbkGFl_C_z_14
+component "PostgreSQL | Supabase Cloud (Prod) | Neon DB (Test) · 73 Models | Outbox & Audit Ledger" as rcd1IPY_jgWbkGFl_C_z_15
+component "Redis Cloud (TLS · 30 MB) | ioredis Cache & Rate Limit | BullMQ (mail-queue) · noeviction | Pub/Sub (ws:auth:revoke)" as rcd1IPY_jgWbkGFl_C_z_16
+component "PayOS & VietQR | Payment gateway, webhooks & payouts" as rcd1IPY_jgWbkGFl_C_z_17
+component "Firebase & Google OAuth | Phone OTP, Google sign-in & FCM push" as rcd1IPY_jgWbkGFl_C_z_18
+component "Didit eKYC | Identity verification & webhooks" as rcd1IPY_jgWbkGFl_C_z_19
+component "Goong Maps API v2 | Geocoding & 5 km distance matrix" as rcd1IPY_jgWbkGFl_C_z_20
+component "Email Delivery (HTTPS & SMTP) | Resend / Brevo API & Nodemailer OTP" as rcd1IPY_jgWbkGFl_C_z_21
+component "Cloudflare R2 / S3 & Cloudinary | Presigned POD & media storage" as rcd1IPY_jgWbkGFl_C_z_22
+
+rcd1IPY_jgWbkGFl_C_z_4 --> rcd1IPY_jgWbkGFl_C_z_51 : "BLE 5"
+arch_vercel --> arch_cf_worker : "/api/v1/*"
+rcd1IPY_jgWbkGFl_C_z_12 --> rcd1IPY_jgWbkGFl_C_z_13 : "request"
+rcd1IPY_jgWbkGFl_C_z_13 --> rcd1IPY_jgWbkGFl_C_z_12 : "response"
+rcd1IPY_jgWbkGFl_C_z_13 --> rcd1IPY_jgWbkGFl_C_z_14 : "service call"
+rcd1IPY_jgWbkGFl_C_z_14 --> rcd1IPY_jgWbkGFl_C_z_13 : "result"
+
+caption [ARCH] System Architecture (18 nodes, 6 links).
+@enduml

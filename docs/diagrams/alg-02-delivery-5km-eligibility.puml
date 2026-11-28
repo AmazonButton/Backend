@@ -1,0 +1,46 @@
+@startuml
+' Algorithm flowchart drawn as a UML activity diagram matching Pseudocode Algorithm 2 (Report 4 section 3.3).
+!include style.iuml
+title Flowchart - Algorithm 2 EvaluateDeliveryDistanceEligibility (ALG-02)
+
+start
+note right
+  Input: userId, customerId, deviceId, store (lat, lng),
+  addressIdRaw, maxDist = 5000 m, vehicle = bike
+end note
+:1  checkQuoteRateLimit(userId + ":" + deviceId + ":" + addressIdRaw);
+if (Quote count <= 30 within 60s window?) then ([no])
+  :Throw 400 QUOTE_RATE_LIMIT_EXCEEDED;
+  stop
+else ([yes])
+endif
+:2  Load CustomerAddress(addressIdRaw);
+    validate ownership & lat in [-90,90], lng in [-180,180];
+if (Owner valid & both Store/Address coords finite?) then ([no])
+  :Throw 403 ACCESS_DENIED or 400 *_COORDINATES_MISSING;
+  stop
+else ([yes])
+endif
+:3  cacheKey = buildCacheKey(storeId, addressId, coords, 'bike');
+    d = getCachedDistance(memory, Redis);
+if (Cache miss (d == null)?) then ([yes])
+  :4  Check GOONG_API_KEY;
+    GET Goong V2 /distancematrix (timeout = 6000 ms);
+  if (HTTP 2xx, element.status == OK & integer distance >= 0?) then ([no])
+    :Throw 422 DELIVERY_ROUTE_NOT_FOUND or 503 DELIVERY_DISTANCE_UNAVAILABLE;
+    stop
+  else ([yes])
+  endif
+  :5  d = element.distance.value;
+    setCachedDistance(cacheKey, d, TTL = 900s);
+else ([no (cache hit)])
+endif
+:6  eligible = (d <= 5000);
+    reasonCode = eligible ? null : ADDRESS_OUTSIDE_DELIVERY_AREA;
+:7  Return DeliveryQuoteResult { eligible, d, 5000, fee: 0, reasonCode };
+note right
+  Output: DeliveryQuoteResult { eligible, distanceMeters,
+  maxDistanceMeters: 5000, shippingFee: 0, reasonCode }
+end note
+stop
+@enduml

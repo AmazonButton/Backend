@@ -1,0 +1,57 @@
+@startuml seq-05-admin-store-approval
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 05]: Admin Duyệt hoặc Từ chối Cửa hàng (POST /admin/stores/:id/approve, /reject)
+
+actor "SuperAdmin" as P1
+participant ":JwtAuthGuard" as P2
+participant ":RolesGuard" as P3
+participant ":AdminController" as P4
+participant ":AdminService" as P5
+participant ":AdminRepository" as P6
+participant "db:PostgreSQL" as P7
+participant ":DashboardCacheService" as P8
+
+alt POST /api/v1/admin/stores/:id/approve
+  P1 -> P2 : 1. POST /api/v1/admin/stores/:id/ | approve(JWT)
+  P2 -> P3 : 2. JWT valid → check @Roles( | 'SUPER_ADMIN')
+  P3 -> P4 : 3. role=='SUPER_ADMIN' → | approveStore(id, req)
+  P4 -> P5 : 4. approveStore(id, req.user)
+  P5 -> P6 : 5. findStoreById(BigInt(storeId))
+  P6 -> P7 : 6. SQL: SELECT store.*, owner.* | FROM store JOIN users WHERE | store_id = $1
+  P7 --> P6 : 7. store | NULL (404 NotFound)
+  P6 --> P5 : 8. store
+  P5 -> P6 : 9. approveStore(targetStoreId, | store.ownerUserId)
+  P6 -> P7 : 10. SQL: BEGIN; UPDATE store SET | status='ACTIVE' WHERE store_id=$1; | UPDATE users SET status='ACTIVE' | WHERE user_id=$2; COMMIT
+  P7 --> P6 : 11. committed (store & owner | ACTIVE)
+  P6 --> P5 : 12. updatedStore
+  P5 -> P8 : 13. invalidatePrefix/Key(admin:*, stores:*, dash:store:{id}:*)
+  P8 --> P5 : 14. caches invalidated
+  P5 --> P4 : 15. storeDto
+  P4 --> P3 : 16. 201 OK
+  P3 --> P2 : 17. 201 OK
+  P2 --> P1 : 18. 201 Store Approved
+else POST /api/v1/admin/stores/:id/reject(reason)
+  P1 -> P2 : 19. POST /api/v1/admin/stores/:id/ | reject({ reason })
+  P2 -> P3 : 20. JWT valid → check @Roles( | 'SUPER_ADMIN')
+  P3 -> P4 : 21. rejectStore(id, reason, req)
+  P4 -> P5 : 22. rejectStore(id, reason, | req.user)
+  P5 -> P5 : 23. validate reason non-empty & store.status == 'PENDING' (else 400)
+  P5 -> P6 : 24. findStoreById(BigInt(storeId))
+  P6 -> P7 : 25. SQL: SELECT * FROM store WHERE | store_id = $1
+  P7 --> P6 : 26. store | NULL (404 NotFound)
+  P6 --> P5 : 27. store
+  P5 -> P6 : 28. rejectStore(targetStoreId)
+  P6 -> P7 : 29. SQL: UPDATE store SET status = 'INACTIVE' WHERE store_id = $1
+  P7 --> P6 : 30. updatedStore (INACTIVE)
+  P6 --> P5 : 31. updatedStore
+  P5 -> P8 : 32. invalidatePrefix/Key(admin:*, stores:*, dash:store:{id}:*)
+  P8 --> P5 : 33. caches invalidated
+  P5 --> P4 : 34. storeDto
+  P4 --> P3 : 35. 201 OK
+  P3 --> P2 : 36. 201 OK
+  P2 --> P1 : 37. 201 Store Rejected
+end
+
+caption [SEQ 05] Admin Store Approval & Rejection (8 lifelines, 37 messages)
+@enduml

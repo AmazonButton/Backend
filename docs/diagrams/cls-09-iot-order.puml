@@ -1,0 +1,92 @@
+@startuml cls-09-iot-order
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – IoT Button 1-Click Order Placement ([SEQ 09])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class HmacAuthGuard <<guard>> {
+  - CLOCK_DRIFT_SEC : int = 300
+  + canActivate(ctx : ExecutionContext) : boolean
+  - verifyHmac(secret, sig) : boolean
+}
+class IotController <<controller>> {
+  - iotService : IotService
+  + handleEvent(req, body) : EventAck
+}
+class IotService <<service>> {
+  - DEBOUNCE_MS : int = 2500
+  - LEASE_TTL_MS : int = 30000
+  + handleEvent(button, body) : EventAck
+  - acquireFencingLease(reqKey) : Lease
+}
+class OrdersService <<service>> {
+  - ordersRepo : OrdersRepository
+  - gateway : EventsGateway
+  + handleButtonEvent(btn, body) : OrderDto
+  - assertButtonStoreAndCustomerEligible()
+}
+class DeliveryEligibilityService <<service>> {
+  - MAX_ROAD_M : int = 5000
+  + fetchGoongDistanceMeters(orig, dst) : int
+  + evaluateQuote(storeId, addrId) : Quote
+}
+class EventsGateway <<service>> {
+  - server : SocketIOServer
+  + emitStoreNewOrder(storeId, order) : void
+}
+class OrdersRepository <<repository>> {
+  - prisma : PrismaService
+  + createOrderFallbackTx(dto) : Order
+  + findButtonByDeviceId(id : string) : IoTButton
+}
+class Order <<entity>> {
+  - orderId : bigint
+  - orderStatus : OrderStatus
+  - totalAmount : Decimal
+  + placeFromIotButton() : void
+  + markCompleted() : void
+}
+class IotIdempotencyKey <<entity>> {
+  - requestKey : string
+  - leaseToken : string
+  - status : string
+  + markCompleted(leaseTok, orderId)
+  + releaseOnFailure() : void
+}
+class OrderItem <<entity>> {
+  - productId : bigint
+  - quantity : int
+  + lineTotal() : Decimal
+}
+enum OrderStatus <<enumeration>> {
+  PENDING
+  CONFIRMED
+  PREPARING
+  SHIPPING
+  DELIVERED
+  COMPLETED
+  CANCELLED
+}
+
+HmacAuthGuard ..|> CanActivate
+IotController --> "1" IotService
+IotService --> "1" OrdersService
+OrdersService --> "1" DeliveryEligibilityService
+OrdersService --> "1" OrdersRepository
+OrdersService --> "1" EventsGateway
+OrdersService ..> Order
+IotService ..> IotIdempotencyKey
+Order "1" *-- "1..*" OrderItem : items
+Order --> "1" OrderStatus : orderStatus
+
+note bottom of IotService
+  BR-IOT-01 (HmacAuthGuard/IotService): Anti-replay nonce, 2500ms button debounce, 30s DB fencing lease
+  BR-DEL-01 (DeliveryEligibilityService): Reject if road distance > 5km or customer blocked by store
+end note
+
+caption Đặt hàng tức thì qua nút bấm đi qua chuỗi xác thực HmacAuthGuard, điều phối IotService/OrdersService và chốt khoảng cách Goong 5km.
+@enduml

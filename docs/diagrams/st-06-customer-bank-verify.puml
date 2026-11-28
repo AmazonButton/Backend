@@ -1,0 +1,34 @@
+@startuml st-06-customer-bank-verify
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST06 — Customer Bank Verification & Account Lifecycles
+
+state "Machine 1: CustomerBankVerificationProof (15m TTL)" as f_proof {
+  state "ACTIVE / PENDING" as cb_act
+  state "ACTIVE / PENDING_SOURCE_EVIDENCE" as cb_insuff
+  state "ACTIVE / FAILED_MISMATCH" as cb_mis
+  state "CONSUMED / VERIFIED" as cb_cons
+  state "EXPIRED | ABANDONED" as cb_exp
+}
+state "Machine 2: CustomerBankAccount.verificationStatus" as f_cust_acc {
+  state "PENDING" as ca_pend
+  state "VERIFIED" as ca_ver
+}
+
+[*] --> cb_act : "startPennyVerificationProof()"
+cb_act --> cb_insuff : "missing/masked source"
+cb_act --> cb_mis : "mismatch BIN/ACC"
+cb_act --> cb_cons : "CAS inbound matched / consumeBankVerificationProofTx()"
+cb_insuff --> cb_cons : "reconcile OK / consumeBankVerificationProofTx()"
+cb_act --> cb_exp : "now > expiresAt"
+cb_insuff --> cb_exp : "now > expiresAt"
+cb_mis --> cb_exp : "expired / new proof"
+cb_cons --> [*] : "proof used"
+cb_exp --> [*] : "attempt closed"
+[*] --> ca_pend : "createBankAccount()"
+ca_pend --> ca_ver : "on proof CONSUMED / VERIFIED | [consumeBankVerificationProofTx]"
+ca_ver --> [*] : "account soft-removed [no active DepositRefund]"
+
+caption [ST06] Customer Bank Verification
+@enduml

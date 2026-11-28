@@ -1,0 +1,45 @@
+@startuml uc-04-admin
+!include style.iuml
+left to right direction
+title USE CASE DIAGRAM — ACTOR: SYSTEM ADMIN | Roles: SUPER_ADMIN (Full Governance + Financial Payouts) | ADMIN / SYSTEM_ADMIN (Read Analytics, Rentals, Plans & Warranty)
+
+actor "System / Super Admin" as uc_ad_actor_main
+
+rectangle "SYSTEM BOUNDARY: PLATFORM GOVERNANCE, PAYOUTS & HARDWARE FLEET" {
+  usecase "Review Pending Store Applications (Approve / Reject / Edit) [SUPER]" as uc_ad_store_review
+  usecase "Manage Users, Revoke Multi-Node WS & Grant SYSTEM_STAFF [SUPER]" as uc_ad_user_rbac
+  usecase "Batch-Generate IoT Buttons & Allocate to Stores" as uc_ad_warehouse
+  usecase "Monitor Device Security Incidents & Replay Attacks [SUPER]" as uc_ad_sec_devices
+  usecase "Adjudicate Warranty Tickets (Approve Swap, Lock, Resolve/Reject)" as uc_ad_warranty_adj
+  usecase "Manage Subscription Plans & Button Rental Packages [SUPER]" as uc_ad_sub_plans
+  usecase "Manage Rentals Fulfillment, Handover & Activate Devices" as uc_ad_rent_lifecycle
+  usecase "Manage Store Withdrawals & Deposit Refunds [SUPER]" as uc_ad_treasury
+  usecase "View Platform Analytics, eKYC & System Health Observability" as uc_ad_analytics
+  usecase "Adjust Rental Access Duration & Override Billing Policy" as uc_ad_adjust_dur
+  usecase "Approve Warranty / Return Deposit Refund (Single Ledger) & Payout [SUPER]" as uc_ad_ref_approve
+  usecase "Inspect & Settle Billing Charges & Overpayment Obligations" as uc_ad_overpay
+  usecase "Execute Automated PayOS Payout & Batch Disbursement [SUPER]" as uc_ad_payos_disburse
+  usecase "Check PayOS Payout Balance & Sync Payout Transactions" as uc_ad_payos_bal
+  usecase "Inspect eKYC Identity Sessions & Deletion Requests" as uc_ad_didit_sess
+  usecase "Inspect Audit Logs, Health Probes & Trigger Outbox Worker" as uc_ad_audit_dlq
+}
+
+uc_ad_adjust_dur ..> uc_ad_rent_lifecycle : "«extend»"
+uc_ad_treasury ..> uc_ad_ref_approve : "«include»"
+uc_ad_treasury ..> uc_ad_overpay : "«include»"
+uc_ad_ref_approve ..> uc_ad_payos_disburse : "«include»"
+uc_ad_treasury ..> uc_ad_payos_bal : "«include»"
+uc_ad_analytics ..> uc_ad_didit_sess : "«include»"
+uc_ad_analytics ..> uc_ad_audit_dlq : "«include»"
+uc_ad_actor_main --> uc_ad_store_review
+uc_ad_actor_main --> uc_ad_user_rbac
+uc_ad_actor_main --> uc_ad_warehouse
+uc_ad_actor_main --> uc_ad_sec_devices
+uc_ad_actor_main --> uc_ad_warranty_adj
+uc_ad_actor_main --> uc_ad_sub_plans
+uc_ad_actor_main --> uc_ad_rent_lifecycle
+uc_ad_actor_main --> uc_ad_treasury
+uc_ad_actor_main --> uc_ad_analytics
+
+caption [UC 4] System Admin Use Case
+@enduml

@@ -22,7 +22,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
     private readonly idempotencyService: IdempotencyService,
     @Inject(Reflector)
     private readonly reflector: Reflector,
-  ) {}
+  ) { }
 
   async intercept(
     context: ExecutionContext,

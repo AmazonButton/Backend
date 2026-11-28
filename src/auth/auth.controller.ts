@@ -24,6 +24,7 @@ import {
   RegisterDto,
   LoginDto,
   ForgotPasswordDto,
+  VerifyResetOtpDto,
   ResetPasswordDto,
   VerifyEmailDto,
   ResendVerificationDto,
@@ -172,6 +173,13 @@ export class AuthController {
   @Post('forgot-password')
   forgotPassword(@Body() body: ForgotPasswordDto) {
     return this.authService.forgotPassword(body);
+  }
+
+  @UseGuards(AuthRateLimitGuard)
+  @HttpCode(200)
+  @Post('verify-reset-otp')
+  verifyResetOtp(@Body() body: VerifyResetOtpDto) {
+    return this.authService.verifyResetOtp(body);
   }
 
   @UseGuards(AuthRateLimitGuard)

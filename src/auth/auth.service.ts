@@ -29,6 +29,7 @@ import {
   RegisterDto,
   LoginDto,
   ForgotPasswordDto,
+  VerifyResetOtpDto,
   ResetPasswordDto,
   VerifyEmailDto,
   ResendVerificationDto,
@@ -1039,6 +1040,40 @@ export class AuthService {
     return {
       success: true,
       message: 'Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu.',
+    };
+  }
+
+  /**
+   * 7.1 Verify Password Reset OTP (Non-Consuming 2-Step Pre-Check)
+   */
+  async verifyResetOtp(body: VerifyResetOtpDto) {
+    const email = body.email?.trim().toLowerCase();
+    const token = body.token?.trim();
+
+    if (!email || !token) {
+      throw new BadRequestException({
+        success: false,
+        message: 'Vui lòng nhập đầy đủ email và mã OTP',
+      });
+    }
+
+    const tokenHash = this.hashOtp(token, 'PASSWORD_RESET');
+    const verifyResult = await this.authRepo.verifyResetOtpTx({
+      tokenHash,
+      purpose: 'PASSWORD_RESET',
+      email,
+    });
+
+    if (!verifyResult.success) {
+      throw new BadRequestException({
+        success: false,
+        message: verifyResult.reason || 'Mã OTP không hợp lệ hoặc đã hết hạn',
+      });
+    }
+
+    return {
+      success: true,
+      message: 'Mã OTP hợp lệ. Vui lòng nhập mật khẩu mới.',
     };
   }
 

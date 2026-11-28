@@ -1,0 +1,75 @@
+@startuml seq-04-ekyc-didit
+!include style.iuml
+autonumber
+title SEQ 04 — Verify Identity with Didit
+
+actor "User" as P1
+participant ":JwtAuthGuard" as P2
+participant ":IdentityController" as P3
+participant ":DiditWebhookGuard" as P4
+participant ":DiditWebhookController" as P5
+participant ":IdentityService" as P6
+participant ":DiditClientService" as P7
+participant "didit:DiditV3API" as P8
+participant ":IdentityRepository" as P9
+participant "db:PostgreSQL" as P10
+
+P1 -> P2 : POST /api/v1/identity-verifications/sessions(JWT)
+P2 -> P3 : req.user → createSession(req)
+P3 -> P6 : createSession(BigInt(req.user.id))
+P6 -> P9 : findActivePendingSession(userId)
+P9 -> P10 : Find pending, nondeleted and unexpired session
+P10 --> P9 : existingPending | NULL
+P9 --> P6 : existingPending | null
+alt existingPending != NULL
+  P6 --> P3 : mapToDto(existingPending)
+  P3 --> P2 : 201 Created (reused session)
+  P2 --> P1 : 201 Existing Session URL
+else else
+  P6 -> P7 : createSession('user-' + | userId, callbackUrl)
+  P7 -> P8 : POST https://verification.didit.me/v3/session/ | (x-api-key, 10 s timeout)
+  P8 --> P7 : { session_id, url, status }
+  P7 --> P6 : diditResponse
+  P6 -> P9 : createSession(expected_details) & set PENDING [if != APPROVED]
+  P9 -> P10 : Store session and mark user KYC PENDING
+  P10 --> P9 : session created
+  P9 --> P6 : session
+  P6 --> P3 : mapToDto(session)
+  P3 --> P2 : 201 Created
+  P2 --> P1 : 201 { verificationUrl }
+end
+P8 -> P4 : POST /api/v1/webhooks/didit(x-signature-v2, rawBody)
+P4 -> P4 : verify HMAC-SHA256( | rawBody, DIDIT_WEBHOOK_SECRET) | via timingSafeEqual
+P4 -> P5 : handleWebhook(req)
+P5 -> P6 : handleWebhook(rawBody, | req.body)
+P6 -> P6 : payloadHash = sha256( | rawBody) & sanitize metadata
+P6 -> P9 : Process Didit webhook atomically
+P9 -> P10 : Lock Didit session and deduplicate webhook event
+P10 --> P9 : lockedSession & | insertedEventId | empty ( | DUPLICATE)
+P9 -> P10 : reconcileDecisionAtomicTx [1 CCCD = 1 Account, Name & OCR Gate]
+P10 --> P9 : Commit result: PROCESSED or DUPLICATE
+P9 --> P6 : result
+P6 --> P5 : { success: true }
+P5 --> P4 : 200 OK
+P4 --> P8 : 200 Webhook Acknowledged
+P1 -> P2 : GET /api/v1/identity-verifications/sessions/:sessionId/decision
+P2 -> P3 : getDecision(sessionId, req)
+P3 -> P6 : getDecision(BigInt(sessionId), req.user)
+P6 -> P9 : findSessionById(sessionId) [BOLA: session.userId==userId or ADMIN]
+P9 -> P10 : Find verification session by ID
+P10 --> P9 : session
+P9 --> P6 : session
+P6 -> P7 : getDecision( | session.diditSessionId)
+P7 -> P8 : GET https://verification.didit.me/v3/session/{id}/decision/
+P8 --> P7 : Didit decision (Approved, Declined, …)
+P7 --> P6 : decisionResponse
+P6 -> P9 : reconcileDecisionAtomicTx() & sanitizeDecisionForResponse()
+P9 -> P10 : Save decision and promote user KYC to APPROVED when eligible
+P10 --> P9 : updated
+P9 --> P6 : updated
+P6 --> P3 : { status, reviewReason, decision }
+P3 --> P2 : 200 OK
+P2 --> P1 : 200 eKYC Decision
+
+caption [SEQ 04] Didit eKYC Verification (10 lifelines, 53 messages)
+@enduml

@@ -7,8 +7,8 @@ export function priceRentalRenewal(snapshot: Prisma.Decimal | string | number | 
   if (snapshot == null) throw new BadRequestException('RECONCILIATION_REQUIRED: missing verified monthly price snapshot');
   const unitPrice = new Prisma.Decimal(snapshot);
   if (!unitPrice.isFinite() || !unitPrice.isInteger() || !unitPrice.gt(0) ||
-      !Number.isInteger(quantity) || quantity < 1 || quantity > 100 ||
-      !Number.isInteger(months) || months < 1 || months > 120) {
+    !Number.isInteger(quantity) || quantity < 1 || quantity > 100 ||
+    !Number.isInteger(months) || months < 1 || months > 120) {
     throw new BadRequestException('Invalid rental renewal snapshot, quantity or term');
   }
   const amount = unitPrice.mul(quantity).mul(months);
@@ -44,11 +44,11 @@ export async function lockRentalRenewalContext(tx: Prisma.TransactionClient, ren
 export async function settleRentalRenewalInTx(tx: Prisma.TransactionClient, charge: any, providerReference: string) {
   const { rental, eligibleButtons, quantity } = await lockRentalRenewalContext(tx, charge.target_id);
   if (!RENEWABLE_RENTAL_STATES.includes(rental.status) || rental.monthly_rent_per_button_snapshot == null ||
-      rental.pricing_review_required || rental.billing_policy_review_required || quantity < 1) return false;
+    rental.pricing_review_required || rental.billing_policy_review_required || quantity < 1) return false;
   const lines = await tx.billingChargeLine.findMany({ where: { chargeId: charge.charge_id } });
   const line = lines[0];
   if (lines.length !== 1 || !['RENT', 'STORE_RENT'].includes(line.lineType) || line.quantity !== quantity ||
-      line.durationUnit !== 'MONTH' || !Number.isInteger(line.durationCount) || line.durationCount! < 1 || line.durationCount! > 120) return false;
+    line.durationUnit !== 'MONTH' || !Number.isInteger(line.durationCount) || line.durationCount! < 1 || line.durationCount! > 120) return false;
 
   let isStorePayer = false;
   if (line.lineType === 'STORE_RENT') {
@@ -66,7 +66,7 @@ export async function settleRentalRenewalInTx(tx: Prisma.TransactionClient, char
 
   const pricing = priceRentalRenewal(rental.monthly_rent_per_button_snapshot, quantity, line.durationCount!);
   if (!pricing.amount.eq(charge.total_amount) || !line.amount.eq(pricing.amount) ||
-      !line.unitPrice?.eq(pricing.periodPricePerButton)) return false;
+    !line.unitPrice?.eq(pricing.periodPricePerButton)) return false;
   const now = new Date();
   const additionalMs = line.durationCount! * 30 * 86400000;
   const next = (value: Date | null) => new Date(Math.max(value ? new Date(value).getTime() : 0, now.getTime()) + additionalMs);
@@ -81,13 +81,17 @@ export async function settleRentalRenewalInTx(tx: Prisma.TransactionClient, char
     : (isLegacy ? next(rental.paid_through) : (rental.paid_through ?? null));
   // Keep financial paidThrough separate from granted/reduced effective entitlement.
   const effectiveExpiry = rental.status === 'PENDING_HANDOVER' ? null : next(rental.effective_expires_at);
-  const updated = await tx.billingCharge.updateMany({ where: { chargeId: charge.charge_id, status: 'PENDING' },
-    data: { status: 'PAID', paidAt: now, paymentMethod: 'PAYOS', providerTransactionCode: providerReference } });
+  const updated = await tx.billingCharge.updateMany({
+    where: { chargeId: charge.charge_id, status: 'PENDING' },
+    data: { status: 'PAID', paidAt: now, paymentMethod: 'PAYOS', providerTransactionCode: providerReference }
+  });
   if (updated.count !== 1) throw new BadRequestException('CHARGE_SETTLEMENT_CONFLICT');
-  await tx.buttonRental.update({ where: { rentalId: rental.rental_id }, data: {
-    monthsRented: { increment: line.durationCount! },
-    ...(rental.status === 'PENDING_HANDOVER' ? {} : { status: 'ACTIVE', paidThrough, effectiveExpiresAt: effectiveExpiry, endDate: effectiveExpiry! }),
-  } });
+  await tx.buttonRental.update({
+    where: { rentalId: rental.rental_id }, data: {
+      monthsRented: { increment: line.durationCount! },
+      ...(rental.status === 'PENDING_HANDOVER' ? {} : { status: 'ACTIVE', paidThrough, effectiveExpiresAt: effectiveExpiry, endDate: effectiveExpiry! }),
+    }
+  });
   for (const button of eligibleButtons) {
     // Operational ACTIVE is preserved by expiry. Never unlock manual/legacy INACTIVE or customer child lock.
     await tx.ioTButton.update({
@@ -95,19 +99,26 @@ export async function settleRentalRenewalInTx(tx: Prisma.TransactionClient, char
       data: { canOrder: button.status === 'ACTIVE' && !button.customer_child_lock },
     });
   }
-  await tx.outboxEvent.create({ data: { eventType: 'BILLING_CHARGE_SETTLED', status: 'PENDING', payload: {
-    chargeId: String(charge.charge_id), purpose: 'RENTAL_EXTENSION', targetId: String(rental.rental_id), totalAmount: pricing.amount.toNumber(),
-  } } });
-  await tx.rentalAuditLog.create({ data: { actorType: isStorePayer ? 'STORE' : 'SYSTEM', action: 'RENEW_RENTAL', targetType: 'RENTAL',
-    targetId: rental.rental_id, beforeState: rental.status, afterState: rental.status === 'PENDING_HANDOVER' ? rental.status : 'ACTIVE',
-    amount: pricing.amount, metadata: {
-      chargeId: String(charge.charge_id),
-      quantity,
-      months: line.durationCount,
-      payer: isStorePayer ? 'STORE' : 'CUSTOMER',
-      payerStoreId: charge.payer_store_id ? String(charge.payer_store_id) : null,
-      billingPolicy: rental.billing_policy,
-    },
-  } });
+  await tx.outboxEvent.create({
+    data: {
+      eventType: 'BILLING_CHARGE_SETTLED', status: 'PENDING', payload: {
+        chargeId: String(charge.charge_id), purpose: 'RENTAL_EXTENSION', targetId: String(rental.rental_id), totalAmount: pricing.amount.toNumber(),
+      }
+    }
+  });
+  await tx.rentalAuditLog.create({
+    data: {
+      actorType: isStorePayer ? 'STORE' : 'SYSTEM', action: 'RENEW_RENTAL', targetType: 'RENTAL',
+      targetId: rental.rental_id, beforeState: rental.status, afterState: rental.status === 'PENDING_HANDOVER' ? rental.status : 'ACTIVE',
+      amount: pricing.amount, metadata: {
+        chargeId: String(charge.charge_id),
+        quantity,
+        months: line.durationCount,
+        payer: isStorePayer ? 'STORE' : 'CUSTOMER',
+        payerStoreId: charge.payer_store_id ? String(charge.payer_store_id) : null,
+        billingPolicy: rental.billing_policy,
+      },
+    }
+  });
   return true;
 }

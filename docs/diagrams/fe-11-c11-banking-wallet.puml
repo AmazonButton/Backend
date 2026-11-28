@@ -1,0 +1,37 @@
+@startuml fe-11-c11-banking-wallet
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title [FE 11] Cụm 11: Ngân hàng, Ví Store, Chi trả PayOS (/admin/payouts) & Hoàn tiền (/admin/refunds — Thiếu Billing Overpayment UI)
+
+state "11.1 Thêm, Đổi mặc định & Xóa TK Ngân hàng (CUST / STORE_OWNER)" as page_fe_c11_banking_wallet_lane_l1 {
+  state "[ĐÃ CÓ] /customer/banking & /store/finance Tra cứu VietQR tên chủ TK → Lưu STK (Store chỉ cho STORE_OWNER thao tác)" as page_fe_c11_banking_wallet_b1
+  state "[ĐÃ CÓ] Đặt TK mặc định (/default) & Xem lịch sử biến động xác minh TK" as page_fe_c11_banking_wallet_b2
+  state "[ĐÃ CÓ] Xóa STK (DELETE bank-accounts/:id) Hiện thông báo chặn từ BE nếu vướng hoàn tiền" as page_fe_c11_banking_wallet_b3
+}
+state "11.2 Xác minh 2.000đ & Hoàn tiền 2.000đ (CUST / STORE_OWNER)" as page_fe_c11_banking_wallet_lane_l2 {
+  state "[ĐÃ CÓ] Xác minh 2.000đ (/initiate-verification & /stores/bank-accounts/verification) QR VietQR + Copy STK/ND + Poll trạng thái" as page_fe_c11_banking_wallet_v1
+  state "Kết quả 2.000đ?" as page_fe_c11_banking_wallet_v2 <<choice>>
+  state "[ĐÃ CÓ] Đủ chứng từ → VERIFIED / OWNERSHIP_VERIFIED + Theo dõi hoàn 2.000đ" as page_fe_c11_banking_wallet_v3
+  state "[ĐÃ CÓ] Đã nhận 2k nhưng thiếu TT chính chủ Hiển thị PENDING_SOURCE_EVIDENCE (không xúi CK lại)" as page_fe_c11_banking_wallet_v4
+}
+state "11.3 Ví Shop, Payout & Hoàn tiền Admin (OWNER / SUPER_ADMIN)" as page_fe_c11_banking_wallet_lane_l3 {
+  state "[ĐÃ CÓ] Ví StoreWallet & Rút tiền (StoreFinancePage / StoreWalletPage redirect) Biến động ví · Rút ≥ 50k · Sync trạng thái" as page_fe_c11_banking_wallet_w1
+  state "[ĐÃ CÓ / CẦN DỌN] AdminPayoutsPage (/admin/payouts) Đã có Payout, Batch, Reject, Sync; nhưng vẫn còn action 'transfer' cũ (BE đã khóa!)" as page_fe_c11_banking_wallet_w2
+  state "[ĐÃ CÓ] /admin/refunds (AdminRefundsWorkspace) DS PaymentRefundObligation: Duyệt chi /payout & Đối soát /sync qua Node-3" as page_fe_c11_banking_wallet_w3
+  state "[THIẾU UI — BE ĐÃ CÓ API] Chưa có tab/modal xử lý BillingOverpayment (/admin/billing-overpayments/:id/resolve) và nút /payments/transactions/:id/refund-excess" as page_fe_c11_banking_wallet_w4
+  state "Cập nhật sổ đối soát" as page_fe_c11_banking_wallet_w5
+}
+
+page_fe_c11_banking_wallet_b1 --> page_fe_c11_banking_wallet_b2
+page_fe_c11_banking_wallet_b1 --> page_fe_c11_banking_wallet_b3
+page_fe_c11_banking_wallet_v1 --> page_fe_c11_banking_wallet_v2
+page_fe_c11_banking_wallet_v2 --> page_fe_c11_banking_wallet_v3 : "Xác minh OK"
+page_fe_c11_banking_wallet_v2 --> page_fe_c11_banking_wallet_v4 : "Thiếu nguồn"
+page_fe_c11_banking_wallet_w1 --> page_fe_c11_banking_wallet_w2
+page_fe_c11_banking_wallet_w2 --> page_fe_c11_banking_wallet_w3
+page_fe_c11_banking_wallet_w3 --> page_fe_c11_banking_wallet_w5
+page_fe_c11_banking_wallet_w4 --> page_fe_c11_banking_wallet_w5
+
+caption [FE 11] Cụm 11 - Ngân hàng & Ví
+@enduml

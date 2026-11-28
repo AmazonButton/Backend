@@ -1,0 +1,42 @@
+@startuml st-14-payment-refund-attempt-and-receipt
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST14 — PaymentRefundPayoutAttempt & PaymentOrderReceipt Lifecycles
+
+state "Machine 1: PaymentRefundPayoutAttempt.status" as page_st14_payment_refund_attempt_and_receipt_m_att {
+  state "PREPARING" as page_st14_payment_refund_attempt_and_receipt_at_prep
+  state "CANCELLED" as page_st14_payment_refund_attempt_and_receipt_at_canc
+  state "DISPATCHING" as page_st14_payment_refund_attempt_and_receipt_at_disp
+  state "PENDING_RECONCILIATION" as page_st14_payment_refund_attempt_and_receipt_at_recon
+  state "SUCCEEDED" as page_st14_payment_refund_attempt_and_receipt_at_succ
+  state "FAILED" as page_st14_payment_refund_attempt_and_receipt_at_fail
+}
+state "Machine 2: PaymentOrderReceipt.sourceEvidenceStatus" as page_st14_payment_refund_attempt_and_receipt_m_rcp {
+  state page_st14_payment_refund_attempt_and_receipt_rc_chk <<choice>>
+  state "VERIFIED_MATCHED_SOURCE" as page_st14_payment_refund_attempt_and_receipt_rc_ver
+  state "UNVERIFIED_SOURCE" as page_st14_payment_refund_attempt_and_receipt_rc_unv
+  state "SOURCE_CONFLICTING" as page_st14_payment_refund_attempt_and_receipt_rc_conf
+}
+
+[*] --> page_st14_payment_refund_attempt_and_receipt_at_prep : "claimObligationAndCreateAttemptTx()"
+page_st14_payment_refund_attempt_and_receipt_at_prep --> page_st14_payment_refund_attempt_and_receipt_at_canc : "transient 429 / insufficient funds"
+page_st14_payment_refund_attempt_and_receipt_at_prep --> page_st14_payment_refund_attempt_and_receipt_at_disp : "authorizeAttemptDispatch() [Node-3]"
+page_st14_payment_refund_attempt_and_receipt_at_disp --> page_st14_payment_refund_attempt_and_receipt_at_recon : "timeout / indeterminate"
+page_st14_payment_refund_attempt_and_receipt_at_disp --> page_st14_payment_refund_attempt_and_receipt_at_succ : "inline verified OK"
+page_st14_payment_refund_attempt_and_receipt_at_disp --> page_st14_payment_refund_attempt_and_receipt_at_fail : "pre-dispatch definite reject"
+page_st14_payment_refund_attempt_and_receipt_at_recon --> page_st14_payment_refund_attempt_and_receipt_at_succ : "reconcile / webhook [SUCCEEDED]"
+page_st14_payment_refund_attempt_and_receipt_at_recon --> page_st14_payment_refund_attempt_and_receipt_at_fail : "reconcile / webhook [REJECTED]"
+page_st14_payment_refund_attempt_and_receipt_at_canc --> [*] : "cancelled"
+page_st14_payment_refund_attempt_and_receipt_at_succ --> [*] : "settled"
+page_st14_payment_refund_attempt_and_receipt_at_fail --> [*] : "failed"
+[*] --> page_st14_payment_refund_attempt_and_receipt_rc_chk : "recordOrderReceipt()"
+page_st14_payment_refund_attempt_and_receipt_rc_chk --> page_st14_payment_refund_attempt_and_receipt_rc_ver : "[unmasked BIN & acc]"
+page_st14_payment_refund_attempt_and_receipt_rc_chk --> page_st14_payment_refund_attempt_and_receipt_rc_unv : "[masked / missing sender]"
+page_st14_payment_refund_attempt_and_receipt_rc_chk --> page_st14_payment_refund_attempt_and_receipt_rc_conf : "[conflicting replay ref]"
+page_st14_payment_refund_attempt_and_receipt_rc_ver --> [*] : "immutable"
+page_st14_payment_refund_attempt_and_receipt_rc_unv --> [*] : "held"
+page_st14_payment_refund_attempt_and_receipt_rc_conf --> [*] : "quarantined"
+
+caption [ST14] RefundAttempt & OrderReceipt State
+@enduml

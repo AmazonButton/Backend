@@ -1,0 +1,83 @@
+@startuml seq-01-register-verify-email
+!include style.iuml
+autonumber
+title SEQ 01 — Register and Verify Email
+
+actor "User" as P1
+participant ":AuthRateLimitGuard" as P2
+participant ":AuthController" as P3
+participant ":AuthService" as P4
+participant ":AuthRepository" as P5
+participant "db:PostgreSQL" as P6
+participant ":MailService" as P7
+participant ":QueueService" as P8
+participant "mailer:ResendBrevoSMTP" as P9
+
+P1 -> P2 : POST /api/v1/auth/register( | RegisterDto)
+P2 -> P2 : extractTrustedClientIp(): | limit 10 req / 60s + Retry-After
+P2 -> P3 : register(body)
+P3 -> P4 : register(body)
+P4 -> P4 : normalize email/username & | reject reserved roles/ | usernames
+P4 -> P5 : findByEmail(email) & | findByUsername(username)
+P5 -> P6 : Find user by email or username
+P6 --> P5 : null (email & username | available)
+P5 --> P4 : available
+P4 -> P4 : bcrypt password (cost 12); HMAC-SHA256 email OTP (15 min)
+alt role == 'STORE_OWNER'
+  P4 -> P5 : registerStoreOwnerTx( | userCreateData, storeCode)
+  P5 -> P6 : Create store owner, active store and membership atomically
+  P6 --> P5 : { newUser, newStore }
+  P5 --> P4 : { newUser, newStore }
+else else
+  P4 -> P5 : registerCustomerTx( | userCreateData, optionalAddress)
+  P5 -> P6 : Create customer and profile, with optional default address
+  P6 --> P5 : { newUser, profile }
+  P5 --> P4 : { newUser, profile }
+end
+P4 -> P5 : Issue email verification OTP
+P5 -> P6 : Store email OTP with five attempts
+P6 --> P5 : createdOtp
+P5 --> P4 : createdOtp
+P4 -> P7 : sendRegistrationOtp(email, registrationOtp)
+P7 -> P8 : enqueueJob('mail-queue', | 'send-email', attempts=3)
+P8 -> P9 : worker sendMail → POST Resend | / Brevo / SMTP
+P4 --> P3 : { user, store? } (email OTP required)
+P3 --> P2 : 201 Created
+P2 --> P1 : 201 Registered
+P1 -> P2 : POST /api/v1/auth/verify-email(VerifyEmailDto)
+P2 -> P2 : extractTrustedClientIp(): | limit 30 req / 60s + Retry-After
+P2 -> P3 : verifyEmail(body)
+P3 -> P4 : verifyEmail(body)
+P4 -> P4 : tokenHash = HMAC-SHA256 | hashOtp(token, | 'EMAIL_VERIFICATION')
+P4 -> P5 : Verify email atomically using OTP
+P5 -> P6 : Consume matching unexpired email OTP within attempt limit
+P6 --> P5 : consumedOtp | empty (invalid/ | expired)
+P5 -> P6 : Activate user, mark email verified and clear token
+P6 --> P5 : committed (email_verified_at | set)
+P5 --> P4 : { success: true }
+P4 --> P3 : { success: true }
+P3 --> P2 : 200 OK
+P2 --> P1 : 200 Email Verified
+P1 -> P2 : POST /api/v1/auth/resend-verification(email) [30 req / 60s]
+P2 -> P3 : resendVerification(body)
+P3 -> P4 : resendVerification(body)
+P4 -> P5 : findByEmail(email)
+P5 -> P6 : Find user by email
+P6 --> P5 : user | NULL
+P5 --> P4 : user | null
+alt user exists and unverified
+  P4 -> P5 : Invalidate unused OTPs, issue a new OTP and update verification token
+  P5 -> P6 : Replace unused OTPs and update verification token
+  P6 --> P5 : saved
+  P5 --> P4 : otp saved
+  P4 -> P7 : sendRegistrationOtp(email, otpCode)
+  P7 -> P8 : enqueueJob('mail-queue')
+else else
+  P4 -> P4 : dummy bcrypt.hash( | 'dummy_resend_verification_ | salt', 12) [anti-timing]
+end
+P4 --> P3 : { success: true }
+P3 --> P2 : 200 OK
+P2 --> P1 : 200 OK (generic response)
+
+caption [SEQ 01] Register & Email Verification (9 lifelines, 59 messages)
+@enduml

@@ -1,0 +1,52 @@
+@startuml uc-02-store-owner
+!include style.iuml
+left to right direction
+title USE CASE DIAGRAM — ACTOR: STORE OWNER | Roles: STORE_OWNER Only | Self-Delivery, POD & Legacy Handover Settler
+
+actor "Store Owner" as uc_so_actor_main
+
+rectangle "SYSTEM BOUNDARY: MERCHANT OPERATIONS, FINANCE & STORE PORTAL" {
+  usecase "Authenticate & Update Store Profile & Coordinates" as uc_so_auth_store
+  usecase "Manage Categories, Products & Price History" as uc_so_manage_prod
+  usecase "Manage Store Inventory & Low-Stock Threshold Alerts" as uc_so_inventory
+  usecase "Manage Store Customers & Purchase History" as uc_so_staff_cust
+  usecase "Accept, Pack & Self-Deliver Store Orders (SHIPPING -> DELIVERED)" as uc_so_fulfill
+  usecase "Manage Device Templates & Provision Counter Buttons" as uc_so_templates
+  usecase "Submit & Track Hardware Warranty Tickets" as uc_so_warranty
+  usecase "Subscribe & Renew Store Plan (/store/service-plans)" as uc_so_subscribe
+  usecase "Manage Store Wallet, Bank Accounts & Withdrawals" as uc_so_view_wallet
+  usecase "View Store Revenue, Products & Operations Analytics Dashboard" as uc_so_analytics
+  usecase "Configure Product Discounts (Campaigns & Flash Sales)" as uc_so_discounts
+  usecase "Update Delivery Status & Upload POD Evidence Photo" as uc_so_assign_drv
+  usecase "Cancel & Refund Store Order" as uc_so_refund_ord
+  usecase "Verify Store Bank Account (Micro-Deposit VietQR)" as uc_so_store_bank
+  usecase "Upload Product Gallery Images (Signed Cloudinary Media)" as uc_so_upload_img
+  usecase "Verify POD Evidence Photo & Settle COD Orders" as uc_so_confirm_ho
+  usecase "Collect Store Cash Receipts & Confirm Button Returns" as uc_so_cash_ret
+  usecase "Pay Store Billing Charge (PayOS VietQR Payment Link)" as uc_so_pay_charge
+  usecase "Disburse PayOS Payout & Sync Withdrawal Status" as uc_so_withdraw
+}
+
+uc_so_discounts ..> uc_so_manage_prod : "«extend»"
+uc_so_manage_prod ..> uc_so_upload_img : "«include»"
+uc_so_fulfill ..> uc_so_assign_drv : "«include»"
+uc_so_refund_ord ..> uc_so_fulfill : "«extend»"
+uc_so_fulfill ..> uc_so_confirm_ho : "«include»"
+uc_so_templates ..> uc_so_cash_ret : "«include»"
+uc_so_subscribe ..> uc_so_pay_charge : "«include»"
+uc_so_view_wallet ..> uc_so_store_bank : "«include»"
+uc_so_view_wallet ..> uc_so_withdraw : "«include»"
+uc_so_refund_ord ..> uc_so_withdraw : "«include»"
+uc_so_actor_main --> uc_so_auth_store
+uc_so_actor_main --> uc_so_manage_prod
+uc_so_actor_main --> uc_so_inventory
+uc_so_actor_main --> uc_so_staff_cust
+uc_so_actor_main --> uc_so_fulfill
+uc_so_actor_main --> uc_so_templates
+uc_so_actor_main --> uc_so_warranty
+uc_so_actor_main --> uc_so_subscribe
+uc_so_actor_main --> uc_so_view_wallet
+uc_so_actor_main --> uc_so_analytics
+
+caption [UC 2] Store Owner Use Case
+@enduml

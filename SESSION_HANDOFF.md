@@ -1,5 +1,170 @@
 # Project Handoff & Session Context
 
+### [2026-11-29] Two-Step Password Reset OTP Pre-Verification (`POST /api/v1/auth/verify-reset-otp`)
+- **Status**: VERIFIED LOCALLY (`tests/verify-reset-otp.spec.ts`: `19 passed, 0 failed` RED→GREEN TDD; `npx tsc --noEmit --incremental false`: exit `0`; `tests/http-contract-validation.spec.ts`: exit `0`)
+- **Changes**:
+  - **Plan**: Created [`docs/superpowers/plans/2026-11-29-verify-reset-otp.md`](file:///f:/Learning/SEM9-FPTu/backend/docs/superpowers/plans/2026-11-29-verify-reset-otp.md).
+  - **DTO & Rate-Limit Guard**:
+    - Added `VerifyResetOtpDto` (`@IsEmail`, `@Matches(/^\d{6}$/)`) in [`src/auth/dto/auth.dto.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/dto/auth.dto.ts#L76-L85).
+    - Updated [`src/auth/guards/auth-rate-limit.guard.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/guards/auth-rate-limit.guard.ts#L149-L156) so `/api/v1/auth/verify-reset-otp` shares the 15-minute rate-limit window (`maxRequests = 30, windowMs = 15 * 60 * 1000`) with `forgot-password` and `reset-password`.
+  - **Repository, Service & Controller**:
+    - Added `AuthRepository.verifyResetOtpTx` in [`src/auth/auth.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/auth.repository.ts#L706-L755) using row-level `FOR UPDATE` locking on the latest unconsumed `(LOWER(email), purpose = 'PASSWORD_RESET')` OTP row, checking lockout (`attempts >= max_attempts`) and expiry (`expires_at <= NOW()`), incrementing `attempts` on wrong OTP (immediately reporting lockout when `attempts + 1 >= max_attempts`), and leaving `consumed_at IS NULL` on match so `POST /api/v1/auth/reset-password` consumes the OTP atomically.
+    - Added `AuthService.verifyResetOtp` in [`src/auth/auth.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/auth.service.ts#L1049-L1077) and `@Post('verify-reset-otp')` (`@UseGuards(AuthRateLimitGuard)`, `@HttpCode(200)`) in [`src/auth/auth.controller.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/auth.controller.ts#L178-L183).
+  - **TDD Test Suite**:
+    - Added [`tests/verify-reset-otp.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/verify-reset-otp.spec.ts) (`19` assertions covering DTO validation, route metadata, 15-minute rate limit, wrong OTP attempt tracking, 5-attempt lockout, expiry, non-consuming verification, and subsequent `resetPassword` atomic consumption).
+- **Verification**:
+  - `npx tsx tests/verify-reset-otp.spec.ts` — **PASS (`19 passed, 0 failed`, exit `0`)**.
+  - `npx tsc --noEmit --incremental false` — **PASS (exit `0`)**.
+  - `npx tsx tests/http-contract-validation.spec.ts` — **PASS (exit `0`)**.
+
+### [2026-11-28] UML 2.5.1 Component Diagram (`[COMP]`, `165 -> 166` Pages) for Report 4 Section 1.1
+- **Status**: VERIFIED LOCALLY (`verify_comp_166.js`: `Total pages: 166`, `Total .puml files in docs/diagrams: 166`, `0 failure(s)`, strictly monochrome `#ffffff/#000000`, `0` curved segments, `0` vertex overlaps, `0` edge-over-box collisions, `0` edge-vs-edge crossings, all `165` pre-existing Draw.io page SHA-256 hashes preserved; `backend/src/`, `Frontend/`, `Mobile/`, and `Hardware/` untouched)
+- **Changes**:
+  - **Inserted UML 2.5.1 Component Diagram Tab ([`BRD/ERD_Level_3_Editable.drawio`](file:///f:/Learning/SEM9-FPTu/backend/BRD/ERD_Level_3_Editable.drawio), Tab `#005` right after `[ARCH] System Architecture`, `165 -> 166`)**:
+    - `page_comp_01_system_components` (`[COMP] System Component Diagram (R4)`): Models the `Smart Order Button` system boundary containing 6 runnable components (`Web client`, `Mobile app`, `IoT button firmware`, `Edge API gateway`, `API & WebSocket service`, `Background & cron workers`), 2 data/queue cylinders (`Database (PostgreSQL 16)`, `Cache & job queue (Redis 7, BullMQ)`), 7 internal provided lollipop interfaces (`Web BLE GATT`, `BLE 5.0 GATT`, `Edge HTTPS API`, `WebSocket`, `REST API`, `SQL`, `Redis / BullMQ`), top `Users` actor, and 6 external systems (`Firebase & Google`, `Goong Maps`, `Didit eKYC`, `Cloudinary & R2`, `PayOS & VietQR`, `Email Service`) with explicit synchronous/asynchronous protocol labels on every dependency arrow.
+  - **Added PlantUML Source, Monochrome Component Theme, R4 Spec & Updated Master Index (`165 -> 166`)**:
+    - Updated [`docs/diagrams/style.iuml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/style.iuml) with monochrome `skinparam component`, `skinparam interface`, and `skinparam package`.
+    - Created [`docs/diagrams/comp-01-system-components.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/comp-01-system-components.puml) and [`BRD/COMPONENT_DIAGRAM_R4.md`](file:///f:/Learning/SEM9-FPTu/backend/BRD/COMPONENT_DIAGRAM_R4.md).
+    - Updated [`docs/diagrams/README.md`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/README.md) (`165 -> 166` diagrams, mapping Tab `#001..#166` 1-to-1).
+- **Verification**:
+  - `node C:/Users/ttphatt_2403/.gemini/antigravity/brain/532ad8f8-07e9-4a01-aa11-516f6b17d7c3/scratch/verify_comp_166.js` — **PASS (`Total pages: 166`, `Total .puml files in docs/diagrams: 166`, `0 failure(s)`)**.
+
+### [2026-11-28] Full `/docs/diagrams` PlantUML Export (`54 -> 165` `.puml` Files + Master Index `README.md`)
+- **Status**: VERIFIED LOCALLY (`verify_all_165_pumls.js`: `Total .puml files in docs/diagrams: 165`, `0 failure(s)`, all `55` pre-existing `.puml`/`style.iuml` SHA-256 hashes preserved; `ERD_Level_3_Editable.drawio`, `backend/src/`, `Frontend/`, and `Hardware/` untouched)
+- **Changes**:
+  - **Exported All `111` Pre-Existing Draw.io Tabs into [`docs/diagrams/`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/README.md) (`54 -> 165` `.puml` files)**:
+    - ERD (`3`): `erd-01-conceptual-cdm.puml`, `erd-02-logical-ldm.puml`, [`erd-03-physical-73-tables.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/erd-03-physical-73-tables.puml).
+    - System Architecture & Context (`2`): `arch-01-system-architecture.puml`, `ctx-01-context-diagram.puml`.
+    - UML Activity Diagrams (`29`): `act-01-*.puml` .. `act-23-*.puml` + `act-sup-01-*.puml` .. `act-sup-04-*.puml` (full swimlanes, choices & guard labels).
+    - UML State Machines (`23`): `st-01-*.puml` .. `st-17-*.puml` + `st-sup-01-*.puml` .. `st-sup-04-*.puml` (composite sub-machines & guards).
+    - UML Use Cases (`6`): `uc-00-system-overview.puml` .. `uc-05-iot-device.puml`.
+    - Frontend 12-Cluster Flows (`12`): `fe-01-c1-account.puml` .. `fe-12-c12-notif-analytics.puml`.
+    - UML Sequence Diagrams (`36`): `seq-01-*.puml` .. `seq-36-*.puml` (actors, lifelines, `alt`/`opt`/`loop`/`else` fragments, numbered messages & return arrows).
+  - **Created Master 165-Diagram Index**: [`docs/diagrams/README.md`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/README.md) linking every Draw.io Tab `#001..#165` 1-to-1 to its `.puml` source and Report section.
+- **Verification**:
+  - `node C:/Users/ttphatt_2403/.gemini/antigravity/brain/532ad8f8-07e9-4a01-aa11-516f6b17d7c3/scratch/verify_all_165_pumls.js` — **PASS (`Total .puml files in docs/diagrams: 165`, `0 failure(s)`)**.
+
+### [2026-11-28] Full-System UML Package Diagram (`[PKG]`, Tab `#165` `gKw0wZhZ_R-vBiWEmVyB`) — Monochrome & Zero Line Crossings
+- **Status**: VERIFIED LOCALLY (`verify_pkg_165.js`: `Total pages: 165`, `0 failure(s)`, strictly monochrome `#ffffff/#000000`, `0` edge-over-box crossings, `0` edge-vs-edge crossings/overlaps, all `164` prior page SHA-256 hashes preserved; `Frontend/`, `Hardware/`, and `backend/src/` untouched)
+- **Changes**:
+  - Updated Tab `#165` (`[PKG] System Package Diagram (Full Stack & IoT)`) in [`BRD/ERD_Level_3_Editable.drawio`](file:///f:/Learning/SEM9-FPTu/backend/BRD/ERD_Level_3_Editable.drawio) and [`docs/diagrams/pkg-01-system-packages.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/pkg-01-system-packages.puml) to pure black-and-white (`#FFFFFF` fill / `#000000` border & arrows) matching the user's original sample, and aligned all external systems and internal corridors so every dependency arrow uses non-overlapping orthogonal straight segments.
+- **Verification**:
+  - `node C:/Users/ttphatt_2403/.gemini/antigravity/brain/532ad8f8-07e9-4a01-aa11-516f6b17d7c3/scratch/verify_pkg_165.js` — **PASS (`Total pages: 165`, `0 failure(s)`)**.
+
+### [2026-11-28] Comprehensive Backend Audit Re-Verification & Step 7 Dynamic DB Fixture Fix
+- **Status**: VERIFIED ON ISOLATED TEST DBs (Zero changes to `src/**`, `prisma/**`, `.env`, `BRD/**`, `docs/diagrams/**`, or `../Frontend/**`; all pre-existing uncommitted work preserved)
+- **Changes**:
+  - Updated [`tests/step7-rehearsal-and-concurrency.spec.ts#L984-L986`](file:///f:/Learning/SEM9-FPTu/backend/tests/step7-rehearsal-and-concurrency.spec.ts#L984-L986) to assert `dbBackedArtifact.databaseName` against the isolated `*_test` database name parsed dynamically from `process.env.DATABASE_URL` instead of hardcoded `'smart_order_test'`.
+- **Verification**:
+  - `npx tsc --noEmit --incremental false` — **PASS (exit `0`)**.
+  - Tracked-file content secret scan (`secret-content-scan.cjs`, `711/712` git-tracked text files scanned, `11` synthetic placeholders filtered) — **PASS (`0` real secrets found in tracked working tree contents)**.
+  - Full 68-migration replay + backfills + `npm run prisma:seed` onto two isolated Neon test DBs (`smart_order_qa_http_test`, `smart_order_qa_iso_test`) — **PASS (exit `0`)**.
+  - Single-pass `npm run test:all` (`run-test-all-isolated.cjs` against compiled `dist/src/main.js` on `:3000` `/readyz=200` with external egress mocked) — **PASS (`TOTAL SUITES: 87 | PASSED: 87 | FAILED: 0`, exit `0`; Suite 85 Group 4 `[SKIPPED_NO_LOCAL_REDIS]` locally without native Redis 7)**.
+  - Corrected targeted verification (`verify-review-corrections.ts`) — **PASS (exit `0`)** confirming valid-hash Outbox dispatch, `429` non-incrementing `attempts=0` loop, `promoteVerifiedBankSideEffectsInTx` false status + `claimObligationForPayoutTx` `BadRequestException` block & `ConflictException` snapshot deadlock, `BillingOverpaymentObligation` `409` + `WRITTEN_OFF` `23514` constraint rejection, `auth_otps.attempts=0` after 6 failed OTP checks, and `WarrantyController` HTTP `403` for `CUSTOMER`/`STORE_STAFF`.
+  - Cleanup (`cleanup-temp-dbs.cjs`): Dropped both temporary DBs (`remaining DBs = ["neondb","postgres","smart_order_test"]`), ports `3000,3098,3101,3102` clean, and verified `100%` match across all `74` `public` tables of `smart_order_test` (row counts + sorted `row_to_json` MD5 digests).
+- **Remaining / Open Business Decisions**: See audit report [`comprehensive_backend_audit_report.md`](file:///C:/Users/ttphatt_2403/.gemini/antigravity/brain/45262143-0121-4d68-9697-534740933d6f/comprehensive_backend_audit_report.md) (`0 Critical`, `7 High`, `10 Medium`, `5 Low`, plus 17 failing legacy standalone suites and Redis 7 Group 4 / BullMQ Lua CI limitation).
+
+### [2026-11-28] Iteration Gantt Chart (`[GANTT]`, `163 -> 164` Pages) for Report 2 Section 3
+- **Status**: VERIFIED LOCALLY (`verify_gantt_164.js`: `Total pages: 164`, `0 failure(s)`, all `163` pre-existing page SHA-256 hashes preserved; `Frontend/` and `backend/src/` untouched)
+- **Changes**:
+  - **Inserted Gantt Chart Tab (`BRD/ERD_Level_3_Editable.drawio`, Tab `#008` right after `[CTX] Context Diagram`, `163 -> 164`)**:
+    - `page_gantt_01_project_plan` (`[GANTT] Iteration Plan & Milestones (R2)`): 14-week schedule (`2026-09-07` → `2026-12-13`, Weeks `37..50`) with `5` iteration bars named strictly by demonstrable capability & workflow (`It1 WF-01` → `It2 WF-02` → `It3 WF-03` → `It4 WF-04` → `Stabilise, RQ-1..3 eval & release`), `4` straight orthogonal Finish-to-Start dependency arrows (`curved=0;rounded=0`), `5` zero-duration Demo diamonds (`Demo 1..4` + `Final Acceptance`), `7` Report deadlines (`Report 1–7`), and the supervisor confirmation milestone (`Research parts 1–4 confirmed by supervisor` on `2026-10-09`).
+  - **Added PlantUML `@startgantt` Source & R2 Spec (`BRD/GANTT_CHART_R2.md`)**:
+    - Created [`docs/diagrams/gantt-01-iterations.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/gantt-01-iterations.puml) (`!include style.iuml`, `printscale weekly`, `@startgantt ... @endgantt`).
+    - Created [`BRD/GANTT_CHART_R2.md`](file:///f:/Learning/SEM9-FPTu/backend/BRD/GANTT_CHART_R2.md) mapping iterations (`It1..It5`), Work Packages (`WP-1..WP-5`), Demo/Report milestones, and R2 Section 3 checklist.
+- **Verification**:
+  - `node C:/Users/ttphatt_2403/.gemini/antigravity/brain/532ad8f8-07e9-4a01-aa11-516f6b17d7c3/scratch/verify_gantt_164.js` — **PASS (`Total pages: 164`, `0 failure(s)`)**.
+
+### [2026-11-28] UML 2.5.1 Class Diagrams Suite (`[CLS 00..36]`, `126 -> 163` Pages, Orthogonal Straight Lines Only) for R4 Section 3.1
+- **Status**: VERIFIED LOCALLY (`verify_cls_163.js`: `Total pages: 163`, `0 failure(s)`, all `126` pre-existing page SHA-256 hashes preserved; `Frontend/` and `backend/src/` untouched)
+- **Changes**:
+  - **Inserted 37 Orthogonal UML 2.5.1 Class Diagram Tabs (`BRD/ERD_Level_3_Editable.drawio`, Tabs `091..127` right before `[SEQ 01]`, `126 -> 163`)**:
+    - `page_cls_00_core_domain` (`[CLS 00] Core Domain Class Diagram`): System-wide core domain overview (`OrdersController`, `HmacAuthGuard ..|> CanActivate`, `PayOSBankVerificationProvider ..|> BankVerificationProvider`, `IotService`, `OrdersService`, `DeliveryEligibilityService`, `OrdersRepository`, `OrdersLifecycleWorker`, `Order *-- OrderItem`, `IoTButton *-- ButtonProduct`, `OrderStatus`).
+    - `page_cls_01_register_verify_email` .. `page_cls_36_legacy_handover_overpayment` (`[CLS 01..36]` paired **1-to-1** with `[SEQ 01..36]`): Every diagram uses 3-compartment UML boxes (`«controller»`, `«guard»`, `«interceptor»`, `«service»`, `«worker»`, `«repository»`, `«entity»`, `«interface»`, `«enumeration»`), verified method/attribute signatures from `backend/src/` & `prisma/schema.prisma`, Business Rules (`BR-xx`) attached via UML `Note` shapes, and **strictly straight orthogonal edges** (`curved=0;rounded=0;`, zero `curved=1`).
+  - **Added 37 PlantUML Sources (`docs/diagrams/cls-00..36.puml`) & R4 Spec (`BRD/CLASS_DIAGRAM_R4.md`)**:
+    - Updated [`docs/diagrams/style.iuml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/style.iuml) with `skinparam class` & `skinparam classAttributeIconSize 0`.
+    - Generated [`cls-00-core-domain.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-00-core-domain.puml) .. [`cls-36-legacy-handover-overpayment.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-36-legacy-handover-overpayment.puml) with `skinparam linetype ortho`, `hide circle`, `skinparam classAttributeIconSize 0`.
+    - Created [`BRD/CLASS_DIAGRAM_R4.md`](file:///f:/Learning/SEM9-FPTu/backend/BRD/CLASS_DIAGRAM_R4.md) mapping all 37 `[CLS]` ↔ `[SEQ]` ↔ `backend/src/` classes ↔ Business Rules.
+- **Verification**:
+  - `node C:/Users/ttphatt_2403/.gemini/antigravity/brain/532ad8f8-07e9-4a01-aa11-516f6b17d7c3/scratch/verify_cls_163.js` — **PASS (`Total pages: 163`, `0 failure(s)`)**.
+
+### [2026-11-28] Evaluation Design Flowcharts (`[EVAL 01..03]`, `123 -> 126` Pages) for Research Component Section 4 (`RC-4`)
+- **Status**: VERIFIED LOCALLY (`verify_eval_126.js`: `Total pages: 126`, `0 failure(s)`, all `123` pre-existing page SHA-256 hashes preserved; `Frontend/` and `backend/src/` untouched)
+- **Changes**:
+  - **Inserted 3 Evaluation Design Flowchart Tabs (`BRD/ERD_Level_3_Editable.drawio`, Tabs `018..020` right after `page_alg_05_bank_penny_verification`, `123 -> 126`)**:
+    - `page_eval_01_multicloud_edge_routing` (`[EVAL 01] RQ-1 Multi-Cloud Edge Routing`): Single-pass `5,000` calibration / `25,000` held-out split (`Waves 1–3`) comparing Single-Node Direct Origin baseline vs Equal Round-Robin Dual-Node vs Weighted Multi-Cloud Edge Director (`ALG-03`: 50/35/15% + AWS EC2 N3 + 30s cooldown) across 5 runs with `NFR-01` (`Success Rate ≥ 99.5%`) / `NFR-02` (`p95 ≤ 800 ms`) decision diamond (`[yes]` / `[no]`).
+    - `page_eval_02_esp32_power_and_latency` (`[EVAL 02] RQ-2 ESP32-S3 Power & Latency`): Single-pass `60` calibration / `240` held-out press cycles on ESP32-S3-WROOM-1 (`1,200 mAh` Li-Po / `1,020 mAh` usable) comparing Always-On Wi-Fi Idle baseline vs Light-Sleep vs Deep-Sleep (`15 µA`) + GPIO39 HMAC wake with `NFR-03` (`Energy ≤ 0.10 mAh/press`) / `NFR-04` (`Click-to-Order p95 ≤ 3.5 s`) decision diamond (`[yes]` / `[no]`).
+    - `page_eval_03_concurrency_and_idempotency` (`[EVAL 03] RQ-3 Concurrency & Idempotency`): Single-pass `1,500` calibration / `4,500` held-out high-contention checkout & button-replay traces comparing Non-Locking baseline vs Optimistic Retry + Unordered Locks vs Canonical Ascending `SELECT ... FOR UPDATE` (`ALG-04`) + DB Fencing Lease (`ALG-01`, `iot_idempotency_keys`) with `NFR-05` (`Oversell=0, Duplicate=0, Deadlock=0%`) / `NFR-06` (`Commit p95 ≤ 500 ms`) decision diamond (`[yes]` / `[no]`).
+  - **Added PlantUML Sources (`docs/diagrams/`) & RC-4 Spec (`BRD/EVALUATION_DESIGN_FLOWCHART_RC4.md`)**:
+    - Updated [`docs/diagrams/style.iuml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/style.iuml) (`ActivityBarColor #334155`) and created [`eval-01-multicloud-edge-routing.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/eval-01-multicloud-edge-routing.puml), [`eval-02-esp32-power-and-latency.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/eval-02-esp32-power-and-latency.puml), [`eval-03-concurrency-and-idempotency.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/eval-03-concurrency-and-idempotency.puml).
+    - Created [`BRD/EVALUATION_DESIGN_FLOWCHART_RC4.md`](file:///f:/Learning/SEM9-FPTu/backend/BRD/EVALUATION_DESIGN_FLOWCHART_RC4.md) cross-checking `RQ-1..RQ-3`, datasets, splits, frozen parameters, NFR thresholds, `RC-5` metrics, and repo benchmark files.
+- **Verification**:
+  - `node C:/Users/ttphatt_2403/.gemini/antigravity/brain/532ad8f8-07e9-4a01-aa11-516f6b17d7c3/scratch/verify_eval_126.js` — **PASS (`Total pages: 126`, `0 failure(s)`)**.
+
+### [2026-11-28] Algorithm Flowcharts & Pseudocode Suite (`[ALG 01..05]`, `118 -> 123` Pages) for R4 Section 3.3
+- **Status**: VERIFIED LOCALLY (`verify_alg_123.js`: `Total pages: 123`, `0 failure(s)`, all `118` pre-existing page SHA-256 hashes preserved; `Frontend/` and `backend/src/` untouched)
+- **Changes**:
+  - **Inserted 5 Algorithm Flowchart Tabs (`BRD/ERD_Level_3_Editable.drawio`, Tabs `013..017` right after `page_sf_04_admin_dialog_map`, `118 -> 123`)**:
+    - `page_alg_01_iot_hmac_event` (`[ALG 01] IoT HMAC & Button Event`): `VerifyHmacAndHandleButtonEvent` (`HmacAuthGuard` + `IotService.handleEvent`) with 8 numbered steps, header/drift/HMAC/replay/debounce/CANCEL/lease failure branches.
+    - `page_alg_02_delivery_5km_eligibility` (`[ALG 02] Goong 5km Delivery Eligibility`): `EvaluateDeliveryDistanceEligibility` (`DeliveryEligibilityService.evaluateQuote`) with 7 numbered steps, rate-limit/missing-GPS/Goong error branches, and cache-hit bypass.
+    - `page_alg_03_edge_weighted_failover` (`[ALG 03] Edge LB & 3-Way Failover`): `DirectorWeightedFailoverDispatch` (`cloudflare-worker/worker.js`) with 7 numbered steps, CORS preflight, 50/35/15% weighted routing, 30s node cooldown, failover loop back-edge, and `503` branch.
+    - `page_alg_04_deadlock_free_stock_lock` (`[ALG 04] Deadlock-Free Stock Lock`): `DeadlockFreeOrderStockReservation` (`OrdersRepository.createOrderFallbackTx`) with 8 numbered steps, canonical ascending product lock order (`FOR UPDATE`) loop, eligibility/minimum-order/stock rollback branches.
+    - `page_alg_05_bank_penny_verification` (`[ALG 05] Penny 2k Bank Verify & Refund`): `RecordInboundPennyVerificationEvidence` (`CustomerBankPennyVerificationService`) with 7 numbered steps, HMAC/amount, `UNREF_OBS` isolation, duplicate conflict, masked-account `PENDING_SOURCE_EVIDENCE`, and AES-256-GCM verification branches.
+  - **Added PlantUML Sources (`docs/diagrams/`) & Pseudocode Spec (`BRD/ALGORITHM_FLOWCHARTS_R4.md`)**:
+    - Updated [`docs/diagrams/style.iuml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/style.iuml) and created [`alg-01-iot-hmac-event.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/alg-01-iot-hmac-event.puml), [`alg-02-delivery-5km-eligibility.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/alg-02-delivery-5km-eligibility.puml), [`alg-03-edge-weighted-failover.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/alg-03-edge-weighted-failover.puml), [`alg-04-deadlock-free-stock-lock.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/alg-04-deadlock-free-stock-lock.puml), [`alg-05-bank-penny-verification.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/alg-05-bank-penny-verification.puml).
+    - Created [`BRD/ALGORITHM_FLOWCHARTS_R4.md`](file:///f:/Learning/SEM9-FPTu/backend/BRD/ALGORITHM_FLOWCHARTS_R4.md) with numbered pseudocode, Input/Output specs, complexity, and one-sentence captions.
+- **Verification**:
+  - `node C:/Users/ttphatt_2403/.gemini/antigravity/brain/532ad8f8-07e9-4a01-aa11-516f6b17d7c3/scratch/verify_alg_123.js` — **PASS (`Total pages: 123`, `0 failure(s)`)**.
+
+### [2026-11-28] UML 2.5.1 Deployment Diagrams (`[DEP 01..02]`, `116 -> 118` Pages) for R4 & R6
+- **Status**: VERIFIED LOCALLY (`verify_dep_118.js`: `Total pages: 118`, `0 failure(s)`, all `116` pre-existing page SHA-256 hashes preserved; `Frontend/` and `backend/src/` untouched)
+- **Changes**:
+  - **Inserted 2 UML 2.5.1 Deployment Tabs (`BRD/ERD_Level_3_Editable.drawio`, Tabs `005..006` right after `[ARCH] System Architecture`, `116 -> 118`)**:
+    - `page_dep_01_production` (`[DEP 01] Production Deployment (UML)`): Production multi-cloud deployment (`ESP32-S3-DevKitC-1`, `User PC/Smartphone`, `Vercel CDN`, `Cloudflare Worker fragrant-mode-3a41`, `Render Node-1 Primary`, `Render Node-2 Secondary`, `AWS EC2 Node-3 Ubuntu 3.25.136.6`, `PostgreSQL 16 + PgBouncer`, `Redis 7 Cloud`, and 6 external cloud nodes) with 3D `«device»` / `«executionEnvironment»` cubes, `note` artifacts, `cylinder3` stores, and undirected protocol+port communication paths.
+    - `page_dep_02_docker_staging` (`[DEP 02] Docker Staging Deployment (UML)`): Self-hosted / staging deployment matching `Main/docker-compose.yml`, `Main/docker/Dockerfile.frontend`, `Main/docker/Dockerfile.backend`, and `Main/DEPLOYMENT.md` (`nginx:alpine` port `80`, `node:20-alpine` port `5000`, `postgres:15-alpine` port `5432`, optional Redis port `6379`).
+  - **Added PlantUML Deployment Sources (`docs/diagrams/`) & R4/R6 Spec (`BRD/DEPLOYMENT_DIAGRAM_R4_R6.md`)**:
+    - Updated [`docs/diagrams/style.iuml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/style.iuml) and created [`dep-01-production.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/dep-01-production.puml), [`dep-02-docker-staging.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/dep-02-docker-staging.puml).
+    - Created [`BRD/DEPLOYMENT_DIAGRAM_R4_R6.md`](file:///f:/Learning/SEM9-FPTu/backend/BRD/DEPLOYMENT_DIAGRAM_R4_R6.md) cross-checking every node, container, artifact, protocol, and port against repo deployment configs.
+- **Verification**:
+  - `node C:/Users/ttphatt_2403/.gemini/antigravity/brain/532ad8f8-07e9-4a01-aa11-516f6b17d7c3/scratch/verify_dep_118.js` — **PASS (`Total pages: 118`, `0 failure(s)`)**.
+
+### [2026-11-27] Expanded Wiegers Dialog Map Screen Flow Suite (`[SF 00..04]`, `155` UI Nodes, `111 -> 116` Pages) & R3/R4 Spec
+- **Status**: VERIFIED LOCALLY (`verify_sf_116.js`: `Total pages: 116`, `0 failure(s)`, all `111` pre-existing page SHA-256 hashes preserved; `Frontend/` and `backend/src/` untouched)
+- **Changes**:
+  - **Expanded 5 Wiegers Dialog Map Tabs (`BRD/ERD_Level_3_Editable.drawio`, Tabs `006..010` right after `[CTX] Context Diagram`, `111 -> 116`) to Full Un-Condensed Detail (`155` UI nodes / `289` directed edges on `2680×1560` 7×7 grid with Smetana-style Curved Twin-Arc Bezier Routing)**:
+    - `page_sf_00_master_dialog_map` (`[SF 00] Master & Auth Dialog Map`): `21` UI nodes / `46` edges — Landing (`/`), `/help/:slug`, `/policies/:slug`, `/quick-setup`, Email/Phone/OTP auth, Profile Info & Security/Push tabs, Phone Verify, Logout, Notification Bell, Unsaved Guard, `/403`, and Role Dispatch.
+    - `page_sf_01_customer_dialog_map` (`[SF 01] Customer Dialog Map`): `38` UI nodes / `74` edges — Complete `/shop` Product Quick-View, Cart Drawer, Checkout/5km Quote, Order Success; all `CustomerHomePage` modals (Store Selector, Quick-Press Guard, BLE `WhiteDeviceAirPodsModal`, SKU/Battery Config, 2.4GHz Wi-Fi, Transfer, Unclaim); QR Scanner, `/quick-setup`, `/customer/devices/:id`; Orders PayOS QR/Recovery/Cancel 60s/POD Lightbox/Quick Reorder Diff; Rentals Checkout/PayOS/Cash Voucher QR/Extension/Return-Cancel; Banking 2k verify, Didit eKYC checklist, Become Store Owner, Goong Map & Default Address guard.
+    - `page_sf_02_store_owner_dialog_map` (`[SF 02] Store Owner Dialog Map`): `39` UI nodes / `69` edges — Live Orders Accept/Reject/Quick Stock/POD/Suspended Notice, Self-Delivery POD/Fail, Delivery Shifts Open-Close & Legacy COD Settle, all `StoreDevicesPage` portals (PIN/QR Wizard, SKU & Gestures, Telemetry & QR Sticker, CSV/CRUD/Simulate, Counter Cash Handover, Warranty Ticket), Device Templates & Batch Deploy, Products/Cloudinary/Visibility/Categories/Discounts, Store Customers CRM & Block, Service Plans, Finance Plan History & Store Bank 2k Verify, Revenue Analytics & Wallet Withdrawal.
+    - `page_sf_03_system_staff_dialog_map` (`[SF 03] System Staff Dialog Map`): `22` UI nodes / `41` edges — Unassigned vs Allocated Fleet views, Serial Batch/CSV Import/Store Allocation/Factory Reset, all 5 Warranty dialogs (Policy, Create, 1-1 Swap, Lock & Queue Refund, Resolve/Reject), Return Inspection, Templates/Deploy, Staff Profile/Phone/Logout/Bell, and strict `/403` finance/admin block.
+    - `page_sf_04_admin_dialog_map` (`[SF 04] Admin & Super Admin Dialog Map`): `35` UI nodes / `59` edges — All 9 `AdminDashboard` sections (`OVERVIEW`, `ANALYTICS`, `NOTIFICATIONS`, `RBAC`, `STORES`, `PLANS`, `RENTALS`, `DEVICES`, `WARRANTY`), RBAC `platform-role` diff & Audit Drawer, Store Approve/Reject & Edit/Suspend, `/admin/identity` manual review/revoke, Rental Fulfillment `assign-fulfillment`/`handover`/`adjust-duration`, PayOS Single/Batch/Reject payouts, Refunds & Overpayments (Order Refund, Deposit Approve, Deposit Payout, Billing Overpayment/Excess), and `SUPER_ADMIN` guards.
+  - **Synced PlantUML Sources (`docs/diagrams/`) & Master R3/R4 Spec (`BRD/SCREEN_FLOW_DIALOG_MAP_R3_R4.md`)**:
+    - Updated [`docs/diagrams/style.iuml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/style.iuml), [`sf-00-master.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/sf-00-master.puml), [`sf-01-customer.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/sf-01-customer.puml), [`sf-02-store-owner.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/sf-02-store-owner.puml), [`sf-03-system-staff.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/sf-03-system-staff.puml), [`sf-04-admin.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/sf-04-admin.puml), and [`BRD/SCREEN_FLOW_DIALOG_MAP_R3_R4.md`](file:///f:/Learning/SEM9-FPTu/backend/BRD/SCREEN_FLOW_DIALOG_MAP_R3_R4.md).
+- **Verification**:
+  - `node C:/Users/ttphatt_2403/.gemini/antigravity/brain/532ad8f8-07e9-4a01-aa11-516f6b17d7c3/scratch/verify_sf_116.js` — **PASS (`Total pages: 116`, `0 failure(s)`)**.
+
+### [2026-11-27] Frontend Pull (`9d102fa`), 12-Cluster Screen Gap Audit & `[FE 1..12]` Diagram Sync
+- **Status**: VERIFIED LOCALLY (`verify_all_111_with_fe.js`: `Total pages: 111`, `0 failure(s)`, all `99` non-FE SHA-256 hashes intact; `Frontend/` and `backend/src/` untouched)
+- **Changes**:
+  - **Pulled `Frontend` (`origin/main`)**: Fast-forwarded `0cd017b -> 9d102fa` (4 commits: `baacdd3`, `ea70bdb`, `259fdad`, `9d102fa`; `origin/dev` and `origin/feat/system-staff-ui-transition` at 0 commits ahead).
+  - **Audited 12 Frontend Flows (`Cụm 1..12`, 172 files in `Frontend/src`)**: Identified screen coverage, missing UX screens (notably `Cụm 8` rental cash/extension/assign/handover/refund-preview gaps, `Cụm 10` store categories/customer blocking UI, `Cụm 11` billing overpayments UI, `Cụm 12` `/customers/me/dashboard` & entity deep-links), and deprecated/mismatched BE calls (`App.tsx` `/admin/identity` redirect orphaning `AdminIdentityPage.tsx`, `QuickSetupPage.tsx` `/claim`, `WebBluetoothProvisioner.tsx` `/change-wifi`, `AdminPayoutsPage.tsx` `transfer`, `AdminDashboard.tsx` `/role` & `/reject`).
+  - **Updated All 12 `[FE 1..12]` Diagrams In-Place (`BRD/ERD_Level_3_Editable.drawio`)**: Replaced `page_fe_c1_account`..`page_fe_c12_notif_analytics` via `scratch/update_fe_flow_pages.js` with current routes, BLE/Wi-Fi/gesture status, gap callouts (`Thiếu screen / Lệch BE`), and `Verify` / `API Contract` nodes.
+- **Verification**:
+  - `node C:/Users/ttphatt_2403/.gemini/antigravity/brain/532ad8f8-07e9-4a01-aa11-516f6b17d7c3/scratch/verify_all_111_with_fe.js` — **PASS (`Total pages: 111`, `0 failure(s)`)**.
+
+### [2026-11-27] Sync & Expand `BRD/ERD_Level_3_Editable.drawio` to 111 Code-Verified UML Diagrams
+- **Status**: VERIFIED LOCALLY (`verify_drawio_111.js`: `Total pages: 111`, `0 failure(s)`, all `17` locked SHA-256 hashes preserved; `src/` & `Frontend/` untouched)
+- **Changes**:
+  - **Updated 10 Existing Diagrams In-Place (`BRD/ERD_Level_3_Editable.drawio`)**:
+    - Rebuilt `[ACT01]` (`page_act01_auth_register_login`), `[ACT06]` (`page_act06_pairing_and_config`), `[ACT17]` (`page_act17_driver_shift_cod_handover`), and `[SEQ 26]` (`page_seq_26_driver_shift_cod_handover`) to reflect dual-bucket `AuthRateLimitGuard`, `X-Edge-Client-IP`, Firebase Phone/Google auth, Web BLE direct claim (`POST /devices/:id/ble-claim`), GPS address validation, `PATCH /drivers/me/duty`, and `POST /stores/:storeId/legacy-handover/settle`.
+    - Patched `[ST02]` (`page_st02_iot_button`), `[ST04B]` (`page_st04b_billing_charge`), `[UC 5]` (`page_uc_iot_device`), `[SEQ 01]`, `[SEQ 02]`, and `[SEQ 08]` for `claimViaBleAtomicTx`, `BillingOverpaymentObligation` (`PENDING_RECONCILIATION | OPEN` -> `RESOLVED | REFUNDED | WRITTEN_OFF`), `POST /iot/telemetry` (`battery`, `voltage`, `rssi`), Web BLE GATT `0000FFF0..FFF4`, dual-bucket rate limits, and GPS `customer-config`.
+  - **Added 14 New Diagrams (`97 -> 111` Pages)**:
+    - Activity (`5`): `[ACT19]` (`page_act19_ble_device_setup`), `[ACT20]` (`page_act20_iot_telemetry_notifications`), `[ACT21]` (`page_act21_phone_google_auth`), `[ACT22]` (`page_act22_device_template_deploy`), `[ACT23]` (`page_act23_billing_overpayment_resolution`).
+    - State Machine (`2`): `[ST16]` (`page_st16_idempotency_keys`), `[ST17]` (`page_st17_catalog_and_store_customer`).
+    - Sequence (`7`): `[SEQ 30]` (`page_seq_30_ble_claim_wifi_setup`), `[SEQ 31]` (`page_seq_31_iot_telemetry_notifications`), `[SEQ 32]` (`page_seq_32_worker_failover_ratelimit`), `[SEQ 33]` (`page_seq_33_phone_google_auth_media`), `[SEQ 34]` (`page_seq_34_quick_reorder_and_workers`), `[SEQ 35]` (`page_seq_35_device_template_deploy_reset`), `[SEQ 36]` (`page_seq_36_legacy_handover_overpayment`).
+    - Excluded deprecated `StoreStaff` invite/accept (`403 STORE_STAFF_ROLE_DEPRECATED`).
+- **Verification**:
+  - `node C:/Users/ttphatt_2403/.gemini/antigravity/brain/532ad8f8-07e9-4a01-aa11-516f6b17d7c3/scratch/verify_drawio_111.js` — **PASS (`Total pages: 111`, `0 failure(s)`)**.
+
 ### [2026-11-27] End-to-End BLE Claim Hardening (`POST /devices/:id/ble-claim`), Telemetry `voltage` Support, Seed GPS Coordinates & Frontend `9a52a7e` Merge
 - **Status**: VERIFIED LOCALLY (Ready for deploy; existing uncommitted `BRD/ERD_Level_3_Editable.drawio` and user WIP `src/...` files left untouched)
 - **Changes Implemented**:

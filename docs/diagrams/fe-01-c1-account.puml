@@ -1,0 +1,50 @@
+@startuml fe-01-c1-account
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title [FE 1] Cụm 1: Tài khoản (Frontend main @ 9d102fa) — Nét liền: ĐÃ CÓ SCREEN | Nét đứt: THIẾU UI (BE ĐÃ CÓ) | Nền xám đứt: ĐỀ XUẤT
+
+state "1.1 Đăng nhập & Quay lại trang cũ (Mọi Role)" as page_fe_c1_account_lane_l1 {
+  state "[ĐÃ CÓ] ProtectedRoute (App.tsx) Lưu state.from → Chuyển về /login hoặc /phone-auth" as page_fe_c1_account_n1
+  state "[ĐÃ CÓ] AuthPage / PhoneAuthPage Email/Pass · Google · SĐT Firebase OTP + Tự gỡ cooldown auth khi gặp 429" as page_fe_c1_account_n2
+  state "Trạng thái tài khoản?" as page_fe_c1_account_d1 <<choice>>
+  state "[THIẾU UI] Đọc lại state.from sau login Hiện AuthPage chỉ nhảy trang chủ Role, chưa quay lại route cũ vừa mở" as page_fe_c1_account_n3
+  state "[ĐÃ CÓ] Chưa xác minh Email → /verify-email Hiện thông báo + Nút gửi lại mã" as page_fe_c1_account_n4
+  state "[ĐÃ CÓ] Khóa / Sai role URL Chuyển về trang /403 (ForbiddenPage)" as page_fe_c1_account_n5
+  state "Vào không gian Role" as page_fe_c1_account_e1
+}
+state "1.2 Đăng ký OTP & Quên mật khẩu (Guest)" as page_fe_c1_account_lane_l2 {
+  state "[ĐÃ CÓ] /register (AuthPage) Đăng ký → Nhận OTP Email 6 số" as page_fe_c1_account_r1
+  state "[THIẾU UI] Khôi phục phiên OTP dở Nếu đóng tab quay lại /register, chưa tự hiện lựa chọn tiếp tục nhập OTP cũ" as page_fe_c1_account_r2
+  state "[ĐÃ CÓ] /verify-email (VerifyEmailPage) Nhập OTP · Gửi lại mã mới" as page_fe_c1_account_r3
+  state "Kích hoạt → Login" as page_fe_c1_account_r4
+  state "[ĐÃ CÓ] /forgot-password Nhập email nhận OTP đặt lại mật khẩu" as page_fe_c1_account_f1
+  state "[ĐÃ CÓ] /reset-password Nhập OTP + Mật khẩu mới (PasswordStrength)" as page_fe_c1_account_f2
+  state "[ĐÃ CÓ] Thành công → Về /login đăng nhập lại bằng mật khẩu mới" as page_fe_c1_account_f3
+}
+state "1.3 Hồ sơ, Bảo mật & Thu hồi / Đổi Role (Đã đăng nhập)" as page_fe_c1_account_lane_l3 {
+  state "[ĐÃ CÓ] /profile (ProfilePage) Sửa tên/SĐT (PhoneVerificationModal) Upload/xóa avatar (/auth/avatar) + Đổi pass" as page_fe_c1_account_p1
+  state "[THIẾU UI] Cảnh báo rời trang chưa lưu Chưa chặn điều hướng khi đang sửa hồ sơ chưa bấm Lưu" as page_fe_c1_account_p2
+  state "[ĐÃ CÓ] Đăng xuất & auth:revoked LogoutConfirmModal → Hủy token đa node Socket auth:revoked ép đăng nhập lại" as page_fe_c1_account_p3
+  state "Về /login sạch phiên" as page_fe_c1_account_p4
+}
+
+[*] --> page_fe_c1_account_n1
+page_fe_c1_account_n1 --> page_fe_c1_account_n2
+page_fe_c1_account_n2 --> page_fe_c1_account_d1
+page_fe_c1_account_d1 --> page_fe_c1_account_n3 : "Hợp lệ"
+page_fe_c1_account_d1 --> page_fe_c1_account_n4 : "Chưa verify"
+page_fe_c1_account_d1 --> page_fe_c1_account_n5 : "Khóa/403"
+page_fe_c1_account_n3 --> page_fe_c1_account_e1
+page_fe_c1_account_r1 --> page_fe_c1_account_r2
+page_fe_c1_account_r1 --> page_fe_c1_account_r3
+page_fe_c1_account_r2 --> page_fe_c1_account_r3
+page_fe_c1_account_r3 --> page_fe_c1_account_r4 : "OTP đúng"
+page_fe_c1_account_f1 --> page_fe_c1_account_f2
+page_fe_c1_account_f2 --> page_fe_c1_account_f3 : "Đặt lại OK"
+page_fe_c1_account_p1 --> page_fe_c1_account_p2
+page_fe_c1_account_p2 --> page_fe_c1_account_p3
+page_fe_c1_account_p3 --> page_fe_c1_account_p4
+
+caption [FE 1] Cụm 1 - Tài khoản
+@enduml

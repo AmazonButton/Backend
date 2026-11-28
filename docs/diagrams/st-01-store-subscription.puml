@@ -1,0 +1,20 @@
+@startuml st-01-store-subscription
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST01 — StoreSubscription State Lifecycle
+
+state c_start <<choice>>
+state "ACTIVE [Upcoming]" as s_upcoming
+state "ACTIVE [Effective]" as s_effective
+state "EXPIRED" as s_expired
+
+[*] --> c_start : "subscribe() | renew-charge | [BillingCharge=PAID]"
+c_start --> s_upcoming : "[activeSub.end_date > now]"
+c_start --> s_effective : "[no active sub / start ≤ now]"
+s_upcoming --> s_effective : "when(now ≥ startDate)"
+s_effective --> s_expired : "@Cron('*/10 * * * *') [end_date ≤ now] / | processExpiredStoreSubscriptions()"
+s_expired --> [*] : "lifecycle closed"
+
+caption [ST01] StoreSubscription State
+@enduml

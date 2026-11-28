@@ -1,0 +1,70 @@
+@startuml seq-22-store-bank-verify
+!include style.iuml
+autonumber
+title SEQ 22 — Verify a Store Bank Account
+
+actor "StoreOwner" as P1
+participant ":StoreBankAccountsController" as P2
+participant ":BankVerificationWebhookGuard" as P3
+participant ":BankVerificationWebhookController" as P4
+participant ":BankVerificationService" as P5
+participant "webhook:PayOSWebhookCaller" as P6
+participant "ext:VietQR_PayOS_API" as P7
+participant ":BankVerificationRepository" as P8
+participant "worker:StoreBankRefundWorker" as P9
+participant "db:PostgreSQL" as P10
+
+P1 -> P2 : POST /api/v1/stores/bank-accounts/verification(@UseGuards( | JwtAuthGuard))
+P2 -> P5 : createVerificationRequest(userId, dto, user.role)
+P5 -> P5 : verifyStoreOwnership() & | CryptoVaultUtil.hashAccountNumber()
+P5 -> P8 : findBankAccountByHash(storeId, accHash)
+P8 -> P10 : Look up store bank account by account hash
+P10 --> P8 : existing | NULL (block if SUSPENDED/REVOKED)
+P8 --> P5 : ok
+P5 -> P7 : POST https://api.vietqr.io/v2/lookup(bin, accountNumber)
+P7 --> P5 : Verified account holder name
+P5 -> P5 : AES-256-GCM | encryptAccountNumber() & | generate VERIFY_ref (VND 2,000)
+P5 -> P8 : upsertBankAccount(PENDING) → store_bank_accounts
+P8 -> P10 : Save protected store bank details
+P10 --> P8 : bankAccount
+P8 --> P5 : bankAccount
+P5 -> P7 : Optional PayOS request for VND 2,000 (reference: S + suffix)
+P7 --> P5 : { checkoutUrl, qrCode, orderCode }
+P5 -> P8 : createVerificationTransaction(VERIFY_ref, PENDING, payosOrderCode)
+P8 -> P10 : Open PENDING verification transaction
+P10 --> P8 : verificationTx
+P8 --> P5 : verificationTx
+P5 --> P2 : Verification reference and checkout QR/link
+P2 --> P1 : 201 QR Verification Created
+P6 -> P3 : POST /api/v1/webhooks/bank-verification(x-signature-v2, rawBody)
+P3 -> P3 : verify HMAC-SHA256( | rawBody) via timingSafeEqual
+P3 -> P4 : handleVerificationWebhook( | body)
+P4 -> P5 : handleVerificationWebhook(dto)
+P5 -> P8 : executeAtomicWebhookVerificationTx(referenceCode, evidence)
+P8 -> P10 : Reject replay; match sender account and bank BIN exactly | Record receipt; queue refund, verify ownership and update wallet
+P10 --> P8 : Bank verification committed; refund reference issued
+P8 --> P5 : txResult
+opt txResult.needsRefund && status == 'PENDING_REFUND' → triggerAutomatedRefund()
+  P5 -> P8 : claimRefundObligationForDispatch(id, leaseToken, 60 s)
+  P8 -> P10 : Claim refund as PROCESSING and increment attempts
+  P10 --> P8 : claimed
+  P8 --> P5 : ok (decrypt target_account_encrypted AES-256-GCM)
+  P5 -> P7 : PayOSPayoutService.createPayout(VND 2,000, idempotencyKey=refundRef)
+  P7 --> P5 : payout dispatched
+  P5 -> P8 : markObligationDispatchedByReference → PENDING_RECONCILIATION
+  P8 -> P10 : Mark refund PENDING_RECONCILIATION
+  P10 --> P8 : saved
+  P8 --> P5 : ok
+end
+P5 --> P4 : { success: true }
+P4 --> P3 : 200 OK
+P3 --> P6 : 200 OK
+P9 -> P5 : @Cron('*/2 * * * *') [Node-3] reconcilePendingStoreRefunds(10)
+P5 -> P7 : GET https://api-merchant.payos.vn/v1/payouts/{id}
+P7 --> P5 : payoutDetail (verifyPayosPayoutEvidence)
+P5 -> P10 : Mark refund and verification transaction REFUNDED; record refund SUCCESS
+P10 --> P5 : REFUNDED
+P5 --> P9 : reconciled
+
+caption [SEQ 22] Store Bank Verification (10 lifelines, 49 messages)
+@enduml

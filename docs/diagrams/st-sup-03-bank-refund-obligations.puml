@@ -1,0 +1,47 @@
+@startuml st-sup-03-bank-refund-obligations
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST-SUP3 — Bank Verification Refund Obligation Lifecycles
+
+state "Machine 1: CustomerBankRefundObligation.refundStatus (12h Cool-Off)" as f_co {
+  state c_co <<choice>>
+  state "PENDING_REFUND" as co_pend
+  state "PENDING_MANUAL_REFUND" as co_man
+  state "PROCESSING_REFUND" as co_proc
+  state "REFUNDED" as co_done
+}
+state "Machine 2: StoreBankRefundObligation.refundStatus (60s Lease)" as f_so {
+  state c_so <<choice>>
+  state "PENDING_REFUND" as so_pend
+  state "PENDING_MANUAL_REFUND" as so_man
+  state "PROCESSING" as so_proc
+  state "PENDING_RECONCILIATION" as so_recon
+  state "REFUNDED" as so_done
+  state "FAILED" as so_fail
+}
+
+[*] --> c_co : "receipt confirmed"
+c_co --> co_pend : "[verified source]"
+c_co --> co_man : "[missing source]"
+co_pend --> co_proc : "worker [≥12h & <3]"
+co_proc --> co_pend : "FAILED [<3 tries]"
+co_proc --> co_man : "FAILED [≥3 tries]"
+co_man --> co_proc : "manualRetry()"
+co_proc --> co_done : "attempt == SUCCESS"
+co_done --> [*] : "customer refunded"
+co_man --> [*] : "manual settled"
+[*] --> c_so : "receipt recorded"
+c_so --> so_pend : "[trusted]"
+c_so --> so_man : "[masked / missing]"
+so_pend --> so_proc : "claimLease(60s)"
+so_man --> so_proc : "manualRetry [bank OK]"
+so_proc --> so_recon : "recordReconciliationPending()"
+so_recon --> so_done : "confirmed SUCCEEDED"
+so_recon --> so_fail : "confirmed FAILED"
+so_done --> [*] : "closed"
+so_fail --> [*] : "failed"
+so_proc --> so_fail : "terminal failure / decrypt error"
+
+caption [ST-SUP3] Bank Refund Obligations
+@enduml

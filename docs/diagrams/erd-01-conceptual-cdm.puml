@@ -1,0 +1,178 @@
+@startuml erd-01-conceptual-cdm
+!include style.iuml
+skinparam linetype ortho
+hide circle
+title Conceptual Data Model (ERD Level 1 - Chen)
+
+entity "CUSTOMER (Khách hàng)" as ent_0_CUSTOMER__Kh_ch_h_ {
+  customer_id
+  phone_number
+  full_name
+  email
+  status
+  contact_numbers
+  kyc_status
+  verified_document_masked
+}
+entity "STORE (Gian hàng / Cửa hàng)" as ent_1_STORE__Gian_h_ng__ {
+  store_id
+  store_name
+  store_address
+  operating_status
+  contact_phone
+  geo_coordinates
+  logo_url
+}
+entity "PRODUCT (Sản phẩm)" as ent_2_PRODUCT__S_n_ph_m_ {
+  product_id
+  product_name
+  base_price
+  sku
+  is_active
+}
+entity "CATEGORY (Ngành hàng)" as ent_3_CATEGORY__Ng_nh_h_ {
+  category_id
+  category_name
+  display_order
+  is_active
+}
+entity "BUTTON_RENTAL (Hợp đồng thuê nút)" as ent_4_BUTTON_RENTAL__H_p {
+  rental_id
+  rental_code
+  button_quantity
+  deposit_amount
+  start_date
+  expiry_date
+  remaining_days
+}
+entity "IOT_BUTTON (Nút bấm phần cứng)" as ent_5_IOT_BUTTON__N_t_b_ {
+  button_id
+  device_serial_no
+  mac_address
+  battery_level
+  inventory_state
+  telemetry_logs
+  can_order
+}
+entity "ORDER (Đơn hàng)" as ent_6_ORDER____n_h_ng_ {
+  order_id
+  order_code
+  total_amount
+  order_status
+  created_at
+  delivery_address
+  delivery_distance_meters
+  shipping_fee
+  payment_status
+  pod_image_url
+}
+entity "ORDER_ITEM (Chi tiết đơn hàng)" as ent_7_ORDER_ITEM__Chi_ti {
+  item_seq_no
+  quantity
+  unit_price
+  total_item_price
+}
+entity "CUSTOMER_BANK_ACCOUNT (Tài khoản ngân hàng)" as ent_8_CUSTOMER_BANK_ACCO {
+  bank_account_id
+  bank_bin
+  account_number_masked
+  account_holder_name
+  verification_status
+}
+entity "STORE_WALLET (Ví tiền cửa hàng)" as ent_9_STORE_WALLET__V__t {
+  wallet_id
+  balance
+  frozen_balance
+  updated_at
+}
+entity "PAYMENT_TRANSACTION (Giao dịch thanh toán)" as ent_10_PAYMENT_TRANSACTIO {
+  transaction_id
+  amount
+  payment_method
+  payment_status
+  provider_ref
+}
+entity "PLATFORM_MEMBERSHIP (Phân quyền nhân sự hệ thống)" as ent_11_PLATFORM_MEMBERSHI {
+  membership_id
+  user_id
+  role_code
+  status
+}
+entity "DEPOSIT_REFUND (Lệnh hoàn tiền cọc)" as ent_12_DEPOSIT_REFUND__L_ {
+  refund_id
+  refund_code
+  refund_amount
+  refund_status
+}
+entity "CUSTOMER_ADDRESS (Địa chỉ giao hàng)" as ent_13_CUSTOMER_ADDRESS__ {
+  address_id
+  recipient_name
+  address_detail
+  is_default
+  geo_coordinates
+}
+entity "STORE_SUBSCRIPTION (Gói thuê gian hàng)" as ent_14_STORE_SUBSCRIPTION {
+  subscription_id
+  plan_code
+  plan_price
+  duration_days
+  start_date
+  end_date
+  status
+}
+entity "WARRANTY_TICKET (Phiếu bảo hành nút)" as ent_15_WARRANTY_TICKET__P {
+  ticket_id
+  ticket_code
+  fault_group
+  deposit_amount
+  deduction_amount
+  refund_amount
+  status
+}
+entity "STORE_WITHDRAWAL | (Lệnh rút tiền cửa hàng)" as ent_16_STORE_WITHDRAWAL__ {
+  withdrawal_id
+  amount
+  status
+  bank_account_masked
+}
+entity "PAYMENT_REFUND_OBLIGATION (Nghĩa vụ hoàn tiền đơn hàng)" as ent_17_PAYMENT_REFUND_OBL {
+  obligation_id
+  obligation_type
+  refund_amount
+  status
+  verified_voucher_ref
+}
+entity "BILLING_CHARGE (Hóa đơn thu phí nền tảng)" as ent_18_BILLING_CHARGE__H_ {
+  charge_id
+  purpose
+  total_amount
+  status
+}
+
+ent_0_CUSTOMER__Kh_ch_h_ -- ent_8_CUSTOMER_BANK_ACCO : "VERIFIES (Xác thực)"
+ent_0_CUSTOMER__Kh_ch_h_ -- ent_4_BUTTON_RENTAL__H_p : "RENTS (Thuê nút)"
+ent_4_BUTTON_RENTAL__H_p -- ent_5_IOT_BUTTON__N_t_b_ : "CONTAINS (Gán nút)"
+ent_5_IOT_BUTTON__N_t_b_ -- ent_6_ORDER____n_h_ng_ : "TRIGGERS (Bấm nút)"
+ent_0_CUSTOMER__Kh_ch_h_ -- ent_6_ORDER____n_h_ng_ : "PLACES (Đặt đơn)"
+ent_1_STORE__Gian_h_ng__ -- ent_6_ORDER____n_h_ng_ : "FULFILLS (Xử lý đơn)"
+ent_1_STORE__Gian_h_ng__ -- ent_2_PRODUCT__S_n_ph_m_ : "OWNS (Sở hữu)"
+ent_3_CATEGORY__Ng_nh_h_ -- ent_2_PRODUCT__S_n_ph_m_ : "CLASSIFIES (Phân loại)"
+ent_6_ORDER____n_h_ng_ -- ent_7_ORDER_ITEM__Chi_ti : "INCLUDES (Gồm mục)"
+ent_2_PRODUCT__S_n_ph_m_ -- ent_7_ORDER_ITEM__Chi_ti : "ORDERED_AS (Là mặt hàng)"
+ent_1_STORE__Gian_h_ng__ -- ent_9_STORE_WALLET__V__t : "MANAGES (Quản lý ví)"
+ent_6_ORDER____n_h_ng_ -- ent_10_PAYMENT_TRANSACTIO : "SETTLED_BY (Quyết toán)"
+ent_15_WARRANTY_TICKET__P -- ent_11_PLATFORM_MEMBERSHI : "OPERATES_PLATFORM (Vận hành thiết bị & BH)"
+ent_4_BUTTON_RENTAL__H_p -- ent_12_DEPOSIT_REFUND__L_ : "REFUNDS (Hoàn cọc)"
+ent_12_DEPOSIT_REFUND__L_ -- ent_8_CUSTOMER_BANK_ACCO : "DISBURSED_TO (Chuyển khoản)"
+ent_0_CUSTOMER__Kh_ch_h_ -- ent_13_CUSTOMER_ADDRESS__ : "HAS_ADDRESS (Lưu địa chỉ)"
+ent_1_STORE__Gian_h_ng__ -- ent_14_STORE_SUBSCRIPTION : "SUBSCRIBES (Đăng ký gói)"
+ent_5_IOT_BUTTON__N_t_b_ -- ent_15_WARRANTY_TICKET__P : "CLAIMS_WARRANTY (Bảo hành)"
+ent_15_WARRANTY_TICKET__P -- ent_12_DEPOSIT_REFUND__L_ : "DEDUCTS_DEPOSIT (Khấu trừ cọc)"
+ent_9_STORE_WALLET__V__t -- ent_16_STORE_WITHDRAWAL__ : "WITHDRAWS | (Rút tiền)"
+ent_10_PAYMENT_TRANSACTIO -- ent_17_PAYMENT_REFUND_OBL : "GENERATES_REFUND (Phát sinh hoàn tiền)"
+ent_17_PAYMENT_REFUND_OBL -- ent_8_CUSTOMER_BANK_ACCO : "REFUNDS_TO_BANK (Hoàn về TK khách)"
+ent_4_BUTTON_RENTAL__H_p -- ent_18_BILLING_CHARGE__H_ : "BILLS_RENTAL (Thu phí thuê nút)"
+ent_14_STORE_SUBSCRIPTION -- ent_18_BILLING_CHARGE__H_ : "BILLS_SUBSCRIPTION (Thu phí gói shop)"
+
+caption Conceptual Data Model (CDM): 19 core entities and 24 conceptual relationships.
+@enduml

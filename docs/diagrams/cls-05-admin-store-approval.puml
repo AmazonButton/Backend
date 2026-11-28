@@ -1,0 +1,73 @@
+@startuml cls-05-admin-store-approval
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Admin Store Approval & Rejection ([SEQ 05])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  - reflector : Reflector
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class AdminController <<controller>> {
+  - adminService : AdminService
+  + listPendingStores(query) : PageDto
+  + approveStore(storeId, req) : StoreDto
+  + rejectStore(storeId, dto, req) : Ack
+}
+class AdminService <<service>> {
+  - adminRepo : AdminRepository
+  - cache : DashboardCacheService
+  + approveStore(storeId, admin) : StoreDto
+  + rejectStore(storeId, reason, admin)
+  - invalidateAdminAndStoreCaches(storeId)
+}
+class DashboardCacheService <<service>> {
+  - redis : RedisClient
+  + invalidatePrefix(prefix : string) : void
+}
+class AdminRepository <<repository>> {
+  - prisma : PrismaService
+  + findStoreById(storeId : bigint) : Store
+  + approveStore(storeId, ownerId) : Store
+  + rejectStore(storeId : bigint) : Store
+}
+class Store <<entity>> {
+  - storeId : bigint
+  - ownerId : bigint
+  - status : StoreStatus
+  + approve(adminId : bigint) : void
+  + reject(reason : string) : void
+  + suspend(reason : string) : void
+}
+class StoreWallet <<entity>> {
+  - walletId : bigint
+  - availableBalance : Decimal
+  + initializeZeroBalance() : void
+}
+enum StoreStatus <<enumeration>> {
+  PENDING
+  APPROVED
+  ACTIVE
+  REJECTED
+  SUSPENDED
+}
+
+RolesGuard ..|> CanActivate
+AdminController --> "1" AdminService
+AdminService --> "1" AdminRepository
+AdminService --> "1" DashboardCacheService
+AdminService ..> Store
+Store "1" *-- "1" StoreWallet : wallet
+Store --> "1" StoreStatus : status
+
+note left of AdminService
+  BR-ADM-01 (AdminController): Class-level @Roles(SUPER_ADMIN) strictly guards mutations
+  BR-ADM-02 (AdminService): Owner must pass Didit eKYC before store APPROVED; invalidate analytics cache
+end note
+
+caption AdminController chặn truy cập bằng RolesGuard và AdminService thực thi điều kiện tiên quyết eKYC trước khi kích hoạt Store và StoreWallet.
+@enduml

@@ -12,7 +12,7 @@ import { requirePositivePostgresBigInt } from '../common/utils/validation.util';
 
 @Injectable()
 export class CustomerAddressesService {
-  constructor(private readonly addressRepo: CustomerAddressesRepository) {}
+  constructor(private readonly addressRepo: CustomerAddressesRepository) { }
 
   async resolveCustomerId(user: any): Promise<bigint> {
     if (user?.customerProfileId) {

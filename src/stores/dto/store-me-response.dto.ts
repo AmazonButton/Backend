@@ -67,11 +67,11 @@ export class StoreMeResponseDto {
       },
       subscription: activeSub
         ? {
-            planName: activeSub.plan?.name || 'Standard Plan',
-            status: activeSub.status,
-            startDate: activeSub.startDate,
-            endDate: activeSub.endDate,
-          }
+          planName: activeSub.plan?.name || 'Standard Plan',
+          status: activeSub.status,
+          startDate: activeSub.startDate,
+          endDate: activeSub.endDate,
+        }
         : null,
       bankVerification: {
         status: verifiedBank?.verificationStatus || 'UNVERIFIED',
@@ -79,9 +79,9 @@ export class StoreMeResponseDto {
       },
       wallet: canViewFinancials && store.wallet
         ? {
-            balance: Number(store.wallet.balance || 0),
-            lockedBalance: Number(store.wallet.frozenBalance ?? 0),
-          }
+          balance: Number(store.wallet.balance || 0),
+          lockedBalance: Number(store.wallet.frozenBalance ?? 0),
+        }
         : null,
       createdAt: store.createdAt,
       updatedAt: store.updatedAt,

@@ -1,0 +1,44 @@
+@startuml fe-02-c2-admin
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title [FE 2] Cụm 2: Quản trị Admin — Phân quyền RBAC, Quản lý Store, eKYC Didit (/admin/identity bị redirect), Gói & Audit
+
+state "2.1 Tài khoản & Phân quyền RBAC (SUPER / SYS_ADMIN)" as page_fe_c2_admin_lane_l1 {
+  state "[ĐÃ CÓ] /admin/dashboard?section=RBAC Tìm kiếm, lọc role & bật/tắt khóa User (/admin/users/:id/toggle-status)" as page_fe_c2_admin_u1
+  state "Hành động?" as page_fe_c2_admin_u2 <<choice>>
+  state "[CHƯA CÓ API & UI] Tạo User mới BE chưa có POST /admin/users (tạo user vẫn đi qua luồng đăng ký)" as page_fe_c2_admin_u3
+  state "[LỆCH API — CẦN CẬP NHẬT UI] FE đang gọi /admin/users/:id/role; chưa dùng platform-role (SYSTEM_STAFF) & chưa có Modal Diff quyền Trước → Sau" as page_fe_c2_admin_u4
+  state "[ĐÃ CÓ] Chặn tự khóa / hạ Bootstrap SUPER_ADMIN & cập nhật danh sách" as page_fe_c2_admin_u5
+  state "Cập nhật bảng RBAC" as page_fe_c2_admin_u6
+}
+state "2.2 Store & eKYC (Duyệt, Sửa HH, AdminIdentityPage)" as page_fe_c2_admin_lane_l2 {
+  state "[ĐÃ CÓ] /admin/dashboard?section=STORES Tab Chờ duyệt & DS Store hệ thống" as page_fe_c2_admin_st1
+  state "[ĐÃ CÓ] Duyệt / Từ chối Store PENDING (/approve và /reject kèm lý do)" as page_fe_c2_admin_st2
+  state "[THIẾU SCREEN/MODAL — API ĐÃ CÓ] Chưa có UI PATCH /admin/stores/:id để sửa tên/SĐT/% hoa hồng & chuyển SUSPENDED (nút SUSPEND đang gọi nhầm /reject)" as page_fe_c2_admin_st3
+  state "[PAGE BỊ NGẮT ROUTE — CẦN NỐI LẠI] AdminIdentityPage.tsx đã code đầy đủ (xem/sync/review IN_REVIEW/revoke/delete) nhưng App.tsx đang redirect /admin/identity → dashboard!" as page_fe_c2_admin_st4
+  state "Mở lại /admin/identity" as page_fe_c2_admin_st5
+}
+state "2.3 Gói Dịch vụ, Gói Thuê & Audit (AdminDashboard)" as page_fe_c2_admin_lane_l3 {
+  state "[ĐÃ CÓ] Tab PLANS & RENTALS Tạo / Sửa / Bật-tắt gói dịch vụ (EditStorePlanModal) & gói thuê nút (/admin/rentals/packages)" as page_fe_c2_admin_pl1
+  state "[THIẾU UI — CHỜ CHỐT] Xem trước tác động trước khi ngừng bán/đổi giá gói đang có HĐ" as page_fe_c2_admin_pl2
+  state "[ĐÃ CÓ MỘT PHẦN] Tab Audit (/admin/audit-logs) Đã có bảng tổng hợp; thiếu Drawer lịch sử nhúng trực tiếp trên từng dòng User / Store" as page_fe_c2_admin_pl3
+  state "Hoàn tất quản trị" as page_fe_c2_admin_pl4
+}
+
+page_fe_c2_admin_u1 --> page_fe_c2_admin_u2
+page_fe_c2_admin_u2 --> page_fe_c2_admin_u3 : "Tạo mới"
+page_fe_c2_admin_u2 --> page_fe_c2_admin_u4 : "Sửa/Đổi"
+page_fe_c2_admin_u3 --> page_fe_c2_admin_u5
+page_fe_c2_admin_u4 --> page_fe_c2_admin_u5
+page_fe_c2_admin_u5 --> page_fe_c2_admin_u6
+page_fe_c2_admin_st1 --> page_fe_c2_admin_st2
+page_fe_c2_admin_st1 --> page_fe_c2_admin_st3
+page_fe_c2_admin_st3 --> page_fe_c2_admin_st4
+page_fe_c2_admin_st4 --> page_fe_c2_admin_st5
+page_fe_c2_admin_pl1 --> page_fe_c2_admin_pl2
+page_fe_c2_admin_pl2 --> page_fe_c2_admin_pl3
+page_fe_c2_admin_pl3 --> page_fe_c2_admin_pl4
+
+caption [FE 2] Cụm 2 - Quản trị Admin
+@enduml

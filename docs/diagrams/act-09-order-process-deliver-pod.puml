@@ -1,0 +1,43 @@
+@startuml act-09-order-process-deliver-pod
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT09 — Order Processing & Delivery with POD
+
+state "Store Owner / Admin" as page_act09_order_process_deliver_pod_lane_0 {
+  state "Receive Incoming Order" as a_pick_ord
+  state "Accept or | Reject Order?" as d_accept <<choice>>
+  state "Prepare, Pack & Claim Delivery" as a_prepare
+  state "Attempt Delivery & Upload Proof" as a_attempt
+  state "Delivered with | POD Photo?" as d_deliv <<choice>>
+  state "Mark Order COMPLETED" as a_own_comp
+}
+state "Customer" as page_act09_order_process_deliver_pod_lane_1 {
+  state "Receive Order & View POD" as a_cus_recv
+}
+state "System (Orders, Inventory & StoreWallet)" as page_act09_order_process_deliver_pod_lane_2 {
+  state "Mark REJECTED & Release Stock" as a_db_rej
+  state "Validate Transition & Set SHIPPING" as a_db_ship
+  state "Mark DELIVERY_FAILED & Release Stock" as a_db_fail
+  state "Complete Delivery & Settle Ledger" as a_tx_deliver
+  state "Persist COMPLETED & Timestamp" as a_db_comp
+}
+
+[*] --> a_pick_ord
+a_pick_ord --> d_accept
+d_accept --> a_db_rej : "[reject]"
+a_db_rej --> [*]
+d_accept --> a_prepare : "[accept & fulfill]"
+a_prepare --> a_db_ship
+a_db_ship --> a_attempt
+a_attempt --> d_deliv
+d_deliv --> a_db_fail : "[failed]"
+a_db_fail --> [*]
+d_deliv --> a_tx_deliver : "[delivered with POD]"
+a_tx_deliver --> a_cus_recv
+a_cus_recv --> a_own_comp
+a_own_comp --> a_db_comp
+a_db_comp --> [*]
+
+caption [ACT09] Order Processing & Delivery POD
+@enduml

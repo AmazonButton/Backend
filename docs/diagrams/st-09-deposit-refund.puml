@@ -1,0 +1,19 @@
+@startuml st-09-deposit-refund
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST09 — DepositRefund State Lifecycle
+
+state "PENDING_APPROVAL" as dr_pend_app
+state "PENDING_PAYOUT" as dr_pend_pay
+state "REFUNDED" as dr_refd
+
+[*] --> dr_pend_app : "confirmReturnReceiptTx() | | lockDeviceAtomicTx()"
+dr_pend_app --> dr_pend_pay : "approve() [refundAmount > 0 && | VERIFIED bank]"
+dr_pend_app --> dr_refd : "approve() [refundAmount == 0 / | WARRANTY_DEDUCTION]"
+dr_pend_pay --> dr_pend_pay : "payoutError() / keep | PENDING_PAYOUT & retry | Outbox/DeadLetterJob"
+dr_pend_pay --> dr_refd : "Node-3 OutboxConsumer | payoutWebhook() | | /confirm-payout [verified]"
+dr_refd --> [*]
+
+caption [ST09] DepositRefund State
+@enduml

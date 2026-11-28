@@ -1,0 +1,46 @@
+@startuml seq-10-storefront-order
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 10]: Khách đặt hàng trên Website (OptionalJwt + IdempotencyInterceptor + CreateStorefrontOrderTx)
+
+actor "Buyer (User/Guest)" as P1
+participant ":OptionalJwtAuthGuard" as P2
+participant ":IdempotencyInterceptor" as P3
+participant ":StorefrontController" as P4
+participant ":OrdersService" as P5
+participant ":OrdersRepository" as P6
+participant "ord:Order" as P7
+participant "db:PostgreSQL" as P8
+participant ":EventsGateway" as P9
+
+P1 -> P2 : 1. POST /api/v1/storefront/orders( | X-Idempotency-Key, | CreateStorefrontOrderDto)
+P2 -> P2 : 2. verify optional Bearer JWT | (invalid → 401; none → user= | null guest)
+P2 -> P3 : 3. intercept(@Idempotent({ | required: true, ttlSeconds: 86400 | }))
+P3 -> P8 : 4. SQL: IdempotencyService.acquire(scope, path, bodyHash)
+P8 --> P3 : 5. ACQUIRED (or CACHED / 409 IN_FLIGHT / 422 MISMATCH)
+alt state == 'CACHED'
+  P3 --> P2 : 6a. cached response
+  P2 --> P1 : 6b. 200/201 Cached Order
+else else: NEW CHECKOUT
+  P3 -> P4 : 7. checkout(req, body)
+  P4 -> P5 : 8. createStorefrontOrder(body, | req.user?.userId)
+  P5 -> P6 : 9. createStorefrontOrderTx(dto, | customerUserId) [retry]
+  P6 -> P8 : 10. SQL: BEGIN; SELECT * FROM store WHERE store_id=$1 FOR SHARE (check | ACTIVE); | SELECT * FROM product WHERE id=$p AND store_id=$1 ORDER BY product_id ASC | FOR UPDATE; | SELECT * FROM inventory WHERE id=$p AND store_id=$1 FOR UPDATE (avail ≥ | qty)
+  P8 --> P6 : 11. store & locked active products + inventory
+  P6 -> P6 : 12. calc active | productDiscount, totalAmount ≥ | VND 2,000, commission & netAmount
+  P6 -> P8 : 13. SQL: opt SELECT customer_profile; INSERT INTO orders(WEB-..., | PENDING, UNPAID), | order_item; UPDATE inventory SET reserved_quantity += qty; | INSERT INTO order_status_history(NONE→PENDING); COMMIT
+  P8 --> P6 : 14. committed order
+  P6 --> P7 : «create» Order(WEB- | ..., PENDING, UNPAID)
+  P7 --> P6 : 15. createdOrder
+  P6 --> P5 : 16. createdOrder
+  P5 -> P9 : 17. emitToStore & opt emitToCustomer('ORDER_CREATED') + clear dash cache
+  P5 --> P4 : 18. { success: true, data: | OrderDto }
+  P4 --> P3 : 19. 201 OrderDto
+  P3 -> P8 : 20. SQL: IdempotencyService.finalizeSuccess(cache 201) / finalizeFailure
+  P8 --> P3 : 21. finalized
+  P3 --> P2 : 22. 201 Created
+  P2 --> P1 : 23. 201 WEB Order Created
+end
+
+caption [SEQ 10] Website Storefront Checkout (9 lifelines, 25 messages)
+@enduml

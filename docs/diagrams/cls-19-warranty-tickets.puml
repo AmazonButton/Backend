@@ -1,0 +1,79 @@
+@startuml cls-19-warranty-tickets
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Hardware Warranty Intake, 1-to-1 Swap & Lock ([SEQ 19])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class WarrantyController <<controller>> {
+  - warrantyService : WarrantyService
+  + createTicket(dto, req)
+  + approveSwap(id, dto, staffReq)
+  + lockDevice(id, staffReq)
+}
+class WarrantyService <<service>> {
+  - warrantyRepo : WarrantyRepository
+  - gateway : EventsGateway
+  + approveSwap(ticketId, dto, staff)
+  + lockDevice(ticketId, staff, note)
+  + calculateWarrantyDeduction(dep, grp)
+}
+class EventsGateway <<service>> {
+  + emitWarrantyResolved(ticket) : void
+}
+class WarrantyRepository <<repository>> {
+  - prisma : PrismaService
+  + findAvailableReplacementButton(id)
+  + executeSwapUnderRentalLockTx(tId, newBtn)
+  + lockDefectiveAndQueueRefundTx(tId)
+}
+class WarrantyTicket <<entity>> {
+  - ticketId : bigint
+  - rentalId : bigint
+  - faultGroup : string
+  - status : WarrantyStatus
+  + approveOneToOneSwap(newBtnId)
+  + resolveWithDeviceLock()
+}
+class IoTButton <<entity>> {
+  - buttonId : bigint
+  - inventoryState : string
+  + cloneProductConfigTo(target : IoTButton)
+  + lockDefective() : void
+}
+class DepositRefund <<entity>> {
+  - refundAmount : Decimal
+  - status : string
+  + queuePendingSuperAdminApproval()
+}
+enum WarrantyStatus <<enumeration>> {
+  OPEN
+  INSPECTING
+  SWAPPED
+  LOCKED_REFUND_QUEUED
+  RESOLVED
+  REJECTED
+}
+
+RolesGuard ..|> CanActivate
+WarrantyController --> "1" WarrantyService
+WarrantyService --> "1" WarrantyRepository
+WarrantyService --> "1" EventsGateway
+WarrantyService ..> WarrantyTicket
+WarrantyTicket --> "1..2" IoTButton : old/replacement
+WarrantyTicket "1" *-- "0..1" DepositRefund : depositClaim
+WarrantyTicket --> "1" WarrantyStatus : status
+
+note left of WarrantyService
+  BR-WAR-01 (WarrantyRepository): Locks rentalId FOR UPDATE to reject 409 Drift; transfers ButtonProduct configs to replacement
+  BR-WAR-02 (WarrantyService): Defective lock queues DepositRefund PENDING_APPROVAL for SUPER_ADMIN only
+end note
+
+caption WarrantyService xử lý đổi thiết bị 1-1 dưới khóa dòng rentalId bảo vệ cấu hình ButtonProduct hoặc khóa nút lỗi kèm phiếu hoàn cọc chờ duyệt.
+@enduml

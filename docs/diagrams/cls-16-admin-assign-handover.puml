@@ -1,0 +1,81 @@
+@startuml cls-16-admin-assign-handover
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Rental Device Fulfillment Assignment & Handover ([SEQ 16])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class AdminRentalsController <<controller>> {
+  - rentalsService : RentalsService
+  + assignFulfillment(id, dto, req)
+  + adjustDurationAdmin(id, dto, req)
+}
+class RentalsController <<controller>> {
+  - rentalsService : RentalsService
+  + confirmHandover(id, req) : RentalDto
+}
+class RentalsService <<service>> {
+  - repo : RentalsRepository
+  + assignFulfillment(rentalId, btnId, admin)
+  + confirmHandover(rentalId, actor) : RentalDto
+  + adjustRentalDurationAdmin(id, days)
+}
+class RentalsRepository <<repository>> {
+  - prisma : PrismaService
+  + assignButtonAtomicTx(rentalId, btnId)
+  + confirmHandoverTx(rentalId, now)
+}
+class ButtonRental <<entity>> {
+  - rentalId : bigint
+  - buttonId : bigint
+  - status : RentalStatus
+  + bindHardwareButton(btnId : bigint)
+  + startLeasePeriod(startDate : Date)
+}
+class IoTButton <<entity>> {
+  - buttonId : bigint
+  - customerId : bigint
+  - custodyStoreId : bigint
+  - inventoryState : string
+  + moveToCustomerCustody(custId : bigint)
+}
+class RentalAuditLog <<entity>> {
+  - beforeState : string
+  - afterState : string
+  + recordHandover(actorId : bigint)
+}
+class DeviceMovement <<entity>> {
+  - fromState : string
+  - toState : string
+  + logCustodyTransfer()
+}
+enum RentalStatus <<enumeration>> {
+  PAID_PENDING_FULFILLMENT
+  ASSIGNED_FOR_HANDOVER
+  ACTIVE
+  EXPIRED
+}
+
+RolesGuard ..|> CanActivate
+AdminRentalsController --> "1" RentalsService
+RentalsController --> "1" RentalsService
+RentalsService --> "1" RentalsRepository
+RentalsService ..> ButtonRental
+ButtonRental "0..1" o-- "1" IoTButton : assignedButton
+ButtonRental "1" *-- "0..*" RentalAuditLog : auditLogs
+IoTButton "1" *-- "0..*" DeviceMovement : movements
+ButtonRental --> "1" RentalStatus : status
+
+note left of RentalsService
+  BR-RNT-03 (RentalsService): Button must be UNASSIGNED before assign-fulfillment
+  BR-RNT-04 (RentalsRepository): Handover sets custodyStoreId = null & IN_CUSTOMER_CUSTODY
+end note
+
+caption AdminRentalsController và RentalsService khóa nút kho trung tâm ở bước assign-fulfillment trước khi chuyển quyền giữ thiết bị cho khách hàng.
+@enduml

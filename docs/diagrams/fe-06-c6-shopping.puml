@@ -1,0 +1,39 @@
+@startuml fe-06-c6-shopping
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title [FE 6] Cụm 6: Mua hàng (/shop), Đặt lại đơn cũ & Thanh toán QR PayOS (PayOSOrderQrModal / PayOSCancelRecoveryModal)
+
+state "6.1 Khám phá & Chọn sản phẩm (CUSTOMER /shop)" as page_fe_c6_shopping_lane_l1 {
+  state "[ĐÃ CÓ] /shop (ShopPage.tsx) Chọn địa chỉ giao → Lọc Shop theo khu vực & Xem catalog + DiscountPrice.tsx" as page_fe_c6_shopping_s1
+  state "Trạng thái Shop & SP?" as page_fe_c6_shopping_s2 <<choice>>
+  state "[ĐÃ CÓ] Chọn số lượng → Thêm giỏ hàng" as page_fe_c6_shopping_s3
+  state "[ĐÃ CÓ] SP hết hàng → Khóa nút thêm giỏ" as page_fe_c6_shopping_s4
+  state "[CHỜ CHỐT] Giờ mở cửa Shop & Modal xác nhận làm mới giỏ khi đổi sang cửa hàng khác" as page_fe_c6_shopping_s5
+}
+state "6.2 Đặt đơn, Đổi giá & Đặt lại đơn cũ (Checkout)" as page_fe_c6_shopping_lane_l2 {
+  state "[ĐÃ CÓ] Đặt đơn /shop POST /storefront/orders (Idempotency Key)" as page_fe_c6_shopping_c1
+  state "[CÓ Ở HOME — THIẾU Ở /customer/orders] CustomerHomePage đã gọi quick-reorder; CustomerOrdersPage chưa có nút Đặt lại đơn cũ" as page_fe_c6_shopping_c2
+  state "[THIẾU UI] So sánh Giá cũ → Giá mới & Tồn kho trước khi xác nhận đặt lại đơn" as page_fe_c6_shopping_c3
+  state "[ĐÃ CÓ] Chọn COD hoặc PayOS QR Hủy nhanh trong 60s (đơn nút bấm)" as page_fe_c6_shopping_c4
+}
+state "6.3 Thanh toán QR trên Mobile & Tiền về sau hủy (PayOS)" as page_fe_c6_shopping_lane_l3 {
+  state "[ĐÃ CÓ] PayOSOrderQrModal.tsx Hiện QR + nút Copy STK/Số tiền/Nội dung + Mở link thanh toán PayOS" as page_fe_c6_shopping_p1
+  state "[ĐÃ CÓ] PayOSCancelRecoveryModal.tsx Quay lại từ PayOS → Kiểm tra trạng thái / Thử lại / Đổi sang COD (/payment-method)" as page_fe_c6_shopping_p2
+  state "[THIẾU UI CHI TIẾT] Đơn đã hủy nhưng tiền về muộn (REFUND_PENDING) chưa hiện riêng tiến độ hoàn tiền tại CustomerOrdersPage" as page_fe_c6_shopping_p3
+  state "Xem chi tiết đơn" as page_fe_c6_shopping_p4
+}
+
+page_fe_c6_shopping_s1 --> page_fe_c6_shopping_s2
+page_fe_c6_shopping_s2 --> page_fe_c6_shopping_s3 : "Hợp lệ"
+page_fe_c6_shopping_s2 --> page_fe_c6_shopping_s4 : "Hết/Trống"
+page_fe_c6_shopping_s2 --> page_fe_c6_shopping_s5 : "Chờ chốt"
+page_fe_c6_shopping_c1 --> page_fe_c6_shopping_c3
+page_fe_c6_shopping_c2 --> page_fe_c6_shopping_c3
+page_fe_c6_shopping_c3 --> page_fe_c6_shopping_c4
+page_fe_c6_shopping_p1 --> page_fe_c6_shopping_p2
+page_fe_c6_shopping_p2 --> page_fe_c6_shopping_p3
+page_fe_c6_shopping_p2 --> page_fe_c6_shopping_p4 : "Paid/COD"
+
+caption [FE 6] Cụm 6 - Mua hàng & PayOS
+@enduml

@@ -1,0 +1,64 @@
+@startuml seq-33-phone-google-auth-media
+!include style.iuml
+autonumber
+title SEQ 33 — Firebase Phone OTP, Google OAuth & Avatar/Store Logo Media Upload
+
+actor "User / StoreOwner" as P1
+participant ":AuthRateLimitGuard" as P2
+participant ":AuthController" as P3
+participant ":StoresController" as P4
+participant ":AuthService" as P5
+participant ":FirebasePhoneService" as P6
+participant "ext:Firebase_Google_API" as P7
+participant ":MediaService" as P8
+participant "cloud:Cloudinary" as P9
+participant "db:PostgreSQL" as P10
+
+P1 -> P2 : POST /api/v1/auth/register-by-phone(firebaseIdToken, fullName)
+P2 -> P3 : registerByPhone(dto)
+P3 -> P5 : registerByPhone(dto)
+P5 -> P6 : verifyFirebasePhoneToken(firebaseIdToken)
+P6 -> P7 : firebaseAdmin.auth().verifyIdToken()
+P7 --> P6 : { firebaseUid, phoneNumber }
+P6 --> P5 : verifiedPhone
+P5 -> P10 : registerByPhoneTx() -> INSERT users, customer_profile, refresh_tokens
+P10 --> P5 : { newUser, customerProfile }
+P5 --> P3 : { accessToken, refreshToken, user }
+P3 --> P1 : 201 Phone Registered
+P1 -> P2 : POST /api/v1/auth/login-by-phone(firebaseIdToken)
+P2 -> P3 : loginByPhone(dto)
+P3 -> P5 : loginByPhone(dto, ip, userAgent)
+P5 -> P6 : verifyFirebasePhoneToken(firebaseIdToken)
+P6 -> P7 : verifyIdToken()
+P7 --> P6 : { firebaseUid, phoneNumber }
+P6 --> P5 : verified
+P5 -> P10 : Find by firebaseUid OR phone [require phoneVerifiedAt != NULL]
+P10 --> P5 : user + newRefreshToken
+P5 --> P3 : AuthSession
+P3 --> P1 : 200 Login OK
+P1 -> P2 : POST /api/v1/auth/google-login({ token })
+P2 -> P3 : googleLogin(dto)
+P3 -> P5 : googleLogin(body)
+P5 -> P7 : googleOAuthClient.verifyIdToken() / oauth2 tokeninfo
+P7 --> P5 : verifiedEmailUser
+P5 -> P10 : find/create User + issue JWT & RefreshToken
+P10 --> P5 : session
+P5 --> P3 : AuthSession
+P3 --> P1 : 200 Google Login OK
+P1 -> P3 : POST /api/v1/auth/avatar (JPG/PNG/WEBP ≤ 3MB)
+P3 -> P5 : uploadAvatar(userId, file)
+P5 -> P8 : uploadImageBuffer(avatars)
+P8 -> P9 : Cloudinary upload_stream
+P9 --> P8 : { secureUrl, publicId }
+P8 --> P5 : uploaded
+P5 --> P3 : { avatarUrl }
+P3 --> P1 : 200 Avatar Updated
+P1 -> P4 : POST /api/v1/stores/me/logo (≤ 3MB)
+P4 -> P8 : uploadStoreLogo -> uploadImageBuffer(stores/{id}/logo)
+P8 -> P9 : Cloudinary upload_stream & delete old publicId
+P9 --> P8 : { secureUrl }
+P8 --> P4 : StoreMeResponseDto
+P4 --> P1 : 200 Store Logo Updated
+
+caption [SEQ 33] Phone OTP, Google & Avatar/Logo (10 lifelines, 45 messages)
+@enduml

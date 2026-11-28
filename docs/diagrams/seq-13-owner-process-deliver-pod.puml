@@ -1,0 +1,72 @@
+@startuml seq-13-owner-process-deliver-pod
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 13]: Owner Xử lý đơn → Upload POD → Nhận giao (claim) → Hoàn tất kèm POD / Thất bại
+
+actor "StoreOwner" as P1
+participant ":MediaController" as P2
+participant ":OrdersController" as P3
+participant ":MediaService" as P4
+participant ":OrdersService" as P5
+participant ":OrdersRepository" as P6
+participant "ext:CloudStorage_S3" as P7
+participant "db:PostgreSQL" as P8
+participant ":EventsGateway" as P9
+
+P1 -> P3 : 1. PATCH /api/v1/orders/:id/status( | CONFIRMED|PREPARING|READY_FOR_DELIVERY)
+P3 -> P5 : 2. updateOrderStatus(id, body.status, req.user)
+P5 -> P6 : 3. findOrderById → check storeId | BOLA & ALLOWED_ORDER_TRANSITIONS
+P6 -> P8 : 4. SQL: BEGIN; SELECT * FROM orders WHERE order_id=$1 FOR UPDATE; | SELECT set_config('app.current_user_id', $1, true); UPDATE orders SET | order_status=$2; COMMIT
+P8 --> P6 : 5. updatedOrder
+P6 --> P5 : 6. updatedOrder
+P5 -> P9 : 7. emitToStore & Customer('ORDER_STATUS_CHANGED' / 'ORDER_READY_FOR_DELIVERY')
+P5 --> P3 : 8. OrderResponseDto
+P3 --> P1 : 9. 200 Status Updated
+P1 -> P3 : 10. POST /api/v1/orders/:id/claim(@Roles('STORE_OWNER','SYSTEM_ADMIN', | ...))
+P3 -> P5 : 11. claimOrder(id, req.user)
+P5 -> P6 : 12. claimOrderAtomicTx(orderId, | storeId, driverId)
+P6 -> P8 : 13. SQL: UPDATE orders SET order_status='SHIPPING', assigned_driver_id=$1 | WHERE order_id=$2 AND store_id=$3 AND order_status='READY_FOR_DELIVERY' | AND assigned_driver_id IS NULL (else 409 ORDER_ALREADY_CLAIMED)
+P8 --> P6 : 14. claimedOrder
+P6 --> P5 : 15. claimedOrder
+P5 -> P9 : 16. emitToStore('ORDER_CLAIMED' & 'ORDER_STATUS_CHANGED')
+P5 --> P3 : 17. OrderResponseDto
+P3 --> P1 : 18. 200 SHIPPING (Claimed)
+alt Option 1: Server Upload POST /api/v1/media/upload-pod
+  P1 -> P2 : 19a. POST /api/v1/media/upload- | pod(file ≤ 1.5MB, orderId)
+  P2 -> P4 : 19b. validateImageMagicBytes(PNG/JPEG/WEBP/GIF) & uploadImageBuffer()
+  P4 -> P7 : 19c. cloudinary.uploader.upload_stream(folder='stores/{id}/pod')
+  P7 --> P4 : 19d. { secureUrl }
+  P4 --> P2 : 19e. { url }
+  P2 --> P1 : 19f. 200 { imageUrl }
+else Option 2: Presigned Upload POST /api/v1/media/pod/presigned-upload
+  P1 -> P2 : 20a. POST /api/v1/media/pod/ | presigned-upload(orderId, | contentType)
+  P2 -> P4 : 20b. check order.storeId BOLA → | ObjectStorageService.generatePresignedUploadUrl()
+  P4 -> P7 : 20c. S3/R2 PutObjectCommand getSignedUrl(300s)
+  P7 --> P4 : 20d. { uploadUrl, objectKey }
+  P4 --> P2 : 20e. presignedDto
+  P2 --> P1 : 20f. 200 Presigned URL → Direct | PUT to R2/S3
+end
+alt Delivery Outcome: POST /api/v1/orders/:id/deliver
+  P1 -> P3 : 21a. POST /api/v1/orders/:id/deliver(podObjectKey|podImageUrl, | collectedAmount)
+  P3 -> P5 : 21b. completeDelivery(id, dto, req.user)
+  P5 -> P6 : 21c. completeDeliveryAtomicTx( | orderId, storeId, dto)
+  P6 -> P8 : 21d. SQL: BEGIN; SELECT * FROM orders WHERE order_id=$1 FOR UPDATE; | SELECT pg_advisory_xact_lock(hashtext('pod_claim:' || $pod)); check dup | POD; | guard payment_status != 'REFUND_PENDING'; Haversine geofence; verify COD collectedAmount / PAYOS PAID; | LOCK inventory ASC FOR UPDATE → qty -= n, reserved -= n [INV_SETTLED]; | opt (PAYOS) credit store_wallets + INSERT wallet_transactions( | ORDER_REVENUE); | UPDATE orders=('DELIVERED','PAID',podUrl); UPDATE driver_shifts; COMMIT
+  P8 --> P6 : 21e. deliveredOrder
+  P6 --> P5 : 21f. deliveredOrder
+  P5 -> P9 : 21g. emitToStore & Customer('ORDER_DELIVERED' & 'ORDER_STATUS_CHANGED')
+  P5 --> P3 : 21h. OrderResponseDto
+  P3 --> P1 : 21i. 200 DELIVERED
+else else: POST /api/v1/orders/:id/fail (evidenceImageUrl)
+  P1 -> P3 : 22a. POST /api/v1/orders/:id/fail(reason, evidenceImageUrl)
+  P3 -> P5 : 22b. failDelivery(id, dto, req.user)
+  P5 -> P6 : 22c. failDeliveryAtomicTx(orderId, | storeId, dto)
+  P6 -> P8 : 22d. SQL: BEGIN; SELECT * FROM orders FOR UPDATE; LOCK inventory FOR | UPDATE; | reserved_quantity -= qty; UPDATE orders SET order_status= | 'DELIVERY_FAILED'; | UPDATE driver_shifts SET total_orders_failed += 1; COMMIT
+  P8 --> P6 : 22e. failedOrder
+  P6 --> P5 : 22f. failedOrder
+  P5 -> P9 : 22g. emitToStore('ORDER_DELIVERY_FAILED' & 'ORDER_STATUS_CHANGED')
+  P5 --> P3 : 22h. OrderResponseDto
+  P3 --> P1 : 22i. 200 DELIVERY_FAILED
+end
+
+caption [SEQ 13] Order Fulfillment, Delivery & POD (9 lifelines, 48 messages)
+@enduml

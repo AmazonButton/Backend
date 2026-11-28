@@ -1,0 +1,93 @@
+@startuml cls-22-store-bank-verify
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Store Bank Verification & Provider Interface ([SEQ 22])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class BankVerificationWebhookGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class StoreBankAccountsController <<controller>> {
+  - service : BankVerificationService
+  + createVerificationRequest(dto, req)
+  + setDefaultBankAccount(id, req)
+  + lookupBankAccount(dto)
+}
+class BankVerificationWebhookController <<controller>> {
+  - service : BankVerificationService
+  + handleWebhook(body, hdrs)
+}
+interface BankVerificationProvider <<interface>> {
+  + getVietnamBanks() : VietnamBankItem[]
+  + lookupAccount(dto) : BankAccountLookupResult
+  + initiateRefund(params) : BankRefundResult
+}
+class BankVerificationService <<service>> {
+  - repo : BankVerificationRepository
+  - provider : BankVerificationProvider
+  + createVerificationRequest(uid, dto)
+  + handleVerificationWebhook(payload)
+  + setDefaultBankAccount(uid, accId)
+}
+class PayOSBankVerificationProvider <<service>> {
+  - clientKey : string
+  + getVietnamBanks() : VietnamBankItem[]
+  + lookupAccount(dto) : BankAccountLookupResult
+  + initiateRefund(params) : BankRefundResult
+}
+class StoreBankRefundWorker <<worker>> {
+  - service : BankVerificationService
+  + handleRefundOutboxCron() : void
+}
+class BankVerificationRepository <<repository>> {
+  - prisma : PrismaService
+  + findBankAccountByHash(storeId, hash)
+  + findTransactionByReference(refCode)
+}
+class StoreBankAccount <<entity>> {
+  - accountNumberEncrypted : string
+  - bankAccountMasked : string
+  - verificationStatus : BankVerificationStatus
+  + setDefault() : void
+  + markVerified() : void
+}
+class BankAccountVerificationTransaction <<entity>> {
+  - referenceCode : string
+  - status : string
+  - refundStatus : string
+  + verifyInboundReceipt() : void
+}
+class StoreBankRefundObligation <<entity>> {
+  - refundStatus : string
+  + dispatchRefund() : void
+}
+enum BankVerificationStatus <<enumeration>> {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  FAILED
+}
+
+BankVerificationWebhookGuard ..|> CanActivate
+PayOSBankVerificationProvider ..|> BankVerificationProvider
+StoreBankAccountsController --> "1" BankVerificationService
+BankVerificationWebhookController --> "1" BankVerificationService
+StoreBankRefundWorker --> "1" BankVerificationService
+BankVerificationService --> "1" BankVerificationProvider
+BankVerificationService --> "1" BankVerificationRepository
+BankVerificationService ..> StoreBankAccount
+StoreBankAccount "1" *-- "0..*" BankAccountVerificationTransaction : verifications
+BankAccountVerificationTransaction "1" *-- "0..1" StoreBankRefundObligation : refund
+StoreBankAccount --> "1" BankVerificationStatus : verificationStatus
+
+note left of BankVerificationService
+  BR-BNK-03 (BankVerificationService): Depends on BankVerificationProvider interface, never concrete PayOS client
+  BR-BNK-04 (StoreBankAccount): Prevents duplicate bank hash per store; unverified account cannot receive payout
+end note
+
+caption BankVerificationService phụ thuộc vào interface BankVerificationProvider (PayOSBankVerificationProvider hiện thực) để xác thực và hoàn tiền cho Store.
+@enduml

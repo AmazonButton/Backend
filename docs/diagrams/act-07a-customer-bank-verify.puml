@@ -1,0 +1,38 @@
+@startuml act-07a-customer-bank-verify
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT07A — Customer Bank Verification (2,000 VND)
+
+state "Customer" as page_act07a_customer_bank_verify_lane_0 {
+  state "Submit Bank BIN & Account Number" as a_input_bank
+  state "Transfer 2,000 VND with Memo Ref" as a_xfer_2k
+  state "Bank Verified (Eligible for | Refunds)" as a_ver_done
+}
+state "System" as page_act07a_customer_bank_verify_lane_1 {
+  state "Encrypt, Save PENDING & Create Proof" as a_mk_proof
+  state "Process Bank Webhook / Poll Tx" as a_wh_in
+  state "Memo Ref & Unmasked | Sender?" as d_ref_mask <<choice>>
+  state "Record Unmatched / Masked Source" as a_unref
+  state "Match Amt, BIN & Hash" as a_compare
+  state "Verification Match | Outcome?" as d_outcome <<choice>>
+  state "Mark Verification Mismatch" as a_mismatch
+  state "Verify Proof & Account" as a_cas_ver
+  state "Queue Penny Refund & Unlock Order Refunds" as a_mk_obl
+}
+
+[*] --> a_input_bank
+a_input_bank --> a_mk_proof
+a_mk_proof --> a_xfer_2k
+a_xfer_2k --> a_wh_in
+a_wh_in --> d_ref_mask
+d_ref_mask --> a_unref : "[missingRef / masked]"
+a_unref --> [*]
+d_ref_mask --> a_compare : "[ref & unmasked]"
+a_compare --> d_outcome
+d_outcome --> a_mismatch : "[mismatch / insufficient]"
+a_mismatch --> [*]
+a_ver_done --> [*]
+
+caption [ACT07A] Customer Bank Verification
+@enduml

@@ -1,0 +1,53 @@
+@startuml seq-15-store-cash-collection
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 15]: Khách tạo Cash Voucher → Store Preview → Thu tiền mặt cấn trừ StoreWallet (+ Bàn giao ngay)
+
+actor "Customer" as P1
+actor "StoreOwner" as P2
+participant ":IdempotencyInterceptor" as P3
+participant ":CustomerRentalsCashVoucherController" as P4
+participant ":StoreCashReceiptsController" as P5
+participant ":StoreCashService" as P6
+participant ":StoreCashRepository" as P7
+participant "vchr:StoreCashVoucher" as P8
+participant "db:PostgreSQL" as P9
+
+P1 -> P4 : 1. POST /api/v1/rentals/:rentalId/cash-vouchers(@Roles('CUSTOMER'))
+P4 -> P6 : 2. issueCashVoucher(rentalId, body, userId)
+P6 -> P7 : 3. issueVoucher(customerUserId, | rentalId, storeId)
+P7 -> P9 : 4. SQL: BEGIN; SELECT cp/users FOR SHARE; SELECT store FOR SHARE; | SELECT billing_charges FOR UPDATE; SELECT button_rentals FOR UPDATE; | REVOKE prior ACTIVE vouchers; INSERT store_cash_vouchers(ACTIVE, tokenHash, | 120m); COMMIT
+P9 --> P7 : 5. voucherRow
+P7 --> P8 : «create» | StoreCashVoucher( | ACTIVE)
+P8 --> P7 : 6. voucher
+P7 --> P6 : 7. { voucherToken, expiresAt }
+P6 --> P4 : 8. voucherDto
+P4 --> P1 : 9. 201 QR Cash Voucher (no-store)
+P2 -> P5 : 10. GET /api/v1/stores/:storeId/rentals/:rentalId/handover-preview
+P5 -> P6 : 11. getHandoverPreview(storeId, | rentalId, req.user)
+P6 -> P7 : 12. getHandoverPreview(storeId, | rentalId)
+P7 -> P9 : 13. SQL: verify active owner/store_staff; SELECT eligible iot_button( | ALLOCATED_TO_STORE)
+P9 --> P7 : 14. availableButtons & canFulfillImmediately
+P7 --> P6 : 15. preview
+P6 --> P5 : 16. previewDto
+P5 --> P2 : 17. 200 Available Devices Preview
+P2 -> P3 : 18. POST /api/v1/stores/:storeId/ | cash-receipts(voucherToken, | handover, buttonIds?)
+P3 -> P5 : 19. acquire idempotency → collectCash(storeId, body, req.user)
+P5 -> P6 : 20. collectCash(storeId, dto, | userId)
+P6 -> P7 : 21. collect(params) | [runWithTransactionRetry]
+P7 -> P9 : 22. SQL: BEGIN; LOCK users/store/store_staff FOR SHARE; LOCK store_wallets | FOR UPDATE; | LOCK billing_charges & store_cash_vouchers(tokenHash) FOR UPDATE; | verify wallet.balance ≥ amt; UPDATE store_wallets SET balance -= amt; | INSERT wallet_transactions(RENTAL_CASH_COLLECTION_OFFSET); UPDATE voucher= | 'CONSUMED'; | settleInitialRentalInTx(STORE_CASH_OFFSET) → PAID, rental_deposits, | PENDING_HANDOVER; | INSERT store_cash_receipts
+P9 --> P7 : 23. store cash receipt settled
+opt dto.handover == 'IMMEDIATE'
+  P7 -> P9 : 24a. SQL: LOCK iot_button ORDER BY id ASC FOR UPDATE & button_rentals FOR | UPDATE; | handoverRentalButtonsInTx() → rental='ACTIVE', button= | 'IN_CUSTOMER_CUSTODY', can_order=true
+  P9 --> P7 : 24b. handed over & ACTIVE
+end
+P7 -> P9 : 25. SQL: COMMIT
+P9 --> P7 : 26. committedResult
+P7 --> P6 : 27. receipt
+P6 -> P6 : 28. invalidateAffectedCaches( | store, wallet, admin, customer)
+P6 --> P5 : 29. CashReceiptDto
+P5 --> P3 : 30. finalizeSuccess(201)
+P3 --> P2 : 31. 201 Cash Collected & Wallet | Offset
+
+caption [SEQ 15] In-Store Cash Voucher Collection (9 lifelines, 33 messages)
+@enduml

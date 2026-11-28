@@ -1,0 +1,82 @@
+@startuml cls-35-device-template-deploy-reset
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Device Templates, Batch Deploy & Factory Reset ([SEQ 35])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class DeviceTemplatesController <<controller>> {
+  - tplService : DeviceTemplatesService
+  + create(dto, req)
+  + deploy(id, dto, req)
+}
+class ProvisioningController <<controller>> {
+  - provService : ProvisioningService
+  + transferDevice(id, dto, req)
+  + factoryReset(id, req)
+}
+class DeviceTemplatesService <<service>> {
+  - prisma : PrismaService
+  + deploy(templateId, dto, user)
+  + isPlatformOperator(user) : boolean
+}
+class ProvisioningService <<service>> {
+  - repo : ProvisioningRepository
+  - gateway : EventsGateway
+  + transferOwnership(btnId, targetUid)
+  + factoryResetDevice(btnId, actor)
+}
+class ProvisioningRepository <<repository>> {
+  - prisma : PrismaService
+  + clearButtonConfigAndRevokeTokensTx(id)
+}
+class DeviceTemplate <<entity>> {
+  - templateId : bigint
+  - storeId : bigint
+  + validateStoreSkuOwnership()
+}
+class DeviceTemplateItem <<entity>> {
+  - productId : bigint
+  - defaultQty : int
+  + toButtonProduct() : ButtonProduct
+}
+class IoTButton <<entity>> {
+  - customerId : bigint
+  - inventoryState : IoTInventoryState
+  + transferCustody(newCustomerId)
+  + wipeFactoryState() : void
+}
+class ButtonProduct <<entity>> {
+  - productId : bigint
+  + purgeMappings() : void
+}
+enum IoTInventoryState <<enumeration>> {
+  UNASSIGNED
+  IN_WAREHOUSE
+  ALLOCATED_TO_STORE
+  IN_CUSTOMER_CUSTODY
+}
+
+RolesGuard ..|> CanActivate
+DeviceTemplatesController --> "1" DeviceTemplatesService
+ProvisioningController --> "1" ProvisioningService
+ProvisioningService --> "1" ProvisioningRepository
+DeviceTemplatesService ..> DeviceTemplate
+ProvisioningService ..> IoTButton
+DeviceTemplate "1" *-- "1..*" DeviceTemplateItem : templateItems
+IoTButton "1" *-- "0..*" ButtonProduct : products
+IoTButton --> "1" IoTInventoryState : inventoryState
+
+note left of ProvisioningService
+  BR-TPL-01 (DeviceTemplatesService): Batch deploy enforces SKU store ownership & target device custody rights
+  BR-TPL-02 (ProvisioningService): Factory reset revokes PairingTokens, clears customerId & purges ButtonProducts
+end note
+
+caption DeviceTemplatesService triển khai hàng loạt cấu hình sản phẩm vào nhiều nút trong khi ProvisioningService thu hồi token & xóa quyền sở hữu khi Factory Reset.
+@enduml

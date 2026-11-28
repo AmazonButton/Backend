@@ -18,7 +18,7 @@ export interface AtomicWebhookVerificationResult {
 export class BankVerificationRepository {
   private readonly logger = new Logger(BankVerificationRepository.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async findBankAccountByHash(storeId: bigint, accountNumberHash: string) {
     return this.prisma.storeBankAccount.findUnique({
@@ -188,33 +188,33 @@ export class BankVerificationRepository {
   async setDefaultBankAccount(storeId: bigint, bankAccountId: bigint) {
     return runWithTransactionRetry(async () => {
       return this.prisma.$transaction(async (tx) => {
-      // Lock store row with SELECT FOR UPDATE to prevent race conditions during default switch
-      await tx.$queryRaw`
+        // Lock store row with SELECT FOR UPDATE to prevent race conditions during default switch
+        await tx.$queryRaw`
         SELECT store_id FROM store WHERE store_id = ${storeId} FOR UPDATE
       `;
 
-      await tx.storeBankAccount.updateMany({
-        where: { storeId },
-        data: { isDefault: false },
-      });
+        await tx.storeBankAccount.updateMany({
+          where: { storeId },
+          data: { isDefault: false },
+        });
 
-      const updated = await tx.storeBankAccount.update({
-        where: { id: bankAccountId, storeId },
-        data: { isDefault: true, updatedAt: new Date() },
-      });
+        const updated = await tx.storeBankAccount.update({
+          where: { id: bankAccountId, storeId },
+          data: { isDefault: true, updatedAt: new Date() },
+        });
 
-      // Sync store_wallets bankName and bankAccountHolder (Rule 13: Zero Plaintext Financial Storage)
-      await tx.storeWallet.updateMany({
-        where: { storeId },
-        data: {
-          bankName: updated.bankName,
-          bankAccountHolder: updated.accountName,
-          updatedAt: new Date(),
-        },
-      });
+        // Sync store_wallets bankName and bankAccountHolder (Rule 13: Zero Plaintext Financial Storage)
+        await tx.storeWallet.updateMany({
+          where: { storeId },
+          data: {
+            bankName: updated.bankName,
+            bankAccountHolder: updated.accountName,
+            updatedAt: new Date(),
+          },
+        });
 
-      return updated;
-    });
+        return updated;
+      });
     });
   }
 
@@ -616,7 +616,7 @@ export class BankVerificationRepository {
       const isPayosIntegratedTx = Boolean(
         lockedTx.provider_transaction_id &&
         ((params.providerTransactionId && lockedTx.provider_transaction_id === params.providerTransactionId) ||
-         (params.orderCode && lockedTx.provider_transaction_id === String(params.orderCode)))
+          (params.orderCode && lockedTx.provider_transaction_id === String(params.orderCode)))
       );
 
       if (isStrict && !isPayosIntegratedTx) {

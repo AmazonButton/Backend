@@ -981,7 +981,9 @@ async function runStep7AndConcurrencySuite() {
     // Export batch dossier from PostgreSQL (`role_transition_batches`) directly
     const dbBackedArtifact = await exportStep7BatchRollback(prisma, execRes.batchId!);
     assert.strictEqual(dbBackedArtifact.batchId, execRes.batchId);
-    assert.strictEqual(dbBackedArtifact.databaseName, 'smart_order_test');
+    const expectedDbName = new URL(process.env.DATABASE_URL || 'postgresql://localhost/smart_order_test').pathname.replace(/^\//, '');
+    assert.ok(expectedDbName.endsWith('_test'), `Expected isolated *_test database, got ${expectedDbName}`);
+    assert.strictEqual(dbBackedArtifact.databaseName, expectedDbName);
 
     // Idempotent second run -> ZERO duplicates & idempotentNoOp=true
     const replayRes = await executeStep7Transition(prisma, rehearsalManifest, { dryRun: false });

@@ -6,7 +6,7 @@ import { CryptoVaultUtil } from '../common/utils/crypto-vault.util';
 
 @Injectable()
 export class CustomersRepository {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) { }
 
   private toNumber(val: unknown): number {
     return Number(val || 0);
@@ -26,13 +26,13 @@ export class CustomersRepository {
       await Promise.all([
         customerId
           ? this.prisma.$queryRaw<Array<{
-              total: number;
-              pending: number;
-              delivering: number;
-              completed: number;
-              cancelled: number;
-              total_spent: any;
-            }>>(Prisma.sql`
+            total: number;
+            pending: number;
+            delivering: number;
+            completed: number;
+            cancelled: number;
+            total_spent: any;
+          }>>(Prisma.sql`
               SELECT
                 COUNT(*)::int AS total,
                 COUNT(*) FILTER (WHERE order_status IN ('PENDING', 'CONFIRMED'))::int AS pending,
@@ -47,15 +47,15 @@ export class CustomersRepository {
 
         customerId
           ? this.prisma.$queryRaw<Array<{
-              order_id: bigint;
-              order_code: string;
-              order_status: string;
-              total_amount: any;
-              order_date: Date;
-              store_name: string;
-              store_id: bigint;
-              items_count: number;
-            }>>(Prisma.sql`
+            order_id: bigint;
+            order_code: string;
+            order_status: string;
+            total_amount: any;
+            order_date: Date;
+            store_name: string;
+            store_id: bigint;
+            items_count: number;
+          }>>(Prisma.sql`
               SELECT
                 o.order_id,
                 o.order_code,
@@ -75,11 +75,11 @@ export class CustomersRepository {
 
         customerId
           ? this.prisma.$queryRaw<Array<{
-              store_id: bigint;
-              name: string;
-              code: string;
-              logo_url: string | null;
-            }>>(Prisma.sql`
+            store_id: bigint;
+            name: string;
+            code: string;
+            logo_url: string | null;
+          }>>(Prisma.sql`
               SELECT DISTINCT
                 s.store_id,
                 s.name,
@@ -94,10 +94,10 @@ export class CustomersRepository {
 
         customerId
           ? this.prisma.$queryRaw<Array<{
-              total: number;
-              active: number;
-              low_battery: number;
-            }>>(Prisma.sql`
+            total: number;
+            active: number;
+            low_battery: number;
+          }>>(Prisma.sql`
               SELECT
                 COUNT(*)::int AS total,
                 COUNT(*) FILTER (WHERE status = 'ACTIVE')::int AS active,
@@ -109,10 +109,10 @@ export class CustomersRepository {
 
         customerId
           ? this.prisma.$queryRaw<Array<{
-              total: number;
-              active: number;
-              expiring_soon: number;
-            }>>(Prisma.sql`
+            total: number;
+            active: number;
+            expiring_soon: number;
+          }>>(Prisma.sql`
               SELECT
                 COUNT(*)::int AS total,
                 COUNT(*) FILTER (WHERE status = 'ACTIVE')::int AS active,
@@ -335,12 +335,12 @@ export class CustomersRepository {
       const existingVerifiedDefault =
         typeof tx.customerBankAccount?.findFirst === 'function'
           ? await tx.customerBankAccount.findFirst({
-              where: {
-                customerId: data.customerId,
-                isDefault: true,
-                verificationStatus: 'VERIFIED',
-              },
-            })
+            where: {
+              customerId: data.customerId,
+              isDefault: true,
+              verificationStatus: 'VERIFIED',
+            },
+          })
           : null;
       const willBeVerified = data.verificationStatus === 'VERIFIED';
       const shouldBeDefault = Boolean(data.isDefault) && (willBeVerified || !existingVerifiedDefault);
@@ -714,13 +714,13 @@ export class CustomersRepository {
     const existingVerifiedDefault =
       typeof tx.customerBankAccount?.findFirst === 'function'
         ? await tx.customerBankAccount.findFirst({
-            where: {
-              customerId,
-              isDefault: true,
-              verificationStatus: 'VERIFIED',
-              id: { not: accountId },
-            },
-          })
+          where: {
+            customerId,
+            isDefault: true,
+            verificationStatus: 'VERIFIED',
+            id: { not: accountId },
+          },
+        })
         : null;
     if (!existingVerifiedDefault && !account.isDefault) {
       await tx.customerBankAccount.updateMany({
@@ -1113,8 +1113,10 @@ export class CustomersRepository {
         where: { id: txId }, data: { reconciliationFlag },
       });
       await tx.customerBankRefundObligation.updateMany({
-        where: { inboundTransactionId: txId, activePayoutAttemptId: null,
-          refundStatus: { in: ['PENDING_REFUND', 'PROCESSING_REFUND'] } },
+        where: {
+          inboundTransactionId: txId, activePayoutAttemptId: null,
+          refundStatus: { in: ['PENDING_REFUND', 'PROCESSING_REFUND'] }
+        },
         data: { refundStatus: 'PENDING_MANUAL_REFUND', failureReason: reconciliationFlag },
       });
       return inbound;
@@ -1825,10 +1827,12 @@ export class CustomersRepository {
         refundStatus: 'PENDING_REFUND',
         activePayoutAttemptId: null,
         createdAt: { lte: cutoff },
-        inboundTransaction: { OR: [
-          { reconciliationFlag: null },
-          { NOT: { reconciliationFlag: { startsWith: 'FLAGGED_CONFLICTING_' } } },
-        ] },
+        inboundTransaction: {
+          OR: [
+            { reconciliationFlag: null },
+            { NOT: { reconciliationFlag: { startsWith: 'FLAGGED_CONFLICTING_' } } },
+          ]
+        },
       },
       take: limit,
       orderBy: { createdAt: 'asc' },
@@ -1980,14 +1984,20 @@ export class CustomersRepository {
       });
       const attempt = await tx.customerBankRefundPayoutAttempt.findUnique({ where: { id: attemptId } });
       if (!obligation || obligation.activePayoutAttemptId !== attemptId ||
-          attempt?.obligationId !== obligationId || attempt.status !== 'PREPARING') return false;
+        attempt?.obligationId !== obligationId || attempt.status !== 'PREPARING') return false;
       if (obligation.inboundTransaction.reconciliationFlag?.startsWith('FLAGGED_CONFLICTING_') ||
-          obligation.refundStatus !== 'PROCESSING_REFUND') {
-        await tx.customerBankRefundPayoutAttempt.update({ where: { id: attemptId },
-          data: { status: 'FAILED', failureReason: 'CONFLICT_BEFORE_DISPATCH' } });
-        await tx.customerBankRefundObligation.update({ where: { id: obligationId },
-          data: { refundStatus: 'PENDING_MANUAL_REFUND', activePayoutAttemptId: null,
-            failureReason: 'CONFLICT_BEFORE_DISPATCH' } });
+        obligation.refundStatus !== 'PROCESSING_REFUND') {
+        await tx.customerBankRefundPayoutAttempt.update({
+          where: { id: attemptId },
+          data: { status: 'FAILED', failureReason: 'CONFLICT_BEFORE_DISPATCH' }
+        });
+        await tx.customerBankRefundObligation.update({
+          where: { id: obligationId },
+          data: {
+            refundStatus: 'PENDING_MANUAL_REFUND', activePayoutAttemptId: null,
+            failureReason: 'CONFLICT_BEFORE_DISPATCH'
+          }
+        });
         return false;
       }
       // Dispatch authorization is the linearization point. After this commit, outcome

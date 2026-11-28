@@ -1,0 +1,51 @@
+@startuml seq-35-device-template-deploy-reset
+!include style.iuml
+autonumber
+title SEQ 35 — Device Template Management, Batch Fleet Deploy, Transfer & Factory Reset
+
+actor "Owner / Staff / Customer" as P1
+participant ":DeviceTemplatesController" as P2
+participant ":ProvisioningController" as P3
+participant ":DeviceTemplatesService" as P4
+participant ":ProvisioningService" as P5
+participant ":ProvisioningRepository" as P6
+participant ":EventsGateway" as P7
+participant "db:PostgreSQL" as P8
+
+P1 -> P2 : POST /api/v1/device-templates(CreateDeviceTemplateDto)
+P2 -> P4 : create(dto, req.user)
+P4 -> P8 : Validate store scope & ACTIVE defaultProductId -> INSERT device_templates
+P8 --> P4 : template
+P4 --> P2 : templateDto
+P2 --> P1 : 201 Template Created
+P1 -> P2 : POST /api/v1/device-templates/:id/deploy(deviceId | deviceIds | range ≤ 100)
+P2 -> P4 : deploy(id, body, req.user)
+P4 -> P4 : Enforce mutually exclusive mode & limit ≤ 100
+P4 -> P8 : LOOP devices: verify custodyStoreId BOLA & sync template + button_product
+P8 --> P4 : results[]
+P4 -> P7 : emit fleet template updates
+P4 --> P2 : { succeeded, results }
+P2 --> P1 : 201 Batch Deployed
+P1 -> P3 : POST /api/v1/devices/:id/transfer (@Roles(CUSTOMER))
+P3 -> P5 : transfer(id, req.user)
+P5 -> P6 : initiateTransferAtomicTx(buttonId, tokenHash, +15m)
+P6 -> P8 : INSERT pairing_tokens(ACTIVE, 15m TTL) & update button transfer status
+P8 --> P6 : ok
+P6 --> P5 : transferToken
+P5 --> P3 : { qrPayload: SOBPAIR://..., status: TRANSFER_PENDING }
+P3 --> P1 : 201 Transfer Payload
+P1 -> P3 : POST /api/v1/devices/:id/factory-reset (or /unclaim)
+P3 -> P5 : factoryReset(id, req.user) / unclaim(id, req.user)
+P5 -> P6 : factoryResetAtomicTx(buttonId) / unclaimDeviceAtomicTx()
+P6 -> P8 : Clear customer_id/products, reset pairing_tokens, status=INACTIVE|UNASSIGNED
+P8 --> P6 : reset
+P6 --> P5 : ok
+P5 --> P3 : { deviceId, status }
+P3 --> P1 : 200 Device Reset / Unclaimed
+P1 -> P3 : POST /api/v1/devices/:id/change-wifi (deprecated cloud Wi-Fi)
+P3 -> P5 : changeWifi(id, req.user, body)
+P5 --> P3 : throw 501 WIFI_CLOUD_PROVISIONING_UNSUPPORTED (use BLE/USB)
+P3 --> P1 : 501 Not Implemented
+
+caption [SEQ 35] Device Templates, Transfer & Reset (8 lifelines, 34 messages)
+@enduml

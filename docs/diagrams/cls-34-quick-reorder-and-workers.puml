@@ -1,0 +1,84 @@
+@startuml cls-34-quick-reorder-and-workers
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Quick Reorder & Automated Lifecycle Workers ([SEQ 34])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class JwtAuthGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class OrdersController <<controller>> {
+  - ordersService : OrdersService
+  + quickReorder(id, dto, req) : OrderDto
+}
+interface OnModuleInit <<interface>> {
+  + onModuleInit() : void
+}
+class OrdersService <<service>> {
+  - repo : OrdersRepository
+  - deliv : DeliveryEligibilityService
+  + quickReorder(oldOrderId, user) : OrderDto
+  - revalidateSkuPricesAndStock()
+}
+class OrdersLifecycleWorker <<worker>> {
+  - ordersRepo : OrdersRepository
+  + onModuleInit() : void
+  + autoConfirmPendingOrders()
+  + processPendingOrdersLifecycle()
+}
+class RentalExpiryCronService <<worker>> {
+  - prisma : PrismaService
+  + handleCron() : void
+  + processExpiredRentals() : void
+  + processExpiredStoreSubscriptions()
+}
+class OrdersRepository <<repository>> {
+  - prisma : PrismaService
+  + findOrderById(id : bigint) : Order
+  + createOrderFallbackTx(dto) : Order
+}
+class Order <<entity>> {
+  - orderId : bigint
+  - orderStatus : OrderStatus
+  + cloneEligibleItems(liveMenu) : OrderItem[]
+  + expireUnpaidPending() : void
+}
+class ButtonRental <<entity>> {
+  - endDate : Date
+  - status : string
+  + markOverdueExpired(now : Date)
+}
+class OrderItem <<entity>> {
+  - productId : bigint
+  - unitPrice : Decimal
+  + diffFromOriginal(origPrice) : Decimal
+}
+enum OrderStatus <<enumeration>> {
+  PENDING
+  CONFIRMED
+  EXPIRED
+  COMPLETED
+  CANCELLED
+}
+
+JwtAuthGuard ..|> CanActivate
+OrdersLifecycleWorker ..|> OnModuleInit
+OrdersController --> "1" OrdersService
+OrdersService --> "1" OrdersRepository
+OrdersLifecycleWorker --> "1" OrdersRepository
+OrdersService ..> Order
+RentalExpiryCronService ..> ButtonRental
+Order "1" *-- "1..*" OrderItem : items
+Order --> "1" OrderStatus : orderStatus
+
+note left of OrdersService
+  BR-WRK-01 (OrdersService): quickReorder returns price/availability diff & enforces current 5km eligibility
+  BR-WRK-02 (OrdersLifecycleWorker/RentalExpiryCronService): Background jobs auto-expire unpaid & overdue leases
+end note
+
+caption OrdersService kiểm định lại giá, tồn kho và khoảng cách 5km khi Quick Reorder, trong khi OrdersLifecycleWorker và RentalExpiryCronService tự động dọn dẹp vòng đời.
+@enduml

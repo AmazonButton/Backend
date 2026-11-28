@@ -1,0 +1,45 @@
+@startuml
+' Algorithm flowchart drawn as a UML activity diagram matching Pseudocode Algorithm 4 (Report 4 section 3.3).
+!include style.iuml
+title Flowchart - Algorithm 4 DeadlockFreeOrderStockReservation (ALG-04)
+
+start
+note right
+  Input: button (buttonId, storeId, customerId, buttonProducts[]),
+  paymentMethod, shippingFee, iotRequestId
+end note
+:1  BEGIN TX; check idempotent iotRequestId;
+    lock iot_button & button_rentals FOR UPDATE;
+if (Button ACTIVE, rental ACTIVE & unexpired,
+Store Sub ACTIVE & customer not BLOCKED?) then ([no])
+  :ROLLBACK & throw 400/403 Eligibility / Block error;
+  stop
+else ([yes])
+endif
+:2  Compute subtotal & clamped active ProductDiscount;
+    total = subtotal - totalDiscount + shippingFee;
+if (All SKUs ACTIVE AND total >= 2000 VND?) then ([no])
+  :ROLLBACK & throw 400 Inactive SKU or ORDER_TOTAL_BELOW_MINIMUM;
+  stop
+else ([yes])
+endif
+:3  sortedIds = sortAscending(unique(buttonProducts.productId));
+    i = 0;
+while (4  i < sortedIds.length?) is ([yes])
+  :5  pId = sortedIds[i];
+    SELECT product FOR UPDATE then SELECT inventory WHERE product_id = pId FOR UPDATE;
+  if (6  inv exists AND (inv.onHand - inv.reserved) >= reqQty(pId)?) then ([no])
+    :ROLLBACK & throw 400 Insufficient stock;
+    stop
+  else ([yes])
+    :Reserve qty (UPDATE inventory SET reserved_quantity += reqQty); i = i + 1;
+  endif
+endwhile ([no])
+:7  INSERT orders, order_item snapshots & ORDER_CREATED status history;
+:8  COMMIT TX & return created orderId;
+note right
+  Output: Committed orderId (BigInt) with reserved inventory
+  & price snapshot, or rolled-back HTTP error
+end note
+stop
+@enduml

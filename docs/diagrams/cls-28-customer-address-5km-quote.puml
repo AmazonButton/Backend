@@ -1,0 +1,79 @@
+@startuml cls-28-customer-address-5km-quote
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Customer Address & Goong 5km Delivery Quote ([SEQ 28])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class JwtAuthGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class CustomerAddressesController <<controller>> {
+  - addrService : CustomerAddressesService
+  + listAddresses(req)
+  + createAddress(dto, req)
+  + updateAddress(id, dto, req)
+}
+class CustomerStoresController <<controller>> {
+  - delivService : DeliveryEligibilityService
+  + checkDeliveryQuote(storeId, req)
+}
+class CustomerAddressesService <<service>> {
+  - repo : CustomerAddressesRepository
+  + createAddress(dto, user) : AddrDto
+  + updateAddress(id, dto, user) : AddrDto
+  + deleteAddress(id, user) : void
+}
+class DeliveryEligibilityService <<service>> {
+  - MAX_ROAD_KM : float = 5.0
+  - cache : DashboardCacheService
+  + fetchGoongDistanceMeters(orig, dst) : int
+  + resolveAndCheckAddressDistance() : boolean
+}
+class DashboardCacheService <<service>> {
+  - ttlSec : int
+  + getOrSet(key, ttl, loader)
+}
+class CustomerAddressesRepository <<repository>> {
+  - prisma : PrismaService
+  + setSingleDefaultAddressTx(custId, addrId)
+  + findDefaultWithCoords(custId)
+}
+class User <<entity>> {
+  - userId : bigint
+  + defaultDeliveryAddress() : CustomerAddress
+}
+class CustomerAddress <<entity>> {
+  - addressId : bigint
+  - latitude : float
+  - longitude : float
+  - isDefault : boolean
+  + hasValidCoordinates() : boolean
+  + promoteToDefault() : void
+}
+class DeliveryQuoteResult <<entity>> {
+  - distanceMeters : int
+  - eligible : boolean
+  - shippingFee : Decimal
+  + isWithin5Km() : boolean
+}
+
+JwtAuthGuard ..|> CanActivate
+CustomerAddressesController --> "1" CustomerAddressesService
+CustomerStoresController --> "1" DeliveryEligibilityService
+CustomerAddressesService --> "1" CustomerAddressesRepository
+DeliveryEligibilityService --> "1" DashboardCacheService
+DeliveryEligibilityService ..> CustomerAddress
+DeliveryEligibilityService ..> DeliveryQuoteResult
+User "1" *-- "0..*" CustomerAddress : addresses
+
+note bottom of CustomerAddressesService
+  BR-DEL-02 (CustomerAddressesRepository): Exactly one isDefault=true address per customer with valid GPS lat/lng
+  BR-DEL-03 (DeliveryEligibilityService): Rejects > 5,000m road distance; fails closed if Goong coordinates missing
+end note
+
+caption CustomerAddressesService duy trì duy nhất một địa chỉ mặc định kèm tọa độ GPS để DeliveryEligibilityService tính cự ly đường bộ 5km.
+@enduml

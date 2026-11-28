@@ -1,0 +1,81 @@
+@startuml cls-23-store-request-withdrawal
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Store Wallet Withdrawal Request Phase-1 Lock ([SEQ 23])
+
+interface NestInterceptor <<interface>> {
+  + intercept(ctx, next : CallHandler)
+}
+class IdempotencyInterceptor <<interceptor>> {
+  + intercept(ctx, next) : Observable
+}
+class StoreWalletController <<controller>> {
+  - walletService : StoreWalletService
+  + getWallet(req) : WalletDto
+  + requestWithdrawal(dto, req) : WithdrawalDto
+  + listTransactions(req) : PageDto
+}
+class StoreWalletService <<service>> {
+  - prisma : PrismaService
+  + requestWithdrawal(storeId, dto, user)
+  + getWalletResponse(storeId : bigint)
+  - invalidateWalletCaches(storeId)
+}
+class CryptoService <<service>> {
+  + decryptAesGcm(enc : string) : string
+}
+class StoreWalletRepository <<repository>> {
+  - prisma : PrismaService
+  + getOrCreateStoreWallet(storeId)
+  + findVerifiedBankAccount(storeId)
+}
+class StoreWallet <<entity>> {
+  - walletId : bigint
+  - availableBalance : Decimal
+  - pendingBalance : Decimal
+  + deductAvailableForPayout(amt : Decimal)
+  + refundFailedPayout(amt : Decimal)
+}
+class StoreBankAccount <<entity>> {
+  - bankAccountMasked : string
+  - verificationStatus : string
+  + assertVerified() : void
+}
+class StoreWithdrawal <<entity>> {
+  - withdrawalId : bigint
+  - amount : Decimal
+  - status : WithdrawalStatus
+  + submitPendingReview() : void
+}
+class StoreWalletTransaction <<entity>> {
+  - balanceAfter : Decimal
+  - type : string
+  + recordDebit(amt : Decimal)
+}
+enum WithdrawalStatus <<enumeration>> {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REJECTED
+}
+
+IdempotencyInterceptor ..|> NestInterceptor
+StoreWalletController --> "1" StoreWalletService
+StoreWalletService --> "1" StoreWalletRepository
+StoreWalletService --> "1" CryptoService
+StoreWalletService ..> StoreWallet
+StoreWallet "1" *-- "0..*" StoreWithdrawal : withdrawals
+StoreWallet "1" *-- "0..*" StoreWalletTransaction : transactions
+StoreWithdrawal --> "1" StoreBankAccount : destination
+StoreWithdrawal --> "1" WithdrawalStatus : status
+
+note left of StoreWalletService
+  BR-WAL-01 (StoreWalletService): Phase-1 SELECT FOR UPDATE deducts availableBalance immediately to prevent double-spend
+  BR-WAL-02 (StoreBankAccount): Requires VERIFIED StoreBankAccount; rejects unverified or insufficient balance
+end note
+
+caption StoreWalletService thực thi khóa bi quan SELECT FOR UPDATE trên StoreWallet để trừ số dư khả dụng ngay tại Phase-1 trước khi xếp hàng rút tiền.
+@enduml

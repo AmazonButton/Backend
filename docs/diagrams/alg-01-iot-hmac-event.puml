@@ -1,0 +1,64 @@
+@startuml
+' Algorithm flowchart drawn as a UML activity diagram. Each numbered action matches a line of
+' Pseudocode Algorithm 1 (Report 4 section 3.3); bad-input, replay, and lease failure branches terminate cleanly.
+!include style.iuml
+title Flowchart - Algorithm 1 VerifyHmacAndHandleButtonEvent (ALG-01)
+
+start
+note right
+  Input: headers (x-device-id, x-timestamp, x-nonce, x-signature),
+  body (eventType, requestId, battery, rssi)
+end note
+if (Headers & requestId present AND |now - timestamp| <= 300s?) then ([no])
+  :Throw 400/401 Invalid headers or clock drift;
+  stop
+else ([yes])
+endif
+:1  button = findByDeviceId(deviceId);
+    expectedSig = HMAC_SHA256(button.hmacSecret, deviceId, timestamp, nonce, body);
+if (button ACTIVE & safeCompare(signature, expectedSig)?) then ([no])
+  :Throw 401/403/404 Invalid device or HMAC;
+  stop
+else ([yes])
+endif
+:2  consumed = consumeDeviceNonce(deviceId, nonce);
+if (consumed == true?) then ([no])
+  :Throw 409 REPLAY_DETECTED;
+  stop
+else ([yes])
+endif
+:3  reqKey = deviceId + ":" + requestId;
+    check processedRequests, inFlightRequests & eventType;
+if (Duplicate reqKey OR eventType == HEARTBEAT?) then ([yes])
+  :Return cached orderId or DEVICE_HEARTBEAT_ACK;
+  stop
+else ([no])
+endif
+:4  Check debounce: now - deviceCooldowns[deviceId] < 2500 ms;
+if (Debounce cooldown active (< 2500 ms)?) then ([yes])
+  :Return BUTTON_DEBOUNCE_ACTIVE (retryAfterMs);
+  stop
+else ([no])
+endif
+if (5  eventType == CANCEL (double press)?) then ([yes])
+  :If pendingOrder <= 60s cancelOrder() -> ORDER_CANCELLED
+else return CANCEL_WINDOW_EXPIRED;
+  stop
+else ([no (SINGLE_PRESS)])
+endif
+:6  Acquire DB lease in iot_idempotency_keys
+    (status = PROCESSING, lease_token, locked_until = NOW() + 30s);
+:7  orderResult = ordersService.handleButtonEvent(button, body);
+if (Order creation succeeded?) then ([no])
+  :Delete residue (eligibility/block) or mark FAILED; rethrow;
+  stop
+else ([yes])
+endif
+:8  Mark iot_idempotency_keys COMPLETED with lease_token;
+    cache reqKey & return orderResult;
+note right
+  Output: JSON ack (HEARTBEAT | ORDER_CANCELLED | created orderId)
+  or HTTP 400/401/403/409/500
+end note
+stop
+@enduml

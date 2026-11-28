@@ -1,0 +1,45 @@
+@startuml act-06-pairing-and-config
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT06 — Button Pairing (BLE Claim / QR Session) & Product Configuration
+
+state "Customer (Web / App)" as page_act06_pairing_and_config_lane_0 {
+  state "Start Button Setup on Portal" as page_act06_pairing_and_config_choose
+  state "Setup Channel?" as page_act06_pairing_and_config_dec_mode <<choice>>
+  state "Select Store Product, Qty & GPS Address" as page_act06_pairing_and_config_pick_cfg
+  state "Button Ready for One-Touch Orders" as page_act06_pairing_and_config_ready
+}
+state "ESP32-S3 (BLE GATT / AP)" as page_act06_pairing_and_config_lane_1 {
+  state "Read FFF1/FFF4 & Verify Wi-Fi (FFF2/FFF3)" as page_act06_pairing_and_config_ble_wifi
+}
+state "System (Provisioning, Devices & DB)" as page_act06_pairing_and_config_lane_2 {
+  state "POST /devices/:id/ble-claim (claimViaBleAtomicTx)" as page_act06_pairing_and_config_ble_claim
+  state "POST /provisioning/session (10m Token)" as page_act06_pairing_and_config_qr_sess
+  state "POST /provisioning/sessions/:id/confirmation" as page_act06_pairing_and_config_qr_conf
+  state "?" as page_act06_pairing_and_config_m_claim <<choice>>
+  state "Eligible Custody & Store ACTIVE?" as page_act06_pairing_and_config_dec_elig <<choice>>
+  state "Return 400 / 403 / 409 Error" as page_act06_pairing_and_config_ret_err
+  state "Set IN_CUSTOMER_CUSTODY (custodyStoreId=NULL)" as page_act06_pairing_and_config_set_cust
+  state "PUT /devices/:id/customer-config (GPS Check)" as page_act06_pairing_and_config_save_cfg
+}
+
+[*] --> page_act06_pairing_and_config_choose
+page_act06_pairing_and_config_choose --> page_act06_pairing_and_config_dec_mode
+page_act06_pairing_and_config_dec_mode --> page_act06_pairing_and_config_ble_wifi : "[BLE Direct]"
+page_act06_pairing_and_config_ble_wifi --> page_act06_pairing_and_config_ble_claim
+page_act06_pairing_and_config_ble_claim --> page_act06_pairing_and_config_m_claim
+page_act06_pairing_and_config_dec_mode --> page_act06_pairing_and_config_qr_sess : "[QR Pairing Session]"
+page_act06_pairing_and_config_qr_sess --> page_act06_pairing_and_config_qr_conf
+page_act06_pairing_and_config_qr_conf --> page_act06_pairing_and_config_m_claim
+page_act06_pairing_and_config_m_claim --> page_act06_pairing_and_config_dec_elig
+page_act06_pairing_and_config_dec_elig --> page_act06_pairing_and_config_ret_err : "[invalid / blocked]"
+page_act06_pairing_and_config_ret_err --> [*]
+page_act06_pairing_and_config_dec_elig --> page_act06_pairing_and_config_set_cust : "[valid]"
+page_act06_pairing_and_config_set_cust --> page_act06_pairing_and_config_pick_cfg
+page_act06_pairing_and_config_pick_cfg --> page_act06_pairing_and_config_save_cfg
+page_act06_pairing_and_config_save_cfg --> page_act06_pairing_and_config_ready
+page_act06_pairing_and_config_ready --> [*]
+
+caption [ACT06] Button Pairing & Configuration
+@enduml

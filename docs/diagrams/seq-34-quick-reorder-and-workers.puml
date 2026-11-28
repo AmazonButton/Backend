@@ -1,0 +1,51 @@
+@startuml seq-34-quick-reorder-and-workers
+!include style.iuml
+autonumber
+title SEQ 34 — Mobile Quick Reorder, OrdersLifecycleWorker (5s) & RentalExpiryCronService (10m)
+
+actor "Customer" as P1
+participant ":OrdersController" as P2
+participant ":OrdersService" as P3
+participant ":DeliveryEligibilityService" as P4
+participant "worker:OrdersLifecycleWorker" as P5
+participant "cron:RentalExpiryCronService" as P6
+participant ":OrdersRepository" as P7
+participant ":PaymentsService" as P8
+participant ":EventsGateway" as P9
+participant "db:PostgreSQL" as P10
+
+P1 -> P2 : POST /api/v1/orders/quick-reorder({ deviceId, addressId }, X-Idempotency-Key)
+P2 -> P3 : quickReorder(dto, req.user, idempotencyKey)
+P3 -> P4 : verifyAndResolveForMobileOrder(customerId, store, addressId)
+P4 --> P3 : verifiedDeliverySnapshot (≤ 5,000m)
+P3 -> P7 : handleButtonEvent(APP_QUICK_REORDER) -> createOrderTx
+P7 -> P10 : INSERT orders(PENDING, UNPAID) & reserve inventory
+P10 --> P7 : order
+P7 --> P3 : orderDto
+P3 --> P2 : orderDto
+P2 --> P1 : 201 Quick Reorder Created
+P5 -> P10 : @Interval(5000ms): Sweep PENDING (button or PAID) past cancel_window (60s)
+P10 --> P5 : expiredPendingOrders[]
+P5 -> P7 : transitionOrderStatusAtomicTx(orderId, CONFIRMED)
+P7 -> P10 : UPDATE orders SET order_status=CONFIRMED; INSERT history
+P10 --> P7 : confirmed
+P7 --> P5 : confirmedOrder
+P5 -> P9 : emit ORDER_AUTO_CONFIRMED & FCM Push
+P5 -> P7 : Sweep PENDING UNPAID non-COD storefront > 15m -> cancelOrderAtomicTx
+P7 -> P10 : UPDATE orders=CANCELLED; release reserved_quantity
+P10 --> P7 : cancelledLinkIds[]
+P7 --> P5 : cancelled
+P5 -> P8 : cancelRemotePayosLinksBestEffort(cancelledLinkIds)
+P8 --> P5 : links cancelled
+P5 -> P7 : 24h Safety Net: Sweep DELIVERY_FAILED + PAID > 24h
+P7 -> P10 : CANCELLED + payment_status=REFUND_PENDING + INSERT payment_refund_obligations
+P10 --> P7 : refundQueued
+P7 --> P5 : cancelledOrder
+P5 -> P9 : emit ORDER_CANCELLED
+P6 -> P10 : @Cron('*/10 * * * *'): Lock expired ACTIVE button_rentals FOR UPDATE SKIP LOCKED
+P6 -> P10 : UPDATE button_rentals=EXPIRED; UPDATE iot_button can_order=false; INSERT outbox_events(RENTAL_EXPIRED)
+P6 -> P10 : UPDATE store_subscriptions=EXPIRED; INSERT outbox_events(STORE_SUBSCRIPTION_EXPIRED)
+P10 --> P6 : { expiredRentals, expiredSubscriptions }
+
+caption [SEQ 34] Quick Reorder & Lifecycle Workers (10 lifelines, 32 messages)
+@enduml

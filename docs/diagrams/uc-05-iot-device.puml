@@ -1,0 +1,36 @@
+@startuml uc-05-iot-device
+!include style.iuml
+left to right direction
+title USE CASE DIAGRAM — ACTOR: IOT PHYSICAL BUTTON (ESP32-S3 HARDWARE) | Endpoints: POST /provisioning/*, POST /devices/bootstrap, GET /iot/config, POST /iot/events, POST /iot/telemetry | Firmware: SmartOrderButton
+
+actor "IoT Physical Button (ESP32-S3 Device)" as uc_iot_actor_main
+
+rectangle "SYSTEM BOUNDARY: IOT PROVISIONING, HMAC SECURITY & CLICK ENGINE" {
+  usecase "Execute Cloud Bootstrap Handshake (POST /devices/bootstrap)" as uc_iot_bootstrap
+  usecase "Fetch Remote Device Profile & Press Behavior (GET /iot/config)" as uc_iot_fetch_cfg
+  usecase "Send Battery %, Voltage & RSSI Telemetry (POST /iot/telemetry)" as uc_iot_telemetry
+  usecase "Render LED/Buzzer Feedback & Enter Deep-Sleep Power Mode" as uc_iot_led_sleep
+  usecase "Advertise BLE Service (0000FFF0..FFF4) & Scan Wi-Fi" as uc_iot_ble_prov
+  usecase "Transmit Click Gesture Event (Single / Double / Long Press)" as uc_iot_click_ord
+  usecase "Sign Request Payload via HMAC-SHA256 & Unique Nonce" as uc_iot_hmac_auth
+  usecase "Create Order & Dispatch Alert to Fulfillment Store" as uc_iot_store_enqueue
+  usecase "Trigger Order Cancel Within Configured Cancel Window" as uc_iot_cancel_win
+  usecase "Verify Wi-Fi Credentials (FFF2/FFF3 -> WIFI_OK)" as uc_iot_wifi_cfg
+}
+
+uc_iot_bootstrap ..> uc_iot_hmac_auth : "«include»"
+uc_iot_fetch_cfg ..> uc_iot_hmac_auth : "«include»"
+uc_iot_telemetry ..> uc_iot_hmac_auth : "«include»"
+uc_iot_ble_prov ..> uc_iot_wifi_cfg : "«include»"
+uc_iot_wifi_cfg ..> uc_iot_hmac_auth : "«include»"
+uc_iot_click_ord ..> uc_iot_store_enqueue : "«include»"
+uc_iot_cancel_win ..> uc_iot_store_enqueue : "«extend»"
+uc_iot_actor_main --> uc_iot_bootstrap
+uc_iot_actor_main --> uc_iot_fetch_cfg
+uc_iot_actor_main --> uc_iot_telemetry
+uc_iot_actor_main --> uc_iot_led_sleep
+uc_iot_actor_main --> uc_iot_ble_prov
+uc_iot_actor_main --> uc_iot_click_ord
+
+caption [UC 5] IoT Device (ESP32-S3) Use Case
+@enduml

@@ -1,0 +1,37 @@
+@startuml fe-07-c7-orders
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title [FE 7] Cụm 7: Theo dõi Đơn, Owner xử lý Live, Tự giao hàng POD & Tất toán Ca/Shipper cũ
+
+state "7.1 Tìm kiếm & Khách theo dõi (CUST / OWNER)" as page_fe_c7_orders_lane_l1 {
+  state "[ĐÃ CÓ MỘT PHẦN] CustomerOrdersPage & StoreDashboard Tìm kiếm, lọc trạng thái & phân trang (Chưa lưu filter lên URL searchParams khi back)" as page_fe_c7_orders_o1
+  state "[ĐÃ CÓ] Xem Timeline + Ảnh POD (/orders/:id/pod-view qua media.service.ts)" as page_fe_c7_orders_o2
+  state "[CHỜ CHỐT SCOPE] Hệ thống khiếu nại đã giao nhưng chưa nhận hàng nhiều bước" as page_fe_c7_orders_o3
+}
+state "7.2 Owner xử lý & Đơn thay đổi live (STORE_OWNER)" as page_fe_c7_orders_lane_l2 {
+  state "[ĐÃ CÓ] StoreDashboard.tsx (baacdd3) Polling + WebSocket đồng bộ đơn mới tức thì & Toast + Âm báo đơn trên toàn app" as page_fe_c7_orders_m1
+  state "[ĐÃ CÓ] Chuyển trạng thái theo luồng PENDING → CONFIRMED → PREPARING → READY_FOR_DELIVERY (hoặc REJECT)" as page_fe_c7_orders_m2
+  state "[THIẾU UI] Nếu đơn bị hủy/đổi ở tab khác lúc đang mở modal → Chưa tự khóa nút cũ" as page_fe_c7_orders_m3
+}
+state "7.3 Tự giao hàng, Ảnh POD & Ca COD (STORE_OWNER)" as page_fe_c7_orders_lane_l3 {
+  state "[ĐÃ CÓ] /driver/deliveries & /driver/shifts DriverDeliveryPage · DriverShiftManagement: Bật Duty · Claim · Takeover-delivery · Mở/Đóng Ca & Tất toán shipper cũ (/legacy-handover/settle)" as page_fe_c7_orders_d1
+  state "Kết quả giao hàng?" as page_fe_c7_orders_d2 <<choice>>
+  state "[ĐÃ CÓ] Giao thành công (/deliver) Upload ảnh POD (/media/upload-pod | S3 presigned) & xác nhận thu COD" as page_fe_c7_orders_d3
+  state "[ĐÃ CÓ] Giao thất bại (/orders/:id/fail) Nhập lý do thất bại & ảnh chứng từ" as page_fe_c7_orders_d4
+  state "[CHỜ CHỐT API] Nút 'Giao lại' từ DELIVERY_FAILED (BE cần giữ lại tồn kho)" as page_fe_c7_orders_d5
+  state "DELIVERED → COMPLETED (Cộng ví Shop)" as page_fe_c7_orders_d6
+}
+
+page_fe_c7_orders_o1 --> page_fe_c7_orders_o2
+page_fe_c7_orders_o2 --> page_fe_c7_orders_o3
+page_fe_c7_orders_m1 --> page_fe_c7_orders_m2
+page_fe_c7_orders_m2 --> page_fe_c7_orders_m3
+page_fe_c7_orders_d1 --> page_fe_c7_orders_d2
+page_fe_c7_orders_d2 --> page_fe_c7_orders_d3 : "Giao OK"
+page_fe_c7_orders_d2 --> page_fe_c7_orders_d4 : "Thất bại"
+page_fe_c7_orders_d3 --> page_fe_c7_orders_d6
+page_fe_c7_orders_d4 --> page_fe_c7_orders_d5
+
+caption [FE 7] Cụm 7 - Đơn hàng & POD
+@enduml

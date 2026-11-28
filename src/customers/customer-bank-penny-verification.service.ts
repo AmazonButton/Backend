@@ -50,7 +50,7 @@ export class CustomerBankPennyVerificationService {
     @Optional()
     @Inject(PayOSPayoutService)
     private readonly payosPayoutService?: PayOSPayoutService,
-  ) {}
+  ) { }
 
   /**
    * Tra cứu payment link đã tạo từ PayOS theo orderCode (Phục hồi sau timeout / retry)
@@ -213,8 +213,8 @@ export class CustomerBankPennyVerificationService {
         const isTargetMatch = Array.isArray(err?.meta?.target)
           ? err.meta.target.includes("payment_order_code")
           : typeof err?.meta?.target === "string" &&
-            (err.meta.target.includes("payment_order_code") ||
-              err.meta.target.includes("uq_cust_bank_payment_order_code"));
+          (err.meta.target.includes("payment_order_code") ||
+            err.meta.target.includes("uq_cust_bank_payment_order_code"));
         const isOrderCodeUniqueViolation =
           err?.code === "P2002" &&
           (isTargetMatch ||
@@ -319,7 +319,7 @@ export class CustomerBankPennyVerificationService {
           if (resData?.code === "00" && resData?.data?.checkoutUrl) {
             const rawQr =
               typeof resData.data.qrCode === "string" &&
-              resData.data.qrCode.trim().length > 0
+                resData.data.qrCode.trim().length > 0
                 ? resData.data.qrCode.trim()
                 : null;
             return {
@@ -851,7 +851,7 @@ export class CustomerBankPennyVerificationService {
           qrCode: s.paymentQrCode || null,
           sessionStatus:
             s.sessionStatus === "ACTIVE" &&
-            new Date(s.expiresAt).getTime() < Date.now()
+              new Date(s.expiresAt).getTime() < Date.now()
               ? "EXPIRED"
               : s.sessionStatus,
           verificationStatus: s.verificationStatus,
@@ -1102,7 +1102,7 @@ export class CustomerBankPennyVerificationService {
 
       this.logger.error(
         `[CRITICAL AUDIT] Giao dịch trùng reference [${current.providerTransactionRef}] nhưng mâu thuẫn dữ liệu ` +
-          `(${current.isConcurrencyLoss ? "phát hiện sau va chạm đồng thời" : "phát hiện trước khi ghi"}): ${conflictDetails}`,
+        `(${current.isConcurrencyLoss ? "phát hiện sau va chạm đồng thời" : "phát hiện trước khi ghi"}): ${conflictDetails}`,
       );
 
       if (typeof this.customersRepo?.flagConflictingInboundTransaction === "function") {
@@ -1184,8 +1184,8 @@ export class CustomerBankPennyVerificationService {
 
     const receivedAt = params.transactionDateTime
       ? (params.transactionDateTime instanceof Date
-          ? params.transactionDateTime
-          : parsePayosDateTime(String(params.transactionDateTime)))
+        ? params.transactionDateTime
+        : parsePayosDateTime(String(params.transactionDateTime)))
       : new Date();
 
     // 3. Tra cứu phiên xác nhận tương ứng (tái sử dụng session đã tìm thấy nếu có)
@@ -1317,7 +1317,7 @@ export class CustomerBankPennyVerificationService {
 
       this.logger.log(
         `Ghi nhận giao dịch PayOS [${providerTransactionRef}] amount=${amount} ` +
-          `matchDecision=${result.matchDecision} shouldActivate=${result.shouldActivate}`,
+        `matchDecision=${result.matchDecision} shouldActivate=${result.shouldActivate}`,
       );
 
       return {
@@ -1334,8 +1334,8 @@ export class CustomerBankPennyVerificationService {
       const isTargetInboundRef =
         Array.isArray(metaTarget)
           ? metaTarget.length === 3 &&
-            ['provider', 'channel', 'provider_transaction_ref'].every((field) =>
-              metaTarget.map((value: string) => value === 'providerTransactionRef' ? 'provider_transaction_ref' : value).includes(field))
+          ['provider', 'channel', 'provider_transaction_ref'].every((field) =>
+            metaTarget.map((value: string) => value === 'providerTransactionRef' ? 'provider_transaction_ref' : value).includes(field))
           : typeof metaTarget === "string"
             ? metaTarget === "uq_cust_bank_inbound_provider_channel_ref"
             : false;
@@ -1351,7 +1351,7 @@ export class CustomerBankPennyVerificationService {
       if (isUniqueInboundCollision) {
         this.logger.warn(
           `[recordInboundPaymentEvidence] Va chạm đồng thời (Concurrent Race) trên constraint uq_cust_bank_inbound_provider_channel_ref ` +
-            `cho reference [${providerTransactionRef}]. Tiến hành đối chiếu bản ghi thắng cuộc.`,
+          `cho reference [${providerTransactionRef}]. Tiến hành đối chiếu bản ghi thắng cuộc.`,
         );
         const existingTx =
           await this.customersRepo.findInboundTransactionByProviderRef(
@@ -1401,7 +1401,7 @@ export class CustomerBankPennyVerificationService {
     if (!isLivePayoutEnabled || !hasAllPayoutKeys) {
       this.logger.log(
         `[DRY-RUN] FEATURE_CUSTOMER_REFUND_PAYOUT_ENABLED=${isLivePayoutEnabled}, hasAllPayoutKeys=${hasAllPayoutKeys}. ` +
-          `Worker will not claim refund obligations.`,
+        `Worker will not claim refund obligations.`,
       );
       return { processed: 0, succeeded: 0, failed: 0 };
     }
@@ -1521,8 +1521,8 @@ export class CustomerBankPennyVerificationService {
           obligation.targetAccountHash ||
           (targetAccountNumber
             ? CryptoVaultUtil.computeDeterministicAccountHash(
-                targetAccountNumber,
-              )
+              targetAccountNumber,
+            )
             : null);
 
         const expectedCriteria = {
@@ -1646,7 +1646,7 @@ export class CustomerBankPennyVerificationService {
                       where: { id: attempt.id, providerPayoutId: null },
                       data: { providerPayoutId: concretePayoutId },
                     })
-                    .catch(() => {});
+                    .catch(() => { });
                 }
                 const hasInlineTx =
                   Array.isArray(matchingPayouts[0]?.transactions) &&
@@ -1714,14 +1714,14 @@ export class CustomerBankPennyVerificationService {
             targetAccountNumber = CryptoVaultUtil.decryptAccountNumber(
               obligation.targetAccountEncrypted,
             );
-          } catch {}
+          } catch { }
         }
         const targetAccountHash =
           obligation?.targetAccountHash ||
           (targetAccountNumber
             ? CryptoVaultUtil.computeDeterministicAccountHash(
-                targetAccountNumber,
-              )
+              targetAccountNumber,
+            )
             : null);
 
         const expectedCriteria = {
@@ -1785,7 +1785,7 @@ export class CustomerBankPennyVerificationService {
             this.computeBackoffMs(attempt.reconcileAttempts || 0),
             e.message,
           )
-          .catch(() => {});
+          .catch(() => { });
       }
     }
 

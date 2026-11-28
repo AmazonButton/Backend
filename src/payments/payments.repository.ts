@@ -10,7 +10,7 @@ export class PaymentsRepository {
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly paymentRefundsRepo?: PaymentRefundsRepository,
-  ) {}
+  ) { }
 
   private getRefundsRepo(): PaymentRefundsRepository {
     return this.paymentRefundsRepo || new PaymentRefundsRepository(this.prisma);
@@ -268,7 +268,7 @@ export class PaymentsRepository {
                   classification: existingReceipt.classification as any,
                   inbound,
                   ...(existingReceipt.classification === 'LEGACY_UNCLASSIFIED' &&
-                  !existingReceipt.refundObligation
+                    !existingReceipt.refundObligation
                     ? { skipObligationCreation: true }
                     : {}),
                 });
@@ -682,9 +682,9 @@ export class PaymentsRepository {
         }
         const store = order.store_id
           ? await tx.store.findUnique({
-              where: { storeId: BigInt(order.store_id) },
-              select: { ownerUserId: true },
-            })
+            where: { storeId: BigInt(order.store_id) },
+            select: { ownerUserId: true },
+          })
           : null;
         const isStoreOwner = !!store && store.ownerUserId === params.userId;
         const isStoreStaff = Boolean(
@@ -801,9 +801,9 @@ export class PaymentsRepository {
         if (!isSuperAdmin) {
           const cust = order.customer_id
             ? await tx.customerProfile.findUnique({
-                where: { customerId: BigInt(order.customer_id) },
-                select: { userId: true },
-              })
+              where: { customerId: BigInt(order.customer_id) },
+              select: { userId: true },
+            })
             : null;
           const customerUserId = cust?.userId?.toString();
           const requestUserId = actor.userId?.toString();

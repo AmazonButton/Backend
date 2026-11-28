@@ -1,0 +1,85 @@
+@startuml cls-18-return-inspect-refund
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Button Return Inspection & Deposit Refund ([SEQ 18])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RentalsController <<controller>> {
+  - service : RentalsService
+  + requestReturn(id, dto, req)
+  + inspectReturn(id, dto, staffReq)
+}
+class AdminRentalsController <<controller>> {
+  - service : RentalsService
+  + approveDepositRefund(id, req)
+}
+class RentalsService <<service>> {
+  - repo : RentalsRepository
+  + requestReturn(id, dto, user)
+  + inspectReturn(id, dto, staff)
+  + approveDepositRefundTx(id, superAdmin)
+}
+class OutboxConsumerService <<worker>> {
+  - payosPayout : PayOSPayoutService
+  + onModuleInit() : void
+  + processPendingEvents() : void
+  + reconcilePendingDepositRefunds()
+}
+interface OnModuleInit <<interface>> {
+  + onModuleInit() : void
+}
+class RentalsRepository <<repository>> {
+  - prisma : PrismaService
+  + recordInspectionDraftTx(returnId, fee)
+  + enqueueRefundOutboxTx(refundId)
+}
+class ButtonRental <<entity>> {
+  - rentalId : bigint
+  - depositAmount : Decimal
+  + markReturnRequested() : void
+  + finalizeReturned() : void
+}
+class RentalReturn <<entity>> {
+  - conditionGrade : string
+  - deductionAmount : Decimal
+  + calculateNetRefund(deposit : Decimal) : Decimal
+}
+class DepositRefund <<entity>> {
+  - refundAmount : Decimal
+  - status : DepositRefundStatus
+  + approveBySuperAdmin(adminId)
+  + markPayoutCompleted()
+}
+enum DepositRefundStatus <<enumeration>> {
+  PENDING_APPROVAL
+  PROCESSING
+  COMPLETED
+  FAILED
+  REJECTED
+}
+
+RolesGuard ..|> CanActivate
+OutboxConsumerService ..|> OnModuleInit
+RentalsController --> "1" RentalsService
+AdminRentalsController --> "1" RentalsService
+RentalsService --> "1" RentalsRepository
+RentalsService ..> ButtonRental
+OutboxConsumerService ..> DepositRefund
+ButtonRental "1" *-- "0..1" RentalReturn : rentalReturn
+RentalReturn "1" *-- "0..1" DepositRefund : depositRefund
+DepositRefund --> "1" DepositRefundStatus : status
+
+note left of RentalsService
+  BR-DEP-01 (RentalsService): Separation of duties — SYSTEM_STAFF inspects & calculates deduction; cannot approve payout
+  BR-DEP-02 (OutboxConsumerService): SUPER_ADMIN approval enqueues idempotent PayOS DepositRefund payout
+end note
+
+caption RentalsService tách bạch nhiệm vụ kiểm định phần cứng của SYSTEM_STAFF với bước duyệt chi hoàn cọc PayOS của SUPER_ADMIN qua OutboxConsumerService.
+@enduml

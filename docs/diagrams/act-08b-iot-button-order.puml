@@ -1,0 +1,70 @@
+@startuml act-08b-iot-button-order
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT08B — One-Touch IoT Button Order Placement
+
+state "IoT Button (ESP32-S3)" as page_act08b_iot_button_order_lane_0 {
+  state "Send HMAC-Signed Button Event" as iot_press
+  state "Receive Order Created Response" as iot_ack
+}
+state "System (HmacAuth, Iot & Orders)" as page_act08b_iot_button_order_lane_1 {
+  state "Verify HMAC Signature & Nonce" as sys_hmac
+  state "Valid HMAC & | Fresh Nonce?" as dec_hmac <<choice>>
+  state "Reject Event (401 / 403 / 409)" as sys_err_auth
+  state "Button Event | Type?" as dec_evt <<choice>>
+  state "Process Heartbeat or Cancel Event" as sys_hb_cancel
+  state "Check 2.5s Debounce & 30s Lease" as sys_lease
+  state "Debounced or | Duplicate Press?" as dec_dup <<choice>>
+  state "Return Debounce / Duplicate Status" as sys_ret_dup
+  state "Validate Button Custody & Rental" as sys_chk_btn
+  state "Button & Rental | Eligible?" as dec_btn_ok <<choice>>
+  state "Mark Lease Failed" as sys_fail_lease
+  state "Execute Atomic Button Order Tx" as sys_sp_ord
+  state "Stock Available | & Tx Valid?" as dec_inv <<choice>>
+  state "Mark Lease Failed" as sys_inv_fail
+  state "Commit Order & Complete Lease" as sys_commit_ord
+  state "Auto-Confirm Order After Window" as sys_wk_conf
+}
+state "Delivery Eligibility (Goong) & Cancel Window" as page_act08b_iot_button_order_lane_2 {
+  state "Check Goong Delivery Radius (≤ 5km)" as goong_5km
+  state "Within 5km | Radius?" as dec_goong <<choice>>
+  state "Clear Lease & Notify Out of Range" as goong_fail
+  state "Await 60s Cancellation Window" as cus_wait_win
+  state "Proceed to Delivery (ACT09)" as cus_to_act09
+}
+
+[*] --> iot_press
+iot_press --> sys_hmac
+sys_hmac --> dec_hmac
+dec_hmac --> sys_err_auth : "[false]"
+sys_err_auth --> [*]
+dec_hmac --> dec_evt : "[true]"
+dec_evt --> sys_hb_cancel : "[HEARTBEAT | CANCEL]"
+sys_hb_cancel --> [*]
+dec_evt --> sys_lease : "[PRESS]"
+sys_lease --> dec_dup
+dec_dup --> sys_ret_dup : "[true]"
+sys_ret_dup --> [*]
+dec_dup --> sys_chk_btn : "[acquired lease]"
+sys_chk_btn --> dec_btn_ok
+dec_btn_ok --> sys_fail_lease : "[false]"
+sys_fail_lease --> [*]
+dec_btn_ok --> goong_5km : "[true]"
+goong_5km --> dec_goong
+dec_goong --> goong_fail : "[false]"
+goong_fail --> [*]
+dec_goong --> sys_sp_ord : "[true ≤ 5km]"
+sys_sp_ord --> dec_inv
+dec_inv --> sys_inv_fail : "[false]"
+sys_inv_fail --> [*]
+dec_inv --> sys_commit_ord : "[true]"
+sys_commit_ord --> iot_ack
+sys_commit_ord --> cus_wait_win
+cus_wait_win --> sys_wk_conf : "[not cancelled within 60s]"
+sys_wk_conf --> cus_to_act09
+cus_to_act09 --> [*]
+iot_ack --> [*]
+
+caption [ACT08B] IoT Button Order Placement
+@enduml

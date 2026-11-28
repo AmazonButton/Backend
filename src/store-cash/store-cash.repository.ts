@@ -10,7 +10,7 @@ import { cashConflict, settleInitialRentalInTx, storeCashEnabled } from './store
 
 @Injectable()
 export class StoreCashRepository {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) { }
 
   /** Customer authorizes a specific collecting Store via a random 32-byte QR token. */
   async issueVoucher(
@@ -168,21 +168,23 @@ export class StoreCashRepository {
       const voucher = vouchers[0];
       const amount = new Prisma.Decimal(charge.total_amount);
       if (!voucher || voucher.rental_id !== rentalId || voucher.charge_id !== chargeId ||
-          voucher.collecting_store_id !== storeId || !amount.eq(voucher.amount)) {
+        voucher.collecting_store_id !== storeId || !amount.eq(voucher.amount)) {
         throw new ForbiddenException('Voucher is not authorized for this collection');
       }
       const prior = await tx.storeCashReceipt.findUnique({ where: { chargeId } });
       if (prior) {
         if (prior.collectingStoreId !== storeId || prior.voucherId !== voucher.id ||
-            prior.requestHash !== requestHash || voucher.status !== 'CONSUMED') {
+          prior.requestHash !== requestHash || voucher.status !== 'CONSUMED') {
           cashConflict('CASH_RECEIPT_REQUEST_CONFLICT', 'Charge was collected with a different request');
         }
         const existingRental = await tx.buttonRental.findUnique({ where: { rentalId }, include: { customer: true } });
-        return { receipt: prior, idempotent: true, context: {
-          customerUserId: existingRental?.customer?.userId?.toString() ?? null,
-          collectingStoreId: String(storeId), fulfillmentStoreId: existingRental?.fulfillmentStoreId?.toString(),
-          affectedButtonIds: ids.map(String),
-        } };
+        return {
+          receipt: prior, idempotent: true, context: {
+            customerUserId: existingRental?.customer?.userId?.toString() ?? null,
+            collectingStoreId: String(storeId), fulfillmentStoreId: existingRental?.fulfillmentStoreId?.toString(),
+            affectedButtonIds: ids.map(String),
+          }
+        };
       }
       if (charge.status === 'PAID') cashConflict('CHARGE_ALREADY_PAID_ONLINE',
         'Khoản thu đã thanh toán online. Không cấn trừ ví; vui lòng trả lại tiền mặt nếu đã nhận tại quầy.');
@@ -204,21 +206,23 @@ export class StoreCashRepository {
       }
       if (ids.length) {
         if (buttons.length !== ids.length || buttons.length !== rental.button_quantity ||
-            (rental.fulfillment_store_id !== null && rental.fulfillment_store_id !== storeId)) {
+          (rental.fulfillment_store_id !== null && rental.fulfillment_store_id !== storeId)) {
           cashConflict('HANDOVER_ASSIGNMENT_MISMATCH', 'Pickup must match full quantity and fulfillment store');
         }
         const assigned = await tx.ioTButton.findMany({ where: { rentalId }, select: { buttonId: true } });
         if (assigned.some(b => !ids.includes(b.buttonId))) cashConflict('RENTAL_HAS_OTHER_DEVICES', 'Rental has other assigned devices');
         for (const button of buttons) {
           if (button.custody_store_id !== storeId ||
-              (button.rental_id !== null && button.rental_id !== rentalId) ||
-              (button.customer_id !== null && button.customer_id !== rental.customer_id) ||
-              !['ALLOCATED_TO_STORE', 'ASSIGNED_TO_RENTAL'].includes(button.inventory_state)) {
+            (button.rental_id !== null && button.rental_id !== rentalId) ||
+            (button.customer_id !== null && button.customer_id !== rental.customer_id) ||
+            !['ALLOCATED_TO_STORE', 'ASSIGNED_TO_RENTAL'].includes(button.inventory_state)) {
             cashConflict('DEVICE_NOT_AVAILABLE_FOR_PICKUP', 'Device is not available in this store for this rental');
           }
-          await tx.ioTButton.update({ where: { buttonId: button.button_id }, data: {
-            rentalId, inventoryState: 'ASSIGNED_TO_RENTAL', canOrder: false,
-          } });
+          await tx.ioTButton.update({
+            where: { buttonId: button.button_id }, data: {
+              rentalId, inventoryState: 'ASSIGNED_TO_RENTAL', canOrder: false,
+            }
+          });
           button.rental_id = rentalId;
           button.inventory_state = 'ASSIGNED_TO_RENTAL';
         }
@@ -228,14 +232,18 @@ export class StoreCashRepository {
         await tx.buttonRental.update({ where: { rentalId }, data: { fulfillmentStoreId: storeId } });
         rental.fulfillment_store_id = storeId;
       }
-      const debit = await tx.storeWallet.updateMany({ where: { walletId: wallet.wallet_id, balance: { gte: amount } },
-        data: { balance: { decrement: amount } } });
+      const debit = await tx.storeWallet.updateMany({
+        where: { walletId: wallet.wallet_id, balance: { gte: amount } },
+        data: { balance: { decrement: amount } }
+      });
       if (debit.count !== 1) cashConflict('STORE_WALLET_INSUFFICIENT_BALANCE', 'Available wallet balance changed');
-      const ledger = await tx.walletTransaction.create({ data: {
-        walletId: wallet.wallet_id, type: 'RENTAL_CASH_COLLECTION_OFFSET', referenceId: String(chargeId),
-        amount: amount.negated(), balanceBefore: wallet.balance, balanceAfter: new Prisma.Decimal(wallet.balance).minus(amount),
-        description: 'Platform rental cash collection offset',
-      } });
+      const ledger = await tx.walletTransaction.create({
+        data: {
+          walletId: wallet.wallet_id, type: 'RENTAL_CASH_COLLECTION_OFFSET', referenceId: String(chargeId),
+          amount: amount.negated(), balanceBefore: wallet.balance, balanceAfter: new Prisma.Decimal(wallet.balance).minus(amount),
+          description: 'Platform rental cash collection offset',
+        }
+      });
       // Check expiry again at consumption using DB wall-clock, not transaction start time.
       const consumed = await tx.$executeRawUnsafe(
         `UPDATE store_cash_vouchers SET status = 'CONSUMED', consumed_at = clock_timestamp()
@@ -243,10 +251,12 @@ export class StoreCashRepository {
       );
       if (consumed !== 1) cashConflict('CASH_VOUCHER_EXPIRED_OR_USED', 'Voucher expired or became unavailable');
       await settleInitialRentalInTx(tx, charge, 'STORE_CASH_OFFSET', { userId: actorUserId, role: actorRole });
-      const receipt = await tx.storeCashReceipt.create({ data: {
-        chargeId, voucherId: voucher.id, collectingStoreId: storeId, amount,
-        walletTransactionId: ledger.transactionId, collectedByUserId: actorUserId, requestHash,
-      } });
+      const receipt = await tx.storeCashReceipt.create({
+        data: {
+          chargeId, voucherId: voucher.id, collectingStoreId: storeId, amount,
+          walletTransactionId: ledger.transactionId, collectedByUserId: actorUserId, requestHash,
+        }
+      });
       if (ids.length) await handoverRentalButtonsInTx(tx, rentalId, { userId: actorUserId, role: actorRole }, clock[0].now,
         { buttons, rental: { ...rental, status: 'PENDING_HANDOVER' } });
 
@@ -467,8 +477,10 @@ export class StoreCashRepository {
     const eligibility: Prisma.IoTButtonWhereInput = {
       custodyStoreId: storeId,
       OR: [
-        { rentalId, inventoryState: { in: ['ALLOCATED_TO_STORE', 'ASSIGNED_TO_RENTAL'] },
-          OR: [{ customerId: null }, { customerId: rental.customerId }] },
+        {
+          rentalId, inventoryState: { in: ['ALLOCATED_TO_STORE', 'ASSIGNED_TO_RENTAL'] },
+          OR: [{ customerId: null }, { customerId: rental.customerId }]
+        },
         { rentalId: null, customerId: null, inventoryState: 'ALLOCATED_TO_STORE' },
       ],
     };

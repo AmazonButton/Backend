@@ -1,0 +1,123 @@
+@startuml
+' Screen flow as a dialog map (Wiegers) for CUSTOMER
+' Question answered: Which screens and dialogs are navigated from entry points to complete tasks?
+' Caption: Screen flow of Smart Order Button (Customer) by UI code: complete /shop cart-checkout dialogs, all 7 IoT/BLE setup and gesture modals, PayOS/POD/reorder order flows, rentals/cash vouchers, banking, eKYC, and Goong addresses.
+!pragma layout smetana
+!include style.iuml
+hide empty description
+title Screen flow - Smart Order Button (Customer Portal, BLE IoT, Shopping & Rentals dialog map with UI codes)
+
+state "UI-10 Storefront Shop\n/shop (ShopPage) [FR-11]" as UI10
+state "UI-10a Product Quick-View (dialog)\n<<dialog>> [FR-11]" as UI10a <<dialog>> #line.dashed
+state "UI-10b Slide-over Cart Drawer (dialog)\n<<dialog>> [FR-11]" as UI10b <<dialog>> #line.dashed
+state "UI-10c Checkout & 5km Quote (dialog)\n<<dialog>> [FR-10, FR-12]" as UI10c <<dialog>> #line.dashed
+state "UI-10d Order Success & Receipt (dialog)\n<<dialog>> [FR-12]" as UI10d <<dialog>> #line.dashed
+state "UI-07 Access Forbidden\n/403 [FR-05]" as UI07
+state "UI-11 My IoT Buttons & KPIs\n/customer/home [FR-12, FR-14, FR-32]" as UI11
+state "UI-11a Store Selector (dialog)\n<<dialog>> [FR-11, FR-14]" as UI11a <<dialog>> #line.dashed
+state "UI-11b Quick-Press Order Guard (dialog)\n<<dialog>> [FR-12]" as UI11b <<dialog>> #line.dashed
+state "UI-14 My Orders\n/customer/orders [FR-15]" as UI14
+state "UI-14a PayOS Order QR (dialog)\n<<dialog>> [FR-16]" as UI14a <<dialog>> #line.dashed
+state "UI-14b PayOS Recovery / COD Switch (dialog)\n<<dialog>> [FR-16]" as UI14b <<dialog>> #line.dashed
+state "UI-14c Cancel Order 60s Confirm (dialog)\n<<dialog>> [FR-15]" as UI14c <<dialog>> #line.dashed
+state "UI-12 Pair Device via QR\n/customer/pair-device [FR-13]" as UI12
+state "UI-12a QR Camera Scanner (dialog)\n<<dialog>> [FR-13]" as UI12a <<dialog>> #line.dashed
+state "UI-09 Quick Setup Wizard\n/quick-setup [FR-13]" as UI09
+state "UI-14d Signed POD Photo Lightbox (dialog)\n<<dialog>> [FR-15]" as UI14d <<dialog>> #line.dashed
+state "UI-14e Quick Reorder Price-Diff (dialog)\n<<dialog>> [FR-12]" as UI14e <<dialog>> #line.dashed
+state "UI-13 IoT Device Detail\n/customer/devices/:id [FR-14]" as UI13
+state "UI-13a BLE Wi-Fi & Claim (dialog)\n<<dialog>> [FR-13]" as UI13a <<dialog>> #line.dashed
+state "UI-13b SKU & Battery Config (dialog)\n<<dialog>> [FR-14]" as UI13b <<dialog>> #line.dashed
+state "UI-13c Reconfigure 2.4GHz Wi-Fi (dialog)\n<<dialog>> [FR-13]" as UI13c <<dialog>> #line.dashed
+state "UI-13d Transfer Button Custody (dialog)\n<<dialog>> [FR-14]" as UI13d <<dialog>> #line.dashed
+state "UI-13e Unclaim Button Confirm (dialog)\n<<dialog>> [FR-14]" as UI13e <<dialog>> #line.dashed
+state "UI-15 Button Rentals & Leases\n/customer/rentals [FR-17]" as UI15
+state "UI-15a Rental Package Checkout (dialog)\n<<dialog>> [FR-17]" as UI15a <<dialog>> #line.dashed
+state "UI-15b Contract PayOS QR (dialog)\n<<dialog>> [FR-17]" as UI15b <<dialog>> #line.dashed
+state "UI-15c In-Store Cash Voucher QR (dialog)\n<<dialog>> [FR-18]" as UI15c <<dialog>> #line.dashed
+state "UI-15d Extend Rental Duration (dialog)\n<<dialog>> [FR-17]" as UI15d <<dialog>> #line.dashed
+state "UI-15e Return / Cancel Lease (dialog)\n<<dialog>> [FR-19]" as UI15e <<dialog>> #line.dashed
+state "UI-16 Customer Bank Accounts\n/customer/banking [FR-08]" as UI16
+state "UI-16a Penny 2,000 VND Verify (dialog)\n<<dialog>> [FR-08]" as UI16a <<dialog>> #line.dashed
+state "UI-17 Didit eKYC Verification\n/customer/verification [FR-07]" as UI17
+state "UI-17a Camera & CCCD Pre-check (dialog)\n<<dialog>> [FR-07]" as UI17a <<dialog>> #line.dashed
+state "UI-18 Become Store Owner\n/customer/become-store-owner [FR-09]" as UI18
+state "UI-08 Customer Profile & Addresses\n/customer/profile [FR-06]" as UI08
+state "UI-08e Goong Map Pinning (dialog)\n<<dialog>> [FR-06, FR-10]" as UI08e <<dialog>> #line.dashed
+state "UI-08f Replace Default Address (dialog)\n<<dialog>> [FR-06]" as UI08f <<dialog>> #line.dashed
+
+[*] --> UI11 : sign in [CUSTOMER]
+[*] --> UI14 : order push / email link [CUSTOMER]
+UI11 --> UI10 : Browse /shop
+UI10 --> UI10a : View product detail
+UI10a --> UI10b : Add to cart
+UI10 --> UI10b : Open Cart drawer
+UI10b --> UI10c : Proceed to checkout
+UI10c --> UI10 : Back to shopping
+UI10c --> UI08e : Fix missing GPS [ADDRESS_COORDINATES_MISSING]
+UI10c --> UI10d : Submit COD order [quote ≤ 5km]
+UI10c --> UI14a : Submit PayOS order [quote ≤ 5km]
+UI10d --> UI14 : View My Orders
+UI11 --> UI11a : Pick linked store
+UI11a --> UI11 : Select store / Close
+UI11 --> UI11b : Click Quick Reorder / Test Press
+UI11b --> UI14 : Confirm live order
+UI11b --> UI11 : Cancel
+UI11 --> UI12 : Pair via QR code
+UI12 --> UI12a : Open camera scanner
+UI12a --> UI12 : QR parsed / Close
+UI12 --> UI09 : Launch Quick Setup
+UI09 --> UI13a : Connect Web BLE
+UI11 --> UI13 : Open device detail
+UI13 --> UI13a : BLE Pair & Claim (/ble-claim)
+UI13a --> UI13b : Wi-Fi OK -> Assign SKU
+UI13 --> UI13b : Configure SKU & address
+UI13b --> UI13 : Save config / Cancel
+UI13 --> UI13c : Change 2.4GHz Wi-Fi
+UI13c --> UI13 : Save / Cancel
+UI13 --> UI13d : Transfer button custody
+UI13d --> UI13 : Confirm / Cancel
+UI13 --> UI13e : Unclaim device
+UI13e --> UI11 : Confirm unclaim
+UI13e --> UI13 : Cancel
+UI11 --> UI14 : My Orders
+UI14 --> UI14a : Open / Retry PayOS QR
+UI14a --> UI14 : Paid / Close
+UI14a --> UI14b : Cancel return / Late receipt
+UI14 --> UI14b : Switch COD / Check refund status
+UI14b --> UI14 : Done / Close
+UI14b --> UI16 : Link refund bank [no default bank]
+UI14 --> UI14c : Cancel order [within window]
+UI14c --> UI14 : Confirm cancel / Back
+UI14 --> UI14d : View POD photo
+UI14d --> UI14 : Close lightbox
+UI14 --> UI14e : Reorder old order
+UI14e --> UI14 : Confirm price diff & place order
+UI11 --> UI15 : Button Rentals
+UI15 --> UI15a : Select package & duration
+UI15a --> UI15b : Submit -> Pay via PayOS
+UI15a --> UI15c : Submit -> Pay Cash at Store
+UI15b --> UI15 : Paid / Close
+UI15c --> UI15 : Show QR at store / Close
+UI15 --> UI15b : Pay pending contract
+UI15 --> UI15c : Issue cash voucher QR
+UI15 --> UI15d : Extend contract [1-24 months]
+UI15d --> UI15b : Pay extension fee
+UI15 --> UI15e : Request return / Cancel pre-handover
+UI15e --> UI15 : Submit / Cancel
+UI11 --> UI16 : Bank Accounts
+UI16 --> UI16a : Verify 2,000 VND ownership
+UI16a --> UI16 : Verified / Close
+UI11 --> UI08 : Profile & Delivery Addresses
+UI08 --> UI08e : Add / Edit address on Goong Map
+UI08e --> UI08 : Save coordinates / Cancel
+UI08 --> UI08f : Delete default address
+UI08f --> UI08 : Pick new default & delete
+UI08 --> UI17 : Identity eKYC
+UI08 --> UI18 : Apply Store Owner
+UI18 --> UI17 : Complete eKYC [KYC != APPROVED]
+UI17 --> UI17a : Start / Resume verification
+UI17a --> UI17 : Open Didit & sync /decision
+UI17 --> UI18 : Proceed to Store form [APPROVED]
+UI11 --> UI07 : open /store/* or /admin/* [CUSTOMER]
+@enduml

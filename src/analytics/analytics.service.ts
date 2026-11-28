@@ -9,7 +9,7 @@ export class AnalyticsService {
   constructor(
     @Inject(AnalyticsRepository) private readonly analyticsRepo: AnalyticsRepository,
     @Optional() @Inject(DashboardCacheService) private readonly cacheService?: DashboardCacheService,
-  ) {}
+  ) { }
 
   private resolveStoreId(user: any, requestedStoreId?: string | number | bigint): bigint {
     const isPlatformAdmin = ['SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN'].includes(user?.role);

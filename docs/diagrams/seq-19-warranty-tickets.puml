@@ -1,0 +1,69 @@
+@startuml seq-19-warranty-tickets
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 19]: Tạo & Xử lý Phiếu Bảo hành (createTicket, approve-swap 1-1 & lock-device)
+
+actor "StaffOrOwner" as P1
+actor "SystemStaff" as P2
+participant ":JwtAuthGuard" as P3
+participant ":RolesGuard" as P4
+participant ":WarrantyController" as P5
+participant ":WarrantyService" as P6
+participant ":WarrantyRepository" as P7
+participant "db:PostgreSQL" as P8
+participant ":EventsGateway" as P9
+
+P1 -> P3 : 1. POST /api/v1/warranty/tickets(@Roles('STORE_OWNER','SYSTEM_STAFF', | 'ADMIN',...))
+P3 -> P4 : 2. check roles → createTicket(dto, | req)
+P4 -> P5 : 3. createTicket(dto, req)
+P5 -> P6 : 4. createTicket(dto, req.user)
+P6 -> P7 : 5. findButtonByDeviceId( | dto.deviceId)
+P7 -> P8 : 6. SQL: SELECT * FROM iot_button | JOIN store, customer, rental WHERE | device_id = $1
+P8 --> P7 : 7. button (verify BOLA storeId for | STORE_OWNER)
+P7 --> P6 : 8. button
+P6 -> P6 : 9. calculateWarrantyDeduction( | GROUP_A/B=0%, C=30%, D= | 70..100%)
+P6 -> P7 : 10. createTicket(ticketData with | rentalId snapshot)
+P7 -> P8 : 11. SQL: SELECT * FROM | warranty_tickets WHERE button_id= | $1 AND status='PENDING'; | INSERT INTO warranty_tickets( | PENDING) | [uq_warranty_tickets_pending_ | button]
+P8 --> P7 : 12. createdTicket (or 409 | DUPLICATE_PENDING_WARRANTY_TICKET)
+P7 --> P6 : 13. ticket
+P6 -> P9 : 14. emitToAdmin/SystemStaff/Store('WARRANTY_TICKET_CREATED', resultDto)
+P6 --> P5 : 15. WarrantyTicketResponseDto
+P5 --> P4 : 16. 201 Created
+P4 --> P3 : 17. 201 Created
+P3 --> P1 : 18. 201 Ticket PENDING
+alt GROUP_A: PATCH /api/v1/warranty/tickets/:id/approve-swap
+  P2 -> P3 : 19a. PATCH /api/v1/warranty/ | tickets/:id/approve-swap(@Roles( | 'SYSTEM_STAFF','ADMIN',...))
+  P3 -> P4 : 19b. role allowed → approveSwap( | id, dto, req)
+  P4 -> P5 : 19c. approveSwap(id, dto, req)
+  P5 -> P6 : 19d. approveSwap(id, dto, | req.user)
+  P6 -> P7 : 19e. findTicketById & | findAvailableReplacementButton()
+  P7 -> P8 : 19f. SQL: SELECT warranty_tickets; | SELECT iot_button WHERE | IN_PLATFORM_WAREHOUSE & no active | tickets
+  P8 --> P7 : 19g. ticket(PENDING, GROUP_A) & | replacementButton
+  P7 --> P6 : 19h. ticket, replacement
+  P6 -> P7 : 19i. approveSwapAtomicTx(ticketId, | replacementButtonId, adminUserId)
+  P7 -> P8 : 19j. SQL: BEGIN; SELECT ticket_id | FROM warranty_tickets WHERE | ticket_id=$1 FOR UPDATE; | SELECT button_id FROM iot_button | WHERE button_id IN(...) ORDER BY | button_id ASC FOR UPDATE; | opt SELECT rental_id FROM | button_rentals FOR UPDATE; UPDATE | iot_button(old→DEFECTIVE_RETURN, | new→inherit); | UPDATE button_product; INSERT 2x | device_movements; UPDATE | warranty_tickets SET status= | 'APPROVED_SWAP'; COMMIT
+  P8 --> P7 : 19k. committed (1-1 swapped)
+  P7 --> P6 : 19l. updatedTicket
+  P6 -> P9 : 19m. emitToAdmin/SystemStaff/Store('WARRANTY_TICKET_UPDATED')
+  P6 --> P5 : 19n. WarrantyTicketResponseDto
+  P5 --> P4 : 19o. 200 OK
+  P4 --> P3 : 19p. 200 OK
+  P3 --> P2 : 19q. 200 APPROVED_SWAP
+else GROUP_C/D: PATCH /api/v1/warranty/tickets/:id/lock-device
+  P2 -> P3 : 20a. PATCH /api/v1/warranty/ | tickets/:id/lock-device(@Roles( | 'SYSTEM_STAFF','ADMIN',...))
+  P3 -> P4 : 20b. lockDevice(id, dto, req)
+  P4 -> P5 : 20c. lockDevice(id, dto, req)
+  P5 -> P6 : 20d. lockDevice(id, req.user, | dto.adminNote)
+  P6 -> P7 : 20e. lockDeviceAtomicTx(ticketId, | adminUserId, adminNote)
+  P7 -> P8 : 20f. SQL: BEGIN; SELECT ticket_id | FROM warranty_tickets FOR UPDATE; | SELECT button_id FROM iot_button | FOR UPDATE; | UPDATE iot_button SET status= | 'DISABLED', inventory_state= | 'DEFECTIVE_RETURN', rental_id= | NULL; | opt SELECT * FROM rental_deposits | FOR UPDATE → INSERT INTO | deposit_refunds(PENDING_APPROVAL); | INSERT device_movements(CUSTOMER→ | LOCKED); UPDATE warranty_tickets | SET status='RESOLVED'; COMMIT
+  P8 --> P7 : 20g. committed (button locked, | refund queued for Finance)
+  P7 --> P6 : 20h. resolvedTicket
+  P6 -> P9 : 20i. emitToAdmin/SystemStaff/Store('WARRANTY_TICKET_UPDATED')
+  P6 --> P5 : 20j. WarrantyTicketResponseDto
+  P5 --> P4 : 20k. 200 OK
+  P4 --> P3 : 20l. 200 OK
+  P3 --> P2 : 20m. 200 RESOLVED
+end
+
+caption [SEQ 19] Hardware Warranty Intake & Swap (9 lifelines, 48 messages)
+@enduml

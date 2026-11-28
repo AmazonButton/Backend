@@ -146,7 +146,11 @@ export class AuthRateLimitGuard implements CanActivate {
     if (path.includes('register')) {
       maxRequests = 10;
       windowMs = 60 * 1000;
-    } else if (path.includes('forgot-password') || path.includes('reset-password')) {
+    } else if (
+      path.includes('forgot-password') ||
+      path.includes('verify-reset-otp') ||
+      path.includes('reset-password')
+    ) {
       maxRequests = 30;
       windowMs = 15 * 60 * 1000; // 15 minutes
     } else if (path.includes('check-email') || path.includes('check-username')) {

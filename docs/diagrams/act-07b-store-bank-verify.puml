@@ -1,0 +1,34 @@
+@startuml act-07b-store-bank-verify
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT07B — Store Bank Verification
+
+state "Store Owner" as page_act07b_store_bank_verify_lane_0 {
+  state "Save Store Bank Account" as a_put_bank
+  state "Cancel Session or | Transfer Fee?" as d_act <<choice>>
+  state "Store Bank Ready for Withdrawals | (ACT10)" as a_done_ui
+}
+state "System" as page_act07b_store_bank_verify_lane_1 {
+  state "Upsert Account & Start 30m Session" as a_start_tx
+  state "Cancel Verification Session" as a_cancel
+  state "Validate Webhook Window, Unmasked & | Match" as a_chk_in
+  state "Inbound Check | Outcome?" as d_chk <<choice>>
+  state "Mark Tx EXPIRED or FAILED" as a_fail
+  state "Set OWNERSHIP_VERIFIED" as a_own_ok
+  state "Trigger Auto-Refund" as a_disp_ref
+}
+
+[*] --> a_put_bank
+a_put_bank --> a_start_tx
+a_start_tx --> d_act
+d_act --> a_cancel : "[cancel (/cancel)]"
+a_cancel --> [*]
+d_act --> a_chk_in : "[transfer fee]"
+a_chk_in --> d_chk
+d_chk --> a_fail : "[expired / failed]"
+a_fail --> [*]
+a_done_ui --> [*]
+
+caption [ACT07B] Store Bank Verification
+@enduml

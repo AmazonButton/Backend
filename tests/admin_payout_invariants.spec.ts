@@ -62,7 +62,7 @@ async function run() {
     {} as any,
   );
   // Stub cache invalidation
-  (adminService as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminService as any).invalidateAdminAndStoreCaches = async () => { };
 
   // Test 1: Payout timeout must NOT auto-refund wallet, must mark PENDING_RECONCILIATION
   try {
@@ -119,7 +119,7 @@ async function run() {
     finalizeSucceededWithdrawalTransaction: async (id: bigint) => {
       finalizedId = id;
     },
-    refundFailedWithdrawalTransaction: async () => {},
+    refundFailedWithdrawalTransaction: async () => { },
   });
 
   const validPayosService = {
@@ -169,7 +169,7 @@ async function run() {
     validPayosService as any,
     {} as any,
   );
-  (adminServiceSync as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceSync as any).invalidateAdminAndStoreCaches = async () => { };
 
   const syncSuccessRes = await adminServiceSync.syncPayoutStatus(BigInt(456));
   assert.strictEqual(
@@ -211,7 +211,7 @@ async function run() {
     }),
   };
   const adminServiceZeroAmount = new AdminService(createMockRepo() as any, mockPayosMissingAmount as any, {} as any);
-  (adminServiceZeroAmount as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceZeroAmount as any).invalidateAdminAndStoreCaches = async () => { };
   const resZero = await adminServiceZeroAmount.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, null, 'Must NOT finalize when amount is 0 or missing');
   assert.strictEqual(resZero.message?.includes('hợp lệ') || resZero.message?.includes('số tiền'), true);
@@ -225,7 +225,7 @@ async function run() {
     },
   };
   const adminServiceDetailFails = new AdminService(createMockRepo() as any, mockPayosDetailFails as any, {} as any);
-  (adminServiceDetailFails as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceDetailFails as any).invalidateAdminAndStoreCaches = async () => { };
   const resDetailFail = await adminServiceDetailFails.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, null, 'Must NOT finalize with summary when detail lookup fails');
   assert.strictEqual(resDetailFail.message?.includes('Lỗi khi lấy chi tiết payout'), true);
@@ -254,7 +254,7 @@ async function run() {
     }),
   };
   const adminServiceMismatchBin = new AdminService(createMockRepo() as any, mockPayosMismatchBin as any, {} as any);
-  (adminServiceMismatchBin as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceMismatchBin as any).invalidateAdminAndStoreCaches = async () => { };
   const resMismatchBin = await adminServiceMismatchBin.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, null, 'Must NOT finalize when recipient BIN mismatches');
   assert.strictEqual(resMismatchBin.message?.includes('BIN') || resMismatchBin.message?.includes('ngân hàng'), true);
@@ -284,7 +284,7 @@ async function run() {
     }),
   };
   const adminServiceMismatchAcc = new AdminService(createMockRepo() as any, mockPayosMismatchAcc as any, {} as any);
-  (adminServiceMismatchAcc as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceMismatchAcc as any).invalidateAdminAndStoreCaches = async () => { };
   const resMismatchAcc = await adminServiceMismatchAcc.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, null, 'Must NOT finalize when account number mismatches even if name and BIN match');
   assert.strictEqual(resMismatchAcc.message?.includes('tài khoản'), true);
@@ -297,7 +297,7 @@ async function run() {
     validPayosService as any,
     {} as any,
   );
-  (adminServicePlaintextOnly as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServicePlaintextOnly as any).invalidateAdminAndStoreCaches = async () => { };
   const resPlaintextOnly = await adminServicePlaintextOnly.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, null, 'Must NOT finalize when withdrawal only has plaintext and lacks snapshot');
   assert.strictEqual(resPlaintextOnly.reconciliation?.reasonCode, 'MISSING_SNAPSHOT');
@@ -313,7 +313,7 @@ async function run() {
     validPayosService as any,
     {} as any,
   );
-  (adminServiceTamperedHash as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceTamperedHash as any).invalidateAdminAndStoreCaches = async () => { };
   const resTamperedHash = await adminServiceTamperedHash.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, null, 'Must NOT finalize when hash and ciphertext contradict each other');
   assert.strictEqual(resTamperedHash.reconciliation?.reasonCode, 'INCONSISTENT_SNAPSHOT');
@@ -329,7 +329,7 @@ async function run() {
     validPayosService as any,
     {} as any,
   );
-  (adminServiceContradictoryCiphertext as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceContradictoryCiphertext as any).invalidateAdminAndStoreCaches = async () => { };
   const resContradictoryCipher = await adminServiceContradictoryCiphertext.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, null, 'Must NOT finalize when ciphertext represents different account than hash');
   assert.strictEqual(resContradictoryCipher.reconciliation?.reasonCode, 'INCONSISTENT_SNAPSHOT');
@@ -345,7 +345,7 @@ async function run() {
     validPayosService as any,
     {} as any,
   );
-  (adminServiceConsistentSnapshot as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceConsistentSnapshot as any).invalidateAdminAndStoreCaches = async () => { };
   const resConsistent = await adminServiceConsistentSnapshot.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, BigInt(456), 'Consistent snapshot must successfully finalize');
   assert.strictEqual(resConsistent.reconciliation?.outcome, 'SUCCESS');
@@ -374,7 +374,7 @@ async function run() {
     }),
   };
   const adminServiceMissingAcc = new AdminService(createMockRepo() as any, mockPayosMissingAcc as any, {} as any);
-  (adminServiceMissingAcc as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceMissingAcc as any).invalidateAdminAndStoreCaches = async () => { };
   const resMissingAcc = await adminServiceMissingAcc.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, null, 'Must NOT finalize when provider omits recipient account');
   assert.strictEqual(resMissingAcc.message?.includes('số tài khoản'), true);
@@ -394,7 +394,7 @@ async function run() {
     }),
   };
   const adminServiceEmptyTxs = new AdminService(createMockRepo() as any, mockPayosEmptyTxs as any, {} as any);
-  (adminServiceEmptyTxs as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceEmptyTxs as any).invalidateAdminAndStoreCaches = async () => { };
   const resEmptyTxs = await adminServiceEmptyTxs.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, null, 'Must NOT finalize when transactions array is empty');
   assert.strictEqual(resEmptyTxs.message?.includes('giao dịch chi tiết') || resEmptyTxs.message?.includes('thiếu danh sách'), true);
@@ -423,7 +423,7 @@ async function run() {
     }),
   };
   const adminServiceWrongId = new AdminService(createMockRepo() as any, mockPayosWrongId as any, {} as any);
-  (adminServiceWrongId as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceWrongId as any).invalidateAdminAndStoreCaches = async () => { };
   const resWrongId = await adminServiceWrongId.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, null, 'Must NOT finalize when detail payout ID mismatches expected lookup ID');
   assert.strictEqual(resWrongId.message?.includes('không khớp với ID'), true);
@@ -452,7 +452,7 @@ async function run() {
     }),
   };
   const adminServiceMissingState = new AdminService(createMockRepo() as any, mockPayosMissingState as any, {} as any);
-  (adminServiceMissingState as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceMissingState as any).invalidateAdminAndStoreCaches = async () => { };
   const resMissingState = await adminServiceMissingState.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, null, 'Must NOT finalize when transaction has no state');
   assert.strictEqual(resMissingState.message?.includes('giao dịch') || resMissingState.message?.includes('state') || resMissingState.message?.includes('trạng thái'), true);
@@ -489,7 +489,7 @@ async function run() {
     }),
   };
   const adminServiceDuplicateRef = new AdminService(createMockRepo() as any, mockPayosDuplicateRef as any, {} as any);
-  (adminServiceDuplicateRef as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceDuplicateRef as any).invalidateAdminAndStoreCaches = async () => { };
   const resDuplicateRef = await adminServiceDuplicateRef.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, null, 'Must NOT finalize when multiple transactions match reference');
   assert.strictEqual(resDuplicateRef.message?.includes('nhiều hơn một') || resDuplicateRef.message?.includes('trùng'), true);
@@ -518,7 +518,7 @@ async function run() {
     }),
   };
   const adminServiceWrongRef = new AdminService(createMockRepo() as any, mockPayosWrongRef as any, {} as any);
-  (adminServiceWrongRef as any).invalidateAdminAndStoreCaches = async () => {};
+  (adminServiceWrongRef as any).invalidateAdminAndStoreCaches = async () => { };
   const resWrongRef = await adminServiceWrongRef.syncPayoutStatus(BigInt(456));
   assert.strictEqual(finalizedId, null, 'Must NOT finalize when no transactions match reference');
   assert.strictEqual(resWrongRef.message?.includes('Không tìm thấy') || resWrongRef.message?.includes('khớp'), true);
@@ -556,12 +556,12 @@ async function run() {
       },
     },
     storeWithdrawal: {
-      update: async () => {},
+      update: async () => { },
       findUnique: async () => ({ status: 'PROCESSING' }),
     },
     walletTransaction: {
       findFirst: async () => null,
-      create: async () => {},
+      create: async () => { },
     },
   };
 

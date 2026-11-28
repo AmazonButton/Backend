@@ -1,0 +1,47 @@
+@startuml
+' Algorithm flowchart drawn as a UML activity diagram matching Pseudocode Algorithm 5 (Report 4 section 3.3).
+!include style.iuml
+title Flowchart - Algorithm 5 RecordInboundPennyVerificationEvidence (ALG-05)
+
+start
+note right
+  Input: PayOS webhook body (code, data, signature), rawBody,
+  PAYOS_CHECKSUM_KEY, registered bankAccount
+end note
+:1  Verify HMAC-SHA256(body.data, signature) with rawBody fallback;
+    check code == '00' & integer amount > 0;
+if (Valid HMAC, code == '00' & integer amount > 0?) then ([no])
+  :Throw 400 Invalid signature/amount or ignore non-success status;
+  stop
+else ([yes])
+endif
+:2  Lookup proof session by orderCode;
+    rawRef = trim(data.reference);
+if (rawRef present & non-empty?) then ([no])
+  :Store isolated observation UNREF_OBS_* (zero refund money);
+  stop
+else ([yes])
+endif
+:3  existingTx = findInboundTransaction(PAYOS, PAYOS_WEBHOOK, rawRef);
+if (existingTx already recorded?) then ([yes])
+  :Check 4 invariants: return Idempotent OK or flag CONFLICTING_DUPLICATE_PAYLOAD;
+  stop
+else ([no])
+endif
+:4  Parse counterAccountBankId & counterAccountNumber;
+    check unmasked (!includes('*'));
+if (5  Sufficient unmasked source bank evidence?) then ([no])
+  :Set PENDING_SOURCE_EVIDENCE & queue manual-review refund obligation;
+  stop
+else ([yes])
+endif
+:6  Hash sourceAccount (SHA-256) & encrypt (AES-256-GCM);
+    compare against registered account & amount == 2000;
+:7  If match & amount == 2000 mark VERIFIED else FAILED_MISMATCH;
+    create auto-refund obligation for actual amount;
+note right
+  Output: Verification & Refund ledger result (VERIFIED | FAILED_MISMATCH |
+  PENDING_SOURCE_EVIDENCE | UNREF_OBS)
+end note
+stop
+@enduml

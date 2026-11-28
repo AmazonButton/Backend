@@ -1,0 +1,82 @@
+@startuml cls-08-pairing-config
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Button Pairing & Store Re-Mapping ([SEQ 08])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class JwtAuthGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class ProvisioningController <<controller>> {
+  - service : ProvisioningService
+  + createSession(dto, req) : SessionDto
+  + claim(dto, req) : ClaimResult
+}
+class DevicesController <<controller>> {
+  - service : DevicesService
+  + customerUpdateConfig(id, dto, req)
+  + switchStore(id, dto, req) : ButtonDto
+}
+class ProvisioningService <<service>> {
+  - repo : ProvisioningRepository
+  + createSession(dto, user) : SessionDto
+  + verifySession(dto) : Ack
+  + claim(dto, user) : ButtonDto
+}
+class DevicesService <<service>> {
+  - repo : DevicesRepository
+  - gateway : EventsGateway
+  + customerUpdateConfig(id, dto, user)
+  + switchAssignedStore(id, storeId, user)
+}
+class ProvisioningRepository <<repository>> {
+  - prisma : PrismaService
+  + createPairingTokenTx(btnId, ttl)
+  + consumeTokenAndClaimTx(tok, custId)
+}
+class IoTButton <<entity>> {
+  - buttonId : bigint
+  - customerId : bigint
+  - assignedStoreId : bigint
+  + claimForCustomer(custId, addrId)
+  + remapStore(newStoreId : bigint)
+}
+class ButtonProduct <<entity>> {
+  - productId : bigint
+  - clickAction : string
+  - quantity : int
+  + updateMapping(skuId, qty) : void
+}
+class PairingToken <<entity>> {
+  - tokenHash : string
+  - status : PairingTokenStatus
+  + consume() : void
+}
+enum PairingTokenStatus <<enumeration>> {
+  PENDING
+  CONSUMED
+  EXPIRED
+  REVOKED
+}
+
+JwtAuthGuard ..|> CanActivate
+ProvisioningController --> "1" ProvisioningService
+DevicesController --> "1" DevicesService
+ProvisioningService --> "1" ProvisioningRepository
+DevicesService ..> IoTButton
+ProvisioningService ..> IoTButton
+IoTButton "1" *-- "0..*" ButtonProduct : products
+IoTButton "1" *-- "0..*" PairingToken : tokens
+PairingToken --> "1" PairingTokenStatus : status
+
+note left of DevicesService
+  BR-IOT-02 (DevicesService): Store re-mapping clears stale ButtonProduct SKUs from previous store
+  BR-IOT-03 (ProvisioningService): Single-use PairingToken expires in 10 min; customer must have GPS default address
+end note
+
+caption ProvisioningService và DevicesService phối hợp phát hành PairingToken dùng một lần và tự động làm mới ButtonProduct khi khách đổi cửa hàng.
+@enduml

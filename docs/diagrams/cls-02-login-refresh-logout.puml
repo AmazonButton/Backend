@@ -1,0 +1,84 @@
+@startuml cls-02-login-refresh-logout
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Login, Refresh Rotation & Logout ([SEQ 02])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class AuthRateLimitGuard <<guard>> {
+  - keyBuckets : Map
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class LogoutJwtGuard <<guard>> {
+  + handleRequest(err, user, info) : AuthUser
+}
+class AuthController <<controller>> {
+  - authService : AuthService
+  + login(dto, req) : TokenPair
+  + refresh(dto) : TokenPair
+  + logout(req) : Ack
+}
+class AuthService <<service>> {
+  - jwtService : JwtService
+  - authRepo : AuthRepository
+  + login(body, ip, ua) : TokenPair
+  + refresh(token : string) : TokenPair
+  + logout(userId, jti, iat) : void
+  + resolveUserRole(user) : string
+}
+class JwtService <<service>> {
+  - secret : string
+  + signAsync(payload) : string
+  + verifyAsync(token) : JwtPayload
+}
+class AuthRepository <<repository>> {
+  - prisma : PrismaService
+  + findUserWithAuthRelations(id) : User
+  + rotateRefreshTokenTx(oldId, newTok)
+  + insertRevokedToken(jti, exp)
+}
+class User <<entity>> {
+  - userId : bigint
+  - lastLogoutAt : Date
+  - status : UserStatus
+  + recordLogoutTimestamp(now : Date)
+  + assertNotLocked() : void
+}
+class RefreshToken <<entity>> {
+  - tokenHash : string
+  - isRevoked : boolean
+  - expiresAt : Date
+  + revoke() : void
+  + isReusable() : boolean
+}
+class RevokedToken <<entity>> {
+  - jti : string
+  - expiresAt : Date
+  + isActiveBlacklist(now : Date) : boolean
+}
+enum AuthProvider <<enumeration>> {
+  LOCAL
+  GOOGLE
+  PHONE_OTP
+}
+
+AuthRateLimitGuard ..|> CanActivate
+LogoutJwtGuard ..|> CanActivate
+AuthController --> "1" AuthService
+AuthService --> "1" AuthRepository
+AuthService --> "1" JwtService
+AuthService ..> User
+User "1" *-- "0..*" RefreshToken : refreshTokens
+User "1" *-- "0..*" RevokedToken : revokedJtis
+User --> "1" AuthProvider : provider
+
+note left of AuthService
+  BR-AUTH-04 (AuthService): Reuse of revoked RefreshToken revokes entire token family
+  BR-AUTH-05 (AuthRepository): Multi-instance logout inserts revoked_tokens + updates lastLogoutAt (iat ≤ lastLogout)
+end note
+
+caption Cơ chế đăng nhập, xoay vòng Refresh Token và đăng xuất đa node được kiểm soát tập trung tại AuthService và bảng RevokedToken.
+@enduml

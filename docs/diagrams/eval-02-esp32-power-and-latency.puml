@@ -1,0 +1,29 @@
+@startuml eval-02-esp32-power-and-latency
+!include style.iuml
+title Flowchart - evaluation design for RQ-2 (ESP32-S3 deep-sleep power & 1-click latency)
+
+start
+:Collect 300 hardware test-bench button press & wake cycles (ESP32-S3-WROOM-1)\n(Single/Double click, MAX17048 V_CELL/SOC traces, RSSI -55 to -80 dBm on 1,200 mAh Li-Po);
+:Split once: 60 calibration press cycles (tuning set),\n240 held-out evaluation press cycles (test set);
+
+fork
+  :Always-On Wi-Fi Idle Firmware\n(continuous radio connected ~80-110 mA idle,\nbaseline, no sleep duty-cycling);
+fork again
+  :Wi-Fi Light-Sleep Firmware\n(CPU pause + DTIM beacon keep-alive):\ntune DTIM interval & debounce on the 60 tuning cycles;
+fork again
+  :ESP32-S3 Deep-Sleep + GPIO39 Wake (15 uA)\n(one-shot HMAC POST): tune 2500 ms debounce,\nWi-Fi/TLS timeout & 50 ms sleep on the 60 tuning cycles;
+end fork
+
+:Freeze firmware constants (2500 ms debounce, 50 ms sleep entry, 3.55 V alert);
+:Run each firmware mode 5 times on the same 240 held-out press cycles;
+:Compute Energy per Press (mAh/press), Projected Battery Lifespan (months @ 1 & 3/day),\nand Click-to-Order p95 Latency (s) (mean and standard deviation);
+
+if (Any mode with Energy <= 0.10 mAh/press (>= 12 mo @ 3/day, NFR-03)\nAND Click-to-Order p95 <= 3.5 s (NFR-04)?) then ([yes])
+  :Select the qualifying firmware mode with longest projected\nbattery lifespan for ESP32-S3 production flash;
+else ([no])
+  :Select no firmware mode;\nhold hardware release & revise LDO / RF wake sequence;
+endif
+stop
+
+caption Thiet ke danh gia RQ-2: doi chieu Deep-Sleep GPIO39 voi Always-On va Light-Sleep tren 240 chu ky doc lap theo nguong NFR-03/NFR-04.
+@enduml

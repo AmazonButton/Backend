@@ -14,7 +14,7 @@ export class CustomersService {
     private readonly customersRepo: CustomersRepository,
     @Optional()
     private readonly cacheService?: DashboardCacheService,
-  ) {}
+  ) { }
 
   async getDashboard(user: any) {
     const userId = BigInt(user.userId || user.id);

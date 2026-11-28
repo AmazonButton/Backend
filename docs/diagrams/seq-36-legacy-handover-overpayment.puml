@@ -1,0 +1,43 @@
+@startuml seq-36-legacy-handover-overpayment
+!include style.iuml
+autonumber
+title SEQ 36 — Legacy Shipper Takeover/Settle & Admin Overpayment / Excess Refund Resolution
+
+actor "StoreOwner" as P1
+actor "SuperAdmin" as P2
+participant ":StoreDriverShiftsController" as P3
+participant ":OrdersController" as P4
+participant ":StoreCashController" as P5
+participant ":PaymentsController" as P6
+participant ":DriverShiftsService" as P7
+participant ":StoreCashService" as P8
+participant ":PaymentsService" as P9
+participant "db:PostgreSQL" as P10
+
+P1 -> P3 : GET /legacy-handover-status & POST /stores/:storeId/legacy-handover/settle
+P3 -> P7 : reconcileStoreLegacyShippers(storeId, req.user, note)
+P7 -> P10 : BEGIN; SELECT driver_shifts FOR UPDATE; settle OPEN/CLOSED -> HANDED_OVER
+P7 -> P10 : UPDATE orders(SHIPPING)->owner; UPDATE driver_duties=OFFLINE; COMMIT
+P10 --> P7 : { reclaimedShippingOrdersCount, totalCodSettled }
+P7 --> P3 : legacySummary
+P3 --> P1 : 200 Legacy Settled
+P1 -> P4 : POST /api/v1/orders/:id/takeover-delivery
+P4 -> P10 : takeoverLegacyDelivery(): reassign SHIPPING order to storeOwner
+P10 --> P4 : orderDto
+P4 --> P1 : 200 Delivery Reclaimed
+P2 -> P5 : GET /admin/billing-overpayments -> POST /:id/resolve({ status, resolutionNote })
+P5 -> P8 : resolveOverpayment(id, body, req.user)
+P8 -> P10 : BEGIN; SELECT * FROM billing_overpayment_obligations WHERE id=$1 FOR UPDATE
+P8 -> P10 : verify status==OPEN -> UPDATE status (RESOLVED|REFUNDED|WRITTEN_OFF); COMMIT
+P10 --> P8 : resolvedObligation
+P8 --> P5 : obligationDto (invalidate caches)
+P5 --> P2 : 200 Overpayment Resolved
+P2 -> P6 : POST /api/v1/payments/transactions/:id/refund-excess(@Roles(SUPER_ADMIN))
+P6 -> P9 : refundExcessTransaction(id, dto, req.user)
+P9 -> P10 : Find EXCESS_DUPLICATE obligation -> initiateObligationPayout() (Node-3 PayOS)
+P10 --> P9 : resultObl
+P9 --> P6 : { settled, obligationStatus }
+P6 --> P2 : 200 Excess Refund Dispatched / Settled
+
+caption [SEQ 36] Legacy Handover & Overpayment (10 lifelines, 24 messages)
+@enduml

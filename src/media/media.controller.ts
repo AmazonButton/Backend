@@ -41,7 +41,7 @@ export class MediaController {
     @Inject(ObjectStorageService) private readonly objectStorageService: ObjectStorageService,
     @Inject(ProductsRepository) private readonly productsRepo: ProductsRepository,
     @Inject(PrismaService) private readonly prisma: PrismaService,
-  ) {}
+  ) { }
 
   @Roles('STORE_OWNER', 'SUPER_ADMIN', 'SYSTEM_ADMIN')
   @Get('signature')

@@ -1,0 +1,82 @@
+@startuml cls-29-analytics-dashboard-cache
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Multi-Role Analytics & 30s Redis Cache-Aside ([SEQ 29])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class AdminController <<controller>> {
+  - adminService : AdminService
+  + getOperationsAnalytics(req)
+  + getDashboard(req)
+}
+class AnalyticsController <<controller>> {
+  - anaService : AnalyticsService
+  + getDashboard(req, query)
+  + getOrderAnalytics(req, query)
+}
+class AnalyticsService <<service>> {
+  - repo : AnalyticsRepository
+  - cache : DashboardCacheService
+  + getDashboard(user, query)
+  + getOrderAnalytics(user, query)
+  - resolveStoreId(user, reqStoreId) : bigint
+}
+class DashboardCacheService <<service>> {
+  - TTL_SEC : int = 30
+  - memoryFallback : Map
+  + onModuleInit() : void
+  + getOrSet(key, ttl, fn)
+  + invalidatePrefix(prefix) : void
+}
+interface OnModuleInit <<interface>> {
+  + onModuleInit() : void
+}
+class AnalyticsRepository <<repository>> {
+  - prisma : PrismaService
+  + getOrderAnalytics(storeId, range)
+  + getOperationsAnalytics(storeId, range)
+  + getStaffAnalytics(storeId, range)
+}
+class Order <<entity>> {
+  - storeId : bigint
+  - orderStatus : OrderStatus
+  - netAmount : Decimal
+  + isRealizedRevenue() : boolean
+  + isExcludedFromGmv() : boolean
+}
+class AnalyticsSummaryDto <<entity>> {
+  - realizedRevenue : Decimal
+  - completedOrders : int
+  + buildTenantScoped() : AnalyticsSummaryDto
+}
+enum OrderStatus <<enumeration>> {
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  REJECTED
+}
+
+RolesGuard ..|> CanActivate
+DashboardCacheService ..|> OnModuleInit
+AdminController ..> AnalyticsService
+AnalyticsController --> "1" AnalyticsService
+AnalyticsService --> "1" AnalyticsRepository
+AnalyticsService --> "1" DashboardCacheService
+AnalyticsRepository ..> Order
+AnalyticsService ..> AnalyticsSummaryDto
+Order --> "1" OrderStatus : orderStatus
+
+note left of AnalyticsService
+  BR-ANA-01 (AnalyticsService): Realized revenue sums only DELIVERED/COMPLETED; excludes CANCELLED/REJECTED; SYSTEM_STAFF gets 403
+  BR-ANA-02 (DashboardCacheService): Cache-Aside 30s TTL with automatic in-memory fallback when Redis unavailable
+end note
+
+caption AnalyticsService và DashboardCacheService tách biệt quyền đọc Dashboard khỏi lệnh Admin mutation, chỉ tính doanh thu thực nhận từ đơn DELIVERED/COMPLETED.
+@enduml

@@ -1,0 +1,68 @@
+@startuml seq-14-rental-register-payos
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 14]: Khách đăng ký Thuê nút (/rentals/order + +7d trial) → Tạo Link PayOS → Webhook settleInitialRentalInTx
+
+actor "Customer" as P1
+participant ":IdempotencyInterceptor" as P2
+participant ":RentalsController" as P3
+participant ":PaymentsController" as P4
+participant ":RentalsService" as P5
+participant ":PaymentsService" as P6
+participant ":BillingChargesService" as P7
+participant ":RentalsRepository" as P8
+participant ":BillingChargesRepository" as P9
+participant "payos:PayOSGateway" as P10
+participant "db:PostgreSQL" as P11
+
+P1 -> P2 : 1. POST /api/v1/rentals/order( | packageId, quantity, policy?, X- | Idempotency-Key)
+P2 -> P3 : 2. acquire idempotency → | createRentalOrder(req, body)
+P3 -> P5 : 3. createRentalContract(customerProfileId, body)
+P5 -> P8 : 4. findPackageById & countCustomerPriorRentals(customerId)
+P8 -> P11 : 5. SQL: SELECT * FROM rental_packages; SELECT COUNT(*) FROM button_rentals WHERE customer_id=$1
+P11 --> P8 : 6. package & priorCount (0 → +7 bonus trial days!)
+P8 --> P5 : 7. pkg, priorCount
+P5 -> P5 : 8. calculateRentalPricing( | rentTotal, depositTotal, | STORE_RENT_CUSTOMER_DEPOSIT)
+P5 -> P8 : 9. createRental(customer, package, pricing)
+P8 -> P11 : 10. SQL: BEGIN; cancel stale PENDING_PAYMENT button_rentals & billing_charges; | INSERT INTO button_rentals(PENDING_PAYMENT); INSERT INTO billing_charges(RENTAL_INITIAL, PENDING) | + billing_charge_lines(DEPOSIT or RENT+DEPOSIT); COMMIT
+P11 --> P8 : 11. createdRental + initialCharge
+P8 --> P5 : 12. rental
+P5 --> P3 : 13. RentalResponseDto
+P3 --> P2 : 14. finalizeSuccess(201)
+P2 --> P1 : 15. 201 Rental PENDING_PAYMENT
+P1 -> P2 : 16. POST /api/v1/rentals/:id/ | payment-requests(X-Idempotency- | Key)
+P2 -> P3 : 17. createPaymentRequest(id, req)
+P3 -> P5 : 18. createRentalPaymentRequest(id, req.user)
+P5 -> P8 : 19. findInitialChargeByRentalId(rentalId)
+P8 -> P11 : 20. SQL: SELECT * FROM billing_charges WHERE target_id=$1 AND purpose='RENTAL_INITIAL'
+P11 --> P8 : 21. initialCharge
+P8 --> P5 : 22. initialCharge
+P5 -> P7 : 23. createPayosPaymentRequestForCharge(chargeId, req.user)
+P7 -> P9 : 24. assignStableOrderCode(chargeId)
+P9 -> P11 : 25. SQL: UPDATE billing_charges SET provider_transaction_code=$1 WHERE | provider_transaction_code IS NULL
+P11 --> P9 : 26. orderCode locked
+P9 --> P7 : 27. orderCode
+P7 -> P10 : 28. POST https://api-merchant.payos.vn/v2/payment-requests
+P10 --> P7 : 29. { paymentLinkId, checkoutUrl, qrCode }
+P7 -> P9 : 30. updatePaymentLinkDetails(chargeId, linkDetails)
+P9 -> P11 : 31. SQL: UPDATE billing_charges SET payment_link_id, checkout_url, | qr_code
+P11 --> P9 : 32. saved
+P9 --> P7 : 33. paymentLink
+P7 --> P5 : 34. paymentLink
+P5 --> P3 : 35. paymentLink
+P3 --> P2 : 36. finalizeSuccess()
+P2 --> P1 : 37. 201 Checkout URL & QR
+P10 -> P4 : 38. POST /api/v1/payments/payos/webhook(code, data, signature)
+P4 -> P6 : 39. handlePayosWebhook(body)
+P6 -> P6 : 40. verifyWebhookSignature( | timingSafeEqual) & miss in | payment_transaction
+P6 -> P7 : 41. findChargeByOrderCode → | settleCharge(chargeId, | verifiedReceipt, SYSTEM)
+P7 -> P9 : 42. settleChargeAtomicTx(chargeId) → recordRentalPayosReceiptInTx → | settleInitialRentalInTx
+P9 -> P11 : 43. SQL: BEGIN; SELECT billing_charges FOR UPDATE; SELECT button_rentals | FOR UPDATE; | UPDATE billing_charges SET status='PAID'; UPSERT rental_deposits( | collected+=dep, held+=dep); | UPDATE button_rentals SET status='PENDING_HANDOVER'; INSERT | outbox_events, billing_payment_receipts; COMMIT
+P11 --> P9 : 44. committed (PENDING_HANDOVER)
+P9 --> P7 : 45. settled (→ Outbox PAYMENT_RECEIVED)
+P7 --> P6 : 46. settled
+P6 --> P4 : 47. { success: true }
+P4 --> P10 : 48. 200 OK
+
+caption [SEQ 14] Button Rental & PayOS Payment (11 lifelines, 48 messages)
+@enduml

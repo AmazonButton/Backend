@@ -1,0 +1,60 @@
+@startuml seq-17-rental-extension
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 17]: Gia hạn Hợp đồng Thuê nút (extensions + BillingCharges + PayOS Webhook settleRentalRenewalInTx)
+
+actor "Payer (StoreOwner/Customer)" as P1
+participant ":IdempotencyInterceptor" as P2
+participant ":RentalsController" as P3
+participant ":BillingChargesController" as P4
+participant ":PaymentsController" as P5
+participant ":RentalsService" as P6
+participant ":RentalsRepository" as P7
+participant ":BillingChargesService" as P8
+participant ":BillingChargesRepository" as P9
+participant "payos:PayOSGateway" as P10
+participant "db:PostgreSQL" as P11
+
+P1 -> P2 : 1. POST /api/v1/rentals/:id/ | extensions(@UseGuards( | JwtAuthGuard), @Idempotent)
+P2 -> P3 : 2. extendRental(id, body, req)
+P3 -> P6 : 3. extendRentalContract(id, dto, req.user)
+P6 -> P6 : 4. authorizeRentalAccess() & | verify status in | [PENDING_HANDOVER,ACTIVE, | EXPIRED]
+alt rental.billingPolicy == 'STORE_RENT_CUSTOMER_DEPOSIT' (Store pays)
+  P6 -> P7 : 5a. createStoreRentalExtension | Obligation(rentalId, months, | storeId, userId)
+  P7 -> P11 : 5b. SQL: BEGIN; SELECT * FROM iot_button WHERE rental_id=$1 ORDER BY button_id ASC FOR UPDATE; | SELECT * FROM button_rentals WHERE rental_id=$1 FOR UPDATE; INSERT billing_charges(RENTAL_EXTENSION, payer_store_id); COMMIT
+  P11 --> P7 : 5c. extensionCharge (STORE_RENT)
+  P7 --> P6 : 5d. charge
+else else: LEGACY_CUSTOMER_RENT (Customer pays)
+  P6 -> P7 : 6a. createRentalExtensionCharge( | rentalId, months, userId)
+  P7 -> P11 : 6b. SQL: BEGIN; SELECT * FROM iot_button ORDER BY button_id ASC FOR UPDATE; | SELECT * FROM button_rentals FOR UPDATE; INSERT billing_charges(RENTAL_EXTENSION, payer_store_id=NULL); COMMIT
+  P11 --> P7 : 6c. extensionCharge (RENT)
+  P7 --> P6 : 6d. charge
+end
+P6 --> P3 : 7. { chargeId, chargeCode, totalAmount, payer }
+P3 --> P2 : 8. finalizeSuccess()
+P2 --> P1 : 9. 201 Extension Charge Created
+P1 -> P4 : 10. POST /api/v1/billing-charges/:id/payment-link(JWT)
+P4 -> P8 : 11. createPayosPaymentRequestForCharge(chargeId, req.user)
+P8 -> P9 : 12. assignStableOrderCode( | chargeId)
+P9 -> P11 : 13. SQL: UPDATE billing_charges SET provider_transaction_code=$1 WHERE | provider_transaction_code IS NULL
+P11 --> P9 : 14. orderCode locked
+P9 --> P8 : 15. orderCode
+P8 -> P10 : 16. POST https://api-merchant.payos.vn/v2/payment-requests
+P10 --> P8 : 17. { paymentLinkId, checkoutUrl, qrCode }
+P8 -> P9 : 18. updatePaymentLinkDetails( | chargeId, linkDetails)
+P9 -> P11 : 19. SQL: UPDATE billing_charges SET payment_link_id, checkout_url, | qr_code
+P11 --> P9 : 20. saved
+P9 --> P8 : 21. saved
+P8 --> P4 : 22. { checkoutUrl, qrCode }
+P4 --> P1 : 23. 200 Checkout URL
+P10 -> P5 : 24. POST /api/v1/payments/payos/webhook(code, data, signature)
+P5 -> P8 : 25. handlePayosWebhook → settleCharge(chargeId, verifiedReceipt)
+P8 -> P9 : 26. settleChargeAtomicTx( | chargeId, receipt, { | role:'SYSTEM' })
+P9 -> P11 : 27. SQL: BEGIN; SELECT * FROM billing_charges WHERE charge_id=$1 FOR | UPDATE; | settleRentalRenewalInTx → SELECT iot_button ORDER BY button_id ASC FOR | UPDATE; | SELECT button_rentals FOR UPDATE; UPDATE billing_charges SET status= | 'PAID'; | UPDATE button_rentals SET status='ACTIVE', end_date+=months, | effective_expires_at+=months; | UPDATE iot_button SET can_order=true; INSERT outbox_events, | rental_audit_logs, billing_payment_receipts; COMMIT
+P11 --> P9 : 28. committed (rental extended & buttons enabled)
+P9 --> P8 : 29. settled
+P8 --> P5 : 30. { success: true }
+P5 --> P10 : 31. 200 OK
+
+caption [SEQ 17] Rental Contract Extension (11 lifelines, 37 messages)
+@enduml

@@ -1,0 +1,67 @@
+@startuml act-15-store-subscription
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT15 — Store Subscription Purchase & Renewal
+
+state "Store Owner" as page_act15_store_subscription_lane_0 {
+  state "Select Plan & Payment Method" as own_choose
+  state "Complete VietQR Payment on PayOS" as own_pay_qr
+  state "Subscription Active / Queued Ready" as own_unlocked
+  state "Prompt Renewal to Resume Listing" as own_exp_notice
+}
+state "System (Subscriptions & Billing)" as page_act15_store_subscription_lane_1 {
+  state "Validate Plan & Classify Trial / Paid" as sys_load_plan
+  state "Plan / Payment | Path?" as dec_path <<choice>>
+  state "Acquire Lock & Check Trial Eligibility" as sys_trial_chk
+  state "Trial Already | Used?" as dec_trial_used <<choice>>
+  state "Reject Trial Request (400)" as sys_err_trial
+  state "Lock Store & Wallet Balance" as sys_lock_wal
+  state "Valid Key & | Sufficient Balance?" as dec_idem_bal <<choice>>
+  state "Return Error or Cached Replay" as sys_err_wal
+  state "Debit Store Wallet & Record Ledger" as sys_debit_wal
+  state "?" as m_paid <<choice>>
+  state "Insert Stacked StoreSubscription" as sys_stack_sub
+  state "Block New Product Listings (403)" as sys_gate_403
+}
+state "Billing Settlement, PayOS & Expiry Cron" as page_act15_store_subscription_lane_2 {
+  state "Create Billing Charge & PayOS Link" as sys_mk_charge
+  state "Receive & Verify PayOS Webhook" as payos_wh
+  state "Valid HMAC & | Exact Amount?" as dec_wh_ok <<choice>>
+  state "Reject Invalid Webhook" as payos_ign
+  state "Settle Billing Charge (PAID)" as sys_settle_bc
+  state "Sweep Expired Subscriptions (Cron)" as cron_exp
+}
+
+[*] --> own_choose
+own_choose --> sys_load_plan
+sys_load_plan --> dec_path
+dec_path --> sys_trial_chk : "[Trial: price == 0]"
+sys_trial_chk --> dec_trial_used
+dec_trial_used --> sys_err_trial : "[true]"
+sys_err_trial --> [*]
+dec_trial_used --> m_paid : "[false: first trial]"
+dec_path --> sys_lock_wal : "[Store Wallet]"
+sys_lock_wal --> dec_idem_bal
+dec_idem_bal --> sys_err_wal : "[invalid / insufficient / replay]"
+sys_err_wal --> [*]
+dec_idem_bal --> sys_debit_wal : "[valid & funded]"
+sys_debit_wal --> m_paid
+dec_path --> sys_mk_charge : "[PayOS Renewal]"
+sys_mk_charge --> own_pay_qr
+own_pay_qr --> payos_wh
+payos_wh --> dec_wh_ok
+dec_wh_ok --> payos_ign : "[false]"
+payos_ign --> [*]
+dec_wh_ok --> sys_settle_bc : "[true]"
+sys_settle_bc --> m_paid
+m_paid --> sys_stack_sub
+sys_stack_sub --> own_unlocked
+sys_stack_sub --> cron_exp : "[when end_date ≤ now()]"
+cron_exp --> sys_gate_403
+sys_gate_403 --> own_exp_notice
+own_exp_notice --> [*]
+own_unlocked --> [*]
+
+caption [ACT15] Store Subscription Purchase & Renewal
+@enduml

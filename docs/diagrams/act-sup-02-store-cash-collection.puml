@@ -1,0 +1,35 @@
+@startuml act-sup-02-store-cash-collection
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT-SUP2 — In-Store Cash Voucher Collection
+
+state "Customer" as page_act_sup2_store_cash_collection_lane_0 {
+  state "Generate In-Store Cash Voucher" as a_req_v
+  state "Present Voucher & Pay Cash at | Store" as a_show
+  state "Issue Receipt -> Handover (ACT05)" as a_done
+}
+state "Store Owner" as page_act_sup2_store_cash_collection_lane_1 {
+  state "Submit Counter Cash Collection" as a_collect
+}
+state "System" as page_act_sup2_store_cash_collection_lane_2 {
+  state "Revoke Prior & Issue ACTIVE Voucher" as a_mk_v
+  state "Validate Active & Unexpired Voucher" as a_chk_v
+  state "Voucher Valid & | Active?" as d_v_ok <<choice>>
+  state "Reject Invalid / Expired Voucher" as a_v_err
+  state "Consume Voucher & Settle Charge" as a_tx_v
+  state "Assign Button & Activate Rental" as a_tx_r
+}
+
+[*] --> a_req_v
+a_req_v --> a_mk_v
+a_mk_v --> a_show
+a_show --> a_collect
+a_collect --> a_chk_v
+a_chk_v --> d_v_ok
+d_v_ok --> a_v_err : "[invalid / expired]"
+a_v_err --> [*]
+a_done --> [*]
+
+caption [ACT-SUP2] Store Cash Voucher Collection
+@enduml

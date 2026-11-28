@@ -945,7 +945,7 @@ export class OrdersService {
       ) {
         throw new BadRequestException(
           resultObl.failureReason ||
-            'Yêu cầu chi hoàn tiền PayOS cho đơn hàng bị từ chối hoặc chưa đủ điều kiện thụ hưởng.',
+          'Yêu cầu chi hoàn tiền PayOS cho đơn hàng bị từ chối hoặc chưa đủ điều kiện thụ hưởng.',
         );
       }
     }
@@ -970,7 +970,7 @@ export class OrdersService {
             },
             idempotencyKey: `order_refund:${order.orderId.toString()}`,
           })
-          .catch(() => {});
+          .catch(() => { });
       }
 
       if (this.eventsGateway) {

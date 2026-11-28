@@ -1,0 +1,42 @@
+@startuml seq-32-worker-failover-ratelimit
+!include style.iuml
+autonumber
+title SEQ 32 — Cloudflare Worker Multi-Cloud Routing, 429 Failover & AuthRateLimitGuard
+
+actor "Client (Web/Mobile/IoT)" as P1
+participant "worker:CloudflareWorker" as P2
+participant "n2:RenderNode2" as P3
+participant "n1:RenderNode1" as P4
+participant "n3:AwsEc2Node3" as P5
+participant ":AuthRateLimitGuard" as P6
+participant ":AuthController" as P7
+participant ":AuthService" as P8
+
+P1 -> P2 : OPTIONS preflight / POST /api/v1/auth/login
+P2 -> P2 : resolveAllowedCorsOrigin() -> 204 OPTIONS (under 10ms)
+P2 -> P2 : selectOrigins: PAYOUT->N3 100%, 3RD->N1 100%, Core 50/35/15%
+P2 -> P2 : extractOriginatingClientIp() -> set X-Edge-Client-IP & clone bodyBuffer
+alt 5xx | 12s timeout | 429 cf-mitigated | 429 non-JSON hibernate
+  P2 -> P3 : Attempt #1: fetch(Node-2, 12s timeout)
+  P3 --> P2 : 429 x-render-routing: hibernate (non-JSON)
+else else: JSON API response
+  P2 -> P4 : mark N2 cooldown (30s) -> Attempt #2 failover: fetch(Node-1)
+  P4 --> P2 : 200 / API JSON response
+end
+P2 -> P5 : Static-IP Payout route (/admin/withdrawals, /webhooks/payos/payout -> N3)
+P5 --> P2 : N3 response
+P2 -> P6 : Forward Request with X-Edge-Client-IP to AuthRateLimitGuard
+P6 -> P6 : extractTrustedClientIp(req) & consume login-ip + login-acct
+alt login-ip > 40/60s OR login-acct > 10/60s
+  P6 --> P2 : 429 RATE_LIMITED + Retry-After header
+else else: buckets within limit
+  P6 -> P7 : canActivate = true -> login(body, req)
+  P7 -> P8 : login(body, ip, userAgent)
+  P8 --> P7 : AuthSession { accessToken, refreshToken }
+  P7 --> P6 : 200 OK
+end
+P6 --> P2 : JSON Response
+P2 --> P1 : 200 OK + X-Cluster-Node + X-Cluster-Attempt
+
+caption [SEQ 32] Worker Failover & Auth Rate Limit (8 lifelines, 19 messages)
+@enduml

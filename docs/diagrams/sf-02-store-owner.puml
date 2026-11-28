@@ -1,0 +1,119 @@
+@startuml
+' Screen flow as a dialog map (Wiegers) for STORE_OWNER
+' Question answered: Which screens and dialogs are navigated from entry points to complete tasks?
+' Caption: Screen flow of Smart Order Button (Store Owner) by UI code: live order and stock portals, self-delivery POD and COD shift settlement, 6 device fleet/cash/warranty modals, templates, catalog/CRM, plans, bank verify, and wallet analytics.
+!pragma layout smetana
+!include style.iuml
+hide empty description
+title Screen flow - Smart Order Button (Store Owner Orders, POD, Fleet, Cash & Finance dialog map with UI codes)
+
+state "UI-20b Reject Order Reason (dialog)\n<<dialog>> [FR-20]" as UI20b <<dialog>> #line.dashed
+state "UI-20a Order Accept & Pack (dialog)\n<<dialog>> [FR-20]" as UI20a <<dialog>> #line.dashed
+state "UI-20c Quick Stock Manager (dialog)\n<<dialog>> [FR-25]" as UI20c <<dialog>> #line.dashed
+state "UI-20d Order POD Photo Viewer (dialog)\n<<dialog>> [FR-15]" as UI20d <<dialog>> #line.dashed
+state "UI-20e Store Suspended Notice (dialog)\n<<dialog>> [FR-09]" as UI20e <<dialog>> #line.dashed
+state "UI-07 Access Forbidden\n/403 [FR-05]" as UI07
+state "UI-20 Store Live Orders\n/store/dashboard [FR-20]" as UI20
+state "UI-21 Self-Delivery Queue\n/driver/deliveries [FR-21]" as UI21
+state "UI-21a Upload POD & Deliver (dialog)\n<<dialog>> [FR-21]" as UI21a <<dialog>> #line.dashed
+state "UI-21b Report Delivery Failed (dialog)\n<<dialog>> [FR-21]" as UI21b <<dialog>> #line.dashed
+state "UI-22 Delivery Shifts & COD\n/driver/shifts [FR-22]" as UI22
+state "UI-22a Open / Close Shift (dialog)\n<<dialog>> [FR-22]" as UI22a <<dialog>> #line.dashed
+state "UI-22b Settle Legacy COD (dialog)\n<<dialog>> [FR-22]" as UI22b <<dialog>> #line.dashed
+state "UI-23 Store IoT Fleet\n/store/devices [FR-14, FR-23]" as UI23
+state "UI-23a PIN/QR Add Button Wizard (dialog)\n<<dialog>> [FR-13]" as UI23a <<dialog>> #line.dashed
+state "UI-23b Assign SKU & Gestures (dialog)\n<<dialog>> [FR-14]" as UI23b <<dialog>> #line.dashed
+state "UI-23c Telemetry & QR Sticker (dialog)\n<<dialog>> [FR-14]" as UI23c <<dialog>> #line.dashed
+state "UI-23d CSV Import / Edit / Delete (dialog)\n<<dialog>> [FR-14]" as UI23d <<dialog>> #line.dashed
+state "UI-23e Counter Cash & Handover (dialog)\n<<dialog>> [FR-18]" as UI23e <<dialog>> #line.dashed
+state "UI-23f Submit Warranty Ticket (dialog)\n<<dialog>> [FR-23]" as UI23f <<dialog>> #line.dashed
+state "UI-24 Store Device Templates\n/store/device-templates [FR-24]" as UI24
+state "UI-24a Create / Edit Template (dialog)\n<<dialog>> [FR-24]" as UI24a <<dialog>> #line.dashed
+state "UI-24b Batch Deploy ≤100 (dialog)\n<<dialog>> [FR-24]" as UI24b <<dialog>> #line.dashed
+state "UI-26 Store Customers CRM\n/store/customers [FR-26]" as UI26
+state "UI-26a Customer Detail & Block (dialog)\n<<dialog>> [FR-26]" as UI26a <<dialog>> #line.dashed
+state "UI-25 Store Products & Stock\n/store/products [FR-25]" as UI25
+state "UI-25a Add / Edit SKU & Media (dialog)\n<<dialog>> [FR-25]" as UI25a <<dialog>> #line.dashed
+state "UI-25b Toggle SKU Visibility (dialog)\n<<dialog>> [FR-25]" as UI25b <<dialog>> #line.dashed
+state "UI-25c Category Hierarchy CRUD (dialog)\n<<dialog>> [FR-25]" as UI25c <<dialog>> #line.dashed
+state "UI-25d Discount Campaigns (dialog)\n<<dialog>> [FR-25]" as UI25d <<dialog>> #line.dashed
+state "UI-27 Subscribe Service Plans\n/store/service-plans [FR-27]" as UI27
+state "UI-27a Plan PayOS / Wallet Pay (dialog)\n<<dialog>> [FR-27]" as UI27a <<dialog>> #line.dashed
+state "UI-28 Store Plan & Billing History\n/store/finance#subscription-* [FR-27]" as UI28
+state "UI-28s Store Bank Accounts\n/store/finance#store-bank-accounts [FR-28]" as UI28s
+state "UI-28a Store Bank 2k Verify (dialog)\n<<dialog>> [FR-28]" as UI28a <<dialog>> #line.dashed
+state "UI-08 Store Profile & Logo\n/store/profile [FR-06]" as UI08
+state "UI-29 Store Revenue Analytics\n/store/analytics [FR-32]" as UI29
+state "UI-29w Store Wallet & Payouts\n/store/analytics?tab=WALLET [FR-28]" as UI29w
+state "UI-29a Request Withdrawal ≥50k (dialog)\n<<dialog>> [FR-28]" as UI29a <<dialog>> #line.dashed
+
+[*] --> UI20 : sign in [STORE_OWNER]
+[*] --> UI20a : live order alert [signed in as STORE_OWNER]
+UI20 --> UI20a : Open order [active]
+UI20a --> UI20 : Confirm / Prepare / Close
+UI20a --> UI20b : Reject order
+UI20b --> UI20 : Submit reason
+UI20b --> UI20a : Cancel
+UI20 --> UI20c : Quick manage stock
+UI20c --> UI20 : Save stock / Close
+UI20 --> UI20d : View POD photo
+UI20d --> UI20 : Close
+UI20 --> UI20e : store notice [SUSPENDED]
+UI20e --> UI20 : Acknowledge
+UI20 --> UI21 : Open Self-Delivery Queue
+UI21 --> UI21a : Upload POD & Deliver
+UI21a --> UI21 : Confirm delivered / Cancel
+UI21 --> UI21b : Report delivery failed
+UI21b --> UI21 : Submit fail reason / Cancel
+UI21 --> UI22 : Manage Delivery Shifts
+UI22 --> UI22a : Open / Close shift
+UI22a --> UI22 : Confirm / Cancel
+UI22 --> UI22b : Settle legacy shipper COD
+UI22b --> UI22 : Confirm / Cancel
+UI20 --> UI23 : Store Devices
+UI23 --> UI23a : Add / Pair device wizard
+UI23a --> UI23 : Done / Cancel
+UI23 --> UI23b : Assign SKU & gesture rules
+UI23b --> UI23 : Save / Cancel
+UI23 --> UI23c : Inspect telemetry & QR sticker
+UI23c --> UI23 : Close
+UI23 --> UI23d : CSV / Create / Edit / Delete / Simulate
+UI23d --> UI23 : Confirm / Cancel
+UI23 --> UI23e : Collect rental cash & handover
+UI23e --> UI23 : Issue receipt / Cancel
+UI23 --> UI23f : Submit warranty ticket
+UI23f --> UI23 : Submit / Cancel
+UI20 --> UI24 : Device Templates
+UI24 --> UI24a : Create / Edit template
+UI24a --> UI24 : Save / Cancel
+UI24 --> UI24b : Batch deploy ≤100
+UI24b --> UI24 : Confirm deploy / Cancel
+UI20 --> UI25 : Products & Stock [plan ACTIVE]
+UI25 --> UI25a : Add / Edit product & upload media
+UI25a --> UI25 : Save / Cancel
+UI25 --> UI25b : Hide / Show SKU
+UI25b --> UI25 : Confirm / Cancel
+UI25 --> UI25c : Manage categories
+UI25c --> UI25 : Save / Close
+UI25 --> UI25d : Configure discount campaign
+UI25d --> UI25 : Save / Cancel
+UI20 --> UI26 : Store Customers CRM
+UI26 --> UI26a : Inspect & Block/Unblock customer
+UI26a --> UI26 : Confirm / Close
+UI20 --> UI27 : Subscribe / Renew Plan
+UI27 --> UI27a : Pay via PayOS / Wallet / Free
+UI27a --> UI28 : Activated -> Billing history
+UI27a --> UI27 : Cancel
+UI20 --> UI28 : Plan & Billing History
+UI28 --> UI27 : Renew / Upgrade plan
+UI28 --> UI28s : Store Bank Accounts tab
+UI28s --> UI28a : Verify Store Bank (2,000 VND)
+UI28a --> UI28s : Verified / Close
+UI20 --> UI29 : Revenue Analytics
+UI29 --> UI29w : Wallet & Payouts tab
+UI29w --> UI29 : Overview tab
+UI29w --> UI29a : Request withdrawal ≥50k
+UI29a --> UI29w : Submit / Cancel
+UI20 --> UI08 : Store Profile & Logo
+UI20 --> UI07 : open /admin/* or /system-staff/* [STORE_OWNER]
+@enduml

@@ -1,0 +1,58 @@
+@startuml uc-01-customer
+!include style.iuml
+left to right direction
+title USE CASE DIAGRAM — ACTOR: CUSTOMER | Roles: CUSTOMER & Public Onboarding | Channels: Flutter Mobile App, Customer Web Portal (/customer/*, /shop) & ESP32-S3 Smart Button
+
+actor "Customer" as uc_c_actor_main
+
+rectangle "SYSTEM BOUNDARY: CUSTOMER WORKSPACE & SELF-SERVICE PORTAL" {
+  usecase "Register & Authenticate (Email, Phone OTP, Google)" as uc_c_reg_login
+  usecase "Browse Storefront Catalog & Store Promos (/shop)" as uc_c_browse_shop
+  usecase "Place App / Web Order & Quick Reorder" as uc_c_order_app
+  usecase "Track Order Timeline, POD Photo & Push Notifications" as uc_c_track_order
+  usecase "Manage Delivery Addresses (CRUD & Default Address)" as uc_c_addr
+  usecase "Manage Refund Bank Accounts (Bind & Set Default)" as uc_c_bank_acc
+  usecase "Order & Manage Button Rental (Choose Package & Store)" as uc_c_order_rental
+  usecase "Pair, Configure Button & Child-Lock (Products, Click Rules, Wi-Fi)" as uc_c_pair_cfg_btn
+  usecase "Initiate Physical Click Order & Manage Return Request" as uc_c_order_btn
+  usecase "Reset Forgot Password & Resend Verify Email" as uc_c_forgot_pw
+  usecase "Cancel Pending / Window Order" as uc_c_cancel_order
+  usecase "Verify Bank Ownership (VND 2,000 Micro-Deposit)" as uc_c_bank_verify
+  usecase "Extend Rental Duration & Pay Renewal" as uc_c_extend_rental
+  usecase "Generate Store Cash Voucher (Pay Rental at Counter)" as uc_c_cash_voucher
+  usecase "Request Button Store Transfer (Change Fulfillment Store)" as uc_c_transfer_store
+  usecase "Submit Return & Claim Deposit Refund Payout" as uc_c_return_btn
+  usecase "Verify Firebase / Google Token & Register FCM Device" as uc_c_profile_fcm
+  usecase "Perform Didit eKYC Verification (CCCD OCR & 3D Liveness)" as uc_c_ekyc
+  usecase "Autocomplete Geocode Address & Compute Delivery Quote" as uc_c_geo_quote
+  usecase "Process PayOS VietQR Payment & Deposit Refund Payout" as uc_c_payos_qr
+  usecase "Verify BLE Session & Process HMAC-SHA256 Click Event" as uc_c_iot_click
+}
+
+uc_c_forgot_pw ..> uc_c_reg_login : "«extend»"
+uc_c_reg_login ..> uc_c_profile_fcm : "«include»"
+uc_c_cancel_order ..> uc_c_track_order : "«extend»"
+uc_c_order_app ..> uc_c_geo_quote : "«include»"
+uc_c_order_app ..> uc_c_payos_qr : "«include»"
+uc_c_addr ..> uc_c_geo_quote : "«include»"
+uc_c_bank_verify ..> uc_c_bank_acc : "«include»"
+uc_c_bank_verify ..> uc_c_payos_qr : "«include»"
+uc_c_order_rental ..> uc_c_ekyc : "«include»"
+uc_c_extend_rental ..> uc_c_order_rental : "«extend»"
+uc_c_cash_voucher ..> uc_c_order_rental : "«extend»"
+uc_c_transfer_store ..> uc_c_pair_cfg_btn : "«extend»"
+uc_c_pair_cfg_btn ..> uc_c_iot_click : "«include»"
+uc_c_order_btn ..> uc_c_iot_click : "«include»"
+uc_c_return_btn ..> uc_c_payos_qr : "«include»"
+uc_c_actor_main --> uc_c_reg_login
+uc_c_actor_main --> uc_c_browse_shop
+uc_c_actor_main --> uc_c_order_app
+uc_c_actor_main --> uc_c_track_order
+uc_c_actor_main --> uc_c_addr
+uc_c_actor_main --> uc_c_bank_acc
+uc_c_actor_main --> uc_c_order_rental
+uc_c_actor_main --> uc_c_pair_cfg_btn
+uc_c_actor_main --> uc_c_order_btn
+
+caption [UC 1] Customer Use Case
+@enduml

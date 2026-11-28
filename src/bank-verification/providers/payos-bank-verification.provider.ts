@@ -26,7 +26,7 @@ export class PayOSBankVerificationProvider implements BankVerificationProvider {
     @Optional()
     @Inject(PayOSPayoutService)
     private readonly payosPayoutService?: PayOSPayoutService,
-  ) {}
+  ) { }
 
   /**
    * Tra cứu tên chủ tài khoản ngân hàng từ NAPAS/VietQR (Chỉ mock khi BANK_VERIFICATION_MOCK=true)

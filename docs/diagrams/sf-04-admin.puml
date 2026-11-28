@@ -1,0 +1,105 @@
+@startuml
+' Screen flow as a dialog map (Wiegers) for ADMIN, SYSTEM_ADMIN, SUPER_ADMIN
+' Question answered: Which screens and dialogs are navigated from entry points to complete tasks?
+' Caption: Screen flow of Smart Order Button (Admin & Super Admin) by UI code: all 9 AdminDashboard sections, RBAC platform-role diff & audit drawer, store governance, /admin/identity eKYC, rental fulfillment, PayOS single/batch payouts, order/deposit refunds, overpayments, and SUPER_ADMIN guards.
+!pragma layout smetana
+!include style.iuml
+hide empty description
+title Screen flow - Smart Order Button (Platform Admin & Super Admin Governance dialog map with UI codes)
+
+state "UI-48 Platform Revenue Analytics\n/admin/dashboard?section=ANALYTICS [FR-32]" as UI48
+state "UI-42 Stores Moderation\n/admin/dashboard?section=STORES [FR-09]" as UI42
+state "UI-42a Approve / Reject Store (dialog)\n<<dialog>> [FR-09]" as UI42a <<dialog>> #line.dashed
+state "UI-42b Edit & Suspend Store (dialog)\n<<dialog>> [FR-09]" as UI42b <<dialog>> #line.dashed
+state "UI-43 Admin eKYC Sessions\n/admin/identity [FR-07]" as UI43
+state "UI-43a Review IN_REVIEW Session (dialog)\n<<dialog>> [FR-07]" as UI43a <<dialog>> #line.dashed
+state "UI-07 Access Forbidden\n/403 [FR-05]" as UI07
+state "UI-40 Admin Overview\n/admin/dashboard [FR-32]" as UI40
+state "UI-49 Notification Governance\n/admin/dashboard?section=NOTIFICATIONS [FR-31]" as UI49
+state "UI-43b Revoke KYC / Delete Session (dialog)\n<<dialog>> [FR-07]" as UI43b <<dialog>> #line.dashed
+state "UI-41 Users & Platform RBAC\n/admin/dashboard?section=RBAC [FR-05]" as UI41
+state "UI-41a Grant / Revoke Platform Role (dialog)\n<<dialog>> [FR-05]" as UI41a <<dialog>> #line.dashed
+state "UI-41b Lock / Unlock User Confirm (dialog)\n<<dialog>> [FR-05]" as UI41b <<dialog>> #line.dashed
+state "UI-41c Entity Security Audit Drawer (dialog)\n<<dialog>> [FR-05]" as UI41c <<dialog>> #line.dashed
+state "UI-44d Admin Hardware Fleet\n/admin/dashboard?section=DEVICES [FR-29]" as UI44d
+state "UI-44c Batch / CSV / Allocate / SKU (dialog)\n<<dialog>> [FR-29]" as UI44c <<dialog>> #line.dashed
+state "UI-44s Store Subscription Plans\n/admin/dashboard?section=PLANS [FR-27]" as UI44s
+state "UI-44a Create / Edit Store Plan (dialog)\n<<dialog>> [FR-27]" as UI44a <<dialog>> #line.dashed
+state "UI-44r Button Rental Packages\n/admin/dashboard?section=RENTALS [FR-27]" as UI44r
+state "UI-44b Create / Edit Rental Package (dialog)\n<<dialog>> [FR-27]" as UI44b <<dialog>> #line.dashed
+state "UI-44w Admin Warranty Queue\n/admin/dashboard?section=WARRANTY [FR-23]" as UI44w
+state "UI-44e Swap / Lock / Reject Ticket (dialog)\n<<dialog>> [FR-23]" as UI44e <<dialog>> #line.dashed
+state "UI-45 Rental Fulfillment Queue\n/admin/rental-activation [FR-30]" as UI45
+state "UI-45a Assign Store & Buttons (dialog)\n<<dialog>> [FR-30]" as UI45a <<dialog>> #line.dashed
+state "UI-45b Handover / Adjust Duration (dialog)\n<<dialog>> [FR-30]" as UI45b <<dialog>> #line.dashed
+state "UI-46 Store Payouts\n/admin/payouts [FR-28]" as UI46
+state "UI-46a Single PayOS Payout & Sync (dialog)\n<<dialog>> [FR-28]" as UI46a <<dialog>> #line.dashed
+state "UI-47 Refunds & Overpayments\n/admin/refunds [FR-16, FR-19, FR-30]" as UI47
+state "UI-47a Order Refund Payout (dialog)\n<<dialog>> [FR-16]" as UI47a <<dialog>> #line.dashed
+state "UI-47b Approve Deposit Refund (dialog)\n<<dialog>> [FR-19]" as UI47b <<dialog>> #line.dashed
+state "UI-47c Confirm Deposit Payout (dialog)\n<<dialog>> [FR-19]" as UI47c <<dialog>> #line.dashed
+state "UI-46b Batch Payout & Credit Check (dialog)\n<<dialog>> [FR-28]" as UI46b <<dialog>> #line.dashed
+state "UI-46c Reject Withdrawal Reason (dialog)\n<<dialog>> [FR-28]" as UI46c <<dialog>> #line.dashed
+state "UI-08 Admin Profile\n/admin/profile [FR-06, FR-31]" as UI08
+state "UI-47d Billing Overpayment & Excess (dialog)\n<<dialog>> [FR-30]" as UI47d <<dialog>> #line.dashed
+
+[*] --> UI40 : sign in [ADMIN / SYSTEM_ADMIN / SUPER_ADMIN]
+[*] --> UI46 : payout alert link [signed in as SUPER_ADMIN]
+UI40 --> UI48 : Revenue & GMV Analytics
+UI48 --> UI40 : Back to Overview
+UI40 --> UI49 : Notification Settings
+UI49 --> UI40 : Back to Overview
+UI40 --> UI41 : Users & RBAC [SUPER_ADMIN]
+UI41 --> UI41a : Grant/Revoke platform-role [SUPER_ADMIN]
+UI41a --> UI41 : Confirm / Cancel
+UI41 --> UI41b : Lock / Unlock account [SUPER_ADMIN]
+UI41b --> UI41 : Confirm / Cancel
+UI41 --> UI41c : View user audit log
+UI41c --> UI41 : Close
+UI40 --> UI42 : Stores Moderation [SUPER_ADMIN]
+UI42 --> UI42a : Approve / Reject pending store [SUPER_ADMIN]
+UI42a --> UI42 : Confirm / Cancel
+UI42 --> UI42b : Edit profile / Suspend store [SUPER_ADMIN]
+UI42b --> UI42 : Save / Cancel
+UI42 --> UI41c : View store audit log
+UI40 --> UI43 : Open /admin/identity [ADMIN+ view]
+UI43 --> UI43a : Manual review IN_REVIEW [SUPER_ADMIN]
+UI43a --> UI43 : Submit / Cancel
+UI43 --> UI43b : Revoke KYC / Delete session [SUPER_ADMIN]
+UI43b --> UI43 : Confirm / Cancel
+UI40 --> UI44s : Store Subscription Plans
+UI44s --> UI44a : Create / Edit Store Plan [SUPER_ADMIN]
+UI44a --> UI44s : Save / Cancel
+UI40 --> UI44r : Button Rental Packages
+UI44r --> UI44b : Create / Edit Rental Package [SUPER_ADMIN]
+UI44b --> UI44r : Save / Cancel
+UI40 --> UI44d : Admin Hardware Fleet
+UI44d --> UI44c : Batch / CSV / Allocate / Master SKU
+UI44c --> UI44d : Commit / Cancel
+UI40 --> UI44w : Admin Warranty Queue
+UI44w --> UI44e : Swap / Lock / Resolve / Reject
+UI44e --> UI44w : Confirm / Cancel
+UI40 --> UI45 : Rental Fulfillment [ADMIN+]
+UI45 --> UI45a : Assign store & buttons [ADMIN+]
+UI45a --> UI45b : Assigned -> Handover
+UI45 --> UI45b : Handover / Adjust duration [ADMIN+]
+UI45b --> UI45 : Activate / Cancel
+UI40 --> UI46 : Store Payouts [ADMIN+ view]
+UI46 --> UI46a : PayOS Payout & Sync [SUPER_ADMIN]
+UI46a --> UI46 : Confirm / Cancel
+UI46 --> UI46b : Batch Payout & Estimate Credit [SUPER_ADMIN]
+UI46b --> UI46 : Execute / Cancel
+UI46 --> UI46c : Reject withdrawal [SUPER_ADMIN]
+UI46c --> UI46 : Submit reason / Cancel
+UI40 --> UI47 : Refunds & Overpayments
+UI47 --> UI47a : PayOS refund obligation payout [SUPER_ADMIN]
+UI47a --> UI47 : Submit / Cancel
+UI47 --> UI47b : Approve deposit refund [ADMIN+]
+UI47b --> UI47c : Approved -> Confirm Payout [SUPER_ADMIN]
+UI47b --> UI47 : Back / Cancel
+UI47c --> UI47 : Reconcile / Cancel
+UI47 --> UI47d : Resolve billing overpayment / Refund excess [SUPER_ADMIN]
+UI47d --> UI47 : Confirm / Cancel
+UI40 --> UI08 : Admin Profile
+UI40 --> UI07 : mutation action [ADMIN / SYSTEM_ADMIN without SUPER_ADMIN]
+@enduml

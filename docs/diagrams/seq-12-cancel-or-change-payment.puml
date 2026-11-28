@@ -1,0 +1,50 @@
+@startuml seq-12-cancel-or-change-payment
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 12]: Hủy Đơn hàng (Cancel + Release Inventory) hoặc Đổi Phương thức Thanh toán (PAYOS ↔ COD)
+
+actor "Actor (Customer/Owner)" as P1
+participant ":JwtAuthGuard" as P2
+participant ":OrdersController" as P3
+participant ":PaymentsController" as P4
+participant ":OrdersService" as P5
+participant ":PaymentsService" as P6
+participant ":OrdersRepository" as P7
+participant ":PaymentsRepository" as P8
+participant "payos:PayOSGateway" as P9
+participant "db:PostgreSQL" as P10
+participant ":EventsGateway" as P11
+
+P1 -> P2 : 1. POST /api/v1/orders/:id/ | cancel(reason)
+P2 -> P3 : 2. cancelOrder(id, dto, req)
+P3 -> P5 : 3. cancelOrder(orderId, req.user, reason)
+P5 -> P7 : 4. findOrderById(orderId)
+P7 -> P10 : 5. SQL: SELECT * FROM orders JOIN items, button WHERE order_id=$1
+P10 --> P7 : 6. order
+P7 --> P5 : 7. order
+P5 -> P5 : 8. check BOLA (Customer/ | StoreOwner/Admin), status & | button 60s window
+P5 -> P7 : 9. cancelOrderAtomicTx(orderId, reason, actorUserId) [retry]
+P7 -> P10 : 10. SQL: BEGIN; SELECT * FROM orders WHERE order_id=$1 FOR UPDATE; | opt (status ≠ 'DELIVERY_FAILED') LOCK inventory ASC FOR UPDATE & reserved -= qty; | SELECT set_config('app.current_user_id', $userId, true); | UPDATE orders SET order_status='CANCELLED', payment_status=(PAID?'REFUND_PENDING'); opt (PAID) INSERT payment_refund_obligations(ORDER_REFUND); COMMIT
+P10 --> P7 : 11. cancelledOrder
+P7 --> P5 : 12. cancelledOrder
+P5 -> P11 : 13. emitToStore & opt emitToCustomer('ORDER_CANCELLED') + clear cache
+P5 --> P3 : 14. OrderResponseDto
+P3 --> P2 : 15. 200 OK
+P2 --> P1 : 16. 200 Order Cancelled
+P1 -> P2 : 17. POST /api/v1/payments/ | orders/:orderId/payment-method({ | paymentMethod: 'COD'|'PAYOS' })
+P2 -> P4 : 18. changePaymentMethod(orderId, dto, req)
+P4 -> P6 : 19. changeOrderPaymentMethod(orderIdParam, dto.paymentMethod, | req.user)
+P6 -> P8 : 20. changePaymentMethodTx(orderId, newMethod, actor)
+P8 -> P10 : 21. SQL: BEGIN; SELECT * FROM orders WHERE order_id=$1 FOR UPDATE; | verify owner & order_status IN (PENDING..SHIPPING) & payment_status≠'PAID'; | SELECT payment_link_id FROM payment_transaction WHERE status= | 'PENDING'; | UPDATE payment_transaction SET status='CANCELLED'; UPDATE orders SET | payment_method=$2; COMMIT
+P10 --> P8 : 22. { order, cancelledLinkIds }
+P8 --> P6 : 23. txResult
+loop for each linkId in txResult.cancelledLinkIds
+  P6 -> P9 : 24a. POST https://api-merchant.payos.vn/v2/payment-requests/{linkId}/cancel
+  P9 --> P6 : 24b. link cancelled (best-effort)
+end
+P6 --> P4 : 25. updatedOrderDto
+P4 --> P2 : 26. 200 OK
+P2 --> P1 : 27. 200 Payment Method Updated
+
+caption [SEQ 12] Order Cancel & Payment Switch (11 lifelines, 28 messages)
+@enduml

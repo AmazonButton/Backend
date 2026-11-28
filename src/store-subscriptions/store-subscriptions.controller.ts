@@ -17,7 +17,7 @@ export class StoreSubscriptionsController {
   constructor(
     private readonly subscriptionsService: StoreSubscriptionsService,
     @Optional() @Inject(forwardRef(() => BillingChargesService)) private readonly billingChargesService?: any,
-  ) {}
+  ) { }
 
   private extractStoreId(req: any, query?: { storeId?: string }): bigint {
     const isSuperAdmin = ['SUPER_ADMIN', 'SYSTEM_ADMIN'].includes(req.user?.role);

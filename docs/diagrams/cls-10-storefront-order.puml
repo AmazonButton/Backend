@@ -1,0 +1,83 @@
+@startuml cls-10-storefront-order
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Website Storefront Checkout ([SEQ 10])
+
+interface NestInterceptor <<interface>> {
+  + intercept(ctx, next : CallHandler)
+}
+class IdempotencyInterceptor <<interceptor>> {
+  - idempService : IdempotencyService
+  + intercept(ctx, next) : Observable
+}
+class StorefrontController <<controller>> {
+  - ordersService : OrdersService
+  + createStorefrontOrder(dto, req) : OrderDto
+  + listPublicStores(query) : PageDto
+}
+class OrdersService <<service>> {
+  - ordersRepo : OrdersRepository
+  - gateway : EventsGateway
+  + createStorefrontOrder(dto, user) : OrderDto
+  - calculateServerShippingFee(dist) : Decimal
+}
+class DeliveryEligibilityService <<service>> {
+  - MAX_ROAD_M : int = 5000
+  + resolveAndCheckAddressDistance() : boolean
+}
+class EventsGateway <<service>> {
+  - server : SocketIOServer
+  + emitStoreNewOrder(storeId, order)
+}
+class OrdersRepository <<repository>> {
+  - prisma : PrismaService
+  + createOrderFallbackTx(dto) : Order
+  + lockInventoriesAscendingTx(ids) : Inventory[]
+}
+class Order <<entity>> {
+  - orderId : bigint
+  - paymentMethod : string
+  - totalAmount : Decimal
+  + assertMinimumOrderAmount(minAmt) : void
+  + submit() : void
+}
+class OrderItem <<entity>> {
+  - productId : bigint
+  - quantity : int
+  + computeLineTotal() : Decimal
+}
+class Inventory <<entity>> {
+  - quantityOnHand : int
+  - reservedQuantity : int
+  + reserveStock(qty : int) : void
+  + availableQuantity() : int
+}
+enum OrderStatus <<enumeration>> {
+  PENDING
+  CONFIRMED
+  PREPARING
+  SHIPPING
+  DELIVERED
+  COMPLETED
+  CANCELLED
+}
+
+IdempotencyInterceptor ..|> NestInterceptor
+StorefrontController --> "1" OrdersService
+OrdersService --> "1" OrdersRepository
+OrdersService --> "1" DeliveryEligibilityService
+OrdersService --> "1" EventsGateway
+OrdersService ..> Order
+Order "1" *-- "1..*" OrderItem : items
+OrderItem ..> Inventory
+Order --> "1" OrderStatus : orderStatus
+
+note bottom of OrdersRepository
+  BR-ORD-01 (OrdersRepository): Canonical ascending productId SELECT FOR UPDATE prevents deadlocks
+  BR-ORD-02 (IdempotencyInterceptor): Enforces x-idempotency-key hash matching & in-flight 409 guard
+end note
+
+caption StorefrontController áp dụng IdempotencyInterceptor ở tầng HTTP và giao cho OrdersRepository khóa tồn kho theo thứ tự tăng dần.
+@enduml

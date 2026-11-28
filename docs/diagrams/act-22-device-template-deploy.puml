@@ -1,0 +1,40 @@
+@startuml act-22-device-template-deploy
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT22 — Device Template Creation & Batch Fleet Deployment (Single / Multi / Range)
+
+state "Store Owner / SYSTEM_STAFF / Admin" as page_act22_device_template_deploy_lane_0 {
+  state "Create DeviceTemplate (POST /device-templates)" as page_act22_device_template_deploy_crt_req
+  state "Deploy Template (POST /device-templates/:id/deploy)" as page_act22_device_template_deploy_dep_req
+  state "Review Per-Device Success/Failure Results" as page_act22_device_template_deploy_view_res
+}
+state "System (DeviceTemplatesService & DB)" as page_act22_device_template_deploy_lane_1 {
+  state "Validate Store Scope & Active defaultProductId" as page_act22_device_template_deploy_val_tmpl
+  state "Insert DeviceTemplate (TMPL-...)" as page_act22_device_template_deploy_save_tmpl
+  state "Exactly 1 Mode & Count ≤ 100?" as page_act22_device_template_deploy_dec_mode <<choice>>
+  state "Return 400 Invalid Mode / Limit > 100" as page_act22_device_template_deploy_ret_400
+  state "Expand Unique deviceIds (Single | Multi | Range)" as page_act22_device_template_deploy_expand
+  state "Check custodyStoreId BOLA & Product Store Match" as page_act22_device_template_deploy_chk_dev
+  state "Update Click Behavior, Template & ButtonProduct" as page_act22_device_template_deploy_apply
+}
+state "EventsGateway (WebSocket)" as page_act22_device_template_deploy_lane_2 {
+  state "Emit Template Deployed Fleet Updates" as page_act22_device_template_deploy_emit_ws
+}
+
+[*] --> page_act22_device_template_deploy_crt_req
+page_act22_device_template_deploy_crt_req --> page_act22_device_template_deploy_val_tmpl
+page_act22_device_template_deploy_val_tmpl --> page_act22_device_template_deploy_save_tmpl
+page_act22_device_template_deploy_save_tmpl --> page_act22_device_template_deploy_dep_req
+page_act22_device_template_deploy_dep_req --> page_act22_device_template_deploy_dec_mode
+page_act22_device_template_deploy_dec_mode --> page_act22_device_template_deploy_ret_400 : "[false]"
+page_act22_device_template_deploy_ret_400 --> [*]
+page_act22_device_template_deploy_dec_mode --> page_act22_device_template_deploy_expand : "[true]"
+page_act22_device_template_deploy_expand --> page_act22_device_template_deploy_chk_dev
+page_act22_device_template_deploy_chk_dev --> page_act22_device_template_deploy_apply
+page_act22_device_template_deploy_apply --> page_act22_device_template_deploy_emit_ws
+page_act22_device_template_deploy_emit_ws --> page_act22_device_template_deploy_view_res
+page_act22_device_template_deploy_view_res --> [*]
+
+caption [ACT22] Device Template & Batch Deploy
+@enduml

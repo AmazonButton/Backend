@@ -1,0 +1,30 @@
+@startuml st-sup-04-user-platform-membership
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST-SUP4 — User Account & PlatformMembership Lifecycles
+
+state "Machine 1: User.status & Session Watermark" as f_usr {
+  state c_u <<choice>>
+  state "PENDING_VERIFICATION" as u_pver
+  state "ACTIVE" as u_act
+  state "INACTIVE" as u_inact
+}
+state "Machine 2: PlatformMembership.status (Append-Only)" as f_pm {
+  state "ACTIVE" as pm_act
+  state "REVOKED" as pm_rev
+}
+
+[*] --> c_u : "register / googleLogin"
+c_u --> u_pver : "[requires verification]"
+u_pver --> u_act : "verifyEmail()"
+c_u --> u_act : "[default register: ACTIVE (unverified email)]"
+u_act --> u_inact : "toggleStatus(lock)"
+u_inact --> u_act : "toggleStatus(unlock) / approveStore()"
+[*] --> pm_act : "grantPlatformMembershipTx()"
+pm_act --> pm_rev : "revokePlatformRole() | superseded"
+pm_rev --> [*] : "archived (immutable)"
+u_inact --> [*] : "deactivated"
+
+caption [ST-SUP4] User Account & PlatformMembership Lifecycles
+@enduml

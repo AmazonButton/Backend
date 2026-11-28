@@ -1,0 +1,60 @@
+@startuml seq-26-driver-shift-cod-handover
+!include style.iuml
+autonumber
+title SEQ 26 — Store Delivery Shift, Driver Duty, COD Handover & Legacy Settlement
+
+actor "StoreOwner" as P1
+participant ":JwtAuthGuard" as P2
+participant ":RolesGuard" as P3
+participant ":DriversController" as P4
+participant ":DriverShiftsController" as P5
+participant ":StoreDriverShiftsController" as P6
+participant ":DriverShiftsService" as P7
+participant "db:PostgreSQL" as P8
+
+P1 -> P2 : PATCH /api/v1/drivers/me/duty ({ status: ONLINE })
+P2 -> P4 : updateMyDuty(req.user, dto)
+P4 -> P8 : UPSERT driver_duties(status=ONLINE, store_id, last_seen_at)
+P8 --> P4 : dutyDto
+P4 --> P1 : 200 Duty ONLINE
+P1 -> P2 : POST /api/v1/driver-shifts/start (JWT)
+P2 -> P3 : check @Roles(STORE_OWNER, SUPER_ADMIN, SYSTEM_ADMIN)
+P3 -> P5 : startShift(req)
+P5 -> P7 : startShift(req.user)
+alt existing OPEN shift found
+  P7 -> P8 : SELECT * FROM driver_shifts WHERE driver_id=$1 AND status=OPEN
+  P8 --> P7 : existingOpenShift (idempotent)
+else else: create new OPEN shift
+  P7 -> P8 : INSERT INTO driver_shifts(OPEN, handover_code=HO-...) [uq_driver_open_shift]
+  P8 --> P7 : newShift
+end
+P7 --> P5 : shiftDto
+P5 --> P1 : 201 Shift OPEN
+P1 -> P5 : POST /api/v1/driver-shifts/:id/close
+P5 -> P7 : closeShift(id, req.user)
+P7 -> P8 : BEGIN; SELECT shift_id, status FROM driver_shifts WHERE shift_id=$1 FOR UPDATE
+P8 --> P7 : shift (verify same store & status != HANDED_OVER)
+P7 -> P8 : computeLiveShiftStats() [COD vs VietQR excluding online PAYOS]
+P7 -> P8 : UPDATE driver_shifts SET status=CLOSED, ended_at=NOW() WHERE status=OPEN; COMMIT
+P8 --> P7 : closedShift
+P7 --> P5 : shiftDto (CLOSED)
+P5 --> P1 : 201 Shift CLOSED
+P1 -> P5 : POST /api/v1/driver-shifts/:id/confirm-handover (ConfirmHandoverDto)
+P5 -> P7 : confirmHandover(id, req.user, body)
+P7 -> P8 : BEGIN; SELECT * FROM driver_shifts WHERE shift_id=$1 FOR UPDATE
+P8 --> P7 : shift (OPEN or CLOSED)
+P7 -> P8 : opt [OPEN] computeLiveShiftStats(); UPDATE driver_shifts SET status=HANDED_OVER; COMMIT
+P8 --> P7 : handedOverShift
+P7 --> P5 : shiftDto (HANDED_OVER)
+P5 --> P1 : 201 COD Handover Confirmed
+P1 -> P6 : POST /api/v1/stores/:storeId/legacy-handover/settle({ note })
+P6 -> P7 : reconcileStoreLegacyShippers(storeId, req.user, note)
+P7 -> P8 : BEGIN; SELECT shift_id FROM driver_shifts WHERE store_id=$1 AND status IN (OPEN,CLOSED) FOR UPDATE
+P7 -> P8 : CAS settle OPEN/CLOSED -> HANDED_OVER; reclaim SHIPPING orders to storeOwner
+P7 -> P8 : UPDATE driver_duties SET status=OFFLINE WHERE driver_id != owner; COMMIT
+P8 --> P7 : { reclaimedShippingOrdersCount, settledOpenShiftsCount, totalCodSettled }
+P7 --> P6 : legacySummary
+P6 --> P1 : 200 Legacy Handover Settled
+
+caption [SEQ 26] Store Delivery Shift & COD Handover (8 lifelines, 40 messages)
+@enduml

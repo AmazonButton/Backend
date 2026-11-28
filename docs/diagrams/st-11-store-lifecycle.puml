@@ -1,0 +1,25 @@
+@startuml st-11-store-lifecycle
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST11 — Store Status Lifecycle (Store.status)
+
+state c_store <<choice>>
+state "PENDING" as s_pend
+state "INACTIVE" as s_inact
+state "ACTIVE" as s_act
+state "SUSPENDED" as s_susp
+
+[*] --> c_store : "registerStoreOwnerTx()"
+c_store --> s_pend : "[pending review]"
+c_store --> s_act : "[default ACTIVE]"
+s_pend --> s_act : "POST /approve"
+s_pend --> s_inact : "POST /reject [reason != empty]"
+s_inact --> s_act : "POST /approve | PATCH {ACTIVE}"
+s_act --> s_inact : "PATCH /admin/stores/:id {INACTIVE}"
+s_act --> s_susp : "PATCH /admin/stores/:id {SUSPENDED}"
+s_susp --> s_act : "PATCH /admin/stores/:id {ACTIVE}"
+s_inact --> [*] : "deactivated / closed"
+
+caption [ST11] Store Lifecycle State
+@enduml

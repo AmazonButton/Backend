@@ -1,0 +1,95 @@
+@startuml ctx-01-context-diagram
+!include style.iuml
+skinparam linetype ortho
+title [CTX] Context Diagram
+
+rectangle "SMARTORDER BUTTON | BACKEND SYSTEM" as ctx_system <<system>>
+actor "Customer | (CUSTOMER)" as ctx_customer
+actor "Store Owner | (STORE_OWNER)" as ctx_store_owner
+actor "System Administrator | (ADMIN / SYSTEM_ADMIN / SUPER_ADMIN)" as ctx_admin
+actor "Firebase | (Firebase Auth & Cloud Messaging)" as ctx_firebase
+actor "Didit | (eKYC Provider)" as ctx_didit
+actor "PayOS | (Payments & Payouts)" as ctx_payos
+actor "Cloudinary | (Media & POD Storage)" as ctx_cloudinary
+actor "System Staff | (SYSTEM_STAFF)" as ctx_system_staff
+actor "IoT Button (ESP32) | (Hardware Device)" as ctx_iot_button
+
+ctx_customer --> ctx_system : "Authentication & eKYC Request"
+ctx_system --> ctx_customer : "Access Token & eKYC Result"
+ctx_customer --> ctx_system : "Profile & Delivery Address Submission"
+ctx_system --> ctx_customer : "Customer Profile & Address Record"
+ctx_customer --> ctx_system : "Store Catalog & Delivery Quote Query"
+ctx_system --> ctx_customer : "Store Catalog, Pricing & Delivery Quote"
+ctx_customer --> ctx_system : "Order Creation & Cancellation Request"
+ctx_system --> ctx_customer : "Order Confirmation, POD Media & Status"
+ctx_customer --> ctx_system : "Rental, Extension & Device Return Request"
+ctx_system --> ctx_customer : "Rental Contract & Deposit Refund Status"
+ctx_customer --> ctx_system : "Bank Verification & Warranty Claim Request"
+ctx_system --> ctx_customer : "Verification Result, Refund & Warranty Status"
+ctx_customer --> ctx_system : "Notification Query, FCM Token & Acknowledgement"
+ctx_system --> ctx_customer : "Customer Notifications & Dashboard Analytics"
+ctx_store_owner --> ctx_system : "Store Profile & Analytics Query"
+ctx_system --> ctx_store_owner : "Store Profile, Alerts & Dashboard Metrics"
+ctx_store_owner --> ctx_system : "Catalog, Pricing & Inventory Submission"
+ctx_system --> ctx_store_owner : "Product Catalog, Pricing & Stock Alert"
+ctx_store_owner --> ctx_system : "Order Fulfillment, POD & Exception Report"
+ctx_system --> ctx_store_owner : "Store Order Queue, POD & Refund Status"
+ctx_store_owner --> ctx_system : "Subscription Purchase & Renewal Request"
+ctx_system --> ctx_store_owner : "Subscription Status & Store Access Level"
+ctx_store_owner --> ctx_system : "Counter Payment, Custody & Return Confirmation"
+ctx_system --> ctx_store_owner : "Settlement Ledger, Button Inventory & Return Status"
+ctx_store_owner --> ctx_system : "Device Warranty Query & Claim Submission"
+ctx_system --> ctx_store_owner : "Warranty Ticket & Resolution Record"
+ctx_store_owner --> ctx_system : "Bank Verification & Withdrawal Request"
+ctx_system --> ctx_store_owner : "Wallet Balance, Verification & Payout Ledger"
+ctx_admin --> ctx_system : "Role Assignment & Security Audit Query"
+ctx_system --> ctx_admin : "Role Membership, Audit Log & Incident Report"
+ctx_admin --> ctx_system : "Store Moderation & Plan Definition"
+ctx_system --> ctx_admin : "Store Application Queue & Subscription Catalog"
+ctx_admin --> ctx_system : "Device Assignment & Handover Record"
+ctx_system --> ctx_admin : "Rental Queue & Device Handover Status"
+ctx_admin --> ctx_system : "Deposit Refund Decision & Payout Authorization"
+ctx_system --> ctx_admin : "Deposit Refund Queue & Settlement Status"
+ctx_admin --> ctx_system : "PayOS Payout Execution & Rejection Decision"
+ctx_system --> ctx_admin : "Withdrawal Queue, Balance & Reconciliation Status"
+ctx_admin --> ctx_system : "Billing Overpayment Review & Settlement Request"
+ctx_system --> ctx_admin : "Overpayment Ledger & Billing Settlement Record"
+ctx_admin --> ctx_system : "Platform Dashboard & Store Analytics Query"
+ctx_system --> ctx_admin : "Platform GMV, Revenue & Store Rankings"
+ctx_system --> ctx_firebase : "Identity Token Verification Request"
+ctx_firebase --> ctx_system : "Phone Authentication Claim & Error Details"
+ctx_system --> ctx_firebase : "User Identity Query"
+ctx_firebase --> ctx_system : "Authentication Identity Record"
+ctx_system --> ctx_firebase : "Notification Payload & FCM Device Token"
+ctx_firebase --> ctx_system : "Delivery Acknowledgement & Token Error"
+ctx_system --> ctx_didit : "Verification Session Request"
+ctx_didit --> ctx_system : "Verification Session ID & Checkout URL"
+ctx_system --> ctx_didit : "Verification Status Query"
+ctx_didit --> ctx_system : "Verification Decision & Webhook Payload"
+ctx_system --> ctx_payos : "Payment Link Creation Request"
+ctx_payos --> ctx_system : "Checkout URL & VietQR Payment Data"
+ctx_system --> ctx_payos : "Bank Verification Payment Request"
+ctx_payos --> ctx_system : "Transfer Event & Webhook Payload"
+ctx_system --> ctx_payos : "Withdrawal & Refund Payout Request"
+ctx_payos --> ctx_system : "Payout Reference & Webhook Result"
+ctx_system --> ctx_payos : "Transaction, Balance & Reconciliation Query"
+ctx_payos --> ctx_system : "Transaction Status & Settlement Report"
+ctx_system --> ctx_cloudinary : "Media Asset Upload & Deletion Request"
+ctx_cloudinary --> ctx_system : "Upload Signature, Asset URL & Media ID"
+ctx_system_staff --> ctx_system : "Device Template & Batch Creation Request"
+ctx_system --> ctx_system_staff : "Template Catalog, Inventory Pool & Fleet Metrics"
+ctx_system_staff --> ctx_system : "Device Allocation, Configuration & Maintenance"
+ctx_system --> ctx_system_staff : "Allocation Record, Telemetry & Audit Log"
+ctx_system_staff --> ctx_system : "Warranty Review, Replacement & Restriction Decision"
+ctx_system --> ctx_system_staff : "Warranty Ticket, Replacement & Deposit Claim"
+ctx_system_staff --> ctx_system : "Return Inspection & Deduction Calculation"
+ctx_system --> ctx_system_staff : "Device Return Queue & Deposit Refund Draft"
+ctx_iot_button --> ctx_system : "Hardware Bootstrap & Pairing Credentials"
+ctx_system --> ctx_iot_button : "Provisioning Profile & Pairing Status"
+ctx_iot_button --> ctx_system : "Hardware Signal & Order Payload"
+ctx_system --> ctx_iot_button : "Order Acknowledgement & Reference Number"
+ctx_iot_button --> ctx_system : "Device Telemetry & Battery Metrics"
+ctx_system --> ctx_iot_button : "Configuration Profile & Firmware Acknowledgement"
+
+caption [CTX] Context Diagram (10 nodes, 76 links).
+@enduml

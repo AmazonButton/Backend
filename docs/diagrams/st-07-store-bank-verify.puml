@@ -1,0 +1,38 @@
+@startuml st-07-store-bank-verify
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST07 — Store Bank Verification & Account Lifecycles
+
+state "Machine 1: BankAccountVerificationTransaction (30m TTL)" as f_sb_tx {
+  state "PENDING" as sb_pend
+  state "EXPIRED" as sb_exp
+  state "FAILED" as sb_fail
+  state "VERIFIED" as sb_ver
+  state "REFUND_PENDING" as sb_refp
+  state "REFUNDED" as sb_refd
+}
+state "Machine 2: StoreBankAccount.verificationStatus" as f_sba {
+  state "PENDING" as sa_pend
+  state "OWNERSHIP_VERIFIED" as sa_ok
+  state "SUSPENDED | REVOKED" as sa_blk
+}
+
+[*] --> sb_pend : "PUT /store/wallet/bank-account"
+sb_pend --> sb_exp : "/cancel | past 30m"
+sb_pend --> sb_fail : "mismatch / masked / dup"
+sb_pend --> sb_ver : "inbound verified 2k / markOwnershipVerified()"
+sb_ver --> sb_refp : "dispatchAutoRefund()"
+sb_refp --> sb_refd : "reconcile SUCCESS"
+sb_exp --> [*] : "expired"
+sb_fail --> [*] : "failed"
+sb_refd --> [*] : "refunded"
+[*] --> sa_pend : "upsertBankAccount()"
+sa_pend --> sa_ok : "Tx == VERIFIED"
+sa_ok --> sa_pend : "PUT [bank account changed]"
+sa_ok --> sa_blk : "adminSuspendOrRevoke()"
+sa_pend --> sa_blk : "adminSuspendOrRevoke()"
+sa_blk --> [*] : "permanently blocked"
+
+caption [ST07] Store Bank Verification
+@enduml

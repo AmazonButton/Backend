@@ -1,0 +1,56 @@
+@startuml
+' UML deployment diagram - Smart Order Button Docker Compose Self-Hosted / Staging
+' Matches Main/docker-compose.yml, Main/docker/Dockerfile.frontend, Main/docker/Dockerfile.backend, Main/DEPLOYMENT.md
+!pragma layout smetana
+!include style.iuml
+left to right direction
+title UML deployment diagram - Smart Order Button (Docker Compose staging)
+
+node "User PC / Smartphone" <<device>> as Client {
+  node "Web Browser (Web Bluetooth)" <<executionEnvironment>> as Browser {
+    artifact "client: SPA bundle + Web Bluetooth" as SpaMem
+  }
+}
+
+node "Smart Order Button (ESP32-S3)" <<device>> as Esp32 {
+  node "ESP32-S3 FreeRTOS" <<executionEnvironment>> as McuEnv {
+    artifact "firmware: firmware.bin (BLE 5.0, Wi-Fi)" as Firmware
+  }
+}
+
+node "Linux VPS / Local Host (Ubuntu 22.04)" <<device>> as Server {
+  node "Docker Compose v3.8 (docker-compose.yml)" <<executionEnvironment>> as Docker {
+    node "smart_order_frontend (nginx:alpine)" <<executionEnvironment>> as FeEnv {
+      artifact "nginx: /usr/share/nginx/html, nginx.conf" as Nginx
+    }
+    node "smart_order_backend (node:20-alpine)" <<executionEnvironment>> as BeEnv {
+      artifact "api: dist/src/main.js + Prisma Client\n(REST, Socket.IO, @Cron)" as Api
+    }
+    node "smart_order_postgres" <<executionEnvironment>> as PgEnv {
+      database "postgres:15-alpine\nsmart_order_db (volume pgdata)" as Db
+    }
+    node "Redis (Optional / Memory Fallback)" <<executionEnvironment>> as RedisEnv {
+      database "redis:7-alpine / memory fallback" as Redis
+    }
+  }
+}
+
+node "PayOS & VietQR Server" <<device>> as PayOS
+node "Didit eKYC Server" <<device>> as Didit
+node "Firebase & Google Cloud" <<device>> as Firebase
+node "Goong Maps & Media Storage" <<device>> as GoongMedia
+node "SMTP Mail Server" <<device>> as Mail
+
+Client -- Esp32 : BLE 5.0 GATT (2.4 GHz)
+Browser -- Nginx : HTTP 80 / HTTPS 443
+Browser -- Api : HTTP 5000 / WS 5000
+Firmware -- Api : HTTP 5000 (HMAC-SHA256)
+Nginx -- Api : HTTP 5000 (Docker bridge)
+Api -- Db : TCP 5432
+Api -- Redis : TCP 6379
+Api -- PayOS : HTTPS 443
+Api -- Didit : HTTPS 443
+Api -- Firebase : HTTPS 443
+Api -- GoongMedia : HTTPS 443
+Api -- Mail : SMTP 587 (STARTTLS)
+@enduml

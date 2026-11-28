@@ -1,0 +1,1271 @@
+@startuml erd-03-physical-73-tables
+!include style.iuml
+skinparam linetype ortho
+hide circle
+title ERD Level 3 - Physical Data Model (73 Tables)
+
+entity "ROLES" as roles {
+  * role_id : bigint <<PK>>
+  --
+  role_code : varchar
+  role_name : varchar
+  description : varchar
+}
+entity "USERS" as users {
+  * user_id : bigint <<PK>>
+  --
+  auth_id : uuid
+  username : varchar
+  email : varchar
+  password_hash : varchar
+  full_name : varchar
+  phone : varchar
+  status : varchar
+  password_reset_token : varchar
+  password_reset_expires_at : timestamptz
+  email_verification_token : varchar
+  email_verification_expires_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+  password_changed_at : timestamptz
+  phone_verified_at : timestamptz
+  firebase_uid : varchar
+  avatar_url : varchar
+  kyc_status : varchar
+  auth_provider : varchar
+  provider_subject : varchar
+  email_verified_at : timestamptz
+  tokens_invalid_before : timestamptz
+  avatar_public_id : varchar
+  verified_legal_name : varchar
+  verified_document_hash : varchar <<UK>>
+  verified_document_encrypted : text
+  verified_document_masked : varchar
+  verified_date_of_birth : varchar
+  verified_nationality : varchar
+  kyc_verified_at : timestamptz
+  kyc_revoked_at : timestamptz
+}
+entity "STORE" as store {
+  * store_id : bigint <<PK>>
+  --
+  owner_user_id : bigint <<FK>>
+  name : varchar
+  code : varchar
+  email : varchar
+  phone : varchar
+  address : varchar
+  commission_rate : decimal
+  status : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+  latitude : decimal
+  longitude : decimal
+  logo_url : varchar
+  logo_public_id : varchar
+}
+entity "CUSTOMER_PROFILE" as customer_profile {
+  * customer_id : bigint <<PK>>
+  --
+  user_id : bigint <<FK>>
+  phone : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "CUSTOMER_ADDRESS" as customer_address {
+  * address_id : bigint <<PK>>
+  --
+  customer_id : bigint <<FK>>
+  recipient_name : varchar
+  phone : varchar
+  address_detail : varchar
+  ward : varchar
+  district : varchar
+  province : varchar
+  is_default : boolean
+  created_at : timestamptz
+  updated_at : timestamptz
+  latitude : decimal
+  longitude : decimal
+}
+entity "STORE_CUSTOMER" as store_customer {
+  * store_customer_id : bigint <<PK>>
+  --
+  store_id : bigint <<FK>>
+  customer_id : bigint <<FK>>
+  status : varchar
+  joined_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "CATEGORY" as category {
+  * category_id : bigint <<PK>>
+  --
+  store_id : bigint <<FK>>
+  parent_category_id : bigint <<FK>>
+  category_name : varchar
+  status : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "PRODUCT" as product {
+  * product_id : bigint <<PK>>
+  --
+  store_id : bigint <<FK>>
+  category_id : bigint <<FK>>
+  product_code : varchar
+  product_name : varchar
+  brand : varchar
+  description : varchar
+  base_price : decimal
+  status : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "PRODUCT_PRICE_HISTORY" as product_price_history {
+  * history_id : bigint <<PK>>
+  --
+  product_id : bigint <<FK>>
+  old_price : decimal
+  new_price : decimal
+  changed_by_user_id : bigint <<FK>>
+  changed_at : timestamptz
+}
+entity "PRODUCT_DISCOUNT" as product_discount {
+  * discount_id : bigint <<PK>>
+  --
+  product_id : bigint <<FK>>
+  discount_percent : decimal
+  discount_amount : decimal
+  start_at : timestamptz
+  end_at : timestamptz
+  status : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "INVENTORY" as inventory {
+  * inventory_id : bigint <<PK>>
+  --
+  store_id : bigint <<FK>>
+  product_id : bigint <<FK>>
+  quantity_on_hand : integer
+  reserved_quantity : integer
+  min_stock_alert : integer
+  updated_at : timestamptz
+}
+entity "IOT_BUTTON" as iot_button {
+  * button_id : bigint <<PK>>
+  --
+  store_id : bigint <<FK>>
+  customer_id : bigint <<FK>>
+  address_id : bigint <<FK>>
+  device_id : varchar
+  button_code : varchar
+  button_name : varchar
+  status : varchar
+  installed_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+  rental_id : bigint <<FK>>
+  deployed_template_id : bigint <<FK>>
+  single_press_action : varchar
+  double_press_action : varchar
+  cancel_window_seconds : integer
+  click_behavior : varchar
+  double_click_window_ms : integer
+  hold_duration_ms : integer
+  hmac_secret : varchar
+  battery_level : integer
+  warranty_until : timestamptz
+  long_press_action : varchar
+  custody_store_id : bigint <<FK>>
+  inventory_state : varchar
+  can_order : boolean
+}
+entity "BUTTON_PRODUCT" as button_product {
+  * button_product_id : bigint <<PK>>
+  --
+  button_id : bigint <<FK>>
+  product_id : bigint <<FK>>
+  quantity : integer
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "ORDERS" as orders {
+  * order_id : bigint <<PK>>
+  --
+  order_code : varchar
+  store_id : bigint <<FK>>
+  customer_id : bigint <<FK>>
+  button_id : bigint <<FK>>
+  order_status : varchar
+  payment_status : varchar
+  payment_method : varchar
+  subtotal_amount : decimal
+  discount_amount : decimal
+  shipping_fee : decimal
+  total_amount : decimal
+  commission_rate : decimal
+  commission_amount : decimal
+  net_amount : decimal
+  shipping_recipient_name : varchar
+  shipping_phone : varchar
+  shipping_address : varchar
+  order_note : varchar
+  order_date : timestamptz
+  completed_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+  iot_request_id : varchar
+  pod_image_url : varchar
+  delivered_at : timestamptz
+  failure_reason_code : varchar
+  failure_note : text
+  evidence_image_url : varchar
+  shipping_latitude : decimal
+  shipping_longitude : decimal
+  delivery_address_id : bigint <<FK>>
+  delivery_distance_meters : integer
+  delivery_distance_source : varchar
+  assigned_driver_id : bigint <<FK>>
+  checkout_actor_scope : varchar
+  checkout_idempotency_key : varchar
+  char : checkout_request_hash
+}
+entity "ORDER_ITEM" as order_item {
+  * order_item_id : bigint <<PK>>
+  --
+  order_id : bigint <<FK>>
+  product_id : bigint <<FK>>
+  product_name_snapshot : varchar
+  unit_price_snapshot : decimal
+  discount_percent_snapshot : decimal
+  discount_amount_snapshot : decimal
+  final_unit_price : decimal
+  quantity : integer
+  item_subtotal : decimal
+}
+entity "ORDER_STATUS_HISTORY" as order_status_history {
+  * history_id : bigint <<PK>>
+  --
+  order_id : bigint <<FK>>
+  changed_by_user_id : bigint <<FK>>
+  old_status : varchar
+  new_status : varchar
+  reason : varchar
+  changed_at : timestamptz
+}
+entity "PAYMENT_TRANSACTION" as payment_transaction {
+  * payment_transaction_id : bigint <<PK>>
+  --
+  order_id : bigint <<FK>>
+  provider : varchar
+  transaction_code : varchar
+  amount : decimal
+  payment_method : varchar
+  status : varchar
+  paid_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+  payment_link_id : varchar
+  checkout_url : text
+  qr_code : text
+  rental_id : bigint <<FK>>
+}
+entity "REFRESH_TOKENS" as refresh_tokens {
+  * id : bigint <<PK>>
+  --
+  user_id : bigint <<FK>>
+  token_hash : varchar
+  expires_at : timestamptz
+  is_revoked : boolean
+  created_at : timestamptz
+}
+entity "DEVICE_TEMPLATES" as device_templates {
+  * template_id : bigint <<PK>>
+  --
+  code : varchar
+  name : varchar
+  description : varchar
+  category : varchar
+  store_id : bigint <<FK>>
+  single_press_action : varchar
+  double_press_action : varchar
+  default_quantity : integer
+  cancel_window_seconds : integer
+  created_at : timestamptz
+  updated_at : timestamptz
+  default_product_id : bigint <<FK>>
+  long_press_action : varchar
+}
+entity "SUBSCRIPTION_PLANS" as subscription_plans {
+  * plan_id : bigint <<PK>>
+  --
+  plan_code : varchar
+  plan_name : varchar
+  description : varchar
+  price : decimal
+  duration_days : integer
+  max_products : integer
+  is_active : boolean
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "STORE_SUBSCRIPTIONS" as store_subscriptions {
+  * subscription_id : bigint <<PK>>
+  --
+  store_id : bigint <<FK>>
+  plan_id : bigint <<FK>>
+  start_date : timestamptz
+  end_date : timestamptz
+  status : varchar
+  payment_method : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "RENTAL_PACKAGES" as rental_packages {
+  * package_id : bigint <<PK>>
+  --
+  package_code : varchar
+  package_name : varchar
+  description : varchar
+  button_quantity : integer
+  monthly_price : decimal
+  deposit_fee : decimal
+  is_active : boolean
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "BUTTON_RENTALS" as button_rentals {
+  * rental_id : bigint <<PK>>
+  --
+  rental_code : varchar
+  customer_id : bigint <<FK>>
+  package_id : bigint <<FK>>
+  months_rented : integer
+  total_rent_amount : decimal
+  deposit_amount : decimal
+  start_date : timestamptz
+  end_date : timestamptz
+  status : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+  fulfillment_store_id : bigint <<FK>>
+  button_quantity : integer
+  deposit_per_button : decimal
+  rent_per_button : decimal
+  paid_through : timestamptz
+  effective_expires_at : timestamptz
+  returned_at : timestamptz
+  monthly_rent_per_button_snapshot : decimal
+  pricing_review_required : boolean
+  billing_policy : varchar
+  billing_policy_review_required : boolean
+}
+entity "STORE_WALLETS" as store_wallets {
+  * wallet_id : bigint <<PK>>
+  --
+  store_id : bigint <<FK>>
+  balance : decimal
+  frozen_balance : decimal
+  bank_name : varchar
+  bank_account_number : varchar
+  bank_account_holder : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "WALLET_TRANSACTIONS" as wallet_transactions {
+  * transaction_id : bigint <<PK>>
+  --
+  wallet_id : bigint <<FK>>
+  amount : decimal
+  type : varchar
+  balance_before : decimal
+  balance_after : decimal
+  reference_id : varchar
+  description : varchar
+  created_at : timestamptz
+}
+entity "STORE_WITHDRAWALS" as store_withdrawals {
+  * withdrawal_id : bigint <<PK>>
+  --
+  withdrawal_code : varchar
+  wallet_id : bigint <<FK>>
+  amount : decimal
+  fee : decimal
+  net_amount : decimal
+  bank_code : varchar
+  bank_name : varchar
+  bank_account_number : varchar
+  bank_account_holder : varchar
+  status : varchar
+  provider : varchar
+  provider_payout_id : varchar
+  provider_reference_id : varchar
+  failure_reason : varchar
+  approved_by_user_id : bigint <<FK>>
+  rejection_reason : varchar
+  transfer_evidence_url : varchar
+  requested_at : timestamptz
+  processed_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+  store_id : bigint <<FK>>
+  idempotency_key : varchar
+  bank_account_id : bigint <<FK>>
+  bank_account_encrypted : text
+  bank_account_hash : varchar
+  bank_account_masked : varchar
+  bank_account_name_snapshot : varchar
+  bank_bin_snapshot : varchar
+  bank_name_snapshot : varchar
+}
+entity "PRODUCT_IMAGE" as product_image {
+  * image_id : bigint <<PK>>
+  --
+  product_id : bigint <<FK>>
+  image_url : varchar
+  is_thumbnail : boolean
+  display_order : integer
+  created_at : timestamptz
+  updated_at : timestamptz
+  cloudinary_public_id : varchar
+}
+entity "AUTH_OTPS" as auth_otps {
+  * id : bigint <<PK>>
+  --
+  user_id : bigint <<FK>>
+  email : varchar
+  purpose : varchar
+  token_hash : varchar
+  attempts : integer
+  max_attempts : integer
+  expires_at : timestamptz
+  consumed_at : timestamptz
+  created_at : timestamptz
+}
+entity "REVOKED_TOKENS" as revoked_tokens {
+  * id : bigint <<PK>>
+  --
+  token_hash : varchar
+  user_id : bigint <<FK>>
+  expires_at : timestamptz
+  created_at : timestamptz
+}
+entity "SUBSCRIPTION_IDEMPOTENCY_KEYS" as subscription_idempotency_keys {
+  * id : bigint <<PK>>
+  --
+  store_id : bigint <<FK>>
+  idempotency_key : varchar <<UQ>>
+  request_hash : varchar
+  subscription_id : bigint <<FK>>
+  status : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "DEVICE_NONCES" as device_nonces {
+  * device_id : varchar <<PK, FK>>
+  * nonce : varchar <<PK>>
+  --
+  expires_at : timestamptz
+  created_at : timestamptz
+}
+entity "PAIRING_TOKENS" as pairing_tokens {
+  * id : bigint <<PK>>
+  --
+  device_id : varchar <<FK>>
+  token_hash : varchar
+  status : varchar
+  expires_at : timestamptz
+  created_at : timestamptz
+}
+entity "PROVISIONING_SESSIONS" as provisioning_sessions {
+  * id : bigint <<PK>>
+  --
+  session_id : varchar <<UQ>>
+  session_hash : varchar
+  device_id : bigint <<FK>>
+  session_data : jsonb
+  token_hash : varchar
+  status : varchar
+  claimed_by : bigint <<FK>>
+  expires_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "IOT_IDEMPOTENCY_KEYS" as iot_idempotency_keys {
+  * id : bigint <<PK>>
+  --
+  device_id : bigint <<FK>>
+  request_id : varchar <<UQ>>
+  order_id : bigint <<FK>>
+  status : varchar
+  lease_token : varchar
+  locked_until : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "NOTIFICATIONS" as notifications {
+  * notification_id : bigint <<PK>>
+  --
+  user_id : bigint <<FK>>
+  type : varchar
+  title : varchar
+  body : text
+  data : jsonb
+  idempotency_key : varchar <<UK>>
+  read_at : timestamptz
+  created_at : timestamptz
+}
+entity "USER_FCM_TOKENS" as user_fcm_tokens {
+  * id : bigint <<PK>>
+  --
+  user_id : bigint <<FK>>
+  token : varchar <<UK>>
+  device_type : varchar
+  is_active : boolean
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "IDENTITY_VERIFICATION_SESSIONS" as identity_verification_sessions {
+  * id : bigint <<PK>>
+  --
+  user_id : bigint <<FK>>
+  didit_session_id : varchar <<UK>>
+  workflow_id : varchar
+  vendor_data : varchar
+  status : varchar
+  verification_url : varchar
+  metadata : jsonb
+  expires_at : timestamptz
+  completed_at : timestamptz
+  deleted_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+  verified_document_hash : varchar
+  review_reason : varchar
+  reviewed_by_user_id : bigint <<FK>>
+  reviewed_at : timestamptz
+  review_note : text
+}
+entity "DIDIT_WEBHOOK_EVENTS" as didit_webhook_events {
+  * id : bigint <<PK>>
+  --
+  event_id : varchar <<UK>>
+  didit_session_id : varchar <<FK>>
+  event_type : varchar
+  status : varchar
+  payload_hash : varchar <<UK>>
+  received_at : timestamptz
+  processed_at : timestamptz
+}
+entity "STORE_BANK_ACCOUNTS" as store_bank_accounts {
+  * id : bigint <<PK>>
+  --
+  store_id : bigint <<FK>>
+  bank_bin : varchar
+  bank_code : varchar
+  bank_name : varchar
+  account_number_encrypted : text
+  account_number_hash : varchar
+  account_name : varchar
+  verification_status : varchar
+  is_default : boolean
+  verified_at : timestamptz
+  last_verified_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "BANK_ACCOUNT_VERIFICATION_TRANSACTIONS" as bank_account_verification_transactions {
+  * id : bigint <<PK>>
+  --
+  bank_account_id : bigint <<FK>>
+  reference_code : varchar
+  expected_amount : decimal
+  received_amount : decimal
+  provider_transaction_id : varchar <<UK>>
+  status : varchar
+  failure_reason : varchar
+  expires_at : timestamptz
+  verified_at : timestamptz
+  refund_status : varchar
+  refund_transaction_id : varchar
+  refunded_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "USER_AUTH_IDENTITIES" as user_auth_identities {
+  * id : uuid <<PK>>
+  --
+  user_id : bigint <<FK>>
+  provider : varchar
+  provider_subject : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "API_IDEMPOTENCY_KEYS" as api_idempotency_keys {
+  * id : bigint <<PK>>
+  --
+  idempotency_key : varchar
+  method : varchar
+  actual_path : varchar
+  actor_scope : varchar
+  route : varchar
+  user_id : bigint <<FK>>
+  char : request_hash
+  status_code : integer
+  response_body : jsonb
+  status : varchar
+  lock_token : varchar
+  locked_until : timestamptz
+  expires_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "DEAD_LETTER_JOBS" as dead_letter_jobs {
+  * id : varchar <<PK>>
+  --
+  queue_name : varchar
+  job_name : varchar
+  payload : jsonb
+  attempts_made : integer
+  max_attempts : integer
+  failed_reason : text
+  stacktrace : text[]
+  status : varchar
+  replay_job_id : varchar
+  failed_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "OUTBOX_EVENTS" as outbox_events {
+  * id : bigint <<PK>>
+  --
+  event_type : varchar
+  payload : jsonb
+  status : varchar
+  claim_token : varchar
+  locked_until : timestamptz
+  attempts : integer
+  next_attempt_at : timestamptz
+  processed_at : timestamptz
+  error : text
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "ACCESS_ADJUSTMENTS" as access_adjustments {
+  * id : bigint <<PK>>
+  --
+  target_type : varchar
+  target_id : bigint
+  operation : varchar
+  additional_days : integer
+  previous_expires_at : timestamptz
+  new_expires_at : timestamptz
+  reason : varchar
+  actor_user_id : bigint <<FK>>
+  created_at : timestamptz
+}
+entity "RENTAL_AUDIT_LOGS" as rental_audit_logs {
+  * audit_id : bigint <<PK>>
+  --
+  actor_type : varchar
+  actor_user_id : bigint <<FK>>
+  action : varchar
+  target_type : varchar
+  target_id : bigint
+  before_state : varchar
+  after_state : varchar
+  amount : decimal
+  correlation_id : varchar
+  idempotency_key : varchar
+  reason : varchar
+  metadata : jsonb
+  created_at : timestamptz
+}
+entity "CUSTOMER_BANK_ACCOUNTS" as customer_bank_accounts {
+  * id : bigint <<PK>>
+  --
+  customer_id : bigint <<FK>>
+  bank_bin : varchar
+  bank_code : varchar
+  bank_name : varchar
+  account_number_encrypted : text
+  account_number_hash : varchar
+  account_number_masked : varchar
+  account_name : varchar
+  verification_status : varchar
+  is_default : boolean
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "DEPOSIT_REFUNDS" as deposit_refunds {
+  * refund_id : bigint <<PK>>
+  --
+  refund_code : varchar
+  return_id : bigint <<FK>>
+  rental_id : bigint <<FK>>
+  customer_id : bigint <<FK>>
+  bank_account_id : bigint <<FK>>
+  recipient_bin : varchar
+  recipient_account_number_encrypted : text
+  recipient_account_number_hash : varchar
+  recipient_account_holder_name : varchar
+  recipient_account_number_masked : varchar
+  amount : decimal
+  status : varchar
+  approved_by_user_id : bigint <<FK>>
+  rejection_reason : varchar
+  provider_reference_id : varchar
+  payout_error : text
+  created_at : timestamptz
+  refunded_at : timestamptz
+  updated_at : timestamptz
+  warranty_ticket_id : bigint <<FK, UK>>
+  deduction_amount : decimal(15,2)
+}
+entity "RENTAL_RETURNS" as rental_returns {
+  * return_id : bigint <<PK>>
+  --
+  return_code : varchar
+  rental_id : bigint <<FK>>
+  button_id : bigint <<FK>>
+  status : varchar
+  received_by_user_id : bigint <<FK>>
+  inspected_by_user_id : bigint <<FK>>
+  inspection_note : text
+  received_at : timestamptz
+  inspected_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "RENTAL_DEPOSITS" as rental_deposits {
+  * deposit_id : bigint <<PK>>
+  --
+  rental_id : bigint <<FK>>
+  collected_amount : decimal
+  held_amount : decimal
+  refund_reserved_amount : decimal
+  refunded_amount : decimal
+  updated_at : timestamptz
+}
+entity "DEVICE_MOVEMENTS" as device_movements {
+  * movement_id : bigint <<PK>>
+  --
+  button_id : bigint <<FK>>
+  source_type : varchar
+  source_store_id : bigint <<FK>>
+  dest_type : varchar
+  dest_store_id : bigint <<FK>>
+  rental_id : bigint <<FK>>
+  actor_user_id : bigint <<FK>>
+  reason : varchar
+  created_at : timestamptz
+}
+entity "BILLING_CHARGES" as billing_charges {
+  * charge_id : bigint <<PK>>
+  --
+  charge_code : varchar <<UK>>
+  purpose : varchar
+  target_type : varchar
+  target_id : bigint <<FK>>
+  payer_store_id : bigint <<FK>>
+  currency : varchar
+  total_amount : decimal
+  status : varchar
+  paid_at : timestamptz
+  payment_method : varchar
+  qr_code : text
+  payment_link_id : varchar
+  checkout_url : varchar
+  provider_transaction_code : varchar <<UK>>
+  plan_id : bigint <<FK>>
+  plan_snapshot : jsonb
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "BILLING_CHARGE_LINES" as billing_charge_lines {
+  * line_id : bigint <<PK>>
+  --
+  charge_id : bigint <<FK>>
+  line_type : varchar
+  description : varchar
+  unit_price : decimal
+  quantity : integer
+  amount : decimal
+  duration_unit : varchar
+  duration_count : integer
+  created_at : timestamptz
+}
+entity "CUSTOMER_BANK_VERIFICATION_PROOFS" as customer_bank_verification_proofs {
+  * id : bigint <<PK>>
+  --
+  proof_reference : varchar <<UK>>
+  customer_id : bigint <<FK>>
+  account_id : bigint <<FK>>
+  bank_bin : varchar
+  account_number_hash : varchar
+  status : varchar
+  session_status : varchar
+  provider : varchar
+  expires_at : timestamptz
+  used_at : timestamptz
+  payment_order_code : bigint <<UK>>
+  payment_link_id : varchar
+  payment_checkout_url : text
+  verification_status : varchar
+  verified_at : timestamptz
+  verified_by_transaction_id : bigint <<FK>>
+  rejection_reason : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+  payment_qr_code : text
+}
+entity "CUSTOMER_BANK_INBOUND_TRANSACTIONS" as customer_bank_inbound_transactions {
+  * id : bigint <<PK>>
+  --
+  proof_id : bigint <<FK>>
+  provider : varchar
+  channel : varchar
+  provider_transaction_ref : varchar
+  amount : decimal
+  received_at : timestamptz
+  is_late_payment : boolean
+  source_bank_bin : varchar
+  source_account_masked : varchar
+  source_account_hash : varchar
+  source_account_encrypted : text
+  source_account_name : varchar
+  has_sufficient_evidence : boolean
+  session_match_status : varchar
+  match_decision : varchar
+  raw_payload_checksum : varchar
+  reconciliation_flag : varchar
+  merged_into_inbound_id : bigint <<FK>>
+  created_at : timestamptz
+}
+entity "CUSTOMER_BANK_REFUND_OBLIGATIONS" as customer_bank_refund_obligations {
+  * id : bigint <<PK>>
+  --
+  inbound_transaction_id : bigint <<FK, UK>>
+  refund_amount : decimal
+  refund_status : varchar
+  target_bank_bin : varchar
+  target_account_masked : varchar
+  target_account_hash : varchar
+  target_account_encrypted : text
+  target_account_name : varchar
+  refund_payout_reference : varchar <<UK>>
+  active_payout_attempt_id : bigint <<FK>>
+  refunded_at : timestamptz
+  failure_reason : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "CUSTOMER_BANK_REFUND_PAYOUT_ATTEMPTS" as customer_bank_refund_payout_attempts {
+  * id : bigint <<PK>>
+  --
+  obligation_id : bigint <<FK>>
+  attempt_number : integer
+  payout_provider : varchar
+  payout_reference : varchar <<UK>>
+  provider_payout_id : varchar
+  status : varchar
+  dispatched_at : timestamptz
+  reconciled_at : timestamptz
+  response_code : varchar
+  failure_reason : text
+  created_at : timestamptz
+  next_reconcile_at : timestamptz
+  reconcile_attempts : integer
+}
+entity "STORE_CASH_RECEIPTS" as store_cash_receipts {
+  * id : bigint <<PK>>
+  --
+  charge_id : bigint <<FK>>
+  voucher_id : bigint <<FK>>
+  collecting_store_id : bigint <<FK>>
+  amount : decimal <<FK>>
+  wallet_transaction_id : bigint <<FK>>
+  request_hash : varchar
+  collected_by_user_id : bigint <<FK>>
+  created_at : timestamptz
+}
+entity "STORE_CASH_VOUCHERS" as store_cash_vouchers {
+  * id : bigint <<PK>>
+  --
+  token_hash : varchar
+  customer_id : bigint <<FK>>
+  rental_id : bigint <<FK>>
+  charge_id : bigint <<FK>>
+  target_type : varchar <<FK>>
+  collecting_store_id : bigint <<FK>>
+  amount : decimal <<FK>>
+  status : varchar
+  expires_at : timestamptz
+  consumed_at : timestamptz
+  revoked_at : timestamptz
+  created_at : timestamptz
+}
+entity "BILLING_PAYMENT_RECEIPTS" as billing_payment_receipts {
+  * id : bigint <<PK>>
+  --
+  charge_id : bigint <<FK>>
+  provider : varchar
+  channel : varchar
+  provider_transaction_ref : varchar
+  amount : decimal
+  currency : varchar
+  classification : varchar
+  received_at : timestamptz
+  created_at : timestamptz
+}
+entity "BILLING_OVERPAYMENT_OBLIGATIONS" as billing_overpayment_obligations {
+  * id : bigint <<PK>>
+  --
+  receipt_id : bigint <<FK>>
+  amount : decimal <<FK>>
+  receipt_classification : varchar <<FK>>
+  status : varchar
+  created_at : timestamptz
+}
+entity "STORE_BANK_INBOUND_RECEIPTS" as store_bank_inbound_receipts {
+  * id : bigint <<PK>>
+  --
+  verification_tx_id : bigint <<FK>>
+  provider_transaction_id : varchar <<UK>>
+  amount : decimal
+  sender_account_number_encrypted : text
+  sender_account_hash : varchar
+  sender_bank_bin : varchar
+  match_status : varchar
+  received_at : timestamptz
+  created_at : timestamptz
+}
+entity "STORE_BANK_REFUND_OBLIGATIONS" as store_bank_refund_obligations {
+  * id : bigint <<PK>>
+  --
+  receipt_id : bigint <<FK, UK>>
+  refund_amount : decimal
+  refund_status : varchar
+  refund_reference : varchar <<UK>>
+  provider_payout_id : varchar
+  target_bank_bin : varchar
+  target_account_encrypted : text
+  target_account_hash : varchar
+  lease_token : varchar
+  lease_expires_at : timestamptz
+  next_reconcile_at : timestamptz
+  attempt_count : integer
+  failure_reason : varchar
+  refunded_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "WARRANTY_TICKETS" as warranty_tickets {
+  * ticket_id : bigint <<PK>>
+  --
+  ticket_code : varchar <<UK>>
+  button_id : bigint <<FK>>
+  replacement_button_id : bigint <<FK>>
+  store_id : bigint <<FK>>
+  customer_id : bigint <<FK>>
+  reported_by_user_id : bigint <<FK>>
+  fault_group : varchar
+  fault_code : varchar
+  deposit_amount : decimal
+  deduction_percent : integer
+  deduction_amount : decimal
+  refund_amount : decimal
+  inspection_note : text
+  admin_note : text
+  status : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+  rental_id : bigint <<FK>>
+}
+entity "PLATFORM_MEMBERSHIPS" as platform_memberships {
+  * membership_id : bigint <<PK>>
+  --
+  user_id : bigint <<FK>>
+  role_id : bigint <<FK>>
+  status : varchar(20)
+  granted_by_user_id : bigint <<FK>>
+  granted_at : timestamptz
+  revoked_by_user_id : bigint <<FK>>
+  revoked_at : timestamptz
+  reason : text
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "STORE_STAFF (Legacy)" as store_staff__legacy_ {
+  * store_staff_id : bigint <<PK>>
+  --
+  store_id : bigint <<FK>>
+  user_id : bigint <<FK>>
+  role_id : bigint <<FK>>
+  status : varchar
+  joined_at : timestamptz
+  left_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "DRIVER_DUTIES (Legacy)" as driver_duties__legacy_ {
+  * driver_duty_id : bigint <<PK>>
+  --
+  driver_id : bigint <<FK, UK>>
+  store_id : bigint <<FK>>
+  status : varchar
+  last_seen_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "DRIVER_SHIFTS (Legacy)" as driver_shifts__legacy_ {
+  * shift_id : bigint <<PK>>
+  --
+  store_id : bigint <<FK>>
+  driver_id : bigint <<FK>>
+  status : varchar
+  started_at : timestamptz
+  ended_at : timestamptz
+  handed_over_at : timestamptz
+  confirmed_by_user_id : bigint <<FK>>
+  handover_code : varchar
+  total_orders_delivered : int
+  total_orders_failed : int
+  total_cod_collected : decimal(15,2)
+  total_vietqr_collected : decimal(15,2)
+  handover_note : text
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "ROLE_TRANSITION_BATCHES" as role_transition_batches {
+  * batch_id : varchar <<PK>>
+  --
+  target_database : varchar
+  database_name : varchar
+  manifest_version : varchar
+  manifest_hash : varchar
+  actor_user_id : bigint <<FK>>
+  status : varchar
+  rollback_payload : jsonb
+  executed_at : timestamptz
+  rolled_back_at : timestamptz
+  rolled_back_by_user_id : bigint <<FK>>
+}
+entity "PAYMENT_ORDER_RECEIPTS" as payment_order_receipts {
+  * receipt_id : bigint <<PK>>
+  --
+  order_id : bigint <<FK>>
+  payment_transaction_id : bigint <<FK>>
+  provider : varchar
+  channel : varchar
+  provider_transaction_ref : varchar <<UK>>
+  payment_link_id : varchar
+  amount : numeric
+  currency : varchar
+  classification : varchar
+  source_bank_raw : varchar
+  source_bank_bin : varchar
+  source_account_masked : varchar
+  source_account_hash : varchar
+  source_account_encrypted : text
+  source_account_name : varchar
+  source_evidence_status : varchar
+  char : raw_payload_checksum
+  received_at : timestamptz
+  created_at : timestamptz
+}
+entity "PAYMENT_REFUND_OBLIGATIONS" as payment_refund_obligations {
+  * obligation_id : bigint <<PK>>
+  --
+  order_id : bigint <<FK>>
+  source_payment_transaction_id : bigint <<FK>>
+  receipt_id : bigint <<FK, UK>>
+  obligation_type : varchar
+  refund_amount : numeric
+  currency : varchar
+  status : varchar
+  recipient_verification_status : varchar
+  verification_note : varchar
+  customer_bank_account_id : bigint <<FK>>
+  target_bank_bin : varchar
+  target_account_encrypted : text
+  target_account_hash : varchar
+  target_account_masked : varchar
+  target_account_name : varchar
+  snapshot_locked_at : timestamptz
+  active_payout_attempt_id : bigint <<FK>>
+  settled_attempt_id : bigint <<FK>>
+  settled_by_user_id : bigint <<FK>>
+  refunded_at : timestamptz
+  failure_reason : varchar
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "PAYMENT_REFUND_PAYOUT_ATTEMPTS" as payment_refund_payout_attempts {
+  * attempt_id : bigint <<PK>>
+  --
+  obligation_id : bigint <<FK>>
+  attempt_number : int
+  payout_provider : varchar
+  payout_reference : varchar <<UK>>
+  provider_payout_id : varchar
+  provider_transaction_id : varchar
+  status : varchar
+  initiated_by_user_id : bigint <<FK>>
+  dispatched_at : timestamptz
+  reconciled_at : timestamptz
+  next_reconcile_at : timestamptz
+  reconcile_attempts : int
+  response_code : varchar
+  failure_reason : text
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+entity "PAYMENT_REFUND_VERIFIED_VOUCHERS" as payment_refund_verified_vouchers {
+  * voucher_id : bigint <<PK>>
+  --
+  payout_provider : varchar
+  provider_payout_id : varchar
+  provider_transaction_id : varchar <<UK>>
+  payout_reference : varchar <<UK>>
+  obligation_id : bigint <<FK, UK>>
+  attempt_id : bigint <<FK, UK>>
+  verified_amount : numeric
+  target_bank_bin : varchar
+  target_account_hash : varchar
+  verified_at : timestamptz
+  created_at : timestamptz
+}
+
+category ||--o{ category : "(store_id, parent_category_id)"
+users ||--o{ customer_profile : "userId"
+customer_profile ||--o{ customer_address : "customerId"
+store ||--o{ store_customer : "storeId"
+store ||--o{ category : "storeId"
+store ||--o{ product : "storeId"
+category ||--o{ product : "storeId, categoryId"
+product ||--o{ product_price_history : "productId"
+users ||--o{ product_price_history : "changedByUserId"
+product ||--o{ product_discount : "productId"
+product ||--o{ inventory : "productId"
+store ||--o{ iot_button : "storeId"
+customer_profile ||--o{ iot_button : "customerId"
+customer_address ||--o{ iot_button : "customerId, addressId"
+button_rentals ||--o{ iot_button : "rentalId"
+iot_button ||--o{ button_product : "buttonId"
+product ||--o{ button_product : "productId"
+store ||--o{ orders : "storeId"
+iot_button ||--o{ orders : "buttonId, customerId, storeId"
+orders ||--o{ order_item : "orderId"
+product ||--o{ order_item : "productId"
+orders ||--o{ order_status_history : "orderId"
+users ||--o{ order_status_history : "changedByUserId"
+orders ||--o{ payment_transaction : "orderId"
+users ||--o{ refresh_tokens : "userId"
+store ||--o{ device_templates : "storeId"
+store ||--o{ store_subscriptions : "storeId"
+subscription_plans ||--o{ store_subscriptions : "planId"
+rental_packages ||--o{ button_rentals : "packageId"
+store_wallets ||--o{ wallet_transactions : "walletId"
+product ||--o{ product_image : "productId"
+device_templates ||--o{ iot_button : "deployedTemplateId"
+users ||--o{ revoked_tokens : "userId"
+iot_button ||--o{ device_nonces : "deviceId"
+iot_button ||--o{ pairing_tokens : "deviceId"
+iot_button ||--o{ provisioning_sessions : "deviceId"
+iot_button ||--o{ iot_idempotency_keys : "deviceId"
+users ||--o{ notifications : "userId"
+users ||--o{ user_fcm_tokens : "userId"
+users ||--o{ identity_verification_sessions : "userId"
+identity_verification_sessions ||--o{ didit_webhook_events : "diditSessionId"
+store ||--o{ store_bank_accounts : "storeId"
+store_bank_accounts ||--o{ bank_account_verification_transactions : "bankAccountId"
+users ||--o{ user_auth_identities : "userId"
+button_rentals ||--o{ payment_transaction : "rentalId"
+store_wallets ||--o{ store_withdrawals : "walletId"
+store_bank_accounts ||--o{ store_withdrawals : "bankAccountId"
+store ||--o{ store_withdrawals : "storeId"
+users ||--o{ store_withdrawals : "approvedByUserId"
+users ||--o{ store : "ownerUserId"
+store ||--o{ inventory : "storeId"
+users ||--o{ api_idempotency_keys : "userId"
+customer_profile ||--o{ store_customer : "customerId"
+product ||--o{ device_templates : "defaultProductId"
+store_subscriptions ||--o{ subscription_idempotency_keys : "subscriptionId"
+customer_bank_inbound_transactions ||--o{ customer_bank_inbound_transactions : "mergedInto"
+billing_charges ||--o{ billing_payment_receipts : "chargeId (1:N)"
+billing_payment_receipts ||--o{ billing_overpayment_obligations : "receiptId (1:1)"
+store_cash_receipts ||--o{ store_cash_vouchers : "voucherId (1:1)"
+wallet_transactions ||--o{ store_cash_receipts : "walletTransactionId (1:1)"
+billing_charges ||--o{ store_cash_vouchers : "chargeId (1:N)"
+button_rentals ||--o{ store_cash_vouchers : "rentalId (1:N)"
+store ||--o{ store_cash_receipts : "collectingStoreId (1:N)"
+users ||--o{ access_adjustments : "actorUserId (1:N)"
+button_rentals ||--o{ access_adjustments : "targetId (polymorphic)"
+users ||--o{ rental_audit_logs : "actorUserId (1:N)"
+button_rentals ||--o{ rental_audit_logs : "targetId (polymorphic)"
+store_subscriptions ||--o{ billing_charges : "targetId (polymorphic)"
+billing_charges ||--o{ billing_charge_lines : "charge_id"
+customer_profile ||--o{ billing_charges : "target_id (via RENTAL)"
+store ||--o{ billing_charges : "payer_store_id"
+customer_profile ||--o{ store_cash_vouchers : "customer_id"
+users ||--o{ store_cash_receipts : "collected_by_user_id"
+iot_button ||--o{ device_movements : "button_id"
+button_rentals ||--o{ device_movements : "rental_id"
+users ||--o{ device_movements : "actor_user_id"
+customer_bank_accounts ||--o{ deposit_refunds : "bank_account_id"
+customer_profile ||--o{ deposit_refunds : "customer_id"
+users ||--o{ deposit_refunds : "approved_by_user_id"
+customer_bank_accounts ||--o{ customer_bank_verification_proofs : "account_id"
+customer_profile ||--o{ customer_bank_verification_proofs : "customer_id"
+customer_bank_verification_proofs ||--o{ customer_bank_inbound_transactions : "proof_id"
+customer_bank_inbound_transactions ||--o{ customer_bank_refund_obligations : "inbound_tx_id"
+customer_bank_accounts ||--o{ customer_bank_refund_obligations : "account_id"
+customer_bank_refund_obligations ||--o{ customer_bank_refund_payout_attempts : "obligation_id"
+button_rentals ||--o{ rental_deposits : "rental_id"
+bank_account_verification_transactions ||--o{ store_bank_inbound_receipts : "verification_tx_id"
+store_bank_inbound_receipts ||--o{ store_bank_refund_obligations : "receipt_id (1:1)"
+subscription_plans ||--o{ billing_charges : "plan_id"
+customer_address ||--o{ orders : "delivery_address_id (snapshot)"
+iot_button ||--o{ warranty_tickets : "button_id"
+iot_button ||--o{ warranty_tickets : "replacement_button_id"
+store ||--o{ warranty_tickets : "store_id"
+customer_profile ||--o{ warranty_tickets : "customer_id"
+users ||--o{ warranty_tickets : "reported_by_user_id"
+users ||--o{ platform_memberships : "userId"
+roles ||--o{ platform_memberships : "roleId"
+button_rentals ||--o{ warranty_tickets : "rentalId"
+warranty_tickets ||--o{ deposit_refunds : "warrantyTicketId"
+button_rentals ||--o{ rental_returns : "rental_id"
+iot_button ||--o{ rental_returns : "button_id"
+rental_returns ||--o{ deposit_refunds : "return_id (0..1)"
+button_rentals ||--o{ deposit_refunds : "rental_id"
+store ||--o{ button_rentals : "fulfillment_store_id"
+customer_profile ||--o{ customer_bank_accounts : "customer_id"
+store ||--o{ store_cash_vouchers : "collecting_store_id"
+users ||--o{ orders : "assigned_driver_id"
+store ||--o{ store_staff__legacy_ : "store_id"
+users ||--o{ store_staff__legacy_ : "user_id"
+roles ||--o{ store_staff__legacy_ : "role_id"
+store ||--o{ driver_duties__legacy_ : "store_id"
+users ||--o{ driver_duties__legacy_ : "driver_id"
+store ||--o{ driver_shifts__legacy_ : "store_id"
+users ||--o{ driver_shifts__legacy_ : "driver_id / confirmed_by"
+users ||--o{ identity_verification_sessions : "reviewed_by_user_id"
+users ||--o{ role_transition_batches : "actor_user_id"
+orders ||--o{ payment_order_receipts : "order_id"
+payment_transaction ||--o{ payment_order_receipts : "payment_transaction_id"
+orders ||--o{ payment_refund_obligations : "order_id"
+payment_transaction ||--o{ payment_refund_obligations : "source_payment_transaction_id"
+payment_order_receipts ||--o{ payment_refund_obligations : "receipt_id"
+customer_bank_accounts ||--o{ payment_refund_obligations : "customer_bank_account_id"
+users ||--o{ payment_refund_obligations : "settled_by_user_id"
+payment_refund_obligations ||--o{ payment_refund_payout_attempts : "obligation_id"
+users ||--o{ payment_refund_payout_attempts : "initiated_by_user_id"
+payment_refund_obligations ||--o{ payment_refund_verified_vouchers : "obligation_id"
+payment_refund_payout_attempts ||--o{ payment_refund_verified_vouchers : "attempt_id"
+
+caption [ERD Level 3] Physical Data Model (73 Tables) (73 entities, 127 relationships)
+@enduml

@@ -1,0 +1,38 @@
+@startuml fe-05-c5-devices
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title [FE 5] Cụm 5: Nút bấm IoT (Cập nhật 9d102fa) — Web BLE Claim + Pin/Voltage + Catalog, Dọn /claim cũ & Kho SYSTEM_STAFF
+
+state "5.1 BLE Setup & Ghép nối Nút (CUSTOMER)" as page_fe_c5_devices_lane_l1 {
+  state "[ĐÃ CÓ] /customer/home & /pair-device WhiteDeviceAirPodsModal.tsx: BLE 0000FFF0 → Đọc FFF1 (% pin + V) & FFF4 (quét Wi-Fi 2.4GHz thật)" as page_fe_c5_devices_d1
+  state "[ĐÃ CÓ] Gửi Wi-Fi FFF2 → Check FFF3 Báo sai pass inline (WIFI_FAIL) Gọi POST /devices/:id/ble-claim (9d102fa) → Mở thẳng catalog SP cửa hàng!" as page_fe_c5_devices_d2
+  state "[ĐÃ CÓ] Lưu SP & Tên nút (customer-config) CustomerHomePage.tsx: Hiện badge '1 chạm: Đặt đơn | 2 chạm: Hủy | Giữ 5s: Wi-Fi' + TTL 120s online (device-runtime.ts)" as page_fe_c5_devices_d3
+  state "[THIẾU SCREEN CHI TIẾT + CODE CŨ] Chưa có trang /customer/devices/:id riêng (QuickSetupPage & CustomerHomePage vẫn còn fallback gọi POST /devices/:id/claim cũ)" as page_fe_c5_devices_d4
+}
+state "5.2 Sử dụng hằng ngày, Đổi WiFi & Hủy/Chuyển (CUST / OWNER)" as page_fe_c5_devices_lane_l2 {
+  state "[ĐÃ CÓ] Bấm thử / Đặt nhanh trên Card POST /orders/quick-reorder & /simulate-press (Double-press hủy đơn / Long-press config)" as page_fe_c5_devices_u1
+  state "[THIẾU UI] Chưa tách nút 'Kiểm tra kết nối' (ping telemetry) khỏi nút 'Đặt thử thật' + Modal cảnh báo tạo đơn thật" as page_fe_c5_devices_u2
+  state "[ĐÃ CÓ / LƯU Ý] Đổi Wi-Fi & Chuyển máy BLE đổi Wi-Fi qua Modal dùng được; WebBluetoothProvisioner còn gọi /change-wifi (501)" as page_fe_c5_devices_u3
+  state "[ĐÃ CÓ] Hủy liên kết (/devices/:id/unclaim) & Tạo mã chuyển giao (/devices/:id/transfer)" as page_fe_c5_devices_u4
+  state "[CHỜ CHỐT] Luồng người nhận quét mã xác nhận chuyển thiết bị + quyết toán cọc" as page_fe_c5_devices_u5
+}
+state "5.3 Kho Sàn, Nhập lô & Deploy Template (SYSTEM_STAFF)" as page_fe_c5_devices_lane_l3 {
+  state "[ĐÃ CÓ] /system-staff/devices PlatformDevicesWorkspace.tsx: Nhập kho hàng loạt CSV (/devices/bulk-import) & xem trước kết quả từng dòng" as page_fe_c5_devices_s1
+  state "[ĐÃ CÓ] Kho chưa cấp phát (/unassigned) Tìm kiếm & phân trang → Cấp phát về Store (/devices/allocate-store)" as page_fe_c5_devices_s2
+  state "[ĐÃ CÓ] /system-staff/templates StoreDeviceTemplatesPage.tsx: Tạo/Sửa mẫu & Deploy ≤ 100 nút (/device-templates/:id/deploy)" as page_fe_c5_devices_s3
+  state "Hoàn tất cấp phát" as page_fe_c5_devices_s4
+}
+
+page_fe_c5_devices_d1 --> page_fe_c5_devices_d2
+page_fe_c5_devices_d2 --> page_fe_c5_devices_d3
+page_fe_c5_devices_d3 --> page_fe_c5_devices_d4
+page_fe_c5_devices_u1 --> page_fe_c5_devices_u3
+page_fe_c5_devices_u2 --> page_fe_c5_devices_u4
+page_fe_c5_devices_u3 --> page_fe_c5_devices_u5
+page_fe_c5_devices_s1 --> page_fe_c5_devices_s2
+page_fe_c5_devices_s2 --> page_fe_c5_devices_s3
+page_fe_c5_devices_s3 --> page_fe_c5_devices_s4
+
+caption [FE 5] Cụm 5 - Nút bấm IoT
+@enduml

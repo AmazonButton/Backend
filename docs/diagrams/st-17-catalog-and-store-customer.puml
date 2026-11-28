@@ -1,0 +1,35 @@
+@startuml st-17-catalog-and-store-customer
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST17 — Product, Category, ProductDiscount & StoreCustomer Lifecycles
+
+state "Machine 1: Product.status & Category.status" as page_st17_catalog_and_store_customer_m_prod {
+  state "ACTIVE" as page_st17_catalog_and_store_customer_p_act
+  state "INACTIVE" as page_st17_catalog_and_store_customer_p_inact
+}
+state "Machine 2: ProductDiscount.status" as page_st17_catalog_and_store_customer_m_disc {
+  state "ACTIVE" as page_st17_catalog_and_store_customer_d_act
+  state "INACTIVE" as page_st17_catalog_and_store_customer_d_inact
+}
+state "Machine 3: StoreCustomer.status" as page_st17_catalog_and_store_customer_m_cust {
+  state "ACTIVE" as page_st17_catalog_and_store_customer_c_act
+  state "BLOCKED" as page_st17_catalog_and_store_customer_c_blk
+}
+
+[*] --> page_st17_catalog_and_store_customer_p_act : "create [active sub | no cycle]"
+page_st17_catalog_and_store_customer_p_act --> page_st17_catalog_and_store_customer_p_inact : "DELETE [!hasActiveOrders] | update {INACTIVE}"
+page_st17_catalog_and_store_customer_p_inact --> page_st17_catalog_and_store_customer_p_act : "update {ACTIVE} [active sub]"
+page_st17_catalog_and_store_customer_p_inact --> [*] : "soft-deactivated from storefront"
+[*] --> page_st17_catalog_and_store_customer_d_act : "POST /discounts [startAt before endAt & no overlap]"
+page_st17_catalog_and_store_customer_d_act --> page_st17_catalog_and_store_customer_d_inact : "PATCH /discounts/:id {INACTIVE}"
+page_st17_catalog_and_store_customer_d_inact --> page_st17_catalog_and_store_customer_d_act : "PATCH /discounts/:id {ACTIVE} [no overlap]"
+page_st17_catalog_and_store_customer_d_act --> [*] : "DELETE /discounts/:id"
+page_st17_catalog_and_store_customer_d_inact --> [*] : "DELETE /discounts/:id"
+[*] --> page_st17_catalog_and_store_customer_c_act : "upsert on BLE claim / pairing / order"
+page_st17_catalog_and_store_customer_c_act --> page_st17_catalog_and_store_customer_c_blk : "PATCH /stores/:id/customers/:cid/status {BLOCKED}"
+page_st17_catalog_and_store_customer_c_blk --> page_st17_catalog_and_store_customer_c_act : "PATCH /stores/:id/customers/:cid/status {ACTIVE}"
+page_st17_catalog_and_store_customer_c_blk --> [*] : "blocked from BLE claim & button orders"
+
+caption [ST17] Catalog & StoreCustomer State
+@enduml

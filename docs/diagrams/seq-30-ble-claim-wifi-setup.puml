@@ -1,0 +1,55 @@
+@startuml seq-30-ble-claim-wifi-setup
+!include style.iuml
+autonumber
+title SEQ 30 — Web Bluetooth (BLE) Claim, Wi-Fi Verification & Auto Product Binding
+
+actor "Customer" as P1
+participant "web:WhiteDeviceAirPodsModal" as P2
+participant "esp:ESP32_BLE_GATT" as P3
+participant ":DevicesController" as P4
+participant ":DevicesService" as P5
+participant ":DevicesRepository" as P6
+participant ":StoresController" as P7
+participant "db:PostgreSQL" as P8
+
+P1 -> P2 : Click Connect BLE Button
+P2 -> P3 : connectBle(0000FFF0) & read 0000FFF1 / 0000FFF4
+P3 --> P2 : { deviceId, battery, voltage } + scannedNetworks[]
+P2 -> P4 : POST /api/v1/devices/lookup-code({ code: deviceId })
+P4 -> P5 : lookupByCode(code)
+P5 -> P8 : SELECT * FROM iot_button WHERE device_id=$1 OR button_code=$1
+P8 --> P5 : button
+P5 --> P4 : { deviceId, buttonCode, status, isClaimed, canClaim }
+P4 --> P2 : 200 Device Identified
+alt WIFI_CONNECTED (ip)
+  P1 -> P2 : Enter 2.4GHz SSID & Password
+  P2 -> P3 : write 0000FFF2({ ssid, pass }) & listen/poll 0000FFF3
+  P3 --> P2 : WIFI_CONNECTED (ip)
+else else: WIFI_FAIL -> inline password error
+  P3 --> P2 : WIFI_FAIL -> prompt re-enter password
+end
+P2 -> P4 : POST /api/v1/devices/:id/ble-claim({ bleConnected: true, buttonName })
+P4 -> P5 : claimViaBle(id, body, req.user)
+P5 -> P6 : claimViaBleAtomicTx(identifier, customerId, actorUserId)
+P6 -> P8 : BEGIN; SELECT * FROM iot_button FOR UPDATE; verify store ACTIVE & !BLOCKED
+P6 -> P8 : UPDATE iot_button SET customer_id, IN_CUSTOMER_CUSTODY, custody_store_id=NULL, can_order=true
+P6 -> P8 : UPSERT store_customer; INSERT device_movements; COMMIT
+P8 --> P6 : claimedButton
+P6 --> P5 : claimedButton
+P5 --> P4 : buttonDto (invalidate caches)
+P4 --> P2 : 201 BLE Claimed (storeId)
+P2 -> P7 : GET /api/v1/stores/:storeId
+P7 -> P8 : SELECT store + ACTIVE products
+P8 --> P7 : storeCatalog
+P7 --> P2 : 200 Store Product Cards
+P1 -> P2 : Select Product & Submit Save
+P2 -> P4 : PUT /api/v1/devices/:id/customer-config({ productId, buttonName, addressId })
+P4 -> P5 : customerUpdateConfig(id, body, req.user)
+P5 -> P8 : verify GPS addressId & set button_product
+P8 --> P5 : updatedButton
+P5 --> P4 : buttonDto
+P4 --> P2 : 200 Config Saved
+P2 --> P1 : BOUND_SUCCESS
+
+caption [SEQ 30] Web BLE Claim & Wi-Fi Setup (8 lifelines, 35 messages)
+@enduml

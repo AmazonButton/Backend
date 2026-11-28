@@ -1,0 +1,62 @@
+@startuml seq-21-customer-bank-penny-verify
+!include style.iuml
+autonumber
+title SEQ 21 — Verify a Customer Bank Account
+
+actor "Customer" as P1
+participant ":CustomersController" as P2
+participant ":CustomerBankWebhookController" as P3
+participant ":CustomersService" as P4
+participant ":CustomerBankPennyService" as P5
+participant ":CustomersRepository" as P6
+participant "payos:PayOSAPI" as P7
+participant "worker:CustomerBankRefundWorker" as P8
+participant "db:PostgreSQL" as P9
+
+P1 -> P2 : POST /api/v1/customers/me/bank-accounts(@Roles('CUSTOMER'))
+P2 -> P4 : addBankAccount(userId, dto)
+P4 -> P4 : CryptoVaultUtil: SHA-256 | hash, AES-256-GCM encrypt & | mask accountNumber
+P4 -> P6 : createCustomerBankAccount(encrypted, hash, masked)
+P6 -> P9 : Create PENDING customer bank account
+P9 --> P6 : bankAccount
+P6 --> P4 : bankAccount
+P4 --> P2 : maskedDto
+P2 --> P1 : 201 Bank Account Added
+P1 -> P2 : POST /api/v1/customers/me/bank-accounts/:id/initiate-verification
+P2 -> P5 : initiateVerificationSession(userId, accountId)
+P5 -> P6 : getOrCreatePennyVerificationSessionTx( | customerId, accountId, 15 min)
+P6 -> P9 : Reuse or open active 15-minute proof under lock
+P9 --> P6 : { session, isReused }
+P6 --> P5 : { session, isReused }
+P5 -> P7 : Create PayOS payment request for VND 2,000 (reference: V + bank BIN)
+P7 --> P5 : PayOS checkout link and VietQR
+P5 -> P6 : attachPaymentLinkToSessionCAS( | sessionId, checkoutUrl)
+P6 -> P9 : Save checkout link while proof is ACTIVE
+P9 --> P6 : attached
+P6 --> P5 : ok
+P5 --> P2 : { checkoutUrl, qrCode }
+P2 --> P1 : 201 Created (Checkout QR, VND 2,000)
+P7 -> P3 : POST /api/v1/webhooks/payos/customer-bank-verification(data, signature)
+P3 -> P5 : processPayosVerificationWebhook(body, rawBody)
+P5 -> P5 : verifyWebhookSignature() & | SHA-256 / AES-256-GCM source | evidence
+P5 -> P6 : recordInboundTransactionAndObligationAtomicTx( | evidence)
+P6 -> P9 : Require unexpired VND 2,000 transfer and exact account/BIN match | Record receipt; consume proof, verify account, queue refund & unlock waiting order refunds
+P9 --> P6 : committed (VERIFIED & refund obligation queued)
+P6 --> P5 : result
+P5 --> P3 : { success: true }
+P3 --> P7 : 200 OK
+P8 -> P5 : @Cron('*/2 * * * *') [Node-3] processRefundWorkerBatch(10)
+P5 -> P6 : Lock refund obligation and create payout attempt | Authorize PREPARING → SUBMITTED
+P6 -> P9 : Claim refund after 12-hour cooling-off and record SUBMITTED attempt
+P9 --> P6 : locked obligation & attempt
+P6 --> P5 : readyToDispatch
+P5 -> P7 : POST https://api-merchant.payos.vn/v1/payouts(VND 2,000, idempotencyKey)
+P7 --> P5 : payout result
+P5 -> P6 : finalizePayoutAttemptTx( | SUCCESS → REFUNDED | | PENDING_RECONCILIATION)
+P6 -> P9 : Save payout attempt and refund outcome
+P9 --> P6 : finalized
+P6 --> P5 : done
+P5 --> P8 : batch complete
+
+caption [SEQ 21] Customer Bank Penny Verification (9 lifelines, 44 messages)
+@enduml

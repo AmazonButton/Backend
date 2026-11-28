@@ -1,0 +1,37 @@
+@startuml fe-09-c9-warranty
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title [FE 9] Cụm 9: Bảo hành Thiết bị — WarrantyPanel (Store / SYSTEM_STAFF / Admin) & Điểm cần tách tiến độ hoàn cọc
+
+state "9.1 Gửi & Theo dõi Phiếu bảo hành (STORE_OWNER / STAFF)" as page_fe_c9_warranty_lane_l1 {
+  state "[ĐÃ CÓ] WarrantyPanel (/store/devices & Admin) POST /warranty/tickets · Cảnh báo realtime (Mặc định chọn Nhóm lỗi A/B/C/D trực tiếp)" as page_fe_c9_warranty_w1
+  state "[ĐỀ XUẤT] Form triệu chứng gợi ý thay chọn A/B/C/D & Cho CUSTOMER tự gửi/xem phiếu BH (BE hiện giới hạn Owner/Staff/Admin)" as page_fe_c9_warranty_w2
+  state "[ĐÃ CÓ] Chặn trùng phiếu PENDING, hiển thị lý do từ chối & policy tính % cọc" as page_fe_c9_warranty_w3
+}
+state "9.2 Thẩm định & Xử lý kỹ thuật (SYSTEM_STAFF)" as page_fe_c9_warranty_lane_l2 {
+  state "[ĐÃ CÓ] /system-staff/warranty SystemStaffWorkspace → WarrantyPanel: Xem DS phiếu, lọc trạng thái & nhóm lỗi" as page_fe_c9_warranty_s1
+  state "[CHỜ CHỐT] Bước Staff thẩm định/chỉnh lại nhóm A/B/C/D trước khi duyệt swap hay khóa" as page_fe_c9_warranty_s2
+  state "Hướng xử lý?" as page_fe_c9_warranty_s3 <<choice>>
+  state "[ĐÃ CÓ] Đổi nút 1-1 (PATCH /approve-swap) Tự chuyển rental & cấu hình sang nút mới" as page_fe_c9_warranty_s4
+  state "[ĐÃ CÓ] Khóa nút (PATCH /lock-device) Tạo DepositRefund PENDING_APPROVAL" as page_fe_c9_warranty_s5
+  state "[ĐÃ CÓ] Hoàn tất / Từ chối (/resolve | /reject) & Xử lý lỗi mạng timeout" as page_fe_c9_warranty_s6
+}
+state "9.3 Hoàn cọc & Hành động Kết thúc theo Role (ADMIN / OWNER)" as page_fe_c9_warranty_lane_l3 {
+  state "[THIẾU UI] Tách đôi tiến độ trên phiếu: • Kết quả kỹ thuật (SWAPPED / LOCKED) • Tiến độ hoàn cọc riêng (PENDING_APPROVAL)" as page_fe_c9_warranty_c1
+  state "[THIẾU SCREEN — API ĐÃ CÓ] ADMIN duyệt hoàn cọc (/rentals/refunds/:id/approve) → SUPER_ADMIN chi (/admin/rentals/refunds/:id/confirm-payout)" as page_fe_c9_warranty_c2
+  state "[ĐÃ CÓ MỘT PHẦN] Cập nhật DS phiếu & thiết bị (Nút kết thúc phân nhánh theo từng Role)" as page_fe_c9_warranty_c3
+}
+
+page_fe_c9_warranty_w1 --> page_fe_c9_warranty_w2
+page_fe_c9_warranty_w1 --> page_fe_c9_warranty_w3
+page_fe_c9_warranty_s1 --> page_fe_c9_warranty_s2
+page_fe_c9_warranty_s2 --> page_fe_c9_warranty_s3
+page_fe_c9_warranty_s3 --> page_fe_c9_warranty_s4 : "Nhóm A/B"
+page_fe_c9_warranty_s3 --> page_fe_c9_warranty_s5 : "Nhóm C/D"
+page_fe_c9_warranty_s3 --> page_fe_c9_warranty_s6 : "Khác"
+page_fe_c9_warranty_c1 --> page_fe_c9_warranty_c2
+page_fe_c9_warranty_c2 --> page_fe_c9_warranty_c3
+
+caption [FE 9] Cụm 9 - Bảo hành
+@enduml

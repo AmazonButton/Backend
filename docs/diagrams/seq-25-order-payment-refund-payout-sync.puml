@@ -1,0 +1,62 @@
+@startuml seq-25-order-payment-refund-payout-sync
+!include style.iuml
+autonumber
+title SEQ 25 — Order Payment Refund Payout, Webhook & Node-3 Reconciliation
+
+actor "SuperAdmin" as P1
+participant ":AdminController" as P2
+participant ":PayoutWebhookController" as P3
+participant ":PaymentRefundsService" as P4
+participant "worker:PaymentRefundWorkerService" as P5
+participant ":PaymentRefundsRepository" as P6
+participant "payos:PayOSPayoutAPI" as P7
+participant ":EventsGateway" as P8
+participant "db:PostgreSQL" as P9
+
+P1 -> P2 : POST /api/v1/admin/payment-refunds/obligations/:id/payout (@Roles(SUPER_ADMIN))
+P2 -> P4 : initiateObligationPayout(id, body, req.user)
+P4 -> P6 : claimObligationAndCreateAttemptTx(id, actorId)
+P6 -> P9 : LOCK obligation FOR UPDATE; INSERT attempt(PREPARING) & outbox_events(PAYMENT_REFUND_PAYOUT)
+P9 --> P6 : obligation, attempt, outboxEvent
+P6 --> P4 : claimedAttempt
+P4 -> P5 : [Node-3 Worker] processOutboxDispatchBatch() / poll happens-before ≤ 12s
+P5 -> P7 : POST https://api-merchant.payos.vn/v1/payouts (x-idempotency-key)
+P7 --> P5 : { id: providerPayoutId, approvalState, transactions[] }
+alt verified SUCCEEDED
+  P5 -> P6 : settleRefundSuccessAtomicTx(obligationId, attemptId, voucher)
+  P6 -> P9 : UPDATE attempt=SUCCEEDED, obligation=REFUNDED, tx=REFUNDED, orders.payment_status=REFUNDED
+  P9 --> P6 : settledOrder
+  P6 -> P8 : emitToCustomer & Redis PubSub (ORDER_REFUNDED)
+else else: timeout / indeterminate
+  P5 -> P6 : markAttemptPendingReconciliationTx(attemptId, err)
+  P6 -> P9 : UPDATE attempt=PENDING_RECONCILIATION, obligation=PENDING_RECONCILIATION
+  P9 --> P6 : saved
+  P6 --> P5 : pendingReconciliation
+end
+P5 --> P4 : workerStatus
+P4 --> P2 : { obligation, attempt, settled }
+P2 --> P1 : 201 Refund Dispatched / Reconciling
+P7 -> P3 : POST /api/v1/webhooks/payos/payout (data, signature)
+P3 -> P4 : verifyPayoutSignature() → processSignedPayoutWebhook(data, desc)
+P4 -> P6 : settleRefundSuccessAtomicTx() [via verifyPayosPayoutEvidence]
+P6 -> P9 : BEGIN; UPDATE attempt=SUCCEEDED, obligation=REFUNDED, orders.payment_status=REFUNDED; COMMIT
+P9 --> P6 : committed
+P6 --> P4 : settled { handled: true }
+P4 -> P8 : emit ORDER_REFUNDED via Redis PubSub (ws:events:broadcast)
+P4 --> P3 : { success: true, settled: true }
+P3 --> P7 : 200 OK
+P1 -> P2 : POST /api/v1/admin/payment-refunds/obligations/:id/sync
+P2 -> P4 : syncObligationStatus(id, req.user)
+P4 -> P5 : wake Node-3 reconcileAttempt(obligationId, attemptId)
+P5 -> P7 : GET /v1/payouts?referenceId=... (1-call inline txns, anti-429)
+P7 --> P5 : payoutDetail (persist discoveredPayoutId)
+P5 -> P6 : settleRefundSuccessAtomicTx(obligationId, attemptId)
+P6 -> P9 : UPDATE obligation=REFUNDED, payment_transaction=REFUNDED, orders=REFUNDED
+P9 --> P6 : REFUNDED
+P6 -> P8 : emit ORDER_REFUNDED
+P5 --> P4 : syncResult { settled }
+P4 --> P2 : reconcileDto
+P2 --> P1 : 201 Synced
+
+caption [SEQ 25] Order Refund Payout & Reconciliation (9 lifelines, 41 messages)
+@enduml

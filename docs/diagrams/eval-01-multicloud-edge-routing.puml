@@ -1,0 +1,29 @@
+@startuml eval-01-multicloud-edge-routing
+!include style.iuml
+title Flowchart - evaluation design for RQ-1 (multi-cloud edge routing & failover)
+
+start
+:Collect 30,000 stratified HTTP API requests from benchmark workload\n(80% core /healthz & /stores, 20% /banks @ 250/500/1,000 concurrency + 502/503 faults);
+:Split once: 5,000 calibration requests (tuning set),\n25,000 held-out evaluation requests (Waves 1-3: 5k@250, 10k@500, 10k@1,000);
+
+fork
+  :Single-Node Direct Origin\n(backend-fae8.onrender.com, no edge proxy,\nbaseline, no parameter tuning);
+fork again
+  :Equal Round-Robin Dual-Node Proxy\n(50% Render N1 / 50% Render N2):\ntune upstream timeout on the 5,000 tuning requests;
+fork again
+  :Weighted Multi-Cloud Edge Director (ALG-03)\n(Cloudflare Worker + AWS EC2 N3):\ntune weights (50/35/15%) & 30s cooldown on tuning requests;
+end fork
+
+:Freeze routing weights (50/35/15%), 30s cooldown, and 15s timeout;
+:Run each architecture 5 times on the same 25,000 evaluation requests (post 50-req warm-up);
+:Compute Success Rate (%), Throughput (RPS), Latency (p50/p95/p99 ms),\nand Failover Recovery Hits (mean and standard deviation);
+
+if (Any architecture with Success Rate >= 99.5% AND p95 <= 800 ms (NFR-01 / NFR-02)?) then ([yes])
+  :Select the qualifying architecture with lowest p99 latency\nand highest RPS for production Edge Worker;
+else ([no])
+  :Select no architecture;\nhold multi-cloud cutover & scale origin compute tier;
+endif
+stop
+
+caption Thiet ke danh gia RQ-1: tach tap hieu chuan 5.000 request khoi 25.000 request kiem dinh doc lap va doi chieu nguong NFR-01/NFR-02.
+@enduml

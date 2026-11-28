@@ -1,0 +1,82 @@
+@startuml cls-12-cancel-or-change-payment
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Order Cancellation, Payment Switch & Late Receipt ([SEQ 12])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class JwtAuthGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class OrdersController <<controller>> {
+  - ordersService : OrdersService
+  + cancelOrder(id, dto, req) : OrderDto
+}
+class PaymentsController <<controller>> {
+  - paymentsService : PaymentsService
+  + changePaymentMethod(id, dto, req)
+  + cancelPaymentLink(code, req)
+}
+class OrdersService <<service>> {
+  - ordersRepo : OrdersRepository
+  + cancelOrder(id, reason, user) : OrderDto
+  + cancelFromButtonWindow(btnId) : void
+}
+class PaymentsService <<service>> {
+  - payRepo : PaymentsRepository
+  + changeOrderPaymentMethod(id, dto, user)
+  + cancelRemotePayosLinksBestEffort(links)
+}
+class PaymentRefundsService <<service>> {
+  - refRepo : PaymentRefundsRepository
+  + ensureOrderRefundObligations(orderId)
+}
+class OrdersRepository <<repository>> {
+  - prisma : PrismaService
+  + cancelOrderReleaseStockTx(orderId, reason)
+}
+class Order <<entity>> {
+  - orderId : bigint
+  - orderStatus : OrderStatus
+  - paymentMethod : string
+  + cancel(reason : string) : void
+  + switchPaymentMethod(method : string)
+}
+class OrderStatusHistory <<entity>> {
+  - oldStatus : string
+  - newStatus : string
+  + recordTransition(actorId : bigint)
+}
+class PaymentOrderReceipt <<entity>> {
+  - amount : Decimal
+  - sourceEvidenceStatus : string
+  + flagLatePaidCancelledOrder() : void
+}
+enum OrderStatus <<enumeration>> {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  DELIVERED
+  COMPLETED
+}
+
+JwtAuthGuard ..|> CanActivate
+OrdersController --> "1" OrdersService
+PaymentsController --> "1" PaymentsService
+OrdersService --> "1" OrdersRepository
+PaymentsService --> "1" PaymentRefundsService
+OrdersService ..> Order
+Order "1" *-- "0..*" OrderStatusHistory : statusHistories
+Order "1" *-- "0..*" PaymentOrderReceipt : lateReceipts
+Order --> "1" OrderStatus : orderStatus
+
+note left of OrdersService
+  BR-ORD-03 (OrdersService): Double-press IoT cancel permitted ≤ 60s; DELIVERED/COMPLETED cannot be cancelled
+  BR-PAY-03 (PaymentRefundsService): Webhook arriving after CANCELLED creates PaymentOrderReceipt + refund obligation
+end note
+
+caption OrdersService và PaymentsService phối hợp hoàn trả tồn kho giữ chỗ, hủy link PayOS cũ và tách tiền chuyển khoản muộn vào PaymentRefundObligation.
+@enduml

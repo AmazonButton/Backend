@@ -1,0 +1,84 @@
+' Shared PlantUML theme for Smart Order Button Diagrams (Screen Flow, Deployment, Component, Class)
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Inter, Arial, sans-serif
+skinparam defaultFontSize 12
+skinparam ArrowColor #334155
+skinparam ArrowFontColor #0F172A
+skinparam ArrowFontSize 10
+skinparam state {
+  BackgroundColor #F8FAFC
+  BorderColor #1E293B
+  FontColor #0F172A
+  BorderThickness 1.5
+  BackgroundColor<<dialog>> #FFFFFF
+  BorderColor<<dialog>> #1E293B
+  FontColor<<dialog>> #0F172A
+}
+skinparam node {
+  BackgroundColor #FFFFFF
+  BorderColor #1E293B
+  FontColor #0F172A
+  BorderThickness 1.5
+  BackgroundColor<<executionEnvironment>> #F8FAFC
+  BorderColor<<executionEnvironment>> #334155
+}
+skinparam artifact {
+  BackgroundColor #F1F5F9
+  BorderColor #334155
+  FontColor #0F172A
+}
+skinparam database {
+  BackgroundColor #F1F5F9
+  BorderColor #334155
+  FontColor #0F172A
+}
+skinparam activity {
+  BackgroundColor #F1F5F9
+  BorderColor #334155
+  FontColor #0F172A
+  DiamondBackgroundColor #F8FAFC
+  DiamondBorderColor #334155
+  DiamondFontColor #0F172A
+  StartColor #1E293B
+  EndColor #1E293B
+  ActivityBarColor #334155
+}
+skinparam note {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  FontColor #0F172A
+}
+skinparam title {
+  FontSize 15
+  FontStyle bold
+  FontColor #0F172A
+}
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #1E293B
+  HeaderBackgroundColor #F1F5F9
+  FontColor #0F172A
+  AttributeFontColor #0F172A
+  StereotypeFontColor #334155
+  BorderThickness 1.3
+}
+skinparam classAttributeIconSize 0
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #0F172A
+  StereotypeFontColor #334155
+  BorderThickness 1.3
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #0F172A
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #0F172A
+  BorderThickness 1.6
+}

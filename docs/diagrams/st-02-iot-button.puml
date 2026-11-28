@@ -1,0 +1,49 @@
+@startuml st-02-iot-button
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST02 — IoTButton Orthogonal State Lifecycle
+
+state "Region 1: IoTButton.inventoryState (Physical Custody)" as reg_inv {
+  state "IN_PLATFORM_WAREHOUSE" as s_wh
+  state "ALLOCATED_TO_STORE" as s_alloc
+  state "ASSIGNED_TO_RENTAL" as s_assigned
+  state "IN_STORE" as s_in_store
+  state "IN_CUSTOMER_CUSTODY" as s_custody
+  state "RETURN_IN_TRANSIT" as s_ret_tr
+  state "DEFECTIVE_RETURN" as s_defective
+}
+state "Region 2: IoTButton.status (Operational Status)" as reg_stat {
+  state "UNASSIGNED | MAINTENANCE" as op_unass
+  state "INACTIVE" as op_inact
+  state "ACTIVE" as op_act
+  state "DISABLED | LOCKED | RETIRED | SUSPENDED" as op_dis
+}
+state "Region 3: IoTButton.canOrder (Ordering Gate)" as reg_can {
+  state "canOrder = false" as co_false
+  state "canOrder = true" as co_true
+}
+
+[*] --> s_wh : "registerDevice()"
+s_wh --> s_alloc : "allocateDevicesToStoreTx()"
+s_alloc --> s_assigned : "assignFulfillment / StoreCash"
+s_in_store --> s_custody : "approveSwap (new)"
+s_assigned --> s_custody : "handover | confirmPairing | claimViaBleAtomicTx [custodyStoreId=NULL]"
+s_assigned --> s_in_store : "unbound"
+s_custody --> s_ret_tr : "createReturnRequestTx()"
+s_ret_tr --> s_alloc : "confirmReturnReceiptTx()"
+s_custody --> s_defective : "approveSwap (old) | lockDevice"
+s_defective --> [*] : "decommissioned"
+[*] --> op_unass : "registerDevice [no customer]"
+op_unass --> op_inact : "QC / unbind"
+op_inact --> op_act : "handover / allocate / enable() / claimViaBle"
+op_act --> op_inact : "confirmReturn | swap (old) | unclaim | factoryReset"
+op_act --> op_dis : "lockDeviceAtomicTx() -> DISABLED"
+op_dis --> [*] : "permanently locked"
+[*] --> co_false : "initial / unassigned"
+co_false --> co_true : "handoverRental() | claimViaBle() | renew [status=ACTIVE] | | manual ACTIVE [rental valid & custody]"
+co_true --> co_false : "PATCH childLock(false) | RentalExpiryCron | | createReturnRequestTx() | lockDevice()"
+co_false --> [*] : "device retired/returned"
+
+caption [ST02] IoTButton State
+@enduml

@@ -1,0 +1,40 @@
+@startuml fe-03-c3-ekyc
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title [FE 3] Cụm 3: Xác minh danh tính eKYC (Didit) — Khôi phục phiên, Đồng bộ /decision & Mở Store
+
+state "3.1 Chuẩn bị & Mở trang Didit (CUSTOMER)" as page_fe_c3_ekyc_lane_l1 {
+  state "[ĐÃ CÓ] /customer/verification CustomerIdentityVerification.tsx Xem trạng thái KYC & dẫn từ /become-store-owner" as page_fe_c3_ekyc_k1
+  state "[THIẾU UI] Checklist trước xác minh Chưa có màn kiểm tra quyền Camera trình duyệt & nhắc chuẩn bị CCCD gốc trước khi mở Didit" as page_fe_c3_ekyc_k2
+  state "Mở tab Didit?" as page_fe_c3_ekyc_k3 <<choice>>
+  state "[ĐÃ CÓ] POST /identity-verifications/sessions Mở tab Didit chụp CCCD 2 mặt + Liveness" as page_fe_c3_ekyc_k4
+  state "[ĐÃ CÓ MỘT PHẦN] Khôi phục phiên đang mở (Nút mở lại URL cũ; thiếu hướng dẫn bật camera)" as page_fe_c3_ekyc_k5
+}
+state "3.2 Chờ kết quả & Khôi phục phiên (Rời tab / Chậm)" as page_fe_c3_ekyc_lane_l2 {
+  state "[ĐÃ CÓ] Quay lại / Tải lại trang Tự nạp phiên PENDING / IN_REVIEW hiện có" as page_fe_c3_ekyc_w1
+  state "[ĐÃ CÓ] Đồng bộ kết quả từ Didit Gọi GET /sessions/:id/decision cập nhật ngay" as page_fe_c3_ekyc_w2
+  state "[ĐÃ CÓ] Lỗi mạng giữ nguyên phiên + Hiển thị chi tiết từ CustomerVerificationDetails" as page_fe_c3_ekyc_w3
+}
+state "3.3 Kết quả eKYC & Điều kiện bước sau (Mở Store / TK)" as page_fe_c3_ekyc_lane_l3 {
+  state "Quyết định Didit?" as page_fe_c3_ekyc_r1 <<choice>>
+  state "[ĐÃ CÓ] APPROVED (Xác minh thành công) (Thiếu nút quay thẳng lại /become-store-owner nếu đi từ luồng đăng ký Store)" as page_fe_c3_ekyc_r2
+  state "[ĐÃ CÓ] IN_REVIEW / DECLINED / EXPIRED Hiển thị lý do (kyc.mjs) + Nút tạo phiên mới" as page_fe_c3_ekyc_r3
+  state "Hoàn tất eKYC" as page_fe_c3_ekyc_r4
+}
+
+page_fe_c3_ekyc_k1 --> page_fe_c3_ekyc_k2
+page_fe_c3_ekyc_k2 --> page_fe_c3_ekyc_k3
+page_fe_c3_ekyc_k3 --> page_fe_c3_ekyc_k4 : "Sẵn sàng"
+page_fe_c3_ekyc_k3 --> page_fe_c3_ekyc_k5 : "Đóng nhầm"
+page_fe_c3_ekyc_k4 --> page_fe_c3_ekyc_w1
+page_fe_c3_ekyc_k5 --> page_fe_c3_ekyc_w1
+page_fe_c3_ekyc_w1 --> page_fe_c3_ekyc_w2
+page_fe_c3_ekyc_w2 --> page_fe_c3_ekyc_w3 : "Lỗi"
+page_fe_c3_ekyc_w2 --> page_fe_c3_ekyc_r1 : "Có KQ"
+page_fe_c3_ekyc_r1 --> page_fe_c3_ekyc_r2 : "APPROVED"
+page_fe_c3_ekyc_r1 --> page_fe_c3_ekyc_r3 : "DECLINED/REVIEW"
+page_fe_c3_ekyc_r2 --> page_fe_c3_ekyc_r4
+
+caption [FE 3] Cụm 3 - eKYC Didit
+@enduml

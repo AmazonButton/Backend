@@ -1,0 +1,40 @@
+@startuml act-23-billing-overpayment-resolution
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT23 — Store Billing Overpayment & Order Excess Payment Resolution
+
+state "PayOS Webhook / Payer" as page_act23_billing_overpayment_resolution_lane_0 {
+  state "Extra / Duplicate PayOS Receipt Received" as page_act23_billing_overpayment_resolution_rcv_extra
+}
+state "SUPER_ADMIN" as page_act23_billing_overpayment_resolution_lane_1 {
+  state "POST /admin/billing-overpayments/:id/resolve" as page_act23_billing_overpayment_resolution_adm_ovp
+  state "POST /payments/transactions/:id/refund-excess" as page_act23_billing_overpayment_resolution_adm_exc
+  state "Verify Settlement Status & Ledger" as page_act23_billing_overpayment_resolution_done_ui
+}
+state "System (StoreCash, Payments & PaymentRefunds)" as page_act23_billing_overpayment_resolution_lane_2 {
+  state "Overpayment Kind?" as page_act23_billing_overpayment_resolution_dec_kind <<choice>>
+  state "Create BillingOverpaymentObligation" as page_act23_billing_overpayment_resolution_crt_ovp
+  state "Lock Obligation FOR UPDATE (status == OPEN)" as page_act23_billing_overpayment_resolution_lock_ovp
+  state "Set RESOLVED | REFUNDED | WRITTEN_OFF + Invalidate Cache" as page_act23_billing_overpayment_resolution_set_ovp
+  state "Create PaymentRefundObligation (EXCESS_DUPLICATE)" as page_act23_billing_overpayment_resolution_crt_exc
+  state "Call PaymentRefundsService.initiateObligationPayout()" as page_act23_billing_overpayment_resolution_pay_exc
+  state "?" as page_act23_billing_overpayment_resolution_m_end <<choice>>
+}
+
+[*] --> page_act23_billing_overpayment_resolution_rcv_extra
+page_act23_billing_overpayment_resolution_rcv_extra --> page_act23_billing_overpayment_resolution_dec_kind
+page_act23_billing_overpayment_resolution_dec_kind --> page_act23_billing_overpayment_resolution_crt_ovp : "[Billing Charge Overpayment]"
+page_act23_billing_overpayment_resolution_crt_ovp --> page_act23_billing_overpayment_resolution_adm_ovp
+page_act23_billing_overpayment_resolution_adm_ovp --> page_act23_billing_overpayment_resolution_lock_ovp
+page_act23_billing_overpayment_resolution_lock_ovp --> page_act23_billing_overpayment_resolution_set_ovp
+page_act23_billing_overpayment_resolution_set_ovp --> page_act23_billing_overpayment_resolution_m_end
+page_act23_billing_overpayment_resolution_dec_kind --> page_act23_billing_overpayment_resolution_crt_exc : "[Order Excess Payment]"
+page_act23_billing_overpayment_resolution_crt_exc --> page_act23_billing_overpayment_resolution_adm_exc
+page_act23_billing_overpayment_resolution_adm_exc --> page_act23_billing_overpayment_resolution_pay_exc
+page_act23_billing_overpayment_resolution_pay_exc --> page_act23_billing_overpayment_resolution_m_end
+page_act23_billing_overpayment_resolution_m_end --> page_act23_billing_overpayment_resolution_done_ui
+page_act23_billing_overpayment_resolution_done_ui --> [*]
+
+caption [ACT23] Overpayment & Excess Resolution
+@enduml

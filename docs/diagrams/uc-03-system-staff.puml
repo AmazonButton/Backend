@@ -1,0 +1,38 @@
+@startuml uc-03-system-staff
+!include style.iuml
+left to right direction
+title USE CASE DIAGRAM — ACTOR: SYSTEM STAFF (NHÂN VIÊN HỆ THỐNG) | Role: SYSTEM_STAFF (platform_memberships, No storeId) — Hardware & Warranty Only | Blocked from Sales, Delivery, Wallet, Payout & RBAC (403)
+
+actor "System Staff (SYSTEM_STAFF)" as uc_st_actor_main
+
+rectangle "SYSTEM BOUNDARY: PLATFORM HARDWARE FLEET & TECHNICAL WARRANTY ISOLATION" {
+  usecase "Authenticate & Resolve SYSTEM_STAFF Capabilities (No storeId)" as uc_st_auth_staff
+  usecase "View Platform Hardware Fleet & Device Health Status" as uc_st_staff_dash
+  usecase "Allocate Platform Buttons & Manage Warehouse Custody" as uc_st_view_orders
+  usecase "Manage Device Templates & Provision / Reset Hardware" as uc_st_view_inv
+  usecase "Update Device Telemetry, Firmware Config & Warranty Dates" as uc_st_upd_inv
+  usecase "Approve 1-1 Warranty Swap (Inherit Rental, Config & Expiry)" as uc_st_maint_btn
+  usecase "Lock Defective Device & Queue PENDING_APPROVAL Refund" as uc_st_warranty_req
+  usecase "Inspect Returned Rental Hardware (confirmReturnReceipt)" as uc_st_shift_ho
+  usecase "Enforce rentalId Snapshot & Ownership Under Lock (409 Drift)" as uc_st_cfg_btn
+  usecase "Auto-Close Duplicate PENDING Tickets & Block Concurrent Swap" as uc_st_cash_collect
+  usecase "Strictly Isolated from Sales, Delivery, Wallets & Payouts (403)" as uc_st_confirm_ret
+  usecase "Upload Hardware & Warranty Inspection Evidence" as uc_st_warranty_tkt
+}
+
+uc_st_view_orders ..> uc_st_shift_ho : "«include»"
+uc_st_upd_inv ..> uc_st_view_inv : "«include»"
+uc_st_maint_btn ..> uc_st_cfg_btn : "«include»"
+uc_st_maint_btn ..> uc_st_cash_collect : "«include»"
+uc_st_maint_btn ..> uc_st_confirm_ret : "«include»"
+uc_st_warranty_req ..> uc_st_warranty_tkt : "«include»"
+uc_st_actor_main --> uc_st_auth_staff
+uc_st_actor_main --> uc_st_staff_dash
+uc_st_actor_main --> uc_st_view_orders
+uc_st_actor_main --> uc_st_view_inv
+uc_st_actor_main --> uc_st_upd_inv
+uc_st_actor_main --> uc_st_maint_btn
+uc_st_actor_main --> uc_st_warranty_req
+
+caption [UC 3] System Staff Use Case
+@enduml

@@ -1,0 +1,42 @@
+@startuml act-20-iot-telemetry-notifications
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT20 — IoT Telemetry Ingestion, Fault Alert Broadcast & FCM Push Notifications
+
+state "IoT Button (ESP32-S3)" as page_act20_iot_telemetry_notifications_lane_0 {
+  state "Send POST /iot/telemetry (battery, voltage, rssi)" as page_act20_iot_telemetry_notifications_send_tel
+  state "Receive 201 Telemetry Ack" as page_act20_iot_telemetry_notifications_ack_ok
+}
+state "System (HmacAuth, Iot & Notifications)" as page_act20_iot_telemetry_notifications_lane_1 {
+  state "Verify HMAC-SHA256 & Device Nonce" as page_act20_iot_telemetry_notifications_hmac_chk
+  state "Valid HMAC & Fresh Nonce?" as page_act20_iot_telemetry_notifications_dec_hmac <<choice>>
+  state "Reject 401 / 409 Replay Error" as page_act20_iot_telemetry_notifications_rej_401
+  state "Update iot_button.battery_level in DB" as page_act20_iot_telemetry_notifications_upd_bat
+  state "Battery Below 20% or Fault Code?" as page_act20_iot_telemetry_notifications_dec_alert <<choice>>
+  state "Insert Notification (5m Idempotency Key)" as page_act20_iot_telemetry_notifications_save_notif
+}
+state "EventsGateway (PubSub) & Firebase FCM" as page_act20_iot_telemetry_notifications_lane_2 {
+  state "Broadcast DEVICE_FAULT_ALERT (ws:events:broadcast)" as page_act20_iot_telemetry_notifications_ws_emit
+  state "Dispatch Firebase FCM Multicast Push" as page_act20_iot_telemetry_notifications_fcm_push
+}
+state "Store Owner / Customer / Admin" as page_act20_iot_telemetry_notifications_lane_3 {
+  state "View Alert & Mark Read (PATCH /notifications/:id/read)" as page_act20_iot_telemetry_notifications_read_notif
+  state "?" as page_act20_iot_telemetry_notifications_m_end <<choice>>
+}
+
+[*] --> page_act20_iot_telemetry_notifications_send_tel
+page_act20_iot_telemetry_notifications_send_tel --> page_act20_iot_telemetry_notifications_hmac_chk
+page_act20_iot_telemetry_notifications_hmac_chk --> page_act20_iot_telemetry_notifications_dec_hmac
+page_act20_iot_telemetry_notifications_dec_hmac --> page_act20_iot_telemetry_notifications_rej_401 : "[false]"
+page_act20_iot_telemetry_notifications_rej_401 --> [*]
+page_act20_iot_telemetry_notifications_dec_hmac --> page_act20_iot_telemetry_notifications_upd_bat : "[true]"
+page_act20_iot_telemetry_notifications_upd_bat --> page_act20_iot_telemetry_notifications_dec_alert
+page_act20_iot_telemetry_notifications_dec_alert --> page_act20_iot_telemetry_notifications_ack_ok : "[false]"
+page_act20_iot_telemetry_notifications_ack_ok --> [*]
+page_act20_iot_telemetry_notifications_dec_alert --> page_act20_iot_telemetry_notifications_save_notif : "[true]"
+page_act20_iot_telemetry_notifications_read_notif --> page_act20_iot_telemetry_notifications_m_end
+page_act20_iot_telemetry_notifications_m_end --> [*]
+
+caption [ACT20] Telemetry, Alerts & Notifications
+@enduml

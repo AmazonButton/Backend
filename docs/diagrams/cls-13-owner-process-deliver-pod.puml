@@ -1,0 +1,91 @@
+@startuml cls-13-owner-process-deliver-pod
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Store Order Fulfillment, Delivery & POD ([SEQ 13])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class MediaController <<controller>> {
+  - mediaService : MediaService
+  + uploadPodEvidence(file, req) : AssetDto
+}
+class OrdersController <<controller>> {
+  - ordersService : OrdersService
+  + claimOrder(id, req) : OrderDto
+  + takeoverDelivery(id, req) : OrderDto
+  + updateOrderStatus(id, dto, req)
+}
+class MediaService <<service>> {
+  - storage : ObjectStorageService
+  + validateImageMagicBytes(buf) : string
+  + uploadImageBuffer(buf, folder) : AssetDto
+}
+class OrdersService <<service>> {
+  - ordersRepo : OrdersRepository
+  - gateway : EventsGateway
+  + updateOrderStatus(id, dto, user) : OrderDto
+  - commitInventoryOnConfirm(orderId)
+  - assertStoreOwnership(order, storeId)
+}
+class EventsGateway <<service>> {
+  + emitOrderStatusChanged(order) : void
+}
+class OrdersRepository <<repository>> {
+  - prisma : PrismaService
+  + transitionOrderStatusTx(id, next, pod)
+  + deductReservedOnConfirmTx(orderId)
+}
+class Order <<entity>> {
+  - orderId : bigint
+  - storeId : bigint
+  - orderStatus : OrderStatus
+  - podImageUrl : string
+  + confirm() : void
+  + startPreparing() : void
+  + markReady() : void
+  + deliverWithPod(url : string) : void
+  + complete() : void
+}
+class OrderStatusHistory <<entity>> {
+  - oldStatus : string
+  - newStatus : string
+  + buildAuditRow() : OrderStatusHistory
+}
+class StoreWalletTransaction <<entity>> {
+  - type : string
+  - amount : Decimal
+  + creditCompletedOrder(netAmt) : void
+}
+enum OrderStatus <<enumeration>> {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY_FOR_DELIVERY
+  SHIPPING
+  DELIVERED
+  COMPLETED
+}
+
+RolesGuard ..|> CanActivate
+MediaController --> "1" MediaService
+OrdersController --> "1" OrdersService
+OrdersService --> "1" OrdersRepository
+OrdersService --> "1" EventsGateway
+OrdersService ..> Order
+Order "1" *-- "0..*" OrderStatusHistory : histories
+Order "1" *-- "0..*" StoreWalletTransaction : ledgerCredits
+Order --> "1" OrderStatus : orderStatus
+
+note left of OrdersService
+  BR-ORD-04 (OrdersService): BOLA check order.storeId === user.storeId; SYSTEM_STAFF receives 403
+  BR-ORD-05 (Order/MediaService): POD requires verified image magic bytes; only DELIVERED/COMPLETED enters GMV
+end note
+
+caption OrdersService kiểm tra quyền sở hữu Store BOLA và thứ tự chuyển trạng thái hợp lệ cho tới DELIVERED/COMPLETED kèm bằng chứng ảnh POD.
+@enduml

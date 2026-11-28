@@ -1,0 +1,28 @@
+@startuml st-12-driver-shift-and-duty
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST12 — DriverShift & DriverDuty State Lifecycles
+
+state "Machine 1: DriverShift.status" as page_st12_driver_shift_and_duty_m_shift {
+  state "OPEN" as page_st12_driver_shift_and_duty_sh_open
+  state "CLOSED" as page_st12_driver_shift_and_duty_sh_closed
+  state "HANDED_OVER" as page_st12_driver_shift_and_duty_sh_ho
+}
+state "Machine 2: DriverDuty.status" as page_st12_driver_shift_and_duty_m_duty {
+  state "OFFLINE" as page_st12_driver_shift_and_duty_du_off
+  state "ONLINE" as page_st12_driver_shift_and_duty_du_on
+}
+
+[*] --> page_st12_driver_shift_and_duty_sh_open : "POST /driver-shifts/start [uq_driver_open_shift]"
+page_st12_driver_shift_and_duty_sh_open --> page_st12_driver_shift_and_duty_sh_closed : "POST /:id/close [CAS OPEN] / computeLiveShiftStats"
+page_st12_driver_shift_and_duty_sh_closed --> page_st12_driver_shift_and_duty_sh_ho : "POST /:id/confirm-handover [CAS CLOSED]"
+page_st12_driver_shift_and_duty_sh_open --> page_st12_driver_shift_and_duty_sh_ho : "POST /:id/confirm-handover [CAS OPEN]"
+page_st12_driver_shift_and_duty_sh_ho --> [*] : "shift settled"
+[*] --> page_st12_driver_shift_and_duty_du_off : "dutyInitialized()"
+page_st12_driver_shift_and_duty_du_off --> page_st12_driver_shift_and_duty_du_on : "PATCH /drivers/me/duty {ONLINE}"
+page_st12_driver_shift_and_duty_du_on --> page_st12_driver_shift_and_duty_du_off : "PATCH /drivers/me/duty {OFFLINE}"
+page_st12_driver_shift_and_duty_du_off --> [*] : "deactivated"
+
+caption [ST12] DriverShift & DriverDuty State
+@enduml

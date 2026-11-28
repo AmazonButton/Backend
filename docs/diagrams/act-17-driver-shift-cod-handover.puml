@@ -1,0 +1,49 @@
+@startuml act-17-driver-shift-cod-handover
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT17 — Store Delivery Shift, Duty, COD Handover & Legacy Shipper Settlement
+
+state "Store Owner (Self-Delivery)" as page_act17_driver_shift_cod_handover_lane_0 {
+  state "Delivery Shift Flow?" as page_act17_driver_shift_cod_handover_dec_mode <<choice>>
+  state "Toggle Duty ONLINE (PATCH /drivers/me/duty)" as page_act17_driver_shift_cod_handover_duty_on
+  state "Start Shift (POST /driver-shifts/start)" as page_act17_driver_shift_cod_handover_start_req
+  state "Deliver Orders & Collect COD / VietQR" as page_act17_driver_shift_cod_handover_deliver
+  state "Close Shift (POST /:id/close)" as page_act17_driver_shift_cod_handover_close_req
+  state "Confirm Handover (POST /:id/confirm-handover)" as page_act17_driver_shift_cod_handover_ho_req
+  state "Settle Legacy Shippers (/legacy-handover/settle)" as page_act17_driver_shift_cod_handover_leg_req
+}
+state "System (DriverShifts, Drivers & PostgreSQL)" as page_act17_driver_shift_cod_handover_lane_1 {
+  state "Open Shift Exists?" as page_act17_driver_shift_cod_handover_dec_open <<choice>>
+  state "Return Existing OPEN Shift" as page_act17_driver_shift_cod_handover_reuse
+  state "Insert OPEN Shift (HO-... Code)" as page_act17_driver_shift_cod_handover_create
+  state "?" as page_act17_driver_shift_cod_handover_m_shift <<choice>>
+  state "Compute Live Stats (Exclude Online PAYOS)" as page_act17_driver_shift_cod_handover_stats
+  state "Lock FOR UPDATE & CAS OPEN -> CLOSED" as page_act17_driver_shift_cod_handover_set_closed
+  state "CAS Update Shift to HANDED_OVER" as page_act17_driver_shift_cod_handover_set_ho
+  state "Settle OPEN/CLOSED Shifts, Reclaim Orders & OFFLINE Duty" as page_act17_driver_shift_cod_handover_leg_tx
+  state "?" as page_act17_driver_shift_cod_handover_m_end <<choice>>
+}
+
+[*] --> page_act17_driver_shift_cod_handover_dec_mode
+page_act17_driver_shift_cod_handover_dec_mode --> page_act17_driver_shift_cod_handover_duty_on : "[Active Shift]"
+page_act17_driver_shift_cod_handover_duty_on --> page_act17_driver_shift_cod_handover_start_req
+page_act17_driver_shift_cod_handover_start_req --> page_act17_driver_shift_cod_handover_dec_open
+page_act17_driver_shift_cod_handover_dec_open --> page_act17_driver_shift_cod_handover_reuse : "[true]"
+page_act17_driver_shift_cod_handover_dec_open --> page_act17_driver_shift_cod_handover_create : "[false]"
+page_act17_driver_shift_cod_handover_reuse --> page_act17_driver_shift_cod_handover_m_shift
+page_act17_driver_shift_cod_handover_create --> page_act17_driver_shift_cod_handover_m_shift
+page_act17_driver_shift_cod_handover_m_shift --> page_act17_driver_shift_cod_handover_deliver
+page_act17_driver_shift_cod_handover_deliver --> page_act17_driver_shift_cod_handover_stats
+page_act17_driver_shift_cod_handover_stats --> page_act17_driver_shift_cod_handover_close_req
+page_act17_driver_shift_cod_handover_close_req --> page_act17_driver_shift_cod_handover_set_closed
+page_act17_driver_shift_cod_handover_set_closed --> page_act17_driver_shift_cod_handover_ho_req
+page_act17_driver_shift_cod_handover_ho_req --> page_act17_driver_shift_cod_handover_set_ho
+page_act17_driver_shift_cod_handover_set_ho --> page_act17_driver_shift_cod_handover_m_end
+page_act17_driver_shift_cod_handover_dec_mode --> page_act17_driver_shift_cod_handover_leg_req : "[Legacy Settle]"
+page_act17_driver_shift_cod_handover_leg_req --> page_act17_driver_shift_cod_handover_leg_tx
+page_act17_driver_shift_cod_handover_leg_tx --> page_act17_driver_shift_cod_handover_m_end
+page_act17_driver_shift_cod_handover_m_end --> [*]
+
+caption [ACT17] Delivery Shift & COD Handover
+@enduml

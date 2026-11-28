@@ -1,0 +1,37 @@
+@startuml fe-10-c10-store
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title [FE 10] Cụm 10: Quản lý Store — Gói dịch vụ, Logo Store (/stores/me/logo), Thiếu CRUD Danh mục & Khách hàng của Shop
+
+state "10.1 Đăng ký Store, Logo & Subscription (CUST → OWNER)" as page_fe_c10_store_lane_l1 {
+  state "[ĐÃ CÓ] /customer/become-store-owner Kiểm tra ĐK eKYC → Gửi đăng ký Store" as page_fe_c10_store_o1
+  state "[ĐÃ CÓ] /store/profile (ProfilePage) Sửa thông tin + Upload/xóa logo (/stores/me/logo)" as page_fe_c10_store_o2
+  state "[ĐÃ CÓ] /store/service-plans Xem gói đang dùng, lịch sử kỳ (RegisteredPeriods) & so sánh gia hạn" as page_fe_c10_store_o3
+  state "[ĐÃ CÓ] 3 nhánh đăng ký / gia hạn: Gói 0đ | Ví StoreWallet (/subscribe) | PayOS QR (StorePlanPayosPayment.tsx)" as page_fe_c10_store_o4
+  state "[CHỜ CHỐT QUY ĐỊNH] Nâng/hạ gói giữa kỳ (Bù trừ hay thay thế ngay)" as page_fe_c10_store_o5
+}
+state "10.2 Danh mục, Sản phẩm & Giảm giá (/store/products)" as page_fe_c10_store_lane_l2 {
+  state "[THIẾU SCREEN — BE ĐÃ CÓ /categories] StoreProductsPage vẫn lọc danh mục cứng; chưa có UI CRUD /stores/:storeId/categories" as page_fe_c10_store_p1
+  state "[ĐÃ CÓ] /store/products (StoreProductsPage) CRUD Sản phẩm · Upload ảnh Cloudinary (/media) · Xem trước & Khóa đăng SP nếu hết hạn gói" as page_fe_c10_store_p2
+  state "[ĐÃ CÓ] ProductDiscountPanel.tsx Tạo/Sửa/Xóa giảm giá % hoặc đ (/discounts) & hiển thị Giá gốc vs Giá sau giảm" as page_fe_c10_store_p3
+  state "Cập nhật Catalog Shop" as page_fe_c10_store_p4
+}
+state "10.3 Điều chỉnh Kho & Khách hàng của Shop (STORE_OWNER)" as page_fe_c10_store_lane_l3 {
+  state "[ĐÃ CÓ] Cập nhật Tồn kho (/products/:id/inventory) Hiển thị Tổng tồn & Đang giữ đơn (reservedStock) (Chưa có xem trước số khả dụng +/- trực tiếp)" as page_fe_c10_store_k1
+  state "[THIẾU SCREEN — BE ĐÃ CÓ /stores/:id/customers] Chưa có trang/tab Khách hàng của Shop (lịch sử mua & nút bấm đang dùng tại shop)" as page_fe_c10_store_k2
+  state "[THIẾU UI — API ĐÃ CÓ] Chưa có nút Chặn / Bỏ chặn khách tại Shop (PATCH /stores/:id/customers/:cid/status)" as page_fe_c10_store_k3
+}
+
+page_fe_c10_store_o1 --> page_fe_c10_store_o3
+page_fe_c10_store_o2 --> page_fe_c10_store_o3
+page_fe_c10_store_o3 --> page_fe_c10_store_o4
+page_fe_c10_store_o4 --> page_fe_c10_store_o5
+page_fe_c10_store_p1 --> page_fe_c10_store_p2
+page_fe_c10_store_p2 --> page_fe_c10_store_p3
+page_fe_c10_store_p3 --> page_fe_c10_store_p4
+page_fe_c10_store_k1 --> page_fe_c10_store_k2
+page_fe_c10_store_k2 --> page_fe_c10_store_k3
+
+caption [FE 10] Cụm 10 - Quản lý Store
+@enduml

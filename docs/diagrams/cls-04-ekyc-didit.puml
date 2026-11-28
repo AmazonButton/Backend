@@ -1,0 +1,86 @@
+@startuml cls-04-ekyc-didit
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Didit eKYC Verification ([SEQ 04])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class DiditWebhookGuard <<guard>> {
+  - webhookSecret : string
+  + canActivate(ctx : ExecutionContext) : boolean
+  - timingSafeVerify(rawBody, sig) : boolean
+}
+class IdentityVerificationsController <<controller>> {
+  - service : IdentityVerificationsService
+  + createSession(req, dto) : SessionDto
+  + getDecision(id, req) : DecisionDto
+  + reviewSession(id, dto, req) : Ack
+}
+class DiditWebhookController <<controller>> {
+  - service : IdentityVerificationsService
+  + handleWebhook(rawBody, hdrs) : Ack
+}
+class IdentityVerificationsService <<service>> {
+  - diditClient : DiditClientService
+  - repo : IdentityVerificationsRepository
+  + createSession(user, dto) : SessionDto
+  + processWebhookEvent(payload) : void
+  + reviewSession(id, dto, admin) : void
+  - buildExpectedDetails(user) : ExpectedOcr
+}
+class DiditClientService <<service>> {
+  - apiBaseUrl : string
+  + createVerificationSession(dto) : DiditResp
+  + fetchSessionDecision(sid) : DiditDecision
+}
+class IdentityVerificationsRepository <<repository>> {
+  - prisma : PrismaService
+  + upsertWebhookEvent(eventId) : boolean
+  + updateSessionDecisionTx(sid, status)
+}
+class User <<entity>> {
+  - userId : bigint
+  - fullName : string
+  - kycStatus : KycStatus
+  + markKycVerified(docNo : string)
+  + markKycRejected(reason : string)
+}
+class IdentityVerificationSession <<entity>> {
+  - sessionId : string
+  - status : KycStatus
+  - livenessScore : float
+  + applyDiditDecision(decision) : void
+}
+class DiditWebhookEvent <<entity>> {
+  - eventId : string
+  - status : string
+  + markProcessed() : void
+}
+enum KycStatus <<enumeration>> {
+  UNVERIFIED
+  IN_PROGRESS
+  IN_REVIEW
+  APPROVED
+  DECLINED
+}
+
+DiditWebhookGuard ..|> CanActivate
+IdentityVerificationsController --> "1" IdentityVerificationsService
+DiditWebhookController --> "1" IdentityVerificationsService
+IdentityVerificationsService --> "1" DiditClientService
+IdentityVerificationsService --> "1" IdentityVerificationsRepository
+IdentityVerificationsService ..> User
+User "1" *-- "0..*" IdentityVerificationSession : kycSessions
+IdentityVerificationSession "1" *-- "0..*" DiditWebhookEvent : events
+User --> "1" KycStatus : kycStatus
+
+note left of IdentityVerificationsService
+  BR-KYC-01 (DiditWebhookGuard): timingSafeEqual HMAC check on raw buffer
+  BR-KYC-02 (IdentityVerificationsService): OCR name similarity + 3D liveness score; deduplicate webhook by eventId
+end note
+
+caption Quy trình định danh eKYC bảo vệ chữ ký HMAC-SHA256 tại DiditWebhookGuard và xử lý đối khớp OCR/Liveness tại IdentityVerificationsService.
+@enduml

@@ -1,0 +1,92 @@
+@startuml cls-14-rental-register-payos
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Button Rental Registration & PayOS Checkout ([SEQ 14])
+
+interface NestInterceptor <<interface>> {
+  + intercept(ctx, next : CallHandler)
+}
+class IdempotencyInterceptor <<interceptor>> {
+  - idempService : IdempotencyService
+  + intercept(ctx, next) : Observable
+}
+class RentalsController <<controller>> {
+  - rentalsService : RentalsService
+  + listPackages() : PackageDto[]
+  + createRentalContract(dto, req)
+  + createRentalPaymentRequest(id, req)
+}
+class PaymentsController <<controller>> {
+  - paymentsService : PaymentsService
+  + handleWebhook(body, hdrs) : Ack
+}
+class RentalsService <<service>> {
+  - repo : RentalsRepository
+  - billing : BillingChargesService
+  + createRentalContract(dto, user)
+  + createRentalPaymentRequest(id, user)
+  - verifyRentalOwnership(rental, user)
+}
+class BillingChargesService <<service>> {
+  - billRepo : BillingChargesRepository
+  + createInitialRentalCharge(input)
+  + settleCharge(chargeId, meta)
+  + createPayosPaymentRequestForCharge()
+}
+class PaymentsService <<service>> {
+  - billing : BillingChargesService
+  + handlePayosWebhook(rawBody, sig)
+}
+class RentalsRepository <<repository>> {
+  - prisma : PrismaService
+  + findPackageById(id : bigint)
+  + createRentalContractTx(data) : ButtonRental
+}
+class ButtonRental <<entity>> {
+  - rentalId : bigint
+  - depositAmount : Decimal
+  - status : RentalStatus
+  + markPaidPendingFulfillment() : void
+  + activateHandover(now : Date) : void
+}
+class RentalPackage <<entity>> {
+  - monthlyFee : Decimal
+  - depositFee : Decimal
+  - minMonths : int
+  + computeInitialTotal(months : int) : Decimal
+}
+class BillingCharge <<entity>> {
+  - chargeId : bigint
+  - amount : Decimal
+  - status : BillingChargeStatus
+  + settleAtomic(refCode : string) : void
+}
+enum RentalStatus <<enumeration>> {
+  PENDING_PAYMENT
+  PAID_PENDING_FULFILLMENT
+  ACTIVE
+  RETURN_REQUESTED
+  RETURNED
+  CANCELLED
+}
+
+IdempotencyInterceptor ..|> NestInterceptor
+RentalsController --> "1" RentalsService
+PaymentsController --> "1" PaymentsService
+RentalsService --> "1" RentalsRepository
+RentalsService --> "1" BillingChargesService
+PaymentsService --> "1" BillingChargesService
+RentalsService ..> ButtonRental
+ButtonRental --> "1" RentalPackage : package
+ButtonRental "1" *-- "1..*" BillingCharge : charges
+ButtonRental --> "1" RentalStatus : status
+
+note left of RentalsService
+  BR-RNT-01 (RentalsService): Platform collects deposit + periodic rental directly via BillingCharge
+  BR-RNT-02 (BillingChargesService): Atomic settleChargeAtomicTx marks PAID_PENDING_FULFILLMENT exactly once
+end note
+
+caption RentalsService tạo ButtonRental cùng khoản thu cọc/thuê định kỳ tại BillingChargesService để PayOS quyết toán kích hoạt đơn thuê.
+@enduml

@@ -1,0 +1,21 @@
+@startuml st-08-warranty-ticket
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST08 — WarrantyTicket State Lifecycle
+
+state "PENDING" as w_pend
+state "APPROVED_SWAP" as w_swap
+state "RESOLVED" as w_res
+state "REJECTED" as w_rej
+
+[*] --> w_pend : "createWarrantyTicket()"
+w_pend --> w_swap : "approveSwapAtomicTx() [Group A | 1-1]"
+w_pend --> w_rej : "PATCH /reject | siblingSwap()"
+w_pend --> w_res : "lockDeviceAtomicTx() | PATCH | /resolve"
+w_swap --> w_res : "PATCH /resolve"
+w_res --> [*] : "closed"
+w_rej --> [*] : "rejected"
+
+caption [ST08] WarrantyTicket State
+@enduml

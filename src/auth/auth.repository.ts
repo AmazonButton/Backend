@@ -703,6 +703,57 @@ export class AuthRepository {
     });
   }
 
+  async verifyResetOtpTx(params: {
+    tokenHash: string;
+    purpose: string;
+    email: string;
+  }): Promise<{ success: boolean; reason?: string }> {
+    const normalizedEmail = params.email.toLowerCase().trim();
+
+    return this.prisma.$transaction(async (tx) => {
+      const otps = await tx.$queryRawUnsafe<any[]>(
+        `SELECT id, token_hash, attempts, max_attempts, expires_at
+         FROM auth_otps
+         WHERE LOWER(email) = LOWER($1)
+           AND purpose = $2
+           AND consumed_at IS NULL
+         ORDER BY id DESC
+         LIMIT 1
+         FOR UPDATE`,
+        normalizedEmail,
+        params.purpose,
+      );
+
+      if (!otps || otps.length === 0) {
+        return { success: false, reason: 'Mã OTP không hợp lệ hoặc đã được sử dụng.' };
+      }
+
+      const otp = otps[0];
+      if (Number(otp.attempts) >= Number(otp.max_attempts)) {
+        return { success: false, reason: 'Mã OTP đã bị vô hiệu hóa do thử sai quá nhiều lần.' };
+      }
+      if (new Date(otp.expires_at) <= new Date()) {
+        return { success: false, reason: 'Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.' };
+      }
+
+      if (otp.token_hash !== params.tokenHash) {
+        const nextAttempts = Number(otp.attempts) + 1;
+        await tx.$executeRawUnsafe(
+          `UPDATE auth_otps
+           SET attempts = attempts + 1
+           WHERE id = $1`,
+          otp.id,
+        );
+        if (nextAttempts >= Number(otp.max_attempts)) {
+          return { success: false, reason: 'Mã OTP đã bị vô hiệu hóa do thử sai quá nhiều lần.' };
+        }
+        return { success: false, reason: 'Mã OTP không hợp lệ hoặc đã được sử dụng.' };
+      }
+
+      return { success: true };
+    });
+  }
+
   async atomicResetPasswordWithOtpTx(params: {
     tokenHash: string;
     purpose: string;

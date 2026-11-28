@@ -1,0 +1,90 @@
+@startuml comp-01-system-components
+' UML component diagram - Smart Order Button System (Report 4, Section 1.1)
+' Question answered: Which runnable software components, data stores, queues, and external systems make up the platform, and over which interfaces and sync/async protocols do they communicate?
+' Audience: Software Architect & Developers
+!pragma layout smetana
+!include style.iuml
+title UML component diagram – Smart Order Button System
+
+actor "Customer, Store Owner,\nSystem Staff, System Admin" as Users
+
+package "Smart Order Button" {
+  component "Web client\n(React 18, Vite 6)\nstorefront, 4-role portals & Web BLE setup" as Web
+  component "Mobile app\n(Flutter 3, Dart)\n4-role mobile workspaces, BLE & push" as Mobile
+  component "IoT button firmware\n(ESP32-S3, C++ / FreeRTOS)\n1-touch order, BLE GATT & HMAC events" as Firmware
+  component "Edge API gateway\n(Cloudflare Worker)\nCORS, 60s cache, 50/35/15% routing & failover" as Edge
+  component "API & WebSocket service\n(NestJS 10, Socket.IO 4.8)\nREST /api/v1/*, RBAC/HMAC guards & live events" as API
+  component "Background & cron workers\n(NestJS Schedule, BullMQ)\norder timeouts, rental expiry, outbox & payout sync" as Workers
+
+  database "Database\n(PostgreSQL 16)\n73 domain tables, outbox & audit ledger" as DB
+  database "Cache & job queue\n(Redis 7, BullMQ)\ndashboard cache, rate-limit, mail-queue & pub/sub" as Redis
+
+  interface "Web BLE GATT\n(0000FFF0)" as IWebBle
+  interface "BLE 5.0 GATT\n(0000FFF0)" as IMobBle
+  interface "Edge HTTPS API\n(/api/v1/*)" as IEdge
+  interface "REST API\n(/api/v1/*)" as IRest
+  interface "WebSocket\n(Socket.IO)" as IWs
+  interface "SQL" as ISql
+  interface "Redis / BullMQ" as IRedis
+}
+
+component "PayOS & VietQR" <<external system>> as PayOS
+component "Didit eKYC" <<external system>> as Didit
+component "Firebase & Google" <<external system>> as Firebase
+component "Goong Maps" <<external system>> as Goong
+component "Cloudinary & R2" <<external system>> as Media
+component "Email Service\n(Resend / SMTP)" <<external system>> as Mail
+
+interface "PayOS API" as IPayOS
+interface "Didit v3 API" as IDidit
+interface "OIDC & FCM" as IFcm
+interface "Maps & Matrix API" as IGoong
+interface "Media & S3 API" as IMedia
+interface "HTTPS / SMTP" as ISmtp
+
+' User interactions
+Users --> Web : uses (HTTPS)
+Users --> Mobile : uses (HTTPS)
+Users --> Firmware : presses button (physical)
+
+' Provided interfaces inside system boundary
+Firmware -left- IWebBle
+Firmware -right- IMobBle
+Edge -left- IEdge
+API -up- IRest
+API -up- IWs
+DB -up- ISql
+Redis -up- IRedis
+
+' Internal component dependencies (protocol + sync/async)
+Web ..> IWebBle : Web Bluetooth (sync)
+Mobile ..> IMobBle : BLE 5.0 GATT (sync)
+Web ..> IEdge : HTTPS, JSON (sync)
+Firmware ..> IEdge : HTTPS, HMAC-SHA256 (sync)
+Edge ..> IRest : HTTPS proxy (sync)
+Mobile ..> IRest : HTTPS, JSON (sync)
+Web ..> IWs : WSS, events (async)
+
+API ..> ISql : Prisma / TCP (sync)
+Workers ..> ISql : Prisma, polls outbox & locks (async)
+API ..> IRedis : RESP over TLS, cache & enqueue (sync/async)
+Workers ..> IRedis : RESP over TLS, consumes mail-queue & pub/sub (async)
+
+' External system provided interfaces & dependencies
+PayOS -up- IPayOS
+Didit -up- IDidit
+Firebase -up- IFcm
+Goong -up- IGoong
+Media -up- IMedia
+Mail -up- ISmtp
+
+API ..> IPayOS : HTTPS, payment link & webhook (sync/async)
+Workers ..> IPayOS : HTTPS, static-IP payout (async)
+API ..> IDidit : HTTPS, session & webhook (sync/async)
+API ..> IFcm : HTTPS, token verify & FCM push (sync/async)
+API ..> IGoong : HTTPS, geocoding & 5km matrix (sync)
+API ..> IMedia : HTTPS, presigned upload (sync)
+Workers ..> ISmtp : HTTPS / SMTP over TLS (async)
+
+caption Runtime components of Smart Order Button, the provided lollipop interfaces each exposes, and the synchronous/asynchronous protocols connecting them across the system boundary.
+@enduml

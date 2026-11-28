@@ -1,0 +1,38 @@
+@startuml act-11-rental-extension
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT11 — Rental Contract Extension
+
+state "Customer" as page_act11_rental_extension_lane_0 {
+  state "Inspect Rental & Request Extension | Term" as a_view
+  state "Payment Settlement | Path?" as d_payer <<choice>>
+  state "Pay Renewal Fee via PayOS" as a_pay_link
+  state "View Extended Expiry Date & Active | Button" as a_done_ui
+}
+state "System" as page_act11_rental_extension_lane_1 {
+  state "Check Renewable State & Fee Policy" as a_chk
+  state "Contract Renewable?" as d_ren <<choice>>
+  state "Reject Extension (409)" as a_err
+  state "Create Renewal Billing Charge" as a_prep
+  state "Apply Store / Policy Offset | Settlement" as a_pol_off
+  state "?" as m_paid <<choice>>
+  state "Extend Rental & Activate" as a_ext_db
+  state "Emit Outbox & Enable Ordering" as a_ext_out
+}
+
+[*] --> a_view
+a_view --> a_chk
+a_chk --> d_ren
+d_ren --> a_err : "[false]"
+a_err --> [*]
+d_ren --> a_prep : "[true]"
+a_prep --> d_payer
+d_payer --> a_pay_link : "[PayOS Online]"
+a_pay_link --> m_paid
+d_payer --> a_pol_off : "[Policy Offset]"
+a_pol_off --> m_paid
+a_done_ui --> [*]
+
+caption [ACT11] Rental Contract Extension
+@enduml

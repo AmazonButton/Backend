@@ -1,0 +1,78 @@
+@startuml
+' Screen flow as a dialog map (Wiegers) for All Roles (Guest, CUSTOMER, STORE_OWNER, SYSTEM_STAFF, ADMIN, SYSTEM_ADMIN, SUPER_ADMIN)
+' Question answered: Which screens and dialogs are navigated from entry points to complete tasks?
+' Caption: Screen flow of Smart Order Button (Master, Public & Auth) by UI code: public landing/help/quick-setup, email/phone/OTP auth, profile security tabs, notification bell, and role dispatch.
+!pragma layout smetana
+!include style.iuml
+hide empty description
+title Screen flow - Smart Order Button (Master Entry, Public Portal & Auth dialog map with UI codes)
+
+state "UI-00 Landing Page\n/ (LandingPage) [FR-01]" as UI00
+state "UI-00a Help & Policy Articles\n/help/:slug · /policies/:slug [FR-01]" as UI00a
+state "UI-09 Quick Hardware Setup\n/quick-setup [FR-13]" as UI09
+state "UI-03a Resume Pending OTP (dialog)\n<<dialog>> [FR-03]" as UI03a <<dialog>> #line.dashed
+state "UI-03 Register Account\n/register [FR-03]" as UI03
+state "UI-04 Verify Email OTP\n/verify-email [FR-03]" as UI04
+state "UI-01 Email & Google Login\n/login [FR-02]" as UI01
+state "UI-02 Phone OTP Login\n/phone-auth (Firebase) [FR-02]" as UI02
+state "UI-05 Forgot Password\n/forgot-password [FR-04]" as UI05
+state "UI-06 Reset Password\n/reset-password [FR-04]" as UI06
+state "UI-07 Access Forbidden\n/403 (ForbiddenPage) [FR-05]" as UI07
+state "UI-11 My IoT Buttons & KPIs\n/customer/home [FR-12, FR-32]" as UI11
+state "UI-20 Store Live Orders\n/store/dashboard [FR-20]" as UI20
+state "UI-30 Platform Button Fleet\n/system-staff/devices [FR-29]" as UI30
+state "UI-40 Admin Overview\n/admin/dashboard [FR-32]" as UI40
+state "UI-08 Account Profile Info\n/profile?tab=INFO [FR-06]" as UI08
+state "UI-08s Password & Push Settings\n/profile?tab=SECURITY [FR-06, FR-31]" as UI08s
+state "UI-08a Phone OTP Verify (dialog)\n<<dialog>> [FR-02, FR-06]" as UI08a <<dialog>> #line.dashed
+state "UI-08b Logout Confirm (dialog)\n<<dialog>> [FR-05]" as UI08b <<dialog>> #line.dashed
+state "UI-08d Unsaved Profile Guard (dialog)\n<<dialog>> [FR-06]" as UI08d <<dialog>> #line.dashed
+state "UI-08c Notification Bell (dialog)\n<<dialog>> [FR-31]" as UI08c <<dialog>> #line.dashed
+
+[*] --> UI00 : open application
+[*] --> UI09 : scan button QR [guest or signed in]
+[*] --> UI04 : link in verification email
+[*] --> UI06 : link in reset email
+[*] --> UI08c : notification deep link [signed in]
+UI00 --> UI00a : Open Help / Policy
+UI00a --> UI00 : Back to Landing
+UI00 --> UI09 : Quick setup
+UI09 --> UI01 : Sign in to bind button [guest]
+UI00 --> UI01 : Sign in
+UI00 --> UI03 : Sign up
+UI01 --> UI02 : Switch to Phone OTP
+UI02 --> UI01 : Back to Email login
+UI01 --> UI05 : Forgot password
+UI05 --> UI06 : Send OTP email
+UI06 --> UI01 : Confirm password reset
+UI03 --> UI03a : reopen [/register with pending OTP]
+UI03a --> UI04 : Continue OTP
+UI03 --> UI04 : Submit registration
+UI04 --> UI01 : Verify OTP OK
+UI01 --> UI04 : sign in [unverified email]
+UI01 --> UI07 : open protected URL [unauthorized role]
+UI07 --> UI00 : Back to home
+UI01 --> UI11 : sign in [CUSTOMER -> home or state.from]
+UI02 --> UI11 : sign in [CUSTOMER]
+UI01 --> UI20 : sign in [STORE_OWNER -> home or state.from]
+UI02 --> UI20 : sign in [STORE_OWNER]
+UI01 --> UI30 : sign in [SYSTEM_STAFF]
+UI01 --> UI40 : sign in [ADMIN / SYSTEM_ADMIN / SUPER_ADMIN]
+UI11 --> UI08 : Open Profile [CUSTOMER]
+UI20 --> UI08 : Open Profile [STORE_OWNER]
+UI30 --> UI08 : Open Profile [SYSTEM_STAFF]
+UI40 --> UI08 : Open Profile [ADMIN+]
+UI08 --> UI08s : Security & Web Push tab
+UI08s --> UI08 : Account Info tab
+UI08 --> UI08a : Verify Phone OTP
+UI08a --> UI08 : Verified / Cancel
+UI08s --> UI08b : Sign out
+UI08b --> UI01 : Confirm logout (revoke tokens)
+UI08b --> UI08s : Cancel
+UI08 --> UI08d : Navigate away [unsaved changes]
+UI08d --> UI08 : Stay to save / Discard
+UI08c --> UI11 : open alert [CUSTOMER]
+UI08c --> UI20 : open alert [STORE_OWNER]
+UI08c --> UI30 : open alert [SYSTEM_STAFF]
+UI08c --> UI40 : open alert [ADMIN+]
+@enduml

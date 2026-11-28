@@ -1,0 +1,83 @@
+@startuml uc-00-system-overview
+!include style.iuml
+left to right direction
+title [UC] Core System Use Case Diagram
+
+actor "Customer" as act_customer
+actor "IoT Physical Button (ESP32-S3 Device)" as act_iot_button
+actor "Didit AI Engine (eKYC Provider)" as act_didit
+actor "Store Owner" as act_store_owner
+actor "System Staff (SYSTEM_STAFF)" as act_system_staff
+actor "System Admin" as act_admin
+
+rectangle "SYSTEM BOUNDARY: IOT CLICK-TO-ORDER PLATFORM (BACKEND ARCHITECTURE)" {
+  usecase "Register & Authenticate (Phone OTP / Social)" as uc_auth_cust
+  usecase "Perform eKYC Verification (CCCD & 3D Liveness)" as uc_ekyc_cust
+  usecase "Verify Bank Account (VND 2,000 Micro-Deposit)" as uc_bank_verify
+  usecase "Pair & Activate IoT Button (Zero-Touch Provisioning)" as uc_pair_btn
+  usecase "Place Order via IoT Button (HMAC-SHA256 Click)" as uc_order_btn
+  usecase "Place Order via Mobile App (Manual Checkout)" as uc_order_app
+  usecase "Remote Button Configuration & Child-Lock Safety" as uc_config_btn
+  usecase "Request Store Migration (Reassign Button Custody)" as uc_migrate_store
+  usecase "Track Order & Delivery Status (Real-time Updates)" as uc_track_order
+  usecase "Return Button & Refund Deposit (Rental Termination)" as uc_return_btn
+  usecase "Transmit Battery Telemetry & Low-Power Heartbeat" as uc_telemetry_btn
+  usecase "Process VietQR Payment & Auto Webhook Reconciliation" as uc_pay_vietqr
+  usecase "Collect & Reconcile Cash Payments (Store Cash Vouchers & Receipts)" as uc_cash_collection
+  usecase "Prepare Orders & Claim Delivery Queue (Store Owner)" as uc_order_fulfillment
+  usecase "Process Technical Warranty Swap & Lock (Rental Snapshot)" as uc_warranty_ops
+  usecase "Confirm Delivery / Failed & Reclaim Legacy Orders" as uc_delivery_duty
+  usecase "Upload Delivery Proof Photos (Presigned POD)" as uc_confirm_delivery
+  usecase "Resolve Overpayment Obligations (Credit or Refund Settlement)" as uc_settle_overpayment
+  usecase "Submit Store Application (Merchant Onboarding & GPKD)" as uc_store_apply
+  usecase "Manage Products & Catalogs (Pricing & Discount Campaigns)" as uc_manage_products
+  usecase "Manage Inventory & Stock (Pessimistic Reservation)" as uc_manage_inventory
+  usecase "Manage Button Rental Leases & Hardware Custody" as uc_store_rentals
+  usecase "Manage Store Wallet & Payout (Automated PayOS Disbursement)" as uc_store_payout
+  usecase "Pay Monthly Rental Charges (Billing Invoices & Receipts)" as uc_pay_subscription
+  usecase "Review & Approve Store Applications (Compliance & KYC Verification)" as uc_admin_approval
+  usecase "Manage Users, platform_memberships (SYSTEM_STAFF) & Suspensions" as uc_admin_users
+  usecase "Manage Central Button Stock, Allocation & Templates" as uc_admin_hardware
+  usecase "Configure Rental Packages & Subscription Plans" as uc_admin_plans
+  usecase "Generate & Monitor Monthly Billing (Automated Cron Charges)" as uc_admin_billing
+  usecase "Audit Financial Transactions & Platform Analytics Dashboard" as uc_admin_audit
+}
+
+act_customer --> uc_auth_cust
+act_customer --> uc_ekyc_cust
+act_didit --> uc_ekyc_cust
+act_customer --> uc_bank_verify
+act_customer --> uc_pair_btn
+act_iot_button --> uc_pair_btn
+act_customer --> uc_order_btn
+act_iot_button --> uc_order_btn
+act_customer --> uc_order_app
+act_customer --> uc_config_btn
+act_customer --> uc_migrate_store
+act_customer --> uc_track_order
+act_customer --> uc_return_btn
+act_iot_button --> uc_telemetry_btn
+act_customer --> uc_pay_vietqr
+act_store_owner --> uc_pay_vietqr
+act_store_owner --> uc_cash_collection
+act_store_owner --> uc_order_fulfillment
+act_system_staff --> uc_warranty_ops
+act_store_owner --> uc_delivery_duty
+act_store_owner --> uc_confirm_delivery
+act_admin --> uc_settle_overpayment
+act_store_owner --> uc_store_apply
+act_store_owner --> uc_manage_products
+act_store_owner --> uc_manage_inventory
+act_store_owner --> uc_store_rentals
+act_store_owner --> uc_store_payout
+act_store_owner --> uc_pay_subscription
+act_admin --> uc_admin_approval
+act_admin --> uc_admin_users
+act_admin --> uc_admin_hardware
+act_admin --> uc_admin_plans
+act_admin --> uc_admin_billing
+act_admin --> uc_admin_audit
+act_system_staff --> uc_admin_hardware
+
+caption [UC] Core System Use Case Diagram
+@enduml

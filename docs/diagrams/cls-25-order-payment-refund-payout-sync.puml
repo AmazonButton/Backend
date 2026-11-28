@@ -1,0 +1,88 @@
+@startuml cls-25-order-payment-refund-payout-sync
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Order Payment Refund Payout & Reconciliation ([SEQ 25])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class AdminController <<controller>> {
+  - refundsService : PaymentRefundsService
+  + listOrderRefunds(query)
+  + initiateOrderRefundPayout(id, req)
+}
+class PayoutWebhookController <<controller>> {
+  - refundsService : PaymentRefundsService
+  + handlePayoutWebhook(body, hdrs)
+}
+class PaymentRefundsService <<service>> {
+  - repo : PaymentRefundsRepository
+  - payosPayout : PayOSPayoutService
+  + initiateObligationPayout(id, actor)
+  + dispatchClaimedAttempt(attemptId)
+  + assertSuperAdmin(user) : void
+}
+class PaymentRefundWorkerService <<worker>> {
+  - refundsService : PaymentRefundsService
+  + onModuleInit() : void
+  + processOutboxDispatchBatch()
+  + reconcilePendingAttemptsBatch()
+}
+interface OnModuleInit <<interface>> {
+  + onModuleInit() : void
+}
+class PaymentRefundsRepository <<repository>> {
+  - prisma : PrismaService
+  + claimObligationForAttemptTx(id)
+  + finalizePayoutAttemptTx(ref, status)
+}
+class PaymentRefundObligation <<entity>> {
+  - obligationId : bigint
+  - refundAmount : Decimal
+  - recipientVerificationStatus : string
+  - status : RefundObligationStatus
+  + assertRecipientVerified() : void
+  + markCompleted() : void
+}
+class PaymentOrderReceipt <<entity>> {
+  - receiptId : bigint
+  - sourceEvidenceStatus : string
+  + bindRefundObligation(id : bigint)
+}
+class PaymentRefundPayoutAttempt <<entity>> {
+  - referenceId : string
+  - status : string
+  + markDispatched() : void
+  + markFailed(err : string)
+}
+enum RefundObligationStatus <<enumeration>> {
+  PENDING
+  AWAITING_BANK_VERIFY
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+RolesGuard ..|> CanActivate
+PaymentRefundWorkerService ..|> OnModuleInit
+AdminController --> "1" PaymentRefundsService
+PayoutWebhookController --> "1" PaymentRefundsService
+PaymentRefundWorkerService --> "1" PaymentRefundsService
+PaymentRefundsService --> "1" PaymentRefundsRepository
+PaymentRefundsService ..> PaymentRefundObligation
+PaymentOrderReceipt --> "0..1" PaymentRefundObligation : generates
+PaymentRefundObligation "1" *-- "0..*" PaymentRefundPayoutAttempt : attempts
+PaymentRefundObligation --> "1" RefundObligationStatus : status
+
+note left of PaymentRefundsService
+  BR-REF-01 (PaymentRefundsService): Blocks payout unless recipientVerificationStatus == VERIFIED
+  BR-REF-02 (PaymentRefundWorkerService): Reconciles unresolved attempts via PayOS query before retry
+end note
+
+caption PaymentRefundsService và PaymentRefundWorkerService đảm bảo hoàn tiền đơn hàng có xác thực tài khoản đích và idempotency theo từng PaymentRefundPayoutAttempt.
+@enduml

@@ -1,0 +1,67 @@
+@startuml seq-20-store-subscription
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 20]: Store Mua/Gia hạn Gói Dịch vụ (Ví StoreWallet hoặc PayOS renew-charge + Webhook)
+
+actor "StoreOwner" as P1
+participant ":StoreSubscriptionsController" as P2
+participant ":PaymentsController" as P3
+participant ":StoreSubscriptionsService" as P4
+participant ":StoreSubscriptionsRepository" as P5
+participant ":BillingChargesService" as P6
+participant ":BillingChargesRepository" as P7
+participant "payos:PayOSGateway" as P8
+participant "db:PostgreSQL" as P9
+
+alt Flow A: Subscribe via Store Wallet / Trial — POST /api/v1/store/subscriptions/subscribe
+  P1 -> P2 : 1. POST /api/v1/store/ | subscriptions/subscribe(planId, X- | Idempotency-Key)
+  P2 -> P4 : 2. subscribeWithWallet(storeId, body.planId, idempotencyKey)
+  P4 -> P5 : 3. findPlanById(planId) & opt | hasUsedTrialSubscription(storeId)
+  P5 -> P9 : 4. SQL: SELECT * FROM subscription_plans WHERE plan_id=$1; opt CHECK prior trials for owner
+  P9 --> P5 : 5. activePlan & trialEligible
+  P5 --> P4 : 6. plan
+  P4 -> P5 : 7. subscribeWithWalletAtomicTx( | storeId, planId, walletId, | idempotencyKey) [retry]
+  P5 -> P9 : 8. SQL: BEGIN; SELECT store_id, owner_user_id FROM store WHERE store_id=$1 FOR UPDATE; | SELECT * FROM store_wallets WHERE wallet_id=$2 FOR UPDATE; | opt SELECT subscription_idempotency_keys; SELECT store_subscriptions FOR UPDATE; | opt SELECT pg_advisory_xact_lock(hashtext('trial_sub_owner:'||$1)); | UPDATE store_wallets SET balance -= price; INSERT store_subscriptions(ACTIVE, WALLET); | INSERT wallet_transactions(SUBSCRIPTION_PAYMENT); COMMIT
+  P9 --> P5 : 9. committed { subscription }
+  P5 --> P4 : 10. subscription
+  P4 --> P2 : 11. SubscriptionResponseDto
+  P2 --> P1 : 12. 201 Subscribed via Wallet
+else Flow B: Subscribe / Renew via PayOS — POST /api/v1/store/subscriptions/renew-charge + Webhook
+  P1 -> P2 : 13. POST /api/v1/store/ | subscriptions/renew-charge(planId, | returnUrl, cancelUrl)
+  P2 -> P4 : 14. getPlanForCheckout(planId)
+  P4 -> P5 : 15. findPlanById(planId)
+  P5 -> P9 : 16. SQL: SELECT * FROM subscription_plans WHERE plan_id = $1
+  P9 --> P5 : 17. plan (≥ VND 2,000)
+  P5 --> P4 : 18. plan
+  P4 --> P2 : 19. plan
+  P2 -> P6 : 20. createStoreSubscriptionCharge(storeId, plan)
+  P6 -> P7 : 21. createChargeWithLines( | STORE_SUBSCRIPTION, planSnapshot)
+  P7 -> P9 : 22. SQL: INSERT INTO billing_charges(PENDING, target_id=storeId) + | billing_charge_lines
+  P9 --> P7 : 23. charge
+  P7 --> P6 : 24. charge
+  P6 --> P2 : 25. charge
+  P2 -> P6 : 26. createPayosPaymentRequestForCharge(chargeId, req.user)
+  P6 -> P7 : 27. assignStableOrderCode( | chargeId)
+  P7 -> P9 : 28. SQL: UPDATE billing_charges SET provider_transaction_code=$1 WHERE | provider_transaction_code IS NULL
+  P9 --> P7 : 29. orderCode
+  P7 --> P6 : 30. orderCode
+  P6 -> P8 : 31. POST https://api-merchant.payos.vn/v2/payment-requests
+  P8 --> P6 : 32. { paymentLinkId, checkoutUrl, qrCode }
+  P6 -> P7 : 33. updatePaymentLinkDetails( | chargeId, linkDetails)
+  P7 -> P9 : 34. SQL: UPDATE billing_charges SET payment_link_id, checkout_url, | qr_code
+  P9 --> P7 : 35. saved
+  P7 --> P6 : 36. saved
+  P6 --> P2 : 37. { chargeId, checkoutUrl, qrCode }
+  P2 --> P1 : 38. 201 Checkout URL
+  P8 -> P3 : 39. POST /api/v1/payments/payos/webhook(code, data, signature)
+  P3 -> P6 : 40. handlePayosWebhook → settleCharge(chargeId, verifiedReceipt)
+  P6 -> P7 : 41. settleChargeAtomicTx(chargeId, | receipt)
+  P7 -> P9 : 42. SQL: BEGIN; SELECT * FROM billing_charges WHERE charge_id=$1 FOR | UPDATE; | UPDATE billing_charges SET status='PAID'; SELECT * FROM store WHERE | store_id=$2 FOR UPDATE; | SELECT * FROM store_subscriptions FOR UPDATE → stack dates & INSERT | store_subscriptions(ACTIVE); | INSERT outbox_events, rental_audit_logs; COMMIT
+  P9 --> P7 : 43. committed (Subscription ACTIVE)
+  P7 --> P6 : 44. settled
+  P6 --> P3 : 45. { success: true }
+  P3 --> P8 : 46. 200 OK
+end
+
+caption [SEQ 20] Store Subscription Purchase & Renewal (9 lifelines, 46 messages)
+@enduml

@@ -1,0 +1,988 @@
+@startuml erd-02-logical-ldm
+!include style.iuml
+skinparam linetype ortho
+hide circle
+title ERD Level 2 - Logical Data Model
+
+entity "ROLES" as roles {
+  * role_id <<PK>>
+  --
+  role_code
+  role_name
+  description
+}
+entity "USERS" as users {
+  * user_id <<PK>>
+  --
+  auth_id
+  username
+  email
+  password_hash
+  full_name
+  phone
+  status
+  password_changed_at
+  phone_verified_at
+  firebase_uid
+  avatar_url
+  kyc_status
+  auth_provider
+  provider_subject
+  email_verified_at
+  tokens_invalid_before
+  avatar_public_id
+  verified_legal_name
+  verified_document_masked
+  verified_date_of_birth
+  verified_nationality
+  kyc_verified_at
+  kyc_revoked_at
+}
+entity "STORE" as store {
+  * store_id <<PK>>
+  --
+  owner_user_id <<FK>>
+  name
+  code
+  email
+  phone
+  address
+  commission_rate
+  status
+  latitude
+  longitude
+  logo_url
+  logo_public_id
+}
+entity "CUSTOMER_PROFILE" as customer_profile {
+  * customer_id <<PK>>
+  --
+  user_id <<FK>>
+  phone
+}
+entity "CUSTOMER_ADDRESS" as customer_address {
+  * address_id <<PK>>
+  --
+  customer_id <<FK>>
+  recipient_name
+  phone
+  address_detail
+  ward
+  district
+  province
+  is_default
+  latitude
+  longitude
+}
+entity "STORE_CUSTOMER" as store_customer {
+  * store_customer_id <<PK>>
+  --
+  store_id <<FK>>
+  customer_id <<FK>>
+  status
+  joined_at
+}
+entity "CATEGORY" as category {
+  * category_id <<PK>>
+  --
+  store_id <<FK>>
+  parent_category_id <<FK>>
+  category_name
+  status
+}
+entity "PRODUCT" as product {
+  * product_id <<PK>>
+  --
+  store_id <<FK>>
+  category_id <<FK>>
+  product_code
+  product_name
+  brand
+  description
+  base_price
+  status
+}
+entity "PRODUCT_PRICE_HISTORY" as product_price_history {
+  * history_id <<PK>>
+  --
+  product_id <<FK>>
+  old_price
+  new_price
+  changed_by_user_id <<FK>>
+  changed_at
+}
+entity "PRODUCT_DISCOUNT" as product_discount {
+  * discount_id <<PK>>
+  --
+  product_id <<FK>>
+  discount_percent
+  discount_amount
+  start_at
+  end_at
+  status
+}
+entity "INVENTORY" as inventory {
+  * inventory_id <<PK>>
+  --
+  store_id <<FK>>
+  product_id <<FK>>
+  quantity_on_hand
+  reserved_quantity
+  min_stock_alert
+}
+entity "IOT_BUTTON" as iot_button {
+  * button_id <<PK>>
+  --
+  store_id <<FK>>
+  customer_id <<FK>>
+  address_id <<FK>>
+  device_id
+  button_code
+  button_name
+  status
+  installed_at
+  rental_id <<FK>>
+  deployed_template_id <<FK>>
+  single_press_action
+  double_press_action
+  cancel_window_seconds
+  click_behavior
+  double_click_window_ms
+  hold_duration_ms
+  battery_level
+  warranty_until
+  long_press_action
+  custody_store_id <<FK>>
+  inventory_state
+  can_order
+}
+entity "BUTTON_PRODUCT" as button_product {
+  * button_product_id <<PK>>
+  --
+  button_id <<FK>>
+  product_id <<FK>>
+  quantity
+}
+entity "ORDERS" as orders {
+  * order_id <<PK>>
+  --
+  order_code
+  store_id <<FK>>
+  customer_id <<FK>>
+  button_id <<FK>>
+  order_status
+  payment_status
+  payment_method
+  subtotal_amount
+  discount_amount
+  shipping_fee
+  total_amount
+  commission_rate
+  commission_amount
+  net_amount
+  shipping_recipient_name
+  shipping_phone
+  shipping_address
+  order_note
+  order_date
+  completed_at
+  iot_request_id
+  pod_image_url
+  delivered_at
+  failure_reason_code
+  failure_note
+  evidence_image_url
+  shipping_latitude
+  shipping_longitude
+  delivery_address_id <<FK>>
+  delivery_distance_meters
+  delivery_distance_source
+  assigned_driver_id <<FK>>
+  checkout_actor_scope
+  checkout_idempotency_key
+  checkout_request_hash
+}
+entity "ORDER_ITEM" as order_item {
+  * order_item_id <<PK>>
+  --
+  order_id <<FK>>
+  product_id <<FK>>
+  product_name_snapshot
+  unit_price_snapshot
+  discount_percent_snapshot
+  discount_amount_snapshot
+  final_unit_price
+  quantity
+  item_subtotal
+}
+entity "ORDER_STATUS_HISTORY" as order_status_history {
+  * history_id <<PK>>
+  --
+  order_id <<FK>>
+  changed_by_user_id <<FK>>
+  old_status
+  new_status
+  reason
+  changed_at
+}
+entity "PAYMENT_TRANSACTION" as payment_transaction {
+  * payment_transaction_id <<PK>>
+  --
+  order_id <<FK>>
+  provider
+  transaction_code
+  amount
+  payment_method
+  status
+  paid_at
+  payment_link_id
+  checkout_url
+  qr_code
+  rental_id <<FK>>
+}
+entity "REFRESH_TOKENS" as refresh_tokens {
+  * id <<PK>>
+  --
+  user_id <<FK>>
+  expires_at
+  is_revoked
+}
+entity "DEVICE_TEMPLATES" as device_templates {
+  * template_id <<PK>>
+  --
+  code
+  name
+  description
+  category
+  store_id <<FK>>
+  single_press_action
+  double_press_action
+  default_quantity
+  cancel_window_seconds
+  default_product_id <<FK>>
+  long_press_action
+}
+entity "SUBSCRIPTION_PLANS" as subscription_plans {
+  * plan_id <<PK>>
+  --
+  plan_code
+  plan_name
+  description
+  price
+  duration_days
+  max_products
+  is_active
+}
+entity "STORE_SUBSCRIPTIONS" as store_subscriptions {
+  * subscription_id <<PK>>
+  --
+  store_id <<FK>>
+  plan_id <<FK>>
+  start_date
+  end_date
+  status
+  payment_method
+}
+entity "RENTAL_PACKAGES" as rental_packages {
+  * package_id <<PK>>
+  --
+  package_code
+  package_name
+  description
+  button_quantity
+  monthly_price
+  deposit_fee
+  is_active
+}
+entity "BUTTON_RENTALS" as button_rentals {
+  * rental_id <<PK>>
+  --
+  rental_code
+  customer_id <<FK>>
+  package_id <<FK>>
+  months_rented
+  total_rent_amount
+  deposit_amount
+  start_date
+  end_date
+  status
+  fulfillment_store_id <<FK>>
+  button_quantity
+  deposit_per_button
+  rent_per_button
+  paid_through
+  effective_expires_at
+  returned_at
+  monthly_rent_per_button_snapshot
+  pricing_review_required
+  billing_policy
+  billing_policy_review_required
+}
+entity "STORE_WALLETS" as store_wallets {
+  * wallet_id <<PK>>
+  --
+  store_id <<FK>>
+  balance
+  frozen_balance
+  bank_name
+  bank_account_number
+  bank_account_holder
+}
+entity "WALLET_TRANSACTIONS" as wallet_transactions {
+  * transaction_id <<PK>>
+  --
+  wallet_id <<FK>>
+  amount
+  type
+  balance_before
+  balance_after
+  reference_id
+  description
+}
+entity "STORE_WITHDRAWALS" as store_withdrawals {
+  * withdrawal_id <<PK>>
+  --
+  withdrawal_code
+  wallet_id <<FK>>
+  amount
+  fee
+  net_amount
+  bank_code
+  bank_name
+  bank_account_number
+  bank_account_holder
+  status
+  provider
+  provider_payout_id
+  provider_reference_id
+  failure_reason
+  approved_by_user_id <<FK>>
+  rejection_reason
+  transfer_evidence_url
+  requested_at
+  processed_at
+  store_id <<FK>>
+  bank_account_id <<FK>>
+  bank_account_masked
+  bank_account_name_snapshot
+  bank_bin_snapshot
+  bank_name_snapshot
+}
+entity "PRODUCT_IMAGE" as product_image {
+  * image_id <<PK>>
+  --
+  product_id <<FK>>
+  image_url
+  is_thumbnail
+  display_order
+  cloudinary_public_id
+}
+entity "PROVISIONING_SESSIONS" as provisioning_sessions {
+  * id <<PK>>
+  --
+  session_id : UQ
+  device_id <<FK>>
+  session_data
+  status
+  claimed_by <<FK>>
+  expires_at
+}
+entity "NOTIFICATIONS" as notifications {
+  * notification_id <<PK>>
+  --
+  user_id <<FK>>
+  type
+  title
+  body
+  data
+  idempotency_key <<UK>>
+  read_at
+}
+entity "USER_FCM_TOKENS" as user_fcm_tokens {
+  * id <<PK>>
+  --
+  user_id <<FK>>
+  token <<UK>>
+  device_type
+  is_active
+}
+entity "IDENTITY_VERIFICATION_SESSIONS" as identity_verification_sessions {
+  * id <<PK>>
+  --
+  user_id <<FK>>
+  didit_session_id <<UK>>
+  workflow_id
+  vendor_data
+  status
+  verification_url
+  metadata
+  expires_at
+  completed_at
+  verified_document_hash
+  review_reason
+  reviewed_by_user_id <<FK>>
+  reviewed_at
+  review_note
+}
+entity "STORE_BANK_ACCOUNTS" as store_bank_accounts {
+  * id <<PK>>
+  --
+  store_id <<FK>>
+  bank_bin
+  bank_code
+  bank_name
+  account_name
+  verification_status
+  is_default
+  verified_at
+  last_verified_at
+}
+entity "BANK_ACCOUNT_VERIFICATION_TRANSACTIONS" as bank_account_verification_transactions {
+  * id <<PK>>
+  --
+  bank_account_id <<FK>>
+  reference_code
+  expected_amount
+  received_amount
+  provider_transaction_id <<UK>>
+  status
+  failure_reason
+  expires_at
+  verified_at
+  refund_status
+  refund_transaction_id
+  refunded_at
+}
+entity "USER_AUTH_IDENTITIES" as user_auth_identities {
+  * id <<PK>>
+  --
+  user_id <<FK>>
+  provider
+  provider_subject
+}
+entity "ACCESS_ADJUSTMENTS" as access_adjustments {
+  * id <<PK>>
+  --
+  target_type
+  target_id
+  operation
+  additional_days
+  previous_expires_at
+  new_expires_at
+  reason
+  actor_user_id <<FK>>
+}
+entity "RENTAL_AUDIT_LOGS" as rental_audit_logs {
+  * audit_id <<PK>>
+  --
+  actor_type
+  actor_user_id <<FK>>
+  action
+  target_type
+  target_id
+  before_state
+  after_state
+  amount
+  correlation_id
+  reason
+  metadata
+}
+entity "CUSTOMER_BANK_ACCOUNTS" as customer_bank_accounts {
+  * id <<PK>>
+  --
+  customer_id <<FK>>
+  bank_bin
+  bank_code
+  bank_name
+  account_number_masked
+  account_name
+  verification_status
+  is_default
+}
+entity "DEPOSIT_REFUNDS" as deposit_refunds {
+  * refund_id <<PK>>
+  --
+  refund_code
+  return_id <<FK>>
+  rental_id <<FK>>
+  customer_id <<FK>>
+  bank_account_id <<FK>>
+  recipient_bin
+  recipient_account_holder_name
+  recipient_account_number_masked
+  amount
+  status
+  approved_by_user_id <<FK>>
+  rejection_reason
+  provider_reference_id
+  payout_error
+  refunded_at
+  warranty_ticket_id <<FK, UK>>
+  deduction_amount
+}
+entity "RENTAL_RETURNS" as rental_returns {
+  * return_id <<PK>>
+  --
+  return_code
+  rental_id <<FK>>
+  button_id <<FK>>
+  status
+  received_by_user_id <<FK>>
+  inspected_by_user_id <<FK>>
+  inspection_note
+  received_at
+  inspected_at
+}
+entity "RENTAL_DEPOSITS" as rental_deposits {
+  * deposit_id <<PK>>
+  --
+  rental_id <<FK>>
+  collected_amount
+  held_amount
+  refund_reserved_amount
+  refunded_amount
+}
+entity "DEVICE_MOVEMENTS" as device_movements {
+  * movement_id <<PK>>
+  --
+  button_id <<FK>>
+  source_type
+  source_store_id <<FK>>
+  dest_type
+  dest_store_id <<FK>>
+  rental_id <<FK>>
+  actor_user_id <<FK>>
+  reason
+}
+entity "BILLING_CHARGES" as billing_charges {
+  * charge_id <<PK>>
+  --
+  charge_code <<UK>>
+  purpose
+  target_type
+  target_id <<FK>>
+  payer_store_id <<FK>>
+  currency
+  total_amount
+  status
+  paid_at
+  payment_method
+  qr_code
+  payment_link_id
+  checkout_url
+  provider_transaction_code <<UK>>
+  plan_id <<FK>>
+  plan_snapshot
+}
+entity "BILLING_CHARGE_LINES" as billing_charge_lines {
+  * line_id <<PK>>
+  --
+  charge_id <<FK>>
+  line_type
+  description
+  unit_price
+  quantity
+  amount
+  duration_unit
+  duration_count
+}
+entity "CUSTOMER_BANK_VERIFICATION_PROOFS" as customer_bank_verification_proofs {
+  * id <<PK>>
+  --
+  proof_reference <<UK>>
+  customer_id <<FK>>
+  account_id <<FK>>
+  bank_bin
+  status
+  session_status
+  provider
+  expires_at
+  used_at
+  payment_order_code <<UK>>
+  payment_link_id
+  payment_checkout_url
+  verification_status
+  verified_at
+  verified_by_transaction_id <<FK>>
+  rejection_reason
+  payment_qr_code
+}
+entity "CUSTOMER_BANK_INBOUND_TRANSACTIONS" as customer_bank_inbound_transactions {
+  * id <<PK>>
+  --
+  proof_id <<FK>>
+  provider
+  channel
+  provider_transaction_ref
+  amount
+  received_at
+  is_late_payment
+  source_bank_bin
+  source_account_masked
+  source_account_name
+  has_sufficient_evidence
+  session_match_status
+  match_decision
+  reconciliation_flag
+  merged_into_inbound_id <<FK>>
+}
+entity "CUSTOMER_BANK_REFUND_OBLIGATIONS" as customer_bank_refund_obligations {
+  * id <<PK>>
+  --
+  inbound_transaction_id <<FK, UK>>
+  refund_amount
+  refund_status
+  target_bank_bin
+  target_account_masked
+  target_account_name
+  refund_payout_reference <<UK>>
+  active_payout_attempt_id <<FK>>
+  refunded_at
+  failure_reason
+}
+entity "CUSTOMER_BANK_REFUND_PAYOUT_ATTEMPTS" as customer_bank_refund_payout_attempts {
+  * id <<PK>>
+  --
+  obligation_id <<FK>>
+  attempt_number
+  payout_provider
+  payout_reference <<UK>>
+  provider_payout_id
+  status
+  dispatched_at
+  reconciled_at
+  response_code
+  failure_reason
+  next_reconcile_at
+  reconcile_attempts
+}
+entity "STORE_CASH_RECEIPTS" as store_cash_receipts {
+  * id <<PK>>
+  --
+  charge_id <<FK>>
+  voucher_id <<FK>>
+  collecting_store_id <<FK>>
+  amount
+  wallet_transaction_id <<FK>>
+  collected_by_user_id <<FK>>
+}
+entity "STORE_CASH_VOUCHERS" as store_cash_vouchers {
+  * id <<PK>>
+  --
+  customer_id <<FK>>
+  rental_id <<FK>>
+  charge_id <<FK>>
+  target_type
+  collecting_store_id <<FK>>
+  amount
+  status
+  expires_at
+  consumed_at
+  revoked_at
+}
+entity "BILLING_PAYMENT_RECEIPTS" as billing_payment_receipts {
+  * id <<PK>>
+  --
+  charge_id <<FK>>
+  provider
+  channel
+  provider_transaction_ref
+  amount
+  currency
+  classification
+  received_at
+}
+entity "BILLING_OVERPAYMENT_OBLIGATIONS" as billing_overpayment_obligations {
+  * id <<PK>>
+  --
+  receipt_id <<FK>>
+  amount
+  receipt_classification
+  status
+}
+entity "STORE_BANK_INBOUND_RECEIPTS" as store_bank_inbound_receipts {
+  * id <<PK>>
+  --
+  verification_tx_id <<FK>>
+  provider_transaction_id <<UK>>
+  amount
+  sender_bank_bin
+  match_status
+  received_at
+}
+entity "STORE_BANK_REFUND_OBLIGATIONS" as store_bank_refund_obligations {
+  * id <<PK>>
+  --
+  receipt_id <<FK, UK>>
+  refund_amount
+  refund_status
+  refund_reference <<UK>>
+  provider_payout_id
+  target_bank_bin
+  next_reconcile_at
+  attempt_count
+  failure_reason
+  refunded_at
+}
+entity "WARRANTY_TICKETS" as warranty_tickets {
+  * ticket_id <<PK>>
+  --
+  ticket_code <<UK>>
+  button_id <<FK>>
+  replacement_button_id <<FK>>
+  store_id <<FK>>
+  customer_id <<FK>>
+  reported_by_user_id <<FK>>
+  fault_group
+  fault_code
+  deposit_amount
+  deduction_percent
+  deduction_amount
+  refund_amount
+  inspection_note
+  admin_note
+  status
+  rental_id <<FK>>
+}
+entity "PLATFORM_MEMBERSHIPS" as platform_memberships {
+  * membership_id <<PK>>
+  --
+  user_id <<FK>>
+  role_id <<FK>>
+  status
+  granted_by_user_id <<FK>>
+  granted_at
+  revoked_by_user_id <<FK>>
+  revoked_at
+  reason
+}
+entity "STORE_STAFF (Legacy)" as store_staff__legacy_ {
+  * store_staff_id <<PK>>
+  --
+  store_id <<FK>>
+  user_id <<FK>>
+  role_id <<FK>>
+  status
+  joined_at
+  left_at
+}
+entity "DRIVER_DUTIES (Legacy)" as driver_duties__legacy_ {
+  * driver_duty_id <<PK>>
+  --
+  driver_id <<FK, UK>>
+  store_id <<FK>>
+  status
+  last_seen_at
+}
+entity "DRIVER_SHIFTS (Legacy)" as driver_shifts__legacy_ {
+  * shift_id <<PK>>
+  --
+  store_id <<FK>>
+  driver_id <<FK>>
+  status
+  started_at
+  ended_at
+  handed_over_at
+  confirmed_by_user_id <<FK>>
+  handover_code
+  total_orders_delivered
+  total_orders_failed
+  total_cod_collected
+  total_vietqr_collected
+  handover_note
+}
+entity "PAYMENT_ORDER_RECEIPTS" as payment_order_receipts {
+  * receipt_id <<PK>>
+  --
+  order_id <<FK>>
+  payment_transaction_id <<FK>>
+  provider
+  channel
+  provider_transaction_ref <<UK>>
+  payment_link_id
+  amount
+  currency
+  classification
+  source_bank_bin
+  source_account_masked
+  source_account_name
+  source_evidence_status
+  received_at
+}
+entity "PAYMENT_REFUND_OBLIGATIONS" as payment_refund_obligations {
+  * obligation_id <<PK>>
+  --
+  order_id <<FK>>
+  source_payment_transaction_id <<FK>>
+  receipt_id <<FK, UK>>
+  obligation_type
+  refund_amount
+  currency
+  status
+  recipient_verification_status
+  verification_note
+  customer_bank_account_id <<FK>>
+  target_bank_bin
+  target_account_masked
+  target_account_name
+  snapshot_locked_at
+  active_payout_attempt_id <<FK>>
+  settled_attempt_id <<FK>>
+  settled_by_user_id <<FK>>
+  refunded_at
+  failure_reason
+}
+entity "PAYMENT_REFUND_PAYOUT_ATTEMPTS" as payment_refund_payout_attempts {
+  * attempt_id <<PK>>
+  --
+  obligation_id <<FK>>
+  attempt_number
+  payout_provider
+  payout_reference <<UK>>
+  provider_payout_id
+  provider_transaction_id
+  status
+  initiated_by_user_id <<FK>>
+  dispatched_at
+  reconciled_at
+  next_reconcile_at
+  reconcile_attempts
+  response_code
+  failure_reason
+}
+entity "PAYMENT_REFUND_VERIFIED_VOUCHERS" as payment_refund_verified_vouchers {
+  * voucher_id <<PK>>
+  --
+  payout_provider
+  provider_payout_id
+  provider_transaction_id <<UK>>
+  payout_reference <<UK>>
+  obligation_id <<FK, UK>>
+  attempt_id <<FK, UK>>
+  verified_amount
+  target_bank_bin
+  verified_at
+}
+
+category ||--o{ category : "fk"
+users ||--o{ customer_profile : "userId"
+customer_profile ||--o{ customer_address : "customerId"
+store ||--o{ store_customer : "storeId"
+store ||--o{ category : "storeId"
+store ||--o{ product : "storeId"
+category ||--o{ product : "storeId, categoryId"
+product ||--o{ product_price_history : "productId"
+users ||--o{ product_price_history : "changedByUserId"
+product ||--o{ product_discount : "productId"
+product ||--o{ inventory : "productId"
+store ||--o{ iot_button : "storeId"
+customer_profile ||--o{ iot_button : "customerId"
+button_rentals ||--o{ iot_button : "rentalId"
+iot_button ||--o{ button_product : "buttonId"
+product ||--o{ button_product : "productId"
+store ||--o{ orders : "storeId"
+customer_profile ||--o{ orders : "customerId"
+iot_button ||--o{ orders : "buttonId, customerId, storeId"
+orders ||--o{ order_item : "orderId"
+product ||--o{ order_item : "productId"
+orders ||--o{ order_status_history : "orderId"
+users ||--o{ order_status_history : "changedByUserId"
+orders ||--o{ payment_transaction : "orderId"
+users ||--o{ refresh_tokens : "userId"
+store ||--o{ device_templates : "storeId"
+store ||--o{ store_subscriptions : "storeId"
+subscription_plans ||--o{ store_subscriptions : "planId"
+customer_profile ||--o{ button_rentals : "customerId"
+rental_packages ||--o{ button_rentals : "packageId"
+store ||--o{ store_wallets : "storeId"
+store_wallets ||--o{ wallet_transactions : "walletId"
+product ||--o{ product_image : "productId"
+device_templates ||--o{ iot_button : "deployedTemplateId"
+iot_button ||--o{ provisioning_sessions : "deviceId"
+users ||--o{ notifications : "userId"
+users ||--o{ user_fcm_tokens : "userId"
+users ||--o{ identity_verification_sessions : "userId"
+store ||--o{ store_bank_accounts : "storeId"
+store_bank_accounts ||--o{ bank_account_verification_transactions : "bankAccountId"
+users ||--o{ user_auth_identities : "userId"
+button_rentals ||--o{ payment_transaction : "rentalId"
+store_wallets ||--o{ store_withdrawals : "walletId"
+store_bank_accounts ||--o{ store_withdrawals : "bankAccountId"
+users ||--o{ store_withdrawals : "approvedByUserId"
+users ||--o{ store : "ownerUserId"
+store ||--o{ inventory : "storeId"
+customer_profile ||--o{ store_customer : "customerId"
+product ||--o{ device_templates : "defaultProductId"
+customer_bank_inbound_transactions ||--o{ customer_bank_inbound_transactions : "mergedInto"
+billing_charges ||--o{ billing_payment_receipts : "chargeId (1:N)"
+billing_payment_receipts ||--o{ billing_overpayment_obligations : "receiptId (1:1)"
+store_cash_receipts ||--o{ store_cash_vouchers : "voucherId (1:1)"
+wallet_transactions ||--o{ store_cash_receipts : "walletTransactionId (1:1)"
+billing_charges ||--o{ store_cash_vouchers : "chargeId (1:N)"
+store ||--o{ store_cash_receipts : "collectingStoreId (1:N)"
+users ||--o{ access_adjustments : "actorUserId (1:N)"
+button_rentals ||--o{ access_adjustments : "targetId (polymorphic)"
+users ||--o{ rental_audit_logs : "actorUserId (1:N)"
+button_rentals ||--o{ rental_audit_logs : "targetId (polymorphic)"
+store_subscriptions ||--o{ billing_charges : "targetId (polymorphic)"
+billing_charges ||--o{ billing_charge_lines : "charge_id"
+customer_profile ||--o{ billing_charges : "target_id (via RENTAL)"
+store ||--o{ billing_charges : "payer_store_id"
+customer_profile ||--o{ store_cash_vouchers : "customer_id"
+users ||--o{ store_cash_receipts : "collected_by_user_id"
+iot_button ||--o{ device_movements : "button_id"
+store ||--o{ device_movements : "source_store_id"
+button_rentals ||--o{ device_movements : "rental_id"
+users ||--o{ device_movements : "actor_user_id"
+customer_bank_accounts ||--o{ deposit_refunds : "bank_account_id"
+customer_profile ||--o{ deposit_refunds : "customer_id"
+users ||--o{ deposit_refunds : "approved_by_user_id"
+customer_bank_accounts ||--o{ customer_bank_verification_proofs : "account_id"
+customer_profile ||--o{ customer_bank_verification_proofs : "customer_id"
+customer_bank_verification_proofs ||--o{ customer_bank_inbound_transactions : "proof_id"
+customer_bank_inbound_transactions ||--o{ customer_bank_refund_obligations : "inbound_tx_id"
+customer_bank_accounts ||--o{ customer_bank_refund_obligations : "account_id"
+customer_bank_refund_obligations ||--o{ customer_bank_refund_payout_attempts : "obligation_id"
+button_rentals ||--o{ rental_deposits : "rental_id"
+bank_account_verification_transactions ||--o{ store_bank_inbound_receipts : "verification_tx_id"
+store_bank_inbound_receipts ||--o{ store_bank_refund_obligations : "receipt_id (1:1)"
+subscription_plans ||--o{ billing_charges : "plan_id"
+customer_address ||--o{ orders : "delivery_address_id (snapshot)"
+iot_button ||--o{ warranty_tickets : "button_id"
+iot_button ||--o{ warranty_tickets : "replacement_button_id"
+store ||--o{ warranty_tickets : "store_id"
+customer_profile ||--o{ warranty_tickets : "customer_id"
+users ||--o{ platform_memberships : "userId"
+roles ||--o{ platform_memberships : "roleId"
+button_rentals ||--o{ warranty_tickets : "rentalId"
+warranty_tickets ||--o{ deposit_refunds : "warrantyTicketId"
+button_rentals ||--o{ rental_returns : "rental_id"
+iot_button ||--o{ rental_returns : "button_id"
+rental_returns ||--o{ deposit_refunds : "return_id"
+button_rentals ||--o{ deposit_refunds : "rental_id"
+store ||--o{ button_rentals : "fulfillment_store_id"
+customer_profile ||--o{ customer_bank_accounts : "customer_id"
+store ||--o{ store_cash_vouchers : "collecting_store_id"
+users ||--o{ orders : "assigned_driver_id"
+store ||--o{ store_staff__legacy_ : "store_id"
+users ||--o{ store_staff__legacy_ : "user_id"
+roles ||--o{ store_staff__legacy_ : "role_id"
+store ||--o{ driver_duties__legacy_ : "store_id"
+users ||--o{ driver_duties__legacy_ : "driver_id"
+store ||--o{ driver_shifts__legacy_ : "store_id"
+users ||--o{ driver_shifts__legacy_ : "driver_id / confirmed_by"
+users ||--o{ identity_verification_sessions : "reviewed_by_user_id"
+orders ||--o{ payment_order_receipts : "order_id"
+payment_transaction ||--o{ payment_order_receipts : "payment_transaction_id"
+orders ||--o{ payment_refund_obligations : "order_id"
+payment_transaction ||--o{ payment_refund_obligations : "source_payment_transaction_id"
+payment_order_receipts ||--o{ payment_refund_obligations : "receipt_id"
+customer_bank_accounts ||--o{ payment_refund_obligations : "customer_bank_account_id"
+users ||--o{ payment_refund_obligations : "settled_by_user_id"
+payment_refund_obligations ||--o{ payment_refund_payout_attempts : "obligation_id"
+users ||--o{ payment_refund_payout_attempts : "initiated_by_user_id"
+payment_refund_obligations ||--o{ payment_refund_verified_vouchers : "obligation_id"
+payment_refund_payout_attempts ||--o{ payment_refund_verified_vouchers : "attempt_id"
+
+caption [ERD Level 2] Logical Data Model (62 entities, 119 relationships)
+@enduml

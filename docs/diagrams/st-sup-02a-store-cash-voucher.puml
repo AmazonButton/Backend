@@ -1,0 +1,18 @@
+@startuml st-sup-02a-store-cash-voucher
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST-SUP2A — StoreCashVoucher State Lifecycle
+
+state "ACTIVE [120m TTL]" as v_act
+state "CONSUMED" as v_con
+state "REVOKED" as v_rev
+
+[*] --> v_act : "issueVoucher()"
+v_act --> v_con : "collect() [expires_at > now()]"
+v_act --> v_rev : "issueNewVoucherForSameRental()"
+v_con --> [*] : "consumed"
+v_rev --> [*] : "revoked"
+
+caption [ST-SUP2A] StoreCashVoucher State
+@enduml

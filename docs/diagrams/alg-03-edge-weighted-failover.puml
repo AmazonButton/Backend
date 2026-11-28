@@ -1,0 +1,39 @@
+@startuml
+' Algorithm flowchart drawn as a UML activity diagram matching Pseudocode Algorithm 3 (Report 4 section 3.3).
+!include style.iuml
+title Flowchart - Algorithm 3 DirectorWeightedFailoverDispatch (ALG-03)
+
+start
+note right
+  Input: HTTP Request (method, url, headers, body),
+  Origins { N1 Render, N2 Render, N3 AWS }, unhealthyOriginUntil Map
+end note
+if (request.method == "OPTIONS"?) then ([yes])
+  :Return 204 CORS Preflight (<10 ms);
+  stop
+else ([no])
+endif
+:1  Pick candidateOrigins: PayoutStaticIP -> [N3,N1,N2];
+    ThirdParty -> [N1,N3,N2]; else 50% N1 / 35% N2 / 15% N3;
+:2  ordered = prioritizeHealthyOrigins(candidateOrigins, now);
+    clone X-Edge-Client-IP & bodyBuffer; attempt = 0;
+while (3  attempt < ordered.length?) is ([yes])
+  :4  origin = ordered[attempt];
+    enable 60s Edge Cache iff GET & !hasAuth & exact public path;
+  :5  res = fetch(origin + path, { body: bodyBuffer.slice(0), timeout: 12000 ms });
+  if (6  Timeout/error OR status in [502..599] OR infra/WAF 429?) then ([yes])
+    :Mark unhealthyOriginUntil[origin] = now + 30s;
+    attempt = attempt + 1;
+  else ([no (healthy response)])
+    :7  Clear unhealthyOriginUntil[origin];
+    attach X-Cluster-Node/Role/Attempt & CORS; return res;
+    note right
+      Output: Proxied Response with X-Cluster headers,
+      or 204 / 503 CLUSTER_UNAVAILABLE
+    end note
+    stop
+  endif
+endwhile ([no])
+:Return 503 CLUSTER_UNAVAILABLE (All origins failed);
+stop
+@enduml

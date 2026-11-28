@@ -1,0 +1,56 @@
+@startuml act-13-return-and-deposit-refund
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT13 — Button Return & Deposit Refund
+
+state "Customer" as page_act13_return_and_deposit_refund_lane_0 {
+  state "Submit Button Return Request" as a_req
+  state "Prompt Bank Verification (ACT07A)" as a_need_bank
+  state "?" as m_settled <<choice>>
+  state "Deposit Refund Completed" as a_cus_done
+}
+state "Store Owner / SYSTEM_STAFF" as page_act13_return_and_deposit_refund_lane_1 {
+  state "Receive & Inspect Returned Button" as a_inspect
+}
+state "ADMIN / SUPER_ADMIN" as page_act13_return_and_deposit_refund_lane_2 {
+  state "Approve Deposit Refund" as a_adm_app
+}
+state "System & Outbox Worker" as page_act13_return_and_deposit_refund_lane_3 {
+  state "Create Return & Lock Button Ordering" as a_db_ret
+  state "Confirm Receipt & Create Refund" as a_db_rec
+  state "Requires Verified | Customer Bank?" as d_need_bank <<choice>>
+  state "Lock & Reserve Deposit Refund" as a_tx_lock
+  state "Net Refund | Amount > 0?" as d_amt <<choice>>
+  state "Settle Zero-Amount Refund" as a_zero_ref
+  state "Snapshot Bank & Emit Outbox Event" as a_tx_outbox
+  state "Dispatch PayOS Deposit Payout" as a_worker
+  state "Payout Verified | Succeeded?" as d_pay_ok <<choice>>
+  state "Retry or Move to Dead-Letter Queue" as a_retry
+  state "Settle Deposit Refund (Worker / Webhook / Manual)" as a_db_ref
+}
+
+[*] --> a_req
+a_req --> a_db_ret
+a_db_ret --> a_inspect
+a_inspect --> a_db_rec
+a_db_rec --> d_need_bank
+d_need_bank --> a_need_bank : "[refund > 0 & unverified bank]"
+a_need_bank --> [*]
+d_need_bank --> a_adm_app : "[refund == 0 or bank VERIFIED]"
+a_adm_app --> a_tx_lock
+a_tx_lock --> d_amt
+d_amt --> a_zero_ref : "[refund == 0 (full deduction)]"
+a_zero_ref --> m_settled
+d_amt --> a_tx_outbox : "[refund > 0]"
+a_tx_outbox --> a_worker : "[post-commit]"
+a_worker --> d_pay_ok
+d_pay_ok --> a_retry : "[error / unconfirmed]"
+a_retry --> [*]
+d_pay_ok --> a_db_ref : "[verified SUCCEEDED]"
+a_db_ref --> m_settled
+m_settled --> a_cus_done
+a_cus_done --> [*]
+
+caption [ACT13] Button Return & Deposit Refund
+@enduml

@@ -1,0 +1,33 @@
+@startuml st-15-outbox-and-dlq
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST15 — Transactional OutboxEvent & DeadLetterJob Lifecycles
+
+state "Machine 1: OutboxEvent.status" as page_st15_outbox_and_dlq_m_ob {
+  state "PENDING" as page_st15_outbox_and_dlq_ob_pend
+  state "PROCESSING" as page_st15_outbox_and_dlq_ob_proc
+  state "COMPLETED" as page_st15_outbox_and_dlq_ob_comp
+  state "FAILED" as page_st15_outbox_and_dlq_ob_fail
+}
+state "Machine 2: DeadLetterJob.status" as page_st15_outbox_and_dlq_m_dlq {
+  state "PENDING" as page_st15_outbox_and_dlq_dl_pend
+  state "RETRIED" as page_st15_outbox_and_dlq_dl_ret
+  state "RESOLVED" as page_st15_outbox_and_dlq_dl_res
+}
+
+[*] --> page_st15_outbox_and_dlq_ob_pend : "INSERT outbox_events [TX commit]"
+page_st15_outbox_and_dlq_ob_pend --> page_st15_outbox_and_dlq_ob_proc : "SELECT FOR UPDATE SKIP LOCKED [Node-3]"
+page_st15_outbox_and_dlq_ob_proc --> page_st15_outbox_and_dlq_ob_pend : "retryable error [attempts < max] / backoff"
+page_st15_outbox_and_dlq_ob_proc --> page_st15_outbox_and_dlq_ob_comp : "dispatch OK"
+page_st15_outbox_and_dlq_ob_proc --> page_st15_outbox_and_dlq_ob_fail : "attempts ≥ max / spawn DeadLetterJob"
+page_st15_outbox_and_dlq_ob_comp --> [*] : "done"
+page_st15_outbox_and_dlq_ob_fail --> [*] : "moved to DLQ"
+[*] --> page_st15_outbox_and_dlq_dl_pend : "recordDeadLetterJob()"
+page_st15_outbox_and_dlq_dl_pend --> page_st15_outbox_and_dlq_dl_ret : "replayDLQ()"
+page_st15_outbox_and_dlq_dl_ret --> page_st15_outbox_and_dlq_dl_res : "replay succeeded"
+page_st15_outbox_and_dlq_dl_pend --> page_st15_outbox_and_dlq_dl_res : "admin manual resolve()"
+page_st15_outbox_and_dlq_dl_res --> [*] : "resolved"
+
+caption [ST15] OutboxEvent & DeadLetterJob State
+@enduml

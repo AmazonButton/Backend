@@ -1,0 +1,75 @@
+@startuml cls-15-store-cash-collection
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – In-Store Cash Voucher Collection ([SEQ 15])
+
+interface NestInterceptor <<interface>> {
+  + intercept(ctx, next : CallHandler)
+}
+class IdempotencyInterceptor <<interceptor>> {
+  + intercept(ctx, next) : Observable
+}
+class CustomerRentalsCashVoucherController <<controller>> {
+  - cashService : StoreCashService
+  + issueVoucher(rentalId, dto, req)
+}
+class StoreCashReceiptsController <<controller>> {
+  - cashService : StoreCashService
+  + collectCash(dto, req) : ReceiptDto
+  + getReceipt(id, req) : ReceiptDto
+}
+class StoreCashService <<service>> {
+  - repo : StoreCashRepository
+  + issueCashVoucher(rentalId, user) : VoucherDto
+  + collectCash(dto, storeOwner) : ReceiptDto
+  - invalidateAffectedCaches(storeId)
+}
+class StoreCashRepository <<repository>> {
+  - prisma : PrismaService
+  + lockVoucherForCollectTx(code) : Voucher
+  + recordCashReceiptAndSettleChargeTx()
+}
+class ButtonRental <<entity>> {
+  - rentalId : bigint
+  - storeId : bigint
+  - status : RentalStatus
+  + activateViaCashCollection() : void
+}
+class StoreCashVoucher <<entity>> {
+  - voucherCode : string
+  - amount : Decimal
+  - expiresAt : Date
+  - status : CashVoucherStatus
+  + isRedeemable(now : Date) : boolean
+  + redeem(collectorId : bigint) : void
+}
+class BillingCharge <<entity>> {
+  - chargeId : bigint
+  - status : string
+  + settleByCashVoucher() : void
+}
+enum CashVoucherStatus <<enumeration>> {
+  ISSUED
+  COLLECTED
+  EXPIRED
+  CANCELLED
+}
+
+IdempotencyInterceptor ..|> NestInterceptor
+CustomerRentalsCashVoucherController --> "1" StoreCashService
+StoreCashReceiptsController --> "1" StoreCashService
+StoreCashService --> "1" StoreCashRepository
+StoreCashService ..> StoreCashVoucher
+ButtonRental "1" *-- "0..*" StoreCashVoucher : cashVouchers
+StoreCashVoucher --> "1" BillingCharge : settles
+StoreCashVoucher --> "1" CashVoucherStatus : status
+
+note left of StoreCashService
+  BR-CSH-01 (StoreCashService): Voucher locked FOR UPDATE, single-use, cannot be collected after expiresAt
+  BR-CSH-02 (StoreCashRepository): Collector storeId must match voucher assignedStoreId
+end note
+
+caption StoreCashService quản lý vòng đời StoreCashVoucher QR dùng một lần khi khách đóng tiền thuê nút trực tiếp tại cửa hàng.
+@enduml

@@ -73,6 +73,17 @@ export class ForgotPasswordDto {
   email: string;
 }
 
+export class VerifyResetOtpDto {
+  @IsNotEmpty({ message: 'Vui lòng nhập email' })
+  @IsEmail({}, { message: 'Định dạng email không hợp lệ' })
+  email: string;
+
+  @IsNotEmpty({ message: 'Vui lòng nhập mã OTP' })
+  @IsString()
+  @Matches(/^\d{6}$/, { message: 'Mã OTP phải gồm đúng 6 chữ số' })
+  token: string;
+}
+
 export class ResetPasswordDto {
   @IsNotEmpty({ message: 'Vui lòng nhập email' })
   @IsEmail({}, { message: 'Định dạng email không hợp lệ' })

@@ -1,0 +1,45 @@
+@startuml fe-04-c4-address
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title [FE 4] Cụm 4: Sổ Địa chỉ, Bản đồ Goong, Fallback GPS & Thiếu API Báo giá 5 km (/orders/delivery-quote)
+
+state "4.1 Thêm / Sửa & Bản đồ Goong (ProfilePage / Shop)" as page_fe_c4_address_lane_l1 {
+  state "[ĐÃ CÓ] ProfilePage → /customer-addresses CRUD sổ địa chỉ + DeliveryAddressMap.tsx (Goong Maps autocomplete & ghim tọa độ)" as page_fe_c4_address_a1
+  state "GPS & Bản đồ?" as page_fe_c4_address_a2 <<choice>>
+  state "[ĐÃ CÓ] Cho phép GPS / Chọn từ bản đồ Tự điền lat/lng & lưu địa chỉ" as page_fe_c4_address_a3
+  state "[ĐÃ CÓ] Tìm kiếm địa chỉ thủ công Autocomplete Goong + Ghim tay không kẹt GPS" as page_fe_c4_address_a4
+  state "[ĐÃ CÓ MỘT PHẦN] Báo lỗi khi map/tìm ĐC lỗi" as page_fe_c4_address_a5
+  state "Lưu địa chỉ có lat/lng" as page_fe_c4_address_a6
+}
+state "4.2 Đổi & Xóa Địa chỉ mặc định (CUSTOMER)" as page_fe_c4_address_lane_l2 {
+  state "[ĐÃ CÓ] Đặt mặc định / Xóa địa chỉ (PATCH / DELETE /customer-addresses/:id)" as page_fe_c4_address_m1
+  state "Xóa đúng ĐC mặc định?" as page_fe_c4_address_m2 <<choice>>
+  state "[THIẾU UI] Chưa ép chọn ĐC mặc định mới trước khi xác nhận xóa ĐC mặc định hiện tại" as page_fe_c4_address_m3
+  state "[ĐÃ CÓ] Cập nhật danh sách địa chỉ (Đơn đã tạo giữ nguyên snapshot địa chỉ cũ)" as page_fe_c4_address_m4
+}
+state "4.3 Vùng phục vụ 5 km & Tọa độ GPS (Đặt hàng / Nút)" as page_fe_c4_address_lane_l3 {
+  state "Đặt đơn (/shop) hoặc Cấu hình nút Cần check tọa độ & khoảng cách 5 km" as page_fe_c4_address_g1
+  state "Check 5km trên FE?" as page_fe_c4_address_g2 <<choice>>
+  state "[ĐÃ CÓ] ShopPage tính lọc cửa hàng & Backend chặn đơn > 5 km khi submit" as page_fe_c4_address_g3
+  state "[THIẾU UI — BE ĐÃ CÓ /orders/delivery-quote] FE chưa gọi delivery-quote để báo trước 5 km và chưa bắt lỗi ADDRESS_COORDINATES_MISSING" as page_fe_c4_address_g4
+  state "Gợi ý đổi địa chỉ / bổ sung tọa độ trên /profile" as page_fe_c4_address_g5
+}
+
+page_fe_c4_address_a1 --> page_fe_c4_address_a2
+page_fe_c4_address_a2 --> page_fe_c4_address_a3 : "OK"
+page_fe_c4_address_a2 --> page_fe_c4_address_a4 : "Nhập tay"
+page_fe_c4_address_a2 --> page_fe_c4_address_a5 : "Lỗi map"
+page_fe_c4_address_a3 --> page_fe_c4_address_a6
+page_fe_c4_address_a4 --> page_fe_c4_address_a6
+page_fe_c4_address_m1 --> page_fe_c4_address_m2
+page_fe_c4_address_m2 --> page_fe_c4_address_m3 : "Có"
+page_fe_c4_address_m3 --> page_fe_c4_address_m4
+page_fe_c4_address_m2 --> page_fe_c4_address_m4 : "Không"
+page_fe_c4_address_g1 --> page_fe_c4_address_g2
+page_fe_c4_address_g2 --> page_fe_c4_address_g3 : "Đặt hàng"
+page_fe_c4_address_g2 --> page_fe_c4_address_g4 : "Pre-check"
+page_fe_c4_address_g4 --> page_fe_c4_address_g5
+
+caption [FE 4] Cụm 4 - Địa chỉ & 5km
+@enduml

@@ -1,0 +1,44 @@
+@startuml fe-08-c8-rentals
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title [FE 8] Cụm 8: Thuê & Trả nút — Thiếu UI Cash Voucher, Gia hạn (/extensions), Phân công/Bàn giao & Duyệt Hoàn cọc
+
+state "8.1 Chọn gói, PayOS & Cash Voucher quầy (CUST / OWNER)" as page_fe_c8_rentals_lane_l1 {
+  state "[ĐÃ CÓ] /customer/rentals CustomerRentalsPage: Chọn gói, số tháng → POST /rentals/order" as page_fe_c8_rentals_n1
+  state "Thanh toán bằng?" as page_fe_c8_rentals_n2 <<choice>>
+  state "[ĐÃ CÓ] PayOS QR → POST /rentals/:id/pay Quay lại tải danh sách hợp đồng thuê" as page_fe_c8_rentals_n3
+  state "[THIẾU SCREEN — BE ĐÃ CÓ ĐẦY ĐỦ API] Chưa có UI Khách tạo /cash-vouchers và UI Store thu tiền mặt /cash-receipts (/handover-preview & /confirm-cash-collection)" as page_fe_c8_rentals_n4
+  state "[ĐÃ CÓ MỘT PHẦN] Xem DS HĐ tại MY_RENTALS (chưa liệt kê từng nút gắn HĐ)" as page_fe_c8_rentals_n5
+}
+state "8.2 Admin Phân công & Bàn giao Nút thuê (ADMIN → CUST)" as page_fe_c8_rentals_lane_l2 {
+  state "[ĐÃ CÓ MỘT PHẦN] /admin/rental-activation Hiện chỉ có ô nhập ID hợp đồng thủ công (chưa có bảng hàng đợi PENDING_HANDOVER)" as page_fe_c8_rentals_b1
+  state "Thao tác Admin?" as page_fe_c8_rentals_b2 <<choice>>
+  state "[THIẾU SCREEN — API ĐÃ CÓ] Chưa có UI Phân công Store & chọn nút (POST /admin/rentals/:id/assign-fulfillment & POST /admin/rentals/:id/handover)" as page_fe_c8_rentals_b3
+  state "[ĐÃ CÓ] Kích hoạt (/rentals/:id/activate) hoặc Hủy trước bàn giao (PATCH status=CANCELLED)" as page_fe_c8_rentals_b4
+  state "Hợp đồng ACTIVE → Khách dùng nút" as page_fe_c8_rentals_b5
+}
+state "8.3 Gia hạn, Trả nút & Hoàn cọc (CUST/STAFF/ADMIN)" as page_fe_c8_rentals_lane_l3 {
+  state "[THIẾU SCREEN — API ĐÃ CÓ] Chưa có UI Gia hạn hợp đồng (POST /rentals/:id/extensions) và bảng công thức thời hạn +7d dùng thử" as page_fe_c8_rentals_t1
+  state "[ĐÃ CÓ] Yêu cầu trả nút & Hủy HĐ POST /rentals/:id/return-requests & POST /rentals/:id/cancel" as page_fe_c8_rentals_t2
+  state "[ĐÃ CÓ] /system-staff/returns ReturnInspectionPanel.tsx: Nhận & kiểm tra nút (/confirm-receipt)" as page_fe_c8_rentals_t3
+  state "[THIẾU SCREEN — API ĐÃ CÓ] Chưa có UI Hàng đợi Hoàn cọc thuê nút: ADMIN duyệt (/rentals/refunds/:id/approve) → SUPER_ADMIN chi (/admin/rentals/refunds/:id/confirm-payout)" as page_fe_c8_rentals_t4
+  state "Hoàn tất hoàn cọc" as page_fe_c8_rentals_t5
+}
+
+page_fe_c8_rentals_n1 --> page_fe_c8_rentals_n2
+page_fe_c8_rentals_n2 --> page_fe_c8_rentals_n3 : "PayOS"
+page_fe_c8_rentals_n2 --> page_fe_c8_rentals_n4 : "Tiền mặt"
+page_fe_c8_rentals_n3 --> page_fe_c8_rentals_n5
+page_fe_c8_rentals_n4 --> page_fe_c8_rentals_n5
+page_fe_c8_rentals_b1 --> page_fe_c8_rentals_b2
+page_fe_c8_rentals_b2 --> page_fe_c8_rentals_b3 : "Phân công"
+page_fe_c8_rentals_b2 --> page_fe_c8_rentals_b4 : "Kích hoạt/Hủy"
+page_fe_c8_rentals_b4 --> page_fe_c8_rentals_b5
+page_fe_c8_rentals_t1 --> page_fe_c8_rentals_t2
+page_fe_c8_rentals_t2 --> page_fe_c8_rentals_t3
+page_fe_c8_rentals_t3 --> page_fe_c8_rentals_t4
+page_fe_c8_rentals_t4 --> page_fe_c8_rentals_t5
+
+caption [FE 8] Cụm 8 - Thuê & Trả nút
+@enduml

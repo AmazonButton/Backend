@@ -1,0 +1,85 @@
+@startuml cls-36-legacy-handover-overpayment
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Legacy COD Handover & Billing Overpayment Resolution ([SEQ 36])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class StoreDriverShiftsController <<controller>> {
+  - shiftsService : DriverShiftsService
+  + getLegacySummary(storeId, req)
+  + settleLegacyHandover(storeId, dto, req)
+}
+class AdminBillingOverpaymentsController <<controller>> {
+  - cashService : StoreCashService
+  + listOverpayments(query)
+  + resolveOverpayment(id, dto, req)
+}
+class DriverShiftsService <<service>> {
+  - prisma : PrismaService
+  + getLegacyHandoverSummary(storeId)
+  + reconcileStoreLegacyShippers(storeId, dto)
+  - assertStoreHandoverAccess(storeId, user)
+}
+class StoreCashService <<service>> {
+  - cashRepo : StoreCashRepository
+  + listOverpayments(query)
+  + resolveOverpayment(id, dto, admin)
+}
+class PaymentsService <<service>> {
+  - payRepo : PaymentsRepository
+  + refundExcessTransaction(id, admin)
+}
+class BillingChargesRepository <<repository>> {
+  - prisma : PrismaService
+  + settleChargeAtomicTx(code, amt)
+  + recordOverpaymentObligationTx()
+}
+class DriverShift <<entity>> {
+  - shiftId : bigint
+  - expectedCodAmount : Decimal
+  - status : string
+  + settleLegacyCod(ownerId : bigint)
+}
+class BillingCharge <<entity>> {
+  - chargeId : bigint
+  - expectedAmount : Decimal
+  + detectExcessPayment(paid : Decimal) : Decimal
+}
+class BillingOverpaymentObligation <<entity>> {
+  - excessAmount : Decimal
+  - status : OverpaymentStatus
+  + resolve(note : string)
+  + refundToPayer()
+  + writeOff()
+}
+enum OverpaymentStatus <<enumeration>> {
+  PENDING_RECONCILIATION
+  OPEN
+  RESOLVED
+  REFUNDED
+  WRITTEN_OFF
+}
+
+RolesGuard ..|> CanActivate
+StoreDriverShiftsController --> "1" DriverShiftsService
+AdminBillingOverpaymentsController --> "1" StoreCashService
+DriverShiftsService ..> DriverShift
+StoreCashService ..> BillingOverpaymentObligation
+PaymentsService --> "1" BillingChargesRepository
+BillingCharge "1" *-- "0..*" BillingOverpaymentObligation : overpayments
+BillingOverpaymentObligation --> "1" OverpaymentStatus : status
+
+note left of StoreCashService
+  BR-OVP-01 (DriverShiftsService): Legacy /legacy-handover/settle settles historical STAFF_DELIVERY COD balances
+  BR-OVP-02 (BillingOverpaymentObligation): Excess/duplicate payments isolated PENDING_RECONCILIATION -> RESOLVED | REFUNDED | WRITTEN_OFF
+end note
+
+caption DriverShiftsService tất toán nốt nợ ca shipper di sản qua /legacy-handover/settle, còn PaymentsService/StoreCashService xử lý nghĩa vụ hoàn trả đóng dư BillingOverpaymentObligation.
+@enduml

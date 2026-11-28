@@ -1,0 +1,84 @@
+@startuml cls-24-admin-payout-reconcile
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Automated PayOS Payout & Fail-Safe Refund ([SEQ 24])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class AdminController <<controller>> {
+  - adminService : AdminService
+  + payoutWithdrawal(id, req)
+  + batchPayoutWithdrawals(dto, req)
+  + rejectWithdrawal(id, dto, req)
+}
+class PayoutWebhookController <<controller>> {
+  - walletService : StoreWalletService
+  + handlePayoutWebhook(rawBody, sig)
+}
+class StoreWalletService <<service>> {
+  - walletRepo : StoreWalletRepository
+  + triggerPayosPayout(withdrawalId)
+  + refundFailedWithdrawal(withdrawalId)
+  + rejectWithdrawal(id, reason)
+}
+class PayOSPayoutService <<service>> {
+  - staticIpProxyUrl : string
+  + createSinglePayout(dto) : PayoutResp
+  + getPayoutByReference(refId) : PayoutInfo
+}
+class StoreWithdrawalPayoutWorkerService <<worker>> {
+  - adminService : AdminService
+  + onModuleInit() : void
+  + runTick() : void
+  + processOutboxDispatchBatch(limit)
+}
+interface OnModuleInit <<interface>> {
+  + onModuleInit() : void
+}
+class StoreWalletRepository <<repository>> {
+  - prisma : PrismaService
+  + findWithdrawalByCodeOrRef(refId)
+  + markWithdrawalCompletedAtomicTx()
+}
+class StoreWallet <<entity>> {
+  - availableBalance : Decimal
+  + failSafeRefund(amount : Decimal)
+}
+class StoreWithdrawal <<entity>> {
+  - payoutRefId : string
+  - status : WithdrawalStatus
+  + markProcessing(ref)
+  + markCompleted()
+  + markFailedAndRefund()
+}
+enum WithdrawalStatus <<enumeration>> {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REJECTED
+}
+
+RolesGuard ..|> CanActivate
+StoreWithdrawalPayoutWorkerService ..|> OnModuleInit
+AdminController --> "1" StoreWalletService
+PayoutWebhookController --> "1" StoreWalletService
+StoreWithdrawalPayoutWorkerService ..> StoreWalletService
+StoreWalletService --> "1" PayOSPayoutService
+StoreWalletService --> "1" StoreWalletRepository
+StoreWallet "1" *-- "0..*" StoreWithdrawal : withdrawals
+StoreWithdrawal --> "1" WithdrawalStatus : status
+
+note left of StoreWalletService
+  BR-PAY-04 (AdminController): MANUAL_TRANSFER_DEPRECATED (410); strictly automated PayOS Payout by SUPER_ADMIN
+  BR-PAY-05 (StoreWalletService): On FAILED/REJECTED payout, Phase-2 fail-safe atomically credits StoreWallet back
+end note
+
+caption Quy trình chi tiền rút ví chỉ chạy qua cổng PayOS Payout tại Node-3 (chặn manual transfer) và tự hoàn số dư nếu thất bại.
+@enduml

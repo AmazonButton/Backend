@@ -1,0 +1,74 @@
+@startuml
+' Screen flow as a dialog map (Wiegers) for SYSTEM_STAFF
+' Question answered: Which screens and dialogs are navigated from entry points to complete tasks?
+' Caption: Screen flow of Smart Order Button (System Staff) by UI code: unassigned vs allocated fleet views, serial batch/CSV/allocate/reset dialogs, 5 warranty adjudication dialogs, return inspection, templates, profile, and strict 403 finance/admin blocks.
+!pragma layout smetana
+!include style.iuml
+hide empty description
+title Screen flow - Smart Order Button (System Staff Hardware & Warranty Isolation dialog map with UI codes)
+
+state "UI-30a Generate Serial Batch (dialog)\n<<dialog>> [FR-29]" as UI30a <<dialog>> #line.dashed
+state "UI-30b CSV Bulk Import & Fix (dialog)\n<<dialog>> [FR-29]" as UI30b <<dialog>> #line.dashed
+state "UI-31a Fault Group & Policy (dialog)\n<<dialog>> [FR-23]" as UI31a <<dialog>> #line.dashed
+state "UI-31b Create Warranty Ticket (dialog)\n<<dialog>> [FR-23]" as UI31b <<dialog>> #line.dashed
+state "UI-07 Access Forbidden\n/403 (No finance/orders/RBAC) [FR-05]" as UI07
+state "UI-30 Unassigned Warehouse Fleet\n/system-staff/devices?tab=UNASSIGNED [FR-29]" as UI30
+state "UI-30s Allocated Store Fleet\n/system-staff/devices?tab=ALLOCATED [FR-29]" as UI30s
+state "UI-30c Allocate Buttons to Store (dialog)\n<<dialog>> [FR-29]" as UI30c <<dialog>> #line.dashed
+state "UI-31 Hardware Warranty Queue\n/system-staff/warranty [FR-23]" as UI31
+state "UI-31c Approve 1-1 Replacement Swap (dialog)\n<<dialog>> [FR-23]" as UI31c <<dialog>> #line.dashed
+state "UI-31d Lock Device & Queue Refund (dialog)\n<<dialog>> [FR-23, FR-19]" as UI31d <<dialog>> #line.dashed
+state "UI-31e Resolve / Reject Ticket (dialog)\n<<dialog>> [FR-23]" as UI31e <<dialog>> #line.dashed
+state "UI-30d Factory Reset Device (dialog)\n<<dialog>> [FR-29]" as UI30d <<dialog>> #line.dashed
+state "UI-32 Returned Button Queue\n/system-staff/returns [FR-19]" as UI32
+state "UI-32a Inspect & Confirm Receipt (dialog)\n<<dialog>> [FR-19]" as UI32a <<dialog>> #line.dashed
+state "UI-33 Platform Device Templates\n/system-staff/templates [FR-24]" as UI33
+state "UI-33a Create / Edit Template (dialog)\n<<dialog>> [FR-24]" as UI33a <<dialog>> #line.dashed
+state "UI-33b Batch Deploy ≤100 Buttons (dialog)\n<<dialog>> [FR-24]" as UI33b <<dialog>> #line.dashed
+state "UI-08 System Staff Profile\n/system-staff/profile [FR-06, FR-31]" as UI08
+state "UI-08a Phone Verify / Password (dialog)\n<<dialog>> [FR-06]" as UI08a <<dialog>> #line.dashed
+state "UI-08b Logout Confirm (dialog)\n<<dialog>> [FR-05]" as UI08b <<dialog>> #line.dashed
+state "UI-08c Notification Bell (dialog)\n<<dialog>> [FR-31]" as UI08c <<dialog>> #line.dashed
+
+[*] --> UI30 : sign in [SYSTEM_STAFF]
+[*] --> UI31 : hardware fault alert [signed in as SYSTEM_STAFF]
+UI30 --> UI30s : View Allocated fleet
+UI30s --> UI30 : Back to Unassigned stock
+UI30 --> UI30a : Create serial batch
+UI30a --> UI30 : Generate / Cancel
+UI30 --> UI30b : Bulk import CSV
+UI30b --> UI30 : Commit valid rows / Cancel
+UI30 --> UI30c : Select buttons -> Allocate Store
+UI30c --> UI30s : Confirm allocation
+UI30c --> UI30 : Cancel
+UI30s --> UI30d : Factory reset button
+UI30d --> UI30s : Confirm reset / Cancel
+UI30 --> UI31 : Open Warranty Queue
+UI31 --> UI31a : View A/B/C/D fault policy
+UI31a --> UI31 : Close
+UI31 --> UI31b : Log new warranty ticket
+UI31b --> UI31 : Submit / Cancel
+UI31 --> UI31c : Approve 1-1 swap [Group A/B]
+UI31c --> UI31 : Confirm swap / Cancel
+UI31 --> UI31d : Lock defective device [Group C/D]
+UI31d --> UI31 : Lock & queue refund / Cancel
+UI31 --> UI31e : Resolve or Reject ticket
+UI31e --> UI31 : Submit / Cancel
+UI30 --> UI32 : Open Returns Inspection
+UI32 --> UI32a : Inspect returned hardware
+UI32a --> UI32 : Confirm receipt / Cancel
+UI30 --> UI33 : Open Device Templates
+UI33 --> UI33a : Create / Edit template
+UI33a --> UI33 : Save / Cancel
+UI33 --> UI33b : Batch deploy ≤100 buttons
+UI33b --> UI33 : Confirm deploy / Cancel
+UI30 --> UI08 : Open Staff Profile
+UI08 --> UI08a : Verify Phone / Change Password
+UI08a --> UI08 : Save / Cancel
+UI08 --> UI08b : Sign out
+UI08b --> UI08 : Cancel
+UI30 --> UI08c : Open Notification Bell
+UI08c --> UI31 : Jump to fault alert
+UI08c --> UI32 : Jump to return alert
+UI30 --> UI07 : open /admin/*, /store/* or finance URL [SYSTEM_STAFF]
+@enduml

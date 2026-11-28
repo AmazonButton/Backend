@@ -1,0 +1,31 @@
+@startuml st-03-button-rental
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST03 — ButtonRental State Lifecycle
+
+state "PENDING_PAYMENT" as s_pend_pay
+state "PENDING_HANDOVER" as s_pend_ho
+state "ACTIVE" as s_active
+state "EXPIRED" as s_expired
+state "CANCELLED" as s_cancelled
+state "RETURNED" as s_returned
+state "TERMINATED" as s_terminated
+
+[*] --> s_pend_pay : "createRentalOrder()"
+s_pend_pay --> s_cancelled : "adminCancel | newRentalSupersedes"
+s_pend_pay --> s_pend_ho : "settleInitialRentalInTx() [PayOS | paid]"
+s_pend_pay --> s_active : "StoreCash.collect() | [STORE_CASH_OFFSET]"
+s_pend_ho --> s_pend_ho : "settleRentalRenewalInTx() | [RENEWABLE]"
+s_pend_ho --> s_active : "handoverRentalButtonsInTx() | | activate()"
+s_active --> s_expired : "@Cron('*/10 * * * *') | | adjust-duration"
+s_expired --> s_active : "settleRentalRenewalInTx() / extend | dates + Outbox"
+s_active --> s_returned : "confirmReturnReceiptTx | | lockDevice [rem==0]"
+s_expired --> s_returned : "confirmReturnReceiptTx [rem==0]"
+s_expired --> s_terminated : "PATCH /admin/rentals/:id/status"
+s_cancelled --> [*] : "closed"
+s_terminated --> [*] : "terminated"
+s_returned --> [*] : "settled & closed"
+
+caption [ST03] ButtonRental State
+@enduml

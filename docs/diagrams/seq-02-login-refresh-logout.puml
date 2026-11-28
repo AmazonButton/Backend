@@ -1,0 +1,80 @@
+@startuml seq-02-login-refresh-logout
+!include style.iuml
+autonumber
+title SEQ 02 — Login, Refresh and Logout
+
+actor "User" as P1
+participant ":AuthRateLimitGuard" as P2
+participant ":LogoutJwtGuard" as P3
+participant ":AuthController" as P4
+participant ":AuthService" as P5
+participant ":TokenBlacklist" as P6
+participant ":AuthRepository" as P7
+participant "db:PostgreSQL" as P8
+
+P1 -> P2 : POST /api/v1/auth/login( | LoginDto)
+P2 -> P2 : extractTrustedClientIp(): dual-bucket | (40/60s IP + 10/60s IP:identifier) + Retry-After
+P2 -> P4 : login(body, req)
+P4 -> P5 : login(body, ip, userAgent)
+P5 -> P7 : findUserWithAuthRelations(identifier)
+P7 -> P8 : Find user and load roles by email or username
+P8 --> P7 : userWithRelations | NULL
+P7 --> P5 : user
+P5 -> P5 : Require ACTIVE and valid bcrypt password | Resolve role and issue 15-min JWT
+P5 -> P7 : createRefreshToken(userId, sha256(rawRefresh), +7 days)
+P7 -> P8 : Store active refresh token hash and expiry
+P8 --> P7 : refreshToken row
+P7 --> P5 : saved
+P5 --> P4 : Access token (15 min), refresh token (7 days) and user
+P4 --> P2 : 200 OK
+P2 --> P1 : 200 Login OK
+P1 -> P4 : POST /api/v1/auth/refresh(RefreshTokenDto) [No Guard]
+P4 -> P5 : refresh(refreshToken, ip, | userAgent)
+P5 -> P5 : tokenHash = sha256( | cleanToken)
+P5 -> P7 : findRefreshToken(tokenHash)
+P7 -> P8 : Find refresh token and user by token hash
+P8 --> P7 : storedToken | NULL
+P7 --> P5 : storedToken | null
+alt storedToken found in refresh_tokens
+  P5 -> P7 : findById(storedToken.userId)
+  P7 -> P8 : Reload user, owned stores and platform roles
+  P8 --> P7 : candidateUser
+  P7 --> P5 : candidateUser
+  P5 -> P5 : verify !isRevoked, | unexpired, ACTIVE & | isTokenInvalidatedByTimestamps
+  P5 -> P7 : Rotate refresh token (7 days)
+  P7 -> P8 : Revoke old token once and store replacement atomically
+  P8 --> P7 : rotated (count=1 | 0 → 401)
+  P7 --> P5 : newRefreshToken
+else else
+  P5 -> P5 : jwtService.verify( | cleanToken) [tokenType== | 'REFRESH']
+  P5 -> P7 : findById(userId) & createRefreshToken(newHash, +7 days)
+  P7 -> P8 : Load user and issue refresh token
+  P8 --> P7 : saved
+  P7 --> P5 : user & newRefreshToken
+end
+P5 -> P5 : resolveAuthority(user) & | sign new 15 min Access JWT
+P5 --> P4 : Refreshed access and refresh tokens
+P4 --> P1 : 200 Refreshed
+P1 -> P2 : POST /api/v1/auth/logout (JWT; optional refresh and FCM tokens)
+P2 -> P2 : limit 20 req / 60 s per IP
+P2 -> P3 : canActivate → | JwtStrategy.validate()
+P3 -> P3 : check JWT signature (allow | TokenExpiredError for logout | revoking)
+P3 -> P4 : logout(req, body)
+P4 -> P5 : logout(req.user, refreshToken, | accessToken, fcmToken)
+P5 -> P6 : revokeTokenAsync(accessToken, | ttl, userId)
+P6 -> P8 : Denylist access token until expiry, ignoring duplicates
+P8 --> P6 : revoked in memory + PostgreSQL
+P6 --> P5 : ok
+P5 -> P7 : [!isExpiredToken] Revoke all user refresh tokens and FCM registrations | Advance session cutoff
+P7 -> P8 : Revoke user refresh tokens and FCM registrations; advance logout cutoff
+P8 --> P7 : all sessions & tokens | invalidated
+P7 --> P5 : done
+P5 -> P6 : revokeUser(verifiedUserId) | [update memory userLastLogout | cutoff]
+P6 --> P5 : ok
+P5 --> P4 : { success: true }
+P4 --> P3 : 200 OK
+P3 --> P2 : 200 OK
+P2 --> P1 : 200 Logged Out
+
+caption [SEQ 02] Login, Refresh & Logout (8 lifelines, 60 messages)
+@enduml

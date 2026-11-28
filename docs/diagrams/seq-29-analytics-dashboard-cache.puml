@@ -1,0 +1,47 @@
+@startuml seq-29-analytics-dashboard-cache
+!include style.iuml
+autonumber
+title SEQ 29 — Multi-Role Analytics Dashboard & Redis Cache-Aside
+
+actor "Actor (Admin / Owner)" as P1
+participant ":JwtAuthGuard" as P2
+participant ":RolesGuard" as P3
+participant ":AdminController" as P4
+participant ":AnalyticsController" as P5
+participant ":AdminService / AnalyticsService" as P6
+participant ":DashboardCacheService" as P7
+participant "redis:RedisCache" as P8
+participant "db:PostgreSQL" as P9
+
+P1 -> P2 : GET /api/v1/admin/dashboard?range=30d (JWT)
+P2 -> P3 : verify @Roles(SUPER_ADMIN, SYSTEM_ADMIN, ADMIN)
+P3 -> P4 : getDashboard(query)
+P4 -> P6 : getDashboard(query)
+alt Cache Hit (30s TTL)
+  P6 -> P7 : getOrSet(admin:dashboard:..., 30s TTL)
+  P7 -> P8 : GET cacheKey (fallback memory Map if Redis down)
+  P8 --> P7 : cachedDto
+  P7 --> P6 : cachedDto
+else else: Cache Miss → Aggregate Realized Revenue
+  P6 -> P9 : SELECT realized revenue STRICTLY from DELIVERED/COMPLETED (exclude CANCELLED/REJECTED)
+  P9 --> P6 : aggregatedMetrics
+  P6 -> P7 : set(cacheKey, aggregatedMetrics, 30s)
+  P7 -> P8 : SETEX 30s
+  P8 --> P7 : OK
+  P7 --> P6 : done
+end
+P6 --> P4 : dashboardDto
+P4 --> P1 : 200 Admin Dashboard
+P1 -> P2 : GET /api/v1/analytics/dashboard (or /analytics/finance)
+P2 -> P3 : verify tenant storeId BOLA (staff blocked 403 on /finance)
+P3 -> P5 : getDashboardAnalytics(user.storeId, user, query)
+P5 -> P6 : getDashboardAnalytics(storeId, user, query)
+P6 -> P7 : getOrSet(dash:store:{storeId}:..., 30s TTL)
+P7 -> P9 : Query tenant-scoped orders (DELIVERED/COMPLETED), inventory & store_wallets
+P9 --> P7 : storeAnalytics
+P7 --> P6 : storeAnalyticsDto
+P6 --> P5 : analyticsDto
+P5 --> P1 : 200 Store Analytics
+
+caption [SEQ 29] Multi-Role Analytics & Redis Cache (9 lifelines, 26 messages)
+@enduml

@@ -1,0 +1,87 @@
+@startuml cls-27-store-catalog-discount-inventory
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Store Catalog, Discount & Inventory ([SEQ 27])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class ProductsController <<controller>> {
+  - prodService : ProductsService
+  + create(dto, req)
+  + updateStock(id, dto, req)
+  + toggleVisibility(id, req)
+}
+class ProductDiscountsController <<controller>> {
+  - discService : ProductDiscountsService
+  + createDiscount(pid, dto, req)
+  + updateDiscount(pid, did, dto, req)
+}
+class ProductsService <<service>> {
+  - repo : ProductsRepository
+  + create(storeId, dto)
+  + updateStock(id, delta, storeId)
+  - invalidateProductCaches(storeId)
+}
+class ProductDiscountsService <<service>> {
+  - repo : ProductDiscountsRepository
+  + validateProductAndStoreAccess(pid, uid)
+  + createDiscount(pid, dto, user)
+}
+class MediaService <<service>> {
+  + getUploadSignature(folder) : SigDto
+  + deleteAssetBestEffort(pubId)
+}
+class ProductsRepository <<repository>> {
+  - prisma : PrismaService
+  + findStoreProductById(pid, storeId)
+  + adjustInventoryTx(pid, delta)
+}
+class Product <<entity>> {
+  - productId : bigint
+  - storeId : bigint
+  - basePrice : Decimal
+  - status : ProductStatus
+  + effectivePrice(now : Date) : Decimal
+  + setVisibility(active : boolean)
+}
+class Inventory <<entity>> {
+  - quantityOnHand : int
+  - reservedQuantity : int
+  + adjustOnHand(qty : int) : void
+}
+class ProductDiscount <<entity>> {
+  - discountPercent : Decimal
+  - startAt : Date
+  - endAt : Date
+  + isActiveInWindow(now : Date) : boolean
+}
+enum ProductStatus <<enumeration>> {
+  ACTIVE
+  HIDDEN
+  OUT_OF_STOCK
+  ARCHIVED
+}
+
+RolesGuard ..|> CanActivate
+ProductsController --> "1" ProductsService
+ProductDiscountsController --> "1" ProductDiscountsService
+ProductsService --> "1" ProductsRepository
+ProductsService --> "1" MediaService
+ProductsService ..> Product
+Product "1" *-- "1" Inventory : inventory
+Product "1" *-- "0..*" ProductDiscount : discounts
+Product --> "1" ProductStatus : status
+
+note left of ProductsService
+  BR-CAT-01 (ProductsService): Strict tenant isolation product.storeId === req.user.storeId
+  BR-CAT-02 (Inventory/ProductDiscount): quantityOnHand ≥ reservedQuantity; active subscription required to publish
+end note
+
+caption ProductsService và ProductDiscountsService thực thi cô lập dữ liệu theo storeId, kiểm duyệt ảnh Cloudinary và bảo vệ bất biến tồn kho.
+@enduml

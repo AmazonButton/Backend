@@ -1,0 +1,43 @@
+@startuml act-18-address-geocode-5km-quote
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT18 — Customer Address Geocoding & 5km Store Eligibility
+
+state "Customer" as page_act18_address_geocode_5km_quote_lane_0 {
+  state "Save Delivery Address & Coordinates" as page_act18_address_geocode_5km_quote_save_addr
+  state "Request Store Delivery Quote" as page_act18_address_geocode_5km_quote_req_quote
+  state "Proceed with Eligible Free Quote" as page_act18_address_geocode_5km_quote_ok_quote
+}
+state "System (Addresses & Delivery)" as page_act18_address_geocode_5km_quote_lane_1 {
+  state "Validate Bounds & Set Default Flag" as page_act18_address_geocode_5km_quote_persist_addr
+  state "Check Rate Limit & Store Active Sub" as page_act18_address_geocode_5km_quote_chk_sub
+  state "?" as page_act18_address_geocode_5km_quote_m_dist <<choice>>
+  state "Distance ≤ 5,000m?" as page_act18_address_geocode_5km_quote_dec_5km <<choice>>
+  state "Return Out-of-Range Ineligible" as page_act18_address_geocode_5km_quote_out_range
+}
+state "Goong API & Redis Cache" as page_act18_address_geocode_5km_quote_lane_2 {
+  state "Lookup 15m Distance Cache" as page_act18_address_geocode_5km_quote_chk_cache
+  state "Cache Hit?" as page_act18_address_geocode_5km_quote_dec_hit <<choice>>
+  state "Query Goong Distance Matrix V2 (bike)" as page_act18_address_geocode_5km_quote_goong_call
+  state "Store Distance in Redis & Memory" as page_act18_address_geocode_5km_quote_save_cache
+}
+
+[*] --> page_act18_address_geocode_5km_quote_save_addr
+page_act18_address_geocode_5km_quote_save_addr --> page_act18_address_geocode_5km_quote_persist_addr
+page_act18_address_geocode_5km_quote_persist_addr --> page_act18_address_geocode_5km_quote_req_quote
+page_act18_address_geocode_5km_quote_req_quote --> page_act18_address_geocode_5km_quote_chk_sub
+page_act18_address_geocode_5km_quote_chk_sub --> page_act18_address_geocode_5km_quote_chk_cache
+page_act18_address_geocode_5km_quote_chk_cache --> page_act18_address_geocode_5km_quote_dec_hit
+page_act18_address_geocode_5km_quote_dec_hit --> page_act18_address_geocode_5km_quote_m_dist : "[hit]"
+page_act18_address_geocode_5km_quote_dec_hit --> page_act18_address_geocode_5km_quote_goong_call : "[miss]"
+page_act18_address_geocode_5km_quote_goong_call --> page_act18_address_geocode_5km_quote_save_cache
+page_act18_address_geocode_5km_quote_save_cache --> page_act18_address_geocode_5km_quote_m_dist
+page_act18_address_geocode_5km_quote_m_dist --> page_act18_address_geocode_5km_quote_dec_5km
+page_act18_address_geocode_5km_quote_dec_5km --> page_act18_address_geocode_5km_quote_out_range : "[false]"
+page_act18_address_geocode_5km_quote_out_range --> [*]
+page_act18_address_geocode_5km_quote_dec_5km --> page_act18_address_geocode_5km_quote_ok_quote : "[true]"
+page_act18_address_geocode_5km_quote_ok_quote --> [*]
+
+caption [ACT18] Address Geocoding & 5km Quote
+@enduml

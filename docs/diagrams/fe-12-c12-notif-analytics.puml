@@ -1,0 +1,37 @@
+@startuml fe-12-c12-notif-analytics
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title [FE 12] Cụm 12: FCM Web Push, Chuông Thông báo & Dashboard (Thiếu Customer Analytics /customers/me/dashboard)
+
+state "12.1 Xin quyền Push trình duyệt (Mọi Role)" as page_fe_c12_notif_analytics_lane_l1 {
+  state "[ĐÃ CÓ] PushNotificationSettings.tsx Nằm trong /profile · Xin quyền thông báo đẩy" as page_fe_c12_notif_analytics_p1
+  state "Trình duyệt cho phép?" as page_fe_c12_notif_analytics_p2 <<choice>>
+  state "[ĐÃ CÓ] Lưu FCM Token (/notifications/fcm-token) Nhận Web Push khi tab nền / tắt" as page_fe_c12_notif_analytics_p3
+  state "[ĐÃ CÓ] Báo trạng thái trình duyệt chặn quyền (Có thể bổ sung hướng dẫn bật lại từng trình duyệt)" as page_fe_c12_notif_analytics_p4
+}
+state "12.2 Mở Thông báo & Điều hướng Bell (Notification Bell)" as page_fe_c12_notif_analytics_lane_l2 {
+  state "[ĐÃ CÓ] NotificationBellPopover.tsx Lọc Tất cả / Chưa đọc · Đánh dấu đã đọc & đồng bộ socket + DB /notifications" as page_fe_c12_notif_analytics_n1
+  state "Đích điều hướng?" as page_fe_c12_notif_analytics_n2 <<choice>>
+  state "[ĐÃ CÓ MỘT PHẦN] Nhảy theo nhóm màn hình (/store/dashboard?order=..., /customer/rentals, /admin/dashboard?tab=STORES|WITHDRAWALS)" as page_fe_c12_notif_analytics_n3
+  state "[THIẾU UI] Chưa deep-link thẳng chi tiết từng bản ghi & chưa có màn giải thích nếu bản ghi đã xóa / 403" as page_fe_c12_notif_analytics_n4
+}
+state "12.3 Dashboard theo Vai trò (Admin / Store / Customer)" as page_fe_c12_notif_analytics_lane_l3 {
+  state "[ĐÃ CÓ] Dashboard Admin & Store AdminDashboard + AdminLiveData + StoreRevenuePage (/admin/dashboard, /analytics/dashboard)" as page_fe_c12_notif_analytics_d1
+  state "[THIẾU SCREEN — BE ĐÃ CÓ API] CustomerHomePage chưa gọi GET /customers/me/dashboard & /analytics/* để hiển thị KPI chi tiêu / đơn / thiết bị" as page_fe_c12_notif_analytics_d2
+  state "[THIẾU UI] KPI bấm dẫn thẳng tới DS đã lọc & giữ khung KPI kèm banner nhẹ khi lỗi mạng" as page_fe_c12_notif_analytics_d3
+  state "Theo dõi & thao tác" as page_fe_c12_notif_analytics_d4
+}
+
+page_fe_c12_notif_analytics_p1 --> page_fe_c12_notif_analytics_p2
+page_fe_c12_notif_analytics_p2 --> page_fe_c12_notif_analytics_p3 : "Cho phép"
+page_fe_c12_notif_analytics_p2 --> page_fe_c12_notif_analytics_p4 : "Chặn"
+page_fe_c12_notif_analytics_n1 --> page_fe_c12_notif_analytics_n2
+page_fe_c12_notif_analytics_n2 --> page_fe_c12_notif_analytics_n3 : "Mở trang"
+page_fe_c12_notif_analytics_n2 --> page_fe_c12_notif_analytics_n4 : "Cải tiến"
+page_fe_c12_notif_analytics_d1 --> page_fe_c12_notif_analytics_d2
+page_fe_c12_notif_analytics_d2 --> page_fe_c12_notif_analytics_d3
+page_fe_c12_notif_analytics_d3 --> page_fe_c12_notif_analytics_d4
+
+caption [FE 12] Cụm 12 - Thông báo & Dashboard
+@enduml

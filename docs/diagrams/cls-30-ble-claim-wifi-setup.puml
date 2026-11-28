@@ -1,0 +1,71 @@
+@startuml cls-30-ble-claim-wifi-setup
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Direct Web BLE Claim & Wi-Fi Setup ([SEQ 30])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class DevicesController <<controller>> {
+  - devicesService : DevicesService
+  + bleClaimDevice(id, dto, req) : ButtonDto
+  + lookupByCode(dto) : PublicSummary
+}
+class StoresController <<controller>> {
+  - storesService : StoresService
+  + listNearbyEligibleStores(req)
+}
+class DevicesService <<service>> {
+  - repo : DevicesRepository
+  + bleClaimDevice(id, dto, user) : ButtonDto
+  - assertDeviceAccess(btn, user) : void
+}
+class DevicesRepository <<repository>> {
+  - prisma : PrismaService
+  + claimViaBleAtomicTx(id, custId, addrId)
+}
+class IoTButton <<entity>> {
+  - buttonId : bigint
+  - customerId : bigint
+  - custodyStoreId : bigint
+  - inventoryState : IoTInventoryState
+  + bindToCustomerViaBle(custId : bigint)
+  + assertClaimable() : void
+}
+class DeviceMovement <<entity>> {
+  - movementType : string
+  - toState : string
+  + logBleClaimMovement() : void
+}
+class StoreCustomer <<entity>> {
+  - storeId : bigint
+  - customerId : bigint
+  + ensureMembership() : void
+}
+enum IoTInventoryState <<enumeration>> {
+  UNASSIGNED
+  ALLOCATED_TO_STORE
+  IN_CUSTOMER_CUSTODY
+  DEFECTIVE_LOCKED
+}
+
+RolesGuard ..|> CanActivate
+DevicesController --> "1" DevicesService
+DevicesService --> "1" DevicesRepository
+DevicesService ..> IoTButton
+IoTButton "1" *-- "0..*" DeviceMovement : movements
+IoTButton ..> StoreCustomer
+IoTButton --> "1" IoTInventoryState : inventoryState
+
+note left of DevicesRepository
+  BR-BLE-01 (DevicesRepository): claimViaBleAtomicTx locks FOR UPDATE; rejects claimed/rented/blocked; sets custodyStoreId = null
+  BR-BLE-02 (DevicesController): lookupByCode leaks zero tenant storeId; GET /devices/:id never mutates state
+end note
+
+caption DevicesController không cho phép tự động claim khi GET mà tách endpoint POST /devices/:id/ble-claim gọi claimViaBleAtomicTx an toàn.
+@enduml

@@ -1,0 +1,77 @@
+@startuml cls-26-driver-shift-cod-handover
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Store Delivery Duty, Shift & COD Handover ([SEQ 26])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class DriversController <<controller>> {
+  - driversService : DriversService
+  + updateMyDuty(dto, req)
+  + getMyDeliverySummary(req)
+}
+class DriverShiftsController <<controller>> {
+  - shiftsService : DriverShiftsService
+  + startShift(req)
+  + closeShift(dto, req)
+  + confirmHandover(id, dto, req)
+}
+class DriversService <<service>> {
+  - prisma : PrismaService
+  + updateMyDuty(user, dto) : DutyDto
+  + getMyDuty(user) : DutyDto
+}
+class DriverShiftsService <<service>> {
+  - prisma : PrismaService
+  + startShift(user) : ShiftDto
+  + closeShift(user, dto) : ShiftDto
+  + confirmHandover(shiftId, dto, owner)
+  - computeLiveShiftStats(shiftId)
+}
+class DriverDuty <<entity>> {
+  - userId : bigint
+  - storeId : bigint
+  - status : string
+  + goOnline() : void
+  + goOffline() : void
+}
+class DriverShift <<entity>> {
+  - shiftId : bigint
+  - expectedCodAmount : Decimal
+  - collectedCodAmount : Decimal
+  - status : DriverShiftStatus
+  + close(collected : Decimal)
+  + markHandedOver(verifierId : bigint)
+}
+class Order <<entity>> {
+  - orderId : bigint
+  - codAmount : Decimal
+  + attachToShift(shiftId : bigint)
+}
+enum DriverShiftStatus <<enumeration>> {
+  OPEN
+  CLOSED
+  HANDED_OVER
+}
+
+RolesGuard ..|> CanActivate
+DriversController --> "1" DriversService
+DriverShiftsController --> "1" DriverShiftsService
+DriversService ..> DriverDuty
+DriverShiftsService ..> DriverShift
+DriverShift "1" o-- "0..*" Order : deliveredOrders
+DriverShift --> "1" DriverShiftStatus : status
+
+note left of DriverShiftsService
+  BR-SHF-01 (DriverShiftsService): Single OPEN shift per operator; close computes discrepancy vs expectedCodAmount
+  BR-SHF-02 (RolesGuard): Store self-delivery only by STORE_OWNER; legacy STAFF_DELIVERY role stopped issuing
+end note
+
+caption DriversService và DriverShiftsService quản lý trạng thái trực giao hàng và đối soát tiền thu hộ COD trước khi đóng/bàn giao ca.
+@enduml

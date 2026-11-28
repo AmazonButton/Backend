@@ -1,0 +1,27 @@
+@startuml st-10-store-withdrawal
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST10 — StoreWithdrawal State Lifecycle
+
+state "PENDING" as sw_pend
+state "REJECTED" as sw_rej
+state "PROCESSING" as sw_proc
+state "PENDING_RECONCILIATION" as sw_recon
+state "SUCCEEDED" as sw_succ
+state "FAILED" as sw_fail
+
+[*] --> sw_pend : "createWithdrawal() | [OWNERSHIP_VERIFIED]"
+sw_pend --> sw_rej : "SUPER_ADMIN /reject"
+sw_pend --> sw_proc : "POST /admin/withdrawals/:id/payout | [pre-validated & Node-3 Outbox]"
+sw_proc --> sw_recon : "createPayout() [PAY-01 | timeout/unknown]"
+sw_proc --> sw_succ : "payoutWebhook | sync-payout | [SUCCEEDED]"
+sw_recon --> sw_succ : "payoutWebhook | sync-payout | [SUCCEEDED]"
+sw_proc --> sw_fail : "!payosPayoutService | confirmed | FAILED"
+sw_recon --> sw_fail : "sync / webhook [confirmed FAILED | >5m empty]"
+sw_rej --> [*] : "rejected"
+sw_fail --> [*] : "refunded & failed"
+sw_succ --> [*] : "payout settled"
+
+caption [ST10] StoreWithdrawal State
+@enduml

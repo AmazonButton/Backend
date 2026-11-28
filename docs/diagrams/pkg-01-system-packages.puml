@@ -1,0 +1,73 @@
+@startuml pkg-01-system-packages
+!include style.iuml
+skinparam linetype ortho
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  FontColor #000000
+}
+skinparam ArrowColor #000000
+skinparam ArrowFontColor #000000
+title UML Package Diagram - Smart Order Button Full Stack & IoT Ecosystem
+
+package "Backend: backend/src (NestJS 10 · TypeScript · Prisma 5)" as pkg_be {
+  package "config & security (Guards, CryptoService)" as be_config
+  package "controller (/api/v1/* REST & Webhooks)" as be_ctrl
+  package "service & workers" as be_svc
+  package "repository (Parameterized SQL / FOR UPDATE)" as be_repo
+  package "prisma / domain (73 Models)" as be_prisma
+  package "common (Idempotency, Cache, Queue, Filter)" as be_common
+  package "dto & mapper (Safe Serialization)" as be_dto
+  package "integrations / client (PayOS, Didit, Goong, FCM, Mail, S3)" as be_infra
+  package "websocket (EventsGateway, Redis Pub/Sub)" as be_ws
+  package "Business Modules (34 Modules)" as be_mods {
+    package "Identity & Governance" as bm_iam
+    package "Store & Catalog" as bm_store
+    package "Orders & Geo-5km" as bm_order
+    package "IoT, Rentals & Warranty" as bm_iot
+    package "Finance & Banking" as bm_fin
+    package "Comms & Analytics" as bm_comm
+  }
+}
+
+package "Web Application: Frontend/src (React 18 · TypeScript · Vite 6)" as pkg_fe {
+  package "main.tsx & App.tsx (47 Role Routes)" as fe_app
+  package "pages (auth, customer, store, system-staff, admin, operations, profile, public)" as fe_pages
+  package "shared (services, components, context, hooks, utils, types, styles, push)" as fe_shared
+}
+
+package "IoT Firmware: Hardware/src (ESP32-S3 · C++ / PlatformIO)" as pkg_hw {
+  package "main.cpp & core (StateMachine)" as hw_core
+  package "button, ble, wifi, security, api, power" as hw_drv
+  package "hmi, led, buzzer, display & include/config.h" as hw_hmi
+}
+
+package "Edge Gateway: backend/cloudflare-worker" as pkg_edge {
+  package "worker.js (CORS, 60s Cache, 50/35/15% Router, 30s Failover)" as edge_w
+}
+
+be_config ..> be_ctrl : <<configure>>
+be_ctrl ..> be_svc : <<use>>
+be_ctrl ..> be_dto : <<use>>
+be_svc ..> be_repo : <<use>>
+be_svc ..> be_infra : <<use>>
+be_svc ..> be_ws : <<emit>>
+be_repo ..> be_prisma : <<use>>
+be_prisma ..> be_common : <<import>>
+fe_app ..> fe_pages : <<import>>
+fe_pages ..> fe_shared : <<import>>
+fe_shared ..> edge_w : <<HTTPS>>
+fe_shared ..> be_ws : <<WSS>>
+edge_w ..> be_ctrl : <<HTTPS Forward>>
+hw_core ..> hw_drv : <<use>>
+hw_core ..> hw_hmi : <<use>>
+hw_drv ..> edge_w : <<HMAC HTTPS>>
+fe_shared ..> hw_drv : <<BLE GATT>>
+
+caption Kien truc goi toan he thong trang den phan tang mot chieu khop ma nguon backend/src, Frontend/src, Hardware/src va cloudflare-worker.
+@enduml

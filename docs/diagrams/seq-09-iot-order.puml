@@ -1,0 +1,63 @@
+@startuml seq-09-iot-order
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 09]: Khách bấm nút IoT Đặt hàng (HmacAuthGuard + Idempotency Lease + Goong 5km + Order TX)
+
+actor "Customer" as P1
+participant "iot:IoTButtonDevice" as P2
+participant ":HmacAuthGuard" as P3
+participant ":IotController" as P4
+participant ":IotService" as P5
+participant ":OrdersService" as P6
+participant ":DeliveryEligibilityService" as P7
+participant "goong:GoongMatrixAPI" as P8
+participant ":OrdersRepository" as P9
+participant "db:PostgreSQL" as P10
+participant ":EventsGateway" as P11
+
+P1 -> P2 : 1. Physical button press (SINGLE | / DOUBLE / LONG)
+P2 -> P2 : 2. build x-timestamp, x-nonce | & HMAC-SHA256(deviceSecret)
+P2 -> P3 : 3. POST /api/v1/iot/events( | headers, IotEventDto)
+P3 -> P3 : 4. verify timestamp drift ≤ | 300s
+P3 -> P10 : 5. SQL: SELECT iot_button + store, customer, rental WHERE device_id=$1
+P10 --> P3 : 6. button (verify status=='ACTIVE' & hmacSecret)
+P3 -> P3 : 7. calculateDeviceSignature() | & safeCompare() ( | timingSafeEqual)
+P3 -> P10 : 8. SQL: INSERT INTO device_nonces ON CONFLICT DO UPDATE WHERE expires_at≤NOW()
+P10 --> P3 : 9. nonce consumed (else 409 REPLAY_DETECTED)
+P3 -> P4 : 10. handleEvent(req.device, body)
+P4 -> P5 : 11. handleEvent(device, dto)
+P5 -> P5 : 12. check processedRequests, | inFlightRequests & 2500ms | debounce
+alt eventType == 'HEARTBEAT'
+  P5 -> P11 : 13a. emitToStore & emitToCustomer('DEVICE_HEARTBEAT')
+  P5 --> P4 : 13b. { success: true, eventType: | 'HEARTBEAT' }
+else eventType == 'CANCEL'
+  P5 -> P6 : 14a. cancelOrder( | latestPendingOrderId, | cancelWindow ≤ 60s)
+  P6 --> P5 : 14b. cancelled (or | CANCEL_WINDOW_EXPIRED)
+else else: ORDER PRESS
+  P5 -> P10 : 15. SQL: INSERT INTO iot_idempotency_keys(PROCESSING, 30s lease) | ON CONFLICT DO UPDATE WHERE status='FAILED' OR locked_until<NOW()
+  P10 --> P5 : 16. lease acquired (else dup → return early)
+  P5 -> P10 : 17. SQL: UPDATE iot_button SET battery_level=$1 (opt DEVICE_FAULT_ALERT)
+  P10 --> P5 : 18. ok
+  P5 -> P11 : 19. emitToCustomer & emitToStore('BUTTON_PRESSING')
+  P5 -> P6 : 20. handleButtonEvent(device, | dto)
+  P6 -> P6 : 21. check button ACTIVE, | rental unexpired, canOrder & | total ≥ VND 2,000
+  P6 -> P7 : 22. verifyAndResolveForPhysical | Button(customerId, storeId, | buttonAddressId)
+  P7 -> P8 : 23. opt GET https:// | rsapi.goong.io/v2/distancematrix | (6s timeout / cache 15m)
+  P8 --> P7 : 24. distanceMeters (reject > | 5000m → 409 + DELIVERY_INELIGIBLE | notif)
+  P7 --> P6 : 25. verifiedDeliverySnapshot | | null
+  P6 -> P9 : 26. createOrderFallbackTx (or SP sp_create_order_from_button if snapshot=null)
+  P9 -> P10 : 27. SQL: BEGIN; SELECT iot_button | FOR UPDATE; SELECT button_rentals | FOR UPDATE; | SELECT product ORDER BY id ASC | FOR UPDATE; SELECT inventory FOR | UPDATE; | INSERT orders(PENDING, UNPAID), | order_item, order_status_history; | UPDATE inventory SET | reserved_quantity += qty; COMMIT
+  P10 --> P9 : 28. committed { order }
+  P9 --> P6 : 29. order
+  P6 -> P11 : 30. emitToStore & emitToCustomer('ORDER_CREATED') + FCM + cache clear
+  P6 --> P5 : 31. orderResult
+  P5 -> P10 : 32. SQL: UPDATE iot_idempotency_keys SET status='COMPLETED', order_id=$1 | (or DELETE lease on delivery rejection / status='FAILED')
+  P10 --> P5 : 33. lease finalized
+  P5 --> P4 : 34. { success: true, orderId }
+end
+P4 --> P3 : 35. 200 OK
+P3 --> P2 : 36. 200 Order Processed
+P2 --> P1 : 37. LED Blue/Green Feedback
+
+caption [SEQ 09] IoT Button Order Placement (11 lifelines, 39 messages)
+@enduml

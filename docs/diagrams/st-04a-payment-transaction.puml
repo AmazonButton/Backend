@@ -1,0 +1,50 @@
+@startuml st-04a-payment-transaction
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST04A — PaymentTransaction & PaymentRefundObligation Lifecycles
+
+state "Machine 1: PaymentTransaction.status" as f_pt {
+  state "PENDING" as p_pend
+  state "FAILED" as p_fail
+  state "PAID" as p_paid
+  state "CANCELLED" as p_canc
+  state "REFUND_PENDING" as p_refp
+  state "REFUNDED" as p_refd
+}
+state "Machine 2: PaymentRefundObligation.status" as f_ob {
+  state o_choice <<choice>>
+  state "READY_FOR_PAYOUT" as o_ready
+  state "PENDING_RECIPIENT_VERIFICATION" as o_quar
+  state "PROCESSING_PAYOUT" as o_proc
+  state "PENDING_RECONCILIATION" as o_recon
+  state "REFUNDED" as o_refd
+}
+
+[*] --> p_pend : "createPendingTx()"
+p_pend --> p_fail : "webhook!='00' [CAS PENDING]"
+p_pend --> p_paid : "webhook('00') [no sibling]"
+p_pend --> p_canc : "changeMethod | newLink"
+p_fail --> p_paid : "late 00 [no sib]"
+p_canc --> p_paid : "late 00 [no sib]"
+p_pend --> p_refp : "webhook(00) [dup link]"
+p_fail --> p_refp : "late 00 [sibling]"
+p_canc --> p_refp : "late 00 [sibling]"
+p_paid --> p_refd : "settleRefundSuccessAtomicTx()"
+p_refp --> p_refd : "VerifiedVoucher"
+p_refd --> [*] : "settled"
+p_paid --> [*] : "Order COMPLETED"
+[*] --> o_choice : "Receipt/Cancel"
+o_choice --> o_ready : "[VERIFIED_MATCHED_SOURCE]"
+o_choice --> o_quar : "[GUEST | INSUF | CONFLICT]"
+o_quar --> o_ready : "re-verified"
+o_ready --> o_proc : "claimObligation() [Node-3 Outbox]"
+o_proc --> o_ready : "pre-dispatch reject"
+o_proc --> o_recon : "timeout / unknown"
+o_recon --> o_ready : "verified REJECTED"
+o_proc --> o_refd : "inline verified OK"
+o_recon --> o_refd : "reconcile / payoutWebhook OK"
+o_refd --> [*] : "voucher locked"
+
+caption [ST04A] PaymentTransaction State
+@enduml

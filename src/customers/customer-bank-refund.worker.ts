@@ -7,7 +7,7 @@ export class CustomerBankRefundWorker {
   private readonly logger = new Logger(CustomerBankRefundWorker.name);
   private isProcessing = false;
 
-  constructor(private readonly pennyVerificationService: CustomerBankPennyVerificationService) {}
+  constructor(private readonly pennyVerificationService: CustomerBankPennyVerificationService) { }
 
   @Cron('*/2 * * * *') // Runs every 2 minutes
   async handleRefundOutboxCron() {
@@ -26,7 +26,7 @@ export class CustomerBankRefundWorker {
       if (batchResult.processed > 0) {
         this.logger.log(
           `[CustomerBankRefundWorker] Processed ${batchResult.processed} refund obligations ` +
-            `(${batchResult.succeeded} succeeded, ${batchResult.failed} failed/reconciling)`,
+          `(${batchResult.succeeded} succeeded, ${batchResult.failed} failed/reconciling)`,
         );
       }
 

@@ -1,0 +1,64 @@
+@startuml seq-11-payos-order-payment
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 11]: Thanh toán Đơn hàng qua PayOS (create-link + Race-Safe Lock + PayOS Webhook + Atomic Confirmation)
+
+actor "Customer" as P1
+participant ":JwtAuthGuard" as P2
+participant ":IdempotencyInterceptor" as P3
+participant ":PaymentsController" as P4
+participant ":PaymentsService" as P5
+participant "payos:PayOSGateway" as P6
+participant ":PaymentsRepository" as P7
+participant "tx:PaymentTransaction" as P8
+participant "db:PostgreSQL" as P9
+participant ":EventsGateway" as P10
+
+P1 -> P2 : 1. POST /api/v1/payments/payos/ | create-link(orderId, X- | Idempotency-Key)
+P2 -> P3 : 2. JWT valid → acquire | idempotency lock
+P3 -> P9 : 3. SQL: IdempotencyService.acquire(scope, path, bodyHash)
+P9 --> P3 : 4. ACQUIRED
+P3 -> P4 : 5. createPayosPaymentLink(body, | req.user.userId)
+P4 -> P5 : 6. createPayosPaymentLink(dto, | userId)
+P5 -> P7 : 7. createPendingTransactionCheckedTx(orderId, userId, orderCode)
+P7 -> P9 : 8. SQL: BEGIN; SELECT * FROM orders WHERE order_id=$1 FOR UPDATE; | verify owner & payable (≠ PAID/CANCELLED) & total ≥ 1000; | CHECK existing PENDING tx OR INSERT INTO payment_transaction(PENDING); | COMMIT
+P9 --> P7 : 9. txResult { reusedActiveLink? } (P2002 → poll up to 8x250ms)
+P7 --> P5 : 10. txResult
+P5 --> P8 : «create» PaymentTransaction(PENDING)
+P8 --> P5 : 11. tx
+P5 -> P5 : 12. signPaymentRequest() HMAC- | SHA256(PAYOS_CHECKSUM_KEY)
+P5 -> P6 : 13. POST https://api- | merchant.payos.vn/v2/payment- | requests
+P6 --> P5 : 14. { code:'00', paymentLinkId, | checkoutUrl, qrCode, orderCode, | amount }
+P5 -> P7 : 15. persistLinkOrCancelOnRace → savePaymentLinkIfStillActiveTx
+P7 -> P9 : 16. SQL: BEGIN; SELECT orders FOR UPDATE; SELECT payment_transaction FOR | UPDATE; | UPDATE payment_transaction SET payment_link_id, checkout_url, qr_code; | COMMIT
+P9 --> P7 : 17. saved: true (if order cancelled during race → /cancel & 409)
+P7 --> P5 : 18. linkDto
+P5 --> P4 : 19. { checkoutUrl, qrCode, | orderCode }
+P4 --> P3 : 20. finalizeSuccess(cache 201)
+P3 --> P2 : 21. 201 OK
+P2 --> P1 : 22. 201 Checkout URL & QR
+P6 -> P4 : 23. POST /api/v1/payments/payos/webhook(code, success, data, signature)
+P4 -> P5 : 24. handlePayosWebhook(body)
+P5 -> P5 : 25. verifyWebhookSignature() | sorted query HMAC-SHA256 + | timingSafeEqual
+P5 -> P7 : 26. findTransactionByCode(orderCodeStr)
+P7 -> P9 : 27. SQL: SELECT * FROM payment_transaction WHERE transaction_code=$1
+P9 --> P7 : 28. paymentTx (if NULL → delegate BillingCharges/BankVerification)
+P7 --> P5 : 29. paymentTx
+alt code == '00' && data.code == '00' && tx.status != 'PAID'
+  P5 -> P5 : 30a. verify currency=='VND', | amount==tx.amount & | paymentLinkId
+  P5 -> P7 : 30b. confirmPaymentAtomicTx(paymentTransactionId) [retry]
+  P7 -> P9 : 30c. SQL: BEGIN; SELECT * FROM orders WHERE order_id=$1 FOR UPDATE; | SELECT * FROM payment_transaction WHERE payment_transaction_id=$2 FOR | UPDATE; | CHECK sibling PAID/PENDING tx → else UPDATE tx='PAID', orders=('PAID','CONFIRMED') or (CANCELLED/COD) REFUND_PENDING + PaymentRefundObligation; COMMIT
+  P9 --> P7 : 30d. committed { order, isRefundPending }
+  P7 --> P5 : 30e. confirmedResult
+  P5 -> P10 : 30f. emitToStore, opt Driver & Customer('ORDER_PAYMENT_CONFIRMED') + Push
+else else: webhook failure code
+  P5 -> P7 : 31a. updateTransactionStatus(txId, 'FAILED')
+  P7 -> P9 : 31b. SQL: UPDATE payment_transaction SET status='FAILED'
+  P9 --> P7 : 31c. updated
+  P7 --> P5 : 31d. done
+end
+P5 --> P4 : 32. { success: true }
+P4 --> P6 : 33. 200 OK
+
+caption [SEQ 11] PayOS Order Payment & Webhook (10 lifelines, 42 messages)
+@enduml

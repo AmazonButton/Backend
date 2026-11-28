@@ -1,0 +1,48 @@
+@startuml act-16-order-payment-refund-payout
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT16 — Order Payment Refund Payout & Node-3 Reconciliation
+
+state "Customer" as page_act16_order_payment_refund_payout_lane_0 {
+  state "Receive ORDER_REFUNDED & View Status" as page_act16_order_payment_refund_payout_cust_view
+}
+state "SUPER_ADMIN" as page_act16_order_payment_refund_payout_lane_1 {
+  state "Trigger Order Refund Payout" as page_act16_order_payment_refund_payout_adm_go
+}
+state "System (PaymentRefunds & Webhook)" as page_act16_order_payment_refund_payout_lane_2 {
+  state "Queue PaymentRefundObligation" as page_act16_order_payment_refund_payout_queue
+  state "Verified Recipient?" as page_act16_order_payment_refund_payout_dec_ver <<choice>>
+  state "Hold PENDING_RECIPIENT_VERIFICATION" as page_act16_order_payment_refund_payout_hold_ver
+  state "Set READY_FOR_PAYOUT" as page_act16_order_payment_refund_payout_ready
+  state "Claim & Enqueue Outbox Event" as page_act16_order_payment_refund_payout_claim
+  state "Payout Evidence?" as page_act16_order_payment_refund_payout_dec_out <<choice>>
+  state "Keep PENDING_RECONCILIATION" as page_act16_order_payment_refund_payout_keep_rec
+  state "Mark FAILED & Reopen READY" as page_act16_order_payment_refund_payout_reopen
+  state "Settle Atomic TX (Order REFUNDED)" as page_act16_order_payment_refund_payout_settle
+}
+state "Node-3 Worker & PayOS" as page_act16_order_payment_refund_payout_lane_3 {
+  state "Node-3 Worker Dispatch PayOS Payout" as page_act16_order_payment_refund_payout_dispatch
+  state "Reconcile via Inline / Webhook / Sync" as page_act16_order_payment_refund_payout_recon
+}
+
+[*] --> page_act16_order_payment_refund_payout_queue
+page_act16_order_payment_refund_payout_queue --> page_act16_order_payment_refund_payout_dec_ver
+page_act16_order_payment_refund_payout_dec_ver --> page_act16_order_payment_refund_payout_hold_ver : "[unverified]"
+page_act16_order_payment_refund_payout_hold_ver --> [*]
+page_act16_order_payment_refund_payout_dec_ver --> page_act16_order_payment_refund_payout_ready : "[verified source / bank]"
+page_act16_order_payment_refund_payout_ready --> page_act16_order_payment_refund_payout_adm_go
+page_act16_order_payment_refund_payout_adm_go --> page_act16_order_payment_refund_payout_claim
+page_act16_order_payment_refund_payout_claim --> page_act16_order_payment_refund_payout_dispatch
+page_act16_order_payment_refund_payout_dispatch --> page_act16_order_payment_refund_payout_recon
+page_act16_order_payment_refund_payout_recon --> page_act16_order_payment_refund_payout_dec_out
+page_act16_order_payment_refund_payout_dec_out --> page_act16_order_payment_refund_payout_keep_rec : "[indeterminate]"
+page_act16_order_payment_refund_payout_keep_rec --> [*]
+page_act16_order_payment_refund_payout_dec_out --> page_act16_order_payment_refund_payout_reopen : "[REJECTED]"
+page_act16_order_payment_refund_payout_reopen --> [*]
+page_act16_order_payment_refund_payout_dec_out --> page_act16_order_payment_refund_payout_settle : "[SUCCEEDED]"
+page_act16_order_payment_refund_payout_settle --> page_act16_order_payment_refund_payout_cust_view
+page_act16_order_payment_refund_payout_cust_view --> [*]
+
+caption [ACT16] Order Payment Refund & Node-3 Sync
+@enduml

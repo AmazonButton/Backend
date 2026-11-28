@@ -1,0 +1,31 @@
+@startuml act-sup-01-didit-ekyc
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT-SUP1 — Didit eKYC Identity Verification
+
+state "User (Customer / Store Owner)" as page_act_sup1_didit_ekyc_lane_0 {
+  state "Initiate eKYC Verification Request" as a_req
+  state "Capture ID Document & Liveness | Selfie" as a_submit
+  state "View Verified KYC Status" as a_done_ui
+}
+state "System" as page_act_sup1_didit_ekyc_lane_1 {
+  state "Create Didit Session & Mark PENDING" as a_create
+  state "Process Signed Didit Webhook Result" as a_ver_sig
+  state "Didit Verification | Decision?" as d_dec <<choice>>
+  state "Set IN_REVIEW / DECLINED / EXPIRED" as a_non_app
+  state "Set Session APPROVED" as a_sess_ok
+  state "Lock User.kycStatus" as a_usr_ok
+}
+
+[*] --> a_req
+a_req --> a_create
+a_create --> a_submit
+a_submit --> a_ver_sig
+a_ver_sig --> d_dec
+d_dec --> a_non_app : "[Duplicate CCCD / Mismatch / IN_REVIEW / DECLINED]"
+a_non_app --> [*]
+a_done_ui --> [*]
+
+caption [ACT-SUP1] Didit eKYC Verification
+@enduml

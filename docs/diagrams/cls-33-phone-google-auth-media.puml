@@ -1,0 +1,86 @@
+@startuml cls-33-phone-google-auth-media
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Firebase Phone/Google Auth & Signed Media Upload ([SEQ 33])
+
+interface CanActivate <<interface>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class AuthRateLimitGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class AuthController <<controller>> {
+  - authService : AuthService
+  - phoneService : FirebasePhoneService
+  + googleLogin(dto, req)
+  + verifyPhoneLogin(dto, req)
+}
+class StoresController <<controller>> {
+  - storesService : StoresService
+  + uploadStoreLogo(file, req)
+  + removeStoreLogo(req)
+}
+class AuthService <<service>> {
+  - phoneService : FirebasePhoneService
+  + googleLogin(dto, ip, ua)
+  + verifyPhoneAuth(token)
+}
+class FirebasePhoneService <<service>> {
+  - firebaseAuth : FirebaseAuth
+  + verifyFirebasePhoneToken(tok) : PhoneResult
+  + verifyPhoneToken(tok, userId)
+}
+class MediaService <<service>> {
+  - MAX_SIZE_BYTES : int
+  + validateImageMagicBytes(buf) : string
+  + uploadImageBuffer(buf, folder)
+  + deleteAsset(publicId)
+}
+class ObjectStorageService <<service>> {
+  - bucketName : string
+  + generatePresignedUploadUrl(key)
+  + checkObjectExists(key) : boolean
+}
+class User <<entity>> {
+  - userId : bigint
+  - phone : string
+  - provider : AuthProvider
+  + linkPhoneNumber(e164 : string)
+  + linkGoogleAccount(sub : string)
+}
+class RefreshToken <<entity>> {
+  - tokenHash : string
+  - expiresAt : Date
+  + issueTokenPair()
+}
+class MediaAsset <<entity>> {
+  - publicId : string
+  - mimeType : string
+  - secureUrl : string
+  + validateSafeMime() : boolean
+}
+enum AuthProvider <<enumeration>> {
+  LOCAL
+  GOOGLE
+  PHONE_OTP
+}
+
+AuthRateLimitGuard ..|> CanActivate
+AuthController --> "1" AuthService
+AuthService --> "1" FirebasePhoneService
+StoresController ..> MediaService
+MediaService --> "1" ObjectStorageService
+AuthService ..> User
+MediaService ..> MediaAsset
+User "1" *-- "0..*" RefreshToken : tokens
+User --> "1" AuthProvider : provider
+
+note bottom of MediaService
+  BR-MED-01 (MediaService): Rejects spoofed extensions via magic-bytes check (JPEG/PNG/WEBP); blocks SVG XSS
+  BR-AUTH-08 (FirebasePhoneService): Cryptographic Firebase ID token verification binds verified E.164 phone
+end note
+
+caption FirebasePhoneService xác minh mã ID token từ Firebase/Google còn MediaService kiểm tra chữ ký nhị phân magic bytes trước khi lưu trữ đám mây.
+@enduml

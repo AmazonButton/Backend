@@ -29,7 +29,7 @@ import { Roles } from '../common/decorators/roles.decorator';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('orders')
 export class OrdersController {
-  constructor(@Inject(OrdersService) private readonly ordersService: OrdersService) {}
+  constructor(@Inject(OrdersService) private readonly ordersService: OrdersService) { }
 
   @Get()
   async list(@Request() req: any, @Query() query: OrderQueryDto) {

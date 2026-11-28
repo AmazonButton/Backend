@@ -1,0 +1,67 @@
+@startuml act-10-store-withdrawal-payout
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT10 — Store Withdrawal & Automated PayOS Payout
+
+state "Store Owner" as page_act10_store_withdrawal_payout_lane_0 {
+  state "Submit Store Withdrawal Request" as a_req
+  state "View Updated Wallet & Ledger" as a_view
+}
+state "SUPER_ADMIN" as page_act10_store_withdrawal_payout_lane_1 {
+  state "SUPER_ADMIN | Decision?" as d_adm <<choice>>
+  state "?" as m_before_view <<choice>>
+}
+state "System (Wallet & PayOS)" as page_act10_store_withdrawal_payout_lane_2 {
+  state "Verify Bank Ownership & Lock Wallet" as a_val
+  state "Verified Bank & | Sufficient Balance?" as d_elig <<choice>>
+  state "Reject Withdrawal Request" as a_err_req
+  state "Freeze Balance & Create PENDING" as a_freeze
+  state "Reject & Unfreeze Balance" as a_adm_rej
+  state "Validate Bank Snapshot & Claim (CAS)" as a_cas_claim
+  state "CAS Claim | Succeeded?" as d_cas_ok <<choice>>
+  state "Return 409 Already Claimed" as a_cas_dup
+  state "Dispatch Payout via Node-3 Worker" as a_call_payos
+  state "PayOS Payout | API Response?" as d_api_res <<choice>>
+  state "Set PENDING_RECONCILIATION" as a_set_recon
+  state "Record Provider Payout ID" as a_keep_proc
+  state "?" as m_reconcile <<choice>>
+  state "Reconcile Webhook or Sync Payout" as a_sync_wh
+  state "Verified Payout | Outcome?" as d_pay_res <<choice>>
+  state "Keep Pending Reconciliation" as a_still_pend
+  state "Mark FAILED & Refund Wallet" as a_fail_ref
+  state "Mark SUCCEEDED & Finalize Debit" as a_succ_ded
+}
+
+[*] --> a_req
+a_req --> a_val
+a_val --> d_elig
+d_elig --> a_err_req : "[false]"
+a_err_req --> [*]
+d_elig --> a_freeze : "[true]"
+a_freeze --> d_adm
+d_adm --> a_adm_rej : "[reject]"
+a_adm_rej --> [*]
+d_adm --> a_cas_claim : "[approve payout]"
+a_cas_claim --> d_cas_ok
+d_cas_ok --> a_cas_dup : "[false]"
+a_cas_dup --> [*]
+d_cas_ok --> a_call_payos : "[true: claimed]"
+a_call_payos --> d_api_res
+d_api_res --> a_set_recon : "[timeout / unknown / error]"
+d_api_res --> a_keep_proc : "[code == '00']"
+a_set_recon --> m_reconcile
+a_keep_proc --> m_reconcile
+m_reconcile --> a_sync_wh
+a_sync_wh --> d_pay_res
+d_pay_res --> a_still_pend : "[indeterminate]"
+a_still_pend --> [*]
+d_pay_res --> a_fail_ref : "[confirmed FAILED]"
+d_pay_res --> a_succ_ded : "[confirmed SUCCEEDED]"
+a_fail_ref --> m_before_view
+a_succ_ded --> m_before_view
+m_before_view --> a_view
+a_view --> [*]
+
+caption [ACT10] Store Withdrawal & PayOS Payout
+@enduml

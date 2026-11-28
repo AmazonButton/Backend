@@ -1,0 +1,30 @@
+@startuml st-13-provisioning-and-pairing-token
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST13 — PairingToken & ProvisioningSession Lifecycles
+
+state "Machine 1: PairingToken.status" as page_st13_provisioning_and_pairing_token_m_tok {
+  state "ACTIVE" as page_st13_provisioning_and_pairing_token_pt_act
+  state "USED" as page_st13_provisioning_and_pairing_token_pt_used
+  state "EXPIRED" as page_st13_provisioning_and_pairing_token_pt_exp
+}
+state "Machine 2: ProvisioningSession.status" as page_st13_provisioning_and_pairing_token_m_sess {
+  state "ACTIVE [10m TTL]" as page_st13_provisioning_and_pairing_token_ps_act
+  state "CLAIMED" as page_st13_provisioning_and_pairing_token_ps_clm
+  state "EXPIRED" as page_st13_provisioning_and_pairing_token_ps_exp
+}
+
+[*] --> page_st13_provisioning_and_pairing_token_pt_act : "bootstrap() | factoryReset()"
+page_st13_provisioning_and_pairing_token_pt_act --> page_st13_provisioning_and_pairing_token_pt_used : "createSessionAtomicTx() [expires_at > now]"
+page_st13_provisioning_and_pairing_token_pt_act --> page_st13_provisioning_and_pairing_token_pt_exp : "[now ≥ expires_at]"
+page_st13_provisioning_and_pairing_token_pt_used --> [*] : "consumed"
+page_st13_provisioning_and_pairing_token_pt_exp --> [*] : "expired"
+[*] --> page_st13_provisioning_and_pairing_token_ps_act : "POST /provisioning/session"
+page_st13_provisioning_and_pairing_token_ps_act --> page_st13_provisioning_and_pairing_token_ps_clm : "confirmPairingAtomicTx() [custody valid]"
+page_st13_provisioning_and_pairing_token_ps_act --> page_st13_provisioning_and_pairing_token_ps_exp : "[now ≥ expires_at]"
+page_st13_provisioning_and_pairing_token_ps_clm --> [*] : "claimed"
+page_st13_provisioning_and_pairing_token_ps_exp --> [*] : "expired"
+
+caption [ST13] ProvisioningSession & PairingToken State
+@enduml

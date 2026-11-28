@@ -1,0 +1,25 @@
+@startuml st-04b-billing-charge
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST04B — BillingCharge & Overpayment Obligation Lifecycles
+
+state "Machine 2: BillingOverpaymentObligation.status" as f_ovp {
+  state "PENDING_RECONCILIATION | OPEN" as ovp_pend
+  state "RESOLVED | REFUNDED | WRITTEN_OFF" as ovp_res
+}
+state "PENDING" as bc_pend
+state "PAID" as bc_paid
+state "CANCELLED" as bc_canc
+
+[*] --> bc_pend : "createChargeWithLines()"
+bc_pend --> bc_paid : "webhook/settle [exact amount] | | StoreCash.collect()"
+bc_pend --> bc_canc : "newRentalSupersedes()"
+bc_paid --> [*] : "settled"
+bc_canc --> [*] : "cancelled"
+[*] --> ovp_pend : "OVERPAYMENT_RECEIPT"
+ovp_pend --> ovp_res : "POST /admin/billing-overpayments/:id/resolve [status==OPEN]"
+ovp_res --> [*] : "settled"
+
+caption [ST04B] BillingCharge State
+@enduml

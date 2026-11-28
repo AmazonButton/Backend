@@ -1,0 +1,29 @@
+@startuml eval-03-concurrency-and-idempotency
+!include style.iuml
+title Flowchart - evaluation design for RQ-3 (deadlock-free stock lock & fencing idempotency)
+
+start
+:Generate 6,000 high-contention checkout & button-replay traces\n(stock = 1..5 races, reversed multi-SKU carts [P1,P2] vs [P2,P1], duplicate requestId bursts);
+:Split once: 1,500 contention traces (tuning set),\n4,500 held-out evaluation traces (test set);
+
+fork
+  :Non-Locking Read-Then-Write Checkout\n(app-level stock check then UPDATE,\nbaseline, no lock or lease tuning);
+fork again
+  :Optimistic Retry + Unordered Row Locks\n(version CAS + unsorted FOR UPDATE):\ntune max retry & backoff on the 1,500 tuning traces;
+fork again
+  :Canonical Ascending FOR UPDATE + Fencing Lease\n(ALG-04 + ALG-01 iot_idempotency_keys):\ntune lease TTL (30s/15s) & lock timeout on tuning traces;
+end fork
+
+:Freeze canonical lock ordering, lease TTLs (30s / 15s), and retry policy;
+:Run each concurrency strategy 5 times on the same 4,500 held-out traces on PostgreSQL 16;
+:Compute Inventory Oversell Count, PostgreSQL Deadlock Rate (%),\nDuplicate Order Leak Rate (%), and Commit p95 Latency (ms) (mean and std dev);
+
+if (Any strategy with Oversell = 0, Duplicate Leak = 0, Deadlock = 0% (NFR-05)\nAND Commit p95 <= 500 ms (NFR-06)?) then ([yes])
+  :Select the qualifying strategy with lowest p95 commit latency\nfor Orders & IoT transaction layer;
+else ([no])
+  :Select no strategy;\nblock production release & redesign inventory isolation boundary;
+endif
+stop
+
+caption Thiet ke danh gia RQ-3: kiem dinh khoa thu tu tang dan ALG-04 va Fencing Lease ALG-01 tren 4.500 trace doc lap theo nguong NFR-05/NFR-06.
+@enduml

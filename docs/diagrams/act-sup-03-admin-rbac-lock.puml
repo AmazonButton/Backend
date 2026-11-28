@@ -1,0 +1,52 @@
+@startuml act-sup-03-admin-rbac-lock
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT-SUP3 — Platform RBAC Management & Real-Time Session Lock
+
+state "SUPER_ADMIN" as page_act_sup3_admin_rbac_lock_lane_0 {
+  state "Submit Role or Account Status Action" as adm_req
+}
+state "System (AdminService & PostgreSQL)" as page_act_sup3_admin_rbac_lock_lane_1 {
+  state "Lock Target User Row" as sys_lock
+  state "Conflict Check & | Action Type?" as dec_op <<choice>>
+  state "Reject Conflicting Role Action" as sys_err_conf
+  state "Update Platform Membership" as sys_grant_rev
+  state "Toggle User Account Status" as sys_toggle
+  state "?" as m_op_done <<choice>>
+  state "Requires Session | Revocation?" as dec_inval <<choice>>
+  state "Commit Account Unlock (ACTIVE)" as sys_unlock_only
+  state "Advance Watermark & Revoke Tokens" as sys_watermark
+  state "Reject Stale Token (401)" as sys_reject_401
+}
+state "EventsGateway & Redis PubSub" as page_act_sup3_admin_rbac_lock_lane_2 {
+  state "Broadcast Socket Revocation" as ws_kick
+}
+state "Target User (API & WS)" as page_act_sup3_admin_rbac_lock_lane_3 {
+  state "Disconnect Active WebSockets" as usr_ws_drop
+  state "Attempt Request with Old Token" as usr_next_api
+  state "Force Logout & Re-Authenticate" as usr_relogin
+}
+
+[*] --> adm_req
+adm_req --> sys_lock
+sys_lock --> dec_op
+dec_op --> sys_err_conf : "[Self-Lock / Last SUPER_ADMIN / Bootstrap / Conflict]"
+sys_err_conf --> [*]
+dec_op --> sys_grant_rev : "[Grant / Revoke Role]"
+dec_op --> sys_toggle : "[Toggle Status]"
+sys_grant_rev --> m_op_done
+sys_toggle --> m_op_done
+m_op_done --> dec_inval
+dec_inval --> sys_unlock_only : "[Unlock -> ACTIVE]"
+sys_unlock_only --> [*]
+dec_inval --> sys_watermark : "[Grant / Revoke / Lock INACTIVE]"
+sys_watermark --> ws_kick : "[Post-commit TX]"
+ws_kick --> usr_ws_drop
+usr_ws_drop --> usr_next_api
+usr_next_api --> sys_reject_401
+sys_reject_401 --> usr_relogin : "[401 Unauthorized]"
+usr_relogin --> [*]
+
+caption [ACT-SUP3] Admin RBAC Grant/Revoke & Account Lock
+@enduml

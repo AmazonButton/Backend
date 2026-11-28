@@ -1,0 +1,15 @@
+@startuml st-sup-02b-rental-return
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ST-SUP2B — RentalReturn State Lifecycle
+
+state "PENDING_RECEIPT" as rr_pend
+state "RECEIVED" as rr_recv
+
+[*] --> rr_pend : "createReturnRequestTx()"
+rr_pend --> rr_recv : "confirmReturnReceiptTx()"
+rr_recv --> [*] : "return settled"
+
+caption [ST-SUP2B] RentalReturn State
+@enduml

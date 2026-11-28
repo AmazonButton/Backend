@@ -1,0 +1,66 @@
+@startuml seq-08-pairing-config
+!include style.iuml
+autonumber
+title Sequence Diagram [SEQ 08]: Button Pairing, Provisioning & Customer Config
+
+actor "Customer" as P1
+participant ":ProvisioningController" as P2
+participant ":ProvisioningService" as P3
+participant ":ProvisioningRepository" as P4
+participant "sess:ProvisioningSession" as P5
+participant ":DevicesController" as P6
+participant ":DevicesService" as P7
+participant ":DevicesRepository" as P8
+participant "db:PostgreSQL" as P9
+participant ":EventsGateway" as P10
+
+P1 -> P2 : 1. POST /api/v1/provisioning/ | session(qrPayload/deviceId, | token)
+P2 -> P3 : 2. createSession(body)
+P3 -> P4 : 3. findButtonByIdentifier( | rawInput)
+P4 -> P9 : 4. SQL: SELECT * FROM iot_button WHERE device_id=$1 OR button_code=$1
+P9 --> P4 : 5. button
+P4 --> P3 : 6. button
+P3 -> P3 : 7. tokenHash = sha256(token) & | sessionId = 'sess_' + | randomHex(12)
+P3 -> P4 : 8. createSessionAtomicTx( | deviceId, tokenHash, sessionId, | sessionHash, buttonId, +10m)
+P4 -> P9 : 9. SQL: BEGIN; UPDATE public.pairing_tokens SET status='USED' WHERE token_hash=$1 AND device_id=$2 | AND status='ACTIVE' AND expires_at > NOW() RETURNING *; INSERT INTO provisioning_sessions(ACTIVE); COMMIT
+P9 --> P4 : 10. tokenRow & session saved
+P4 --> P5 : «create» | ProvisioningSession( | ACTIVE, TTL 10m)
+P5 --> P4 : 11. sessionData
+P4 --> P3 : 12. tokenRow
+P3 --> P2 : 13. { success: true, data: | sessionData }
+P2 --> P1 : 14. 201 { sessionId }
+P1 -> P2 : 15. POST /api/v1/provisioning/ | sessions/:id/confirmation(@Roles( | 'CUSTOMER'))
+P2 -> P3 : 16. confirmPairing(id, body, | req.user)
+P3 -> P4 : 17. confirmPairingAtomicTx( | sessionId, customerId, dto)
+P4 -> P9 : 18. SQL: BEGIN; SELECT * FROM provisioning_sessions WHERE session_id=$1 FOR UPDATE; | SELECT * FROM iot_button WHERE button_id=$1 FOR UPDATE; | SELECT * FROM product WHERE product_id=$1 AND store_id=$2; SELECT address_id FROM customer_address
+P9 --> P4 : 19. locked session, button, product & resolvedAddressId
+P4 -> P9 : 20. SQL: UPDATE iot_button SET customer_id=$1, address_id=$2, status='ACTIVE', | inventory_state='IN_CUSTOMER_CUSTODY', can_order=true, custody_store_id=NULL; | INSERT INTO store_customer ON CONFLICT DO UPDATE; INSERT INTO button_product ON CONFLICT DO UPDATE; | UPDATE provisioning_sessions SET status='CLAIMED', claimed_by=$1; COMMIT
+P9 --> P4 : 21. committed (paired & claimed)
+P4 --> P3 : 22. result { storeId, deviceId, | customerId }
+P3 -> P10 : 23. emitToStore(result.storeId, 'DEVICE_PROVISIONED', result)
+P3 --> P2 : 24. { success: true, data: result | }
+P2 --> P1 : 25. 201 Device Provisioned
+P1 -> P6 : 26. PUT /api/v1/devices/:id/customer-config(@Roles('CUSTOMER','SUPER_ADMIN'))
+P6 -> P7 : 27. customerUpdateConfig(id, | body, req.user)
+P7 -> P8 : 28. findByIdentifier(id) | [assertDeviceAccess BOLA: | button.customerId == | customerProfileId]
+P8 -> P9 : 29. SQL: SELECT * FROM iot_button | WHERE button_id=$1 OR device_id= | $1
+P9 --> P8 : 30. button
+P8 --> P7 : 31. button
+opt body.storeId changed
+  P7 -> P8 : 32a. remapStore(buttonId, | newStoreId, customerId)
+  P8 -> P9 : 32b. SQL: BEGIN; SELECT | button_id, store_id FROM | iot_button WHERE button_id=$1 FOR | UPDATE; | DELETE FROM button_product WHERE | button_id=$1; UPDATE iot_button | SET store_id=$2; INSERT | store_customer; COMMIT
+  P9 --> P8 : 32c. store remapped
+  P8 --> P7 : 32d. done
+end
+opt body.buttonName OR body.productId provided
+  P7 -> P8 : 33a. resolveCustomerOwnedAddress(GPS lat/lng), | update(buttonName, addressId) & setButtonProducts()
+  P8 -> P9 : 33b. SQL: BEGIN; SELECT | button_id, store_id FROM | iot_button WHERE button_id=$1 FOR | UPDATE; | SELECT product WHERE store_id=$2; | DELETE button_product; INSERT | button_product; UPDATE | iot_button; COMMIT
+  P9 --> P8 : 33c. button config & products | updated
+  P8 --> P7 : 33d. done
+end
+P7 -> P7 : 34. invalidateDeviceCaches()
+P7 --> P6 : 35. updatedButtonDto
+P6 --> P1 : 36. 200 Config Updated
+
+caption [SEQ 08] Button Pairing & Configuration (10 lifelines, 43 messages)
+@enduml

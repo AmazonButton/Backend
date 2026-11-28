@@ -1,0 +1,89 @@
+@startuml cls-21-customer-bank-penny-verify
+!include style.iuml
+skinparam linetype ortho
+hide circle
+skinparam classAttributeIconSize 0
+title UML Class Diagram – Customer Bank 2,000 VND Penny Verify & Refund ([SEQ 21])
+
+class CustomersController <<controller>> {
+  - custService : CustomersService
+  - pennyService : CustomerBankPennyVerificationService
+  + addBankAccount(dto, req)
+  + initiateVerification(id, req)
+  + getVerificationStatus(id, req)
+}
+class CustomerBankWebhookController <<controller>> {
+  - pennyService : CustomerBankPennyVerificationService
+  + handleWebhook(rawBody, sig)
+}
+interface OnModuleInit <<interface>> {
+  + onModuleInit() : void
+}
+class CustomerBankPennyVerificationService <<service>> {
+  - custRepo : CustomersRepository
+  + initiateVerificationSession(custId, accId)
+  + processPayosVerificationWebhook(payload)
+  + recordInboundPaymentEvidence(tx)
+  + processRefundWorkerBatch()
+}
+class CryptoService <<service>> {
+  - keyHex : string
+  + encryptAesGcm(plain : string) : string
+  + sha256(val : string) : string
+  + maskAccount(plain : string) : string
+}
+class CustomerBankRefundWorker <<worker>> {
+  - pennyService : CustomerBankPennyVerificationService
+  + onModuleInit() : void
+  + handleRefundOutboxCron() : void
+}
+class CustomersRepository <<repository>> {
+  - prisma : PrismaService
+  + createBankAccountEncryptedTx(data)
+  + lockProofAndMarkVerifiedTx(refCode)
+}
+class CustomerBankAccount <<entity>> {
+  - accountNumberEncrypted : string
+  - accountNumberHash : string
+  - bankAccountMasked : string
+  - verificationStatus : BankVerificationStatus
+  + markVerified() : void
+  + markConflictPendingSource()
+}
+class CustomerBankVerificationProof <<entity>> {
+  - referenceCode : string
+  - expectedAmount : int = 2000
+  - sessionStatus : string
+  + matchInboundAmount(amt : int) : boolean
+}
+class CustomerBankRefundObligation <<entity>> {
+  - refundStatus : string
+  - amount : Decimal
+  + scheduleAutoRefund() : void
+}
+enum BankVerificationStatus <<enumeration>> {
+  UNVERIFIED
+  PENDING
+  PENDING_SOURCE_EVIDENCE
+  VERIFIED
+  FAILED
+}
+
+CustomerBankRefundWorker ..|> OnModuleInit
+CustomersController --> "1" CustomerBankPennyVerificationService
+CustomerBankWebhookController --> "1" CustomerBankPennyVerificationService
+CustomerBankRefundWorker --> "1" CustomerBankPennyVerificationService
+CustomerBankPennyVerificationService --> "1" CustomersRepository
+CustomerBankPennyVerificationService --> "1" CryptoService
+CustomerBankPennyVerificationService ..> CustomerBankAccount
+CustomerBankAccount "1" *-- "0..*" CustomerBankVerificationProof : proofs
+CustomerBankVerificationProof "1" *-- "0..1" CustomerBankRefundObligation : refundObligation
+CustomerBankAccount --> "1" BankVerificationStatus : verificationStatus
+
+note left of CustomerBankPennyVerificationService
+  BR-BNK-01 (CryptoService): Zero plaintext bank account stored; AES-256-GCM + SHA-256 hash + ******1234 mask
+  BR-BNK-02 (PennySvc): Exact 2,000 VND match isolates UNREF_OBS & queues automatic 2,000 VND refund
+end note
+
+caption CustomerBankPennyVerificationService phối hợp mã hóa AES-256-GCM, đối khớp biến động 2.000đ và tự động hoàn tiền qua CustomerBankRefundWorker.
+@enduml

@@ -1,0 +1,69 @@
+@startuml act-08a-web-storefront-order
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT08A — Website Storefront Order & Idempotent Checkout
+
+state "Buyer (Web / Guest)" as page_act08a_web_storefront_order_lane_0 {
+  state "Submit Storefront Order Request" as buy_submit
+  state "Payment | Method?" as dec_pay <<choice>>
+  state "Await Store COD Confirmation" as buy_cod
+  state "Scan PayOS QR & Transfer" as buy_scan_qr
+  state "Track Fulfillment & Delivery (ACT09)" as buy_to_act09
+}
+state "System (API, Idempotency & DB TX)" as page_act08a_web_storefront_order_lane_1 {
+  state "Check Idempotency Lease (30s)" as sys_idem_int
+  state "Idempotency | Key Status?" as dec_idem_hit <<choice>>
+  state "Return Replay or 409 Conflict" as sys_ret_cached
+  state "Acquire Lock & Check Checkout Key" as sys_durable_chk
+  state "Duplicate Key | in Orders?" as dec_durable <<choice>>
+  state "Reject Mismatched Payload (422)" as sys_err_422
+  state "Recover Committed Order" as sys_recover_dup
+  state "Lock Store, Product & Inventory" as sys_lock_inv
+  state "Valid Stock & | ≥ 2,000 VND?" as dec_stock_ok <<choice>>
+  state "Rollback & Return 400 / 409" as sys_rej_409
+  state "Create Order & Reserve Inventory" as sys_ins_ord
+}
+state "Payment Link, PayOS & Lifecycle Worker" as page_act08a_web_storefront_order_lane_2 {
+  state "Monitor Pending COD Order" as cod_wait
+  state "Create Pending Tx & PayOS Link" as sys_mk_link
+  state "Process PayOS Webhook or Timeout" as payos_hook
+  state "?" as m_settle <<choice>>
+  state "Paid / Confirmed | Within 15m?" as dec_settle <<choice>>
+  state "Confirm Order (CONFIRMED)" as sys_confirmed
+  state "Auto-Cancel Expired Unpaid Order" as wk_cancel_15m
+}
+
+dec_durable --> sys_lock_inv : "[not found]"
+[*] --> buy_submit
+buy_submit --> sys_idem_int
+sys_idem_int --> dec_idem_hit
+dec_idem_hit --> sys_ret_cached : "[COMPLETED / active lease]"
+sys_ret_cached --> [*]
+dec_idem_hit --> sys_durable_chk : "[miss / lease expired]"
+sys_durable_chk --> dec_durable
+dec_durable --> sys_err_422 : "[hash mismatch]"
+sys_err_422 --> [*]
+dec_durable --> sys_recover_dup : "[same hash]"
+sys_recover_dup --> [*]
+sys_lock_inv --> dec_stock_ok
+dec_stock_ok --> sys_rej_409 : "[false]"
+sys_rej_409 --> [*]
+dec_stock_ok --> sys_ins_ord : "[true]"
+sys_ins_ord --> dec_pay
+dec_pay --> buy_cod : "[COD]"
+buy_cod --> cod_wait
+cod_wait --> m_settle
+dec_pay --> sys_mk_link : "[PAYOS (Authenticated)]"
+sys_mk_link --> buy_scan_qr
+buy_scan_qr --> payos_hook
+payos_hook --> m_settle
+m_settle --> dec_settle
+dec_settle --> sys_confirmed : "[PAID or CONFIRMED]"
+dec_settle --> wk_cancel_15m : "[UNPAID > 15m]"
+wk_cancel_15m --> [*]
+sys_confirmed --> buy_to_act09
+buy_to_act09 --> [*]
+
+caption [ACT08A] Website Storefront Order & Checkout
+@enduml
