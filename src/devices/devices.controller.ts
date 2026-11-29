@@ -137,6 +137,16 @@ export class DevicesController {
     return this.devicesService.configureByCode(body, req.user);
   }
 
+  /**
+   * Super Admin / System Admin / Admin / System Staff lấy thông tin hmacSecret để nạp firmware ESP32-S3
+   */
+  @Get(':id/credentials')
+  @Roles('ADMIN', 'SUPER_ADMIN', 'SYSTEM_ADMIN', 'SYSTEM_STAFF')
+  async getCredentials(@Param('id') id: string, @Request() req: any) {
+    const data = await this.devicesService.getDeviceCredentials(id, req.user);
+    return { success: true, message: 'Lấy thông tin nạp mạch thiết bị thành công', data };
+  }
+
   @Get(':id')
   async getById(@Param('id') id: string, @Request() req: any) {
     const data = await this.devicesService.getById(id, req.user);

@@ -512,6 +512,38 @@ export class DevicesService {
     return this.formatButton(button);
   }
 
+  async getDeviceCredentials(id: string | number | bigint, user: any) {
+    const role = user?.role || user?.roleCode;
+    if (!user || !['ADMIN', 'SUPER_ADMIN', 'SYSTEM_ADMIN', 'SYSTEM_STAFF'].includes(role)) {
+      throw new ForbiddenException('Chỉ quản trị viên hoặc nhân viên vận hành hệ thống mới được phép xem khóa bảo mật thiết bị');
+    }
+
+    const button = await this.devicesRepo.findByIdentifier(id.toString());
+    if (!button) {
+      throw new NotFoundException('Không tìm thấy thiết bị');
+    }
+
+    const actorId = (user.userId || user.id || user.sub || 'UNKNOWN').toString();
+    const existingLogs = this.deviceAuditLogs.get(button.deviceId) || [];
+    existingLogs.unshift({
+      action: 'CREDENTIALS_ACCESSED',
+      timestamp: new Date(),
+      details: `Truy xuất thông tin nạp mạch bởi ${role} (#${actorId})`,
+      user: { fullName: user.fullName || role },
+    });
+    this.deviceAuditLogs.set(button.deviceId, existingLogs);
+    this.logger.log(`Device provisioning credentials accessed for ${button.deviceId} by ${role} (#${actorId})`);
+
+    return {
+      buttonId: button.buttonId.toString(),
+      deviceId: button.deviceId,
+      buttonCode: button.buttonCode,
+      hmacSecret: button.hmacSecret,
+      status: button.status,
+      inventoryState: button.inventoryState || 'IN_PLATFORM_WAREHOUSE',
+    };
+  }
+
   async update(id: string | number | bigint, body: any, user: any) {
     const button = await this.assertDeviceAccess(id, user);
     const existing = this.formatButton(button);

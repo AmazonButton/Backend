@@ -1,5 +1,23 @@
 # Project Handoff & Session Context
 
+### [2026-11-29] Factory Provisioning Credentials Endpoint (`GET /api/v1/devices/:id/credentials`)
+- **Status**: VERIFIED LOCALLY (`tests/device-credentials.spec.ts`: `11 passed, 0 failed` RED→GREEN TDD; `npx tsc --noEmit --incremental false`: exit `0`)
+- **Changes**:
+  - Added `@Get(':id/credentials')` guarded by `@Roles('ADMIN', 'SUPER_ADMIN', 'SYSTEM_ADMIN', 'SYSTEM_STAFF')` in [`src/devices/devices.controller.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.controller.ts#L140-L148).
+  - Added `DevicesService.getDeviceCredentials` in [`src/devices/devices.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.service.ts#L515-L545) returning `{ buttonId, deviceId, buttonCode, hmacSecret, status, inventoryState }` with defense-in-depth RBAC checks and `CREDENTIALS_ACCESSED` audit logging (never logging `hmacSecret` in server logs), while keeping `formatButton()` stripped of `hmacSecret` for all standard `GET /devices` & `GET /devices/:id` endpoints.
+  - Added TDD suite [`tests/device-credentials.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/device-credentials.spec.ts).
+- **Verification**:
+  - `npx tsx tests/device-credentials.spec.ts` — **PASS (`11 passed, 0 failed`, exit `0`)**.
+  - `npx tsc --noEmit --incremental false` — **PASS (exit `0`)**.
+
+### [2026-11-29] Monochrome Black-and-White Conversion for All 37 UML Class Diagrams (`[CLS 00..36]`)
+- **Status**: VERIFIED LOCALLY (`monochrome_cls_37.js`: `Total pages: 166`, `CLS pages converted & verified: 37`, `Non-CLS pages preserved SHA-256: 129/129`, `Verification finished with 0 failure(s)`; `src/**`, `tests/**`, `prisma/**` untouched)
+- **Changes**:
+  - Updated all `37` Class Diagram tabs (`page_cls_00_core_domain` .. `page_cls_36_legacy_handover_overpayment`) in [`BRD/ERD_Level_3_Editable.drawio`](file:///f:/Learning/SEM9-FPTu/backend/BRD/ERD_Level_3_Editable.drawio) so every fill (`#eff6ff`, `#f8fafc`, `#fffbeb`) is `#FFFFFF` and every border/text/arrow (`#1d4ed8`, `#92400e`, `#0f172a`, `#1e293b`, `#334155`, `#475569`, `#64748b`) is `#000000`.
+  - Updated `skinparam class` in [`docs/diagrams/style.iuml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/style.iuml#L57-L65) to pure `#FFFFFF` / `#000000` (all 37 `docs/diagrams/cls-*.puml` files inherit this theme).
+- **Verification**:
+  - `node C:/Users/ttphatt_2403/.gemini/antigravity/brain/532ad8f8-07e9-4a01-aa11-516f6b17d7c3/scratch/monochrome_cls_37.js` — **PASS (`0 failure(s)`)**.
+
 ### [2026-11-29] Two-Step Password Reset OTP Pre-Verification (`POST /api/v1/auth/verify-reset-otp`)
 - **Status**: VERIFIED LOCALLY (`tests/verify-reset-otp.spec.ts`: `19 passed, 0 failed` RED→GREEN TDD; `npx tsc --noEmit --incremental false`: exit `0`; `tests/http-contract-validation.spec.ts`: exit `0`)
 - **Changes**:

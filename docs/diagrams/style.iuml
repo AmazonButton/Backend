@@ -55,12 +55,12 @@ skinparam title {
   FontColor #0F172A
 }
 skinparam class {
-  BackgroundColor #F8FAFC
-  BorderColor #1E293B
-  HeaderBackgroundColor #F1F5F9
-  FontColor #0F172A
-  AttributeFontColor #0F172A
-  StereotypeFontColor #334155
+  BackgroundColor #FFFFFF
+  BorderColor #000000
+  HeaderBackgroundColor #FFFFFF
+  FontColor #000000
+  AttributeFontColor #000000
+  StereotypeFontColor #000000
   BorderThickness 1.3
 }
 skinparam classAttributeIconSize 0
