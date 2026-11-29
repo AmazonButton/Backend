@@ -13,6 +13,8 @@ import {
   ArrayMaxSize,
   IsNotEmpty,
   IsDateString,
+  Matches,
+  MaxLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -413,4 +415,31 @@ export class UpdateDeviceStatusDto {
   @IsString()
   @IsIn(['ACTIVE', 'INACTIVE', 'LOCKED', 'SUSPENDED', 'UNASSIGNED', 'MAINTENANCE'])
   status: string;
+}
+
+export class CreateOtaReleaseDto {
+  @IsNotEmpty({ message: 'Vui lòng nhập phiên bản Firmware' })
+  @IsString()
+  @MaxLength(100)
+  version: string;
+
+  @IsNotEmpty({ message: 'Vui lòng nhập URL file .bin' })
+  @IsString()
+  @MaxLength(1000)
+  @Matches(/^https?:\/\/[^\s]+$/i, { message: 'binUrl phải là URL http:// hoặc https:// hợp lệ' })
+  binUrl: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  notes?: string;
+
+  @IsNotEmpty()
+  @IsIn(['ALL', 'DEVICE'], { message: 'targetScope chỉ có thể là ALL hoặc DEVICE' })
+  targetScope: 'ALL' | 'DEVICE';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  targetDeviceId?: string;
 }

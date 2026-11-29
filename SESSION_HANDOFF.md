@@ -1,5 +1,17 @@
 # Project Handoff & Session Context
 
+### [2026-11-30] Web OTA Firmware Releases API (`GET/POST/DELETE /api/v1/devices/ota/releases`)
+- **Status**: VERIFIED LOCALLY (`tests/device-ota-releases.spec.ts`: `23 passed, 0 failed` RED→GREEN TDD; `npx tsc --noEmit --incremental false`: exit `0`; `npx prisma generate`: exit `0`)
+- **Changes**:
+  - Added `OtaRelease` model (`ota_releases`) in [`prisma/schema.prisma`](file:///f:/Learning/SEM9-FPTu/backend/prisma/schema.prisma#L550-L562) and additive migration [`prisma/migrations/20261130010000_add_ota_releases/migration.sql`](file:///f:/Learning/SEM9-FPTu/backend/prisma/migrations/20261130010000_add_ota_releases/migration.sql).
+  - Added `CreateOtaReleaseDto` in [`src/devices/dto/devices.dto.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/dto/devices.dto.ts#L418-L441).
+  - Added `createOtaRelease`, `listOtaReleases`, `deleteOtaRelease` in [`src/devices/devices.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.repository.ts#L806-L844) and [`src/devices/devices.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.service.ts#L1049-L1095).
+  - Exposed `@Get('ota/releases')`, `@Post('ota/releases')`, `@Delete('ota/releases/:id')` (with `@Roles('ADMIN', 'SUPER_ADMIN', 'SYSTEM_ADMIN', 'SYSTEM_STAFF')` on mutations, placed above `:id`) in [`src/devices/devices.controller.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.controller.ts#L142-L160).
+  - Added TDD suite [`tests/device-ota-releases.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/device-ota-releases.spec.ts).
+- **Verification**:
+  - `npx tsx tests/device-ota-releases.spec.ts` — **PASS (`23 passed, 0 failed`, exit `0`)**.
+  - `npx tsc --noEmit --incremental false` — **PASS (exit `0`)**.
+
 ### [2026-11-29] Factory Provisioning Credentials Endpoint (`GET /api/v1/devices/:id/credentials`)
 - **Status**: VERIFIED LOCALLY (`tests/device-credentials.spec.ts`: `11 passed, 0 failed` RED→GREEN TDD; `npx tsc --noEmit --incremental false`: exit `0`)
 - **Changes**:

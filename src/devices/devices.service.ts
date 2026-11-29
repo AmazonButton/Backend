@@ -1044,4 +1044,55 @@ export class DevicesService {
     }
     return this.getById(rawButton.buttonId.toString(), user);
   }
+
+  private formatOtaRelease(row: any) {
+    return {
+      id: row.releaseId.toString(),
+      version: row.version,
+      binUrl: row.binUrl,
+      notes: row.notes || undefined,
+      targetScope: (row.targetScope === 'DEVICE' ? 'DEVICE' : 'ALL') as 'ALL' | 'DEVICE',
+      targetDeviceId: row.targetDeviceId || null,
+      createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt,
+      createdBy: row.createdBy || undefined,
+    };
+  }
+
+  async listOtaReleases(deviceId?: string) {
+    const rows = await this.devicesRepo.listOtaReleases(deviceId);
+    return rows.map((r: any) => this.formatOtaRelease(r));
+  }
+
+  async createOtaRelease(
+    dto: { version: string; binUrl: string; notes?: string; targetScope: 'ALL' | 'DEVICE'; targetDeviceId?: string },
+    user: any,
+  ) {
+    const scope = dto.targetScope === 'DEVICE' ? 'DEVICE' : 'ALL';
+    const targetDeviceId = scope === 'DEVICE' ? dto.targetDeviceId?.trim().toUpperCase() || null : null;
+    if (scope === 'DEVICE' && !targetDeviceId) {
+      throw new BadRequestException('Vui lòng cung cấp targetDeviceId khi phát hành cho thiết bị cụ thể');
+    }
+
+    const createdBy = user?.fullName || user?.email || user?.role || 'ADMIN';
+    const created = await this.devicesRepo.createOtaRelease({
+      version: dto.version.trim(),
+      binUrl: dto.binUrl.trim(),
+      notes: dto.notes?.trim() || null,
+      targetScope: scope,
+      targetDeviceId,
+      createdBy: String(createdBy).slice(0, 120),
+    });
+    return this.formatOtaRelease(created);
+  }
+
+  async deleteOtaRelease(id: string) {
+    if (!id || !/^\d+$/.test(String(id).trim())) {
+      throw new BadRequestException('Mã bản phát hành OTA không hợp lệ');
+    }
+    const deleted = await this.devicesRepo.deleteOtaRelease(BigInt(id.trim()));
+    if (!deleted) {
+      throw new NotFoundException('Không tìm thấy bản phát hành OTA');
+    }
+    return { deleted: true, id: deleted.releaseId.toString() };
+  }
 }

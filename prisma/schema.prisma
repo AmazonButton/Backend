@@ -547,6 +547,21 @@ model DeviceTemplate {
   @@map("device_templates")
 }
 
+model OtaRelease {
+  releaseId      BigInt   @id @default(autoincrement()) @map("release_id")
+  version        String   @db.VarChar(100)
+  binUrl         String   @map("bin_url") @db.VarChar(1000)
+  notes          String?
+  targetScope    String   @default("ALL") @map("target_scope") @db.VarChar(20)
+  targetDeviceId String?  @map("target_device_id") @db.VarChar(100)
+  createdBy      String?  @map("created_by") @db.VarChar(120)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([targetScope, targetDeviceId, createdAt], map: "idx_ota_releases_scope_device")
+  @@map("ota_releases")
+}
+
 // =========================================================================
 // MARKETPLACE SUBSCRIPTION, BUTTON RENTAL & ESCROW WALLET DOMAIN (BRD V2.2)
 // =========================================================================

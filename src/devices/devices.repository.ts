@@ -801,4 +801,48 @@ export class DevicesRepository {
       totalCustody,
     };
   }
+
+  async createOtaRelease(data: {
+    version: string;
+    binUrl: string;
+    notes?: string | null;
+    targetScope: 'ALL' | 'DEVICE';
+    targetDeviceId?: string | null;
+    createdBy?: string | null;
+  }) {
+    return this.prisma.otaRelease.create({
+      data: {
+        version: data.version,
+        binUrl: data.binUrl,
+        notes: data.notes ?? null,
+        targetScope: data.targetScope,
+        targetDeviceId: data.targetDeviceId ?? null,
+        createdBy: data.createdBy ?? null,
+      },
+    });
+  }
+
+  async listOtaReleases(deviceId?: string) {
+    const cleanDeviceId = deviceId?.trim().toUpperCase();
+    const where: any = cleanDeviceId
+      ? {
+          OR: [
+            { targetScope: 'ALL' },
+            { targetScope: 'DEVICE', targetDeviceId: cleanDeviceId },
+          ],
+        }
+      : {};
+
+    return this.prisma.otaRelease.findMany({
+      where,
+      orderBy: [{ createdAt: 'desc' }, { releaseId: 'desc' }],
+      take: 100,
+    });
+  }
+
+  async deleteOtaRelease(releaseId: bigint) {
+    const existing = await this.prisma.otaRelease.findUnique({ where: { releaseId } });
+    if (!existing) return null;
+    return this.prisma.otaRelease.delete({ where: { releaseId } });
+  }
 }
