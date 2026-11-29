@@ -221,9 +221,6 @@ export class AuthService {
         this.logger.warn(`Failed to dispatch registration confirmation email: ${err?.message}`);
       });
 
-      // Dispatch 6-digit OTP to store owner's email
-      this.mailService.sendRegistrationOtp(email, registrationOtp).catch(() => {});
-
       return {
         success: true,
         message: 'Đăng ký cửa hàng thành công! Email xác nhận đã được gửi đến hộp thư của bạn.',
@@ -276,9 +273,6 @@ export class AuthService {
     }).catch((err) => {
       this.logger.warn(`Failed to dispatch registration confirmation email: ${err?.message}`);
     });
-
-    // Dispatch 6-digit OTP to customer's email
-    this.mailService.sendRegistrationOtp(email, registrationOtp).catch(() => {});
 
     return {
       success: true,
