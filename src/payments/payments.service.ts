@@ -111,7 +111,8 @@ export class PaymentsService {
         data: {
           paymentTransactionId: existingActive.paymentTransactionId.toString(),
           orderCode: Number(existingActive.transactionCode),
-          checkoutUrl: `https://pay.payos.vn/web/${existingActive.paymentLinkId}`,
+          checkoutUrl: (existingActive as any).checkoutUrl || `https://pay.payos.vn/web/${existingActive.paymentLinkId}`,
+          qrCode: (existingActive as any).qrCode || undefined,
           paymentLinkId: existingActive.paymentLinkId,
           amount: Number(existingActive.amount),
           status: 'PENDING',
@@ -169,6 +170,7 @@ export class PaymentsService {
                 paymentTransactionId: activeTx.paymentTransactionId.toString(),
                 orderCode: Number(activeTx.transactionCode),
                 checkoutUrl: (activeTx as any).checkoutUrl || `https://pay.payos.vn/web/${activeTx.paymentLinkId}`,
+                qrCode: (activeTx as any).qrCode || undefined,
                 paymentLinkId: activeTx.paymentLinkId,
                 amount: Number(activeTx.amount),
                 status: 'PENDING',
