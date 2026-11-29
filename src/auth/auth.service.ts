@@ -210,12 +210,23 @@ export class AuthService {
         expiresAt: verificationExpiresAt,
       });
 
+      // Dispatch registration confirmation email to store owner's email
+      this.mailService.sendRegistrationConfirmationEmail({
+        email,
+        fullName,
+        username,
+        role: 'Chủ Cửa Hàng / Đại Lý',
+        storeName,
+      }).catch((err) => {
+        this.logger.warn(`Failed to dispatch registration confirmation email: ${err?.message}`);
+      });
+
       // Dispatch 6-digit OTP to store owner's email
       this.mailService.sendRegistrationOtp(email, registrationOtp).catch(() => {});
 
       return {
         success: true,
-        message: 'Đăng ký cửa hàng thành công! Vui lòng kiểm tra email để xác minh mã OTP 6 số kích hoạt tài khoản.',
+        message: 'Đăng ký cửa hàng thành công! Email xác nhận đã được gửi đến hộp thư của bạn.',
         data: {
           user: {
             id: newUser.userId.toString(),
@@ -256,12 +267,22 @@ export class AuthService {
       expiresAt: verificationExpiresAt,
     });
 
+    // Dispatch registration confirmation email to customer's email
+    this.mailService.sendRegistrationConfirmationEmail({
+      email,
+      fullName,
+      username,
+      role: 'Khách Hàng',
+    }).catch((err) => {
+      this.logger.warn(`Failed to dispatch registration confirmation email: ${err?.message}`);
+    });
+
     // Dispatch 6-digit OTP to customer's email
     this.mailService.sendRegistrationOtp(email, registrationOtp).catch(() => {});
 
     return {
       success: true,
-      message: 'Tạo tài khoản khách hàng thành công! Vui lòng kiểm tra email để xác minh mã OTP 6 số kích hoạt tài khoản.',
+      message: 'Tạo tài khoản khách hàng thành công! Email xác nhận đã được gửi đến hộp thư của bạn.',
       data: {
         user: {
           id: newUser.userId.toString(),
