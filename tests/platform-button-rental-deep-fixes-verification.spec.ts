@@ -627,7 +627,8 @@ async function runDeepFixesTestSuite() {
 
   // Test 4.2: Gia hạn đồng thời 2 kỳ không ghi đè thời hạn (Pessimistic row locking on rental)
   {
-    let currentExpiry = new Date('2026-11-30T00:00:00Z');
+    const baseExpiry = new Date(Date.now() + 30 * 24 * 3600 * 1000);
+    let currentExpiry = new Date(baseExpiry.getTime());
     let monthsRented = 1;
 
     const mockPrismaExtension: any = {
@@ -751,7 +752,7 @@ async function runDeepFixesTestSuite() {
       paymentLinkId: 'plink_ext_102',
     });
 
-    const diffDays = Math.round((ext2.rentalUpdated.effectiveExpiresAt.getTime() - new Date('2026-11-30T00:00:00Z').getTime()) / (24 * 3600 * 1000));
+    const diffDays = Math.round((ext2.rentalUpdated.effectiveExpiresAt.getTime() - baseExpiry.getTime()) / (24 * 3600 * 1000));
     assert(
       diffDays === 60 && ext2.rentalUpdated.monthsRented === 3,
       'Gia hạn tuần tự dưới khóa: Cộng dồn đủ 60 ngày cho 2 khoản gia hạn (không bị ghi đè thời hạn)',
