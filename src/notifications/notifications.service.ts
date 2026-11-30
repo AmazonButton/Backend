@@ -249,14 +249,24 @@ export class NotificationsService {
         break;
     }
 
+    const reasonText =
+      (newStatus === 'REJECTED' || newStatus === 'CANCELLED') &&
+      typeof order?.failureNote === 'string' &&
+      order.failureNote.trim().length > 0
+        ? order.failureNote.trim()
+        : undefined;
+
     await this.sendPushToUser(customerUserId, {
       title: 'Cap nhat trang thai don hang',
-      body: `Don hang #${orderCode} ${statusText}.`,
+      body: reasonText
+        ? `Don hang #${orderCode} ${statusText}. Ly do: ${reasonText}`
+        : `Don hang #${orderCode} ${statusText}.`,
       data: {
         type: 'ORDER_STATUS_CHANGED',
         orderId,
         orderCode,
         status: newStatus,
+        ...(reasonText ? { reason: reasonText } : {}),
       },
     });
   }

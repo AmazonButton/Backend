@@ -174,7 +174,7 @@ export class OrdersController {
   @Roles('STORE_OWNER', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
   @Patch(':id/status')
   async updateStatus(@Param('id') id: string, @Body() body: UpdateOrderStatusDto, @Request() req: any) {
-    const data = await this.ordersService.updateOrderStatus(id, body.status, req.user);
+    const data = await this.ordersService.updateOrderStatus(id, body.status, req.user, body.reason);
     return { success: true, message: `Đã cập nhật trạng thái đơn: ${body.status}`, data };
   }
 

@@ -478,7 +478,7 @@ export class OrdersRepository {
               : address?.addressId || button.addressId || null;
 
           const rawCommissionRate = storeRecord.commission_rate ?? storeRecord.commissionRate;
-          const commissionRate = rawCommissionRate != null ? Number(rawCommissionRate) : 8.0;
+          const commissionRate = rawCommissionRate != null ? Number(rawCommissionRate) : 1.0;
           const commissionAmount = Math.round((total * commissionRate / 100) * 100) / 100;
           const netAmount = Math.max(0, total - commissionAmount);
 
@@ -941,7 +941,7 @@ export class OrdersRepository {
                 const currentBal = new Prisma.Decimal(wallet.balance);
                 const payoutAmount = order.net_amount
                   ? new Prisma.Decimal(order.net_amount)
-                  : new Prisma.Decimal(order.total_amount).mul('0.92').toDecimalPlaces(0, Prisma.Decimal.ROUND_HALF_UP);
+                  : new Prisma.Decimal(order.total_amount).mul('0.99').toDecimalPlaces(0, Prisma.Decimal.ROUND_HALF_UP);
                 const newBal = currentBal.plus(payoutAmount);
 
                 await tx.storeWallet.update({
@@ -1085,7 +1085,17 @@ export class OrdersRepository {
             );
           }
 
-          const orderUpdateData: any = { orderStatus: targetStatus };
+          const normalizedReason =
+            typeof reason === 'string' && reason.trim().length > 0
+              ? reason.trim().slice(0, 500)
+              : targetStatus === 'REJECTED'
+                ? 'Cửa hàng từ chối tiếp nhận đơn'
+                : 'Khách hàng hủy đơn';
+          const orderUpdateData: any = {
+            orderStatus: targetStatus,
+            failureNote: normalizedReason,
+            failureReasonCode: targetStatus === 'REJECTED' ? 'STORE_REJECTED' : 'ORDER_CANCELLED',
+          };
           if (order.payment_status === 'PAID') {
             orderUpdateData.paymentStatus = 'REFUND_PENDING';
           }
@@ -1538,7 +1548,7 @@ export class OrdersRepository {
                 const currentBal = new Prisma.Decimal(wallet.balance);
                 const payoutAmount = order.net_amount
                   ? new Prisma.Decimal(order.net_amount)
-                  : new Prisma.Decimal(order.total_amount).mul('0.92').toDecimalPlaces(0, Prisma.Decimal.ROUND_HALF_UP);
+                  : new Prisma.Decimal(order.total_amount).mul('0.99').toDecimalPlaces(0, Prisma.Decimal.ROUND_HALF_UP);
                 const newBal = currentBal.plus(payoutAmount);
 
                 await tx.storeWallet.update({
@@ -2055,7 +2065,7 @@ export class OrdersRepository {
             });
           }
 
-          const commissionRate = store.commissionRate ? Number(store.commissionRate) : 8.0;
+          const commissionRate = store.commissionRate ? Number(store.commissionRate) : 1.0;
           const commissionAmount = Math.round(((totalAmount * commissionRate) / 100) * 100) / 100;
           const netAmount = Math.max(0, totalAmount - commissionAmount);
 

@@ -56,7 +56,7 @@ export class StoreMeResponseDto {
       latitude: store.latitude != null ? Number(store.latitude) : null,
       longitude: store.longitude != null ? Number(store.longitude) : null,
       status: store.status,
-      commissionRate: store.commissionRate ? Number(store.commissionRate) : 8.0,
+      commissionRate: store.commissionRate ? Number(store.commissionRate) : 1.0,
       productCount: store._count?.products ?? (store.products?.length || 0),
       owner: {
         userId: store.owner?.userId?.toString() || store.ownerUserId.toString(),

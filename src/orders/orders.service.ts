@@ -991,7 +991,7 @@ export class OrdersService {
     return formattedOrder;
   }
 
-  async updateOrderStatus(orderId: string | number | bigint, newStatus: string, user?: any) {
+  async updateOrderStatus(orderId: string | number | bigint, newStatus: string, user?: any, reason?: string) {
     if (!/^[1-9]\d{0,18}$/.test(String(orderId ?? '').trim())) {
       throw new BadRequestException('Mã đơn hàng orderId không hợp lệ');
     }
@@ -1030,12 +1030,19 @@ export class OrdersService {
     }
 
     let updated: any;
+    let resolvedCancelReason: string | undefined;
     if (newStatus === 'COMPLETED') {
       updated = await this.ordersRepo.completeOrderAtomicTx(targetOrderId);
     } else if (['CANCELLED', 'REJECTED'].includes(newStatus)) {
+      resolvedCancelReason =
+        typeof reason === 'string' && reason.trim().length > 0
+          ? reason.trim()
+          : newStatus === 'REJECTED'
+            ? 'Cửa hàng từ chối tiếp nhận đơn'
+            : 'Cập nhật hủy đơn';
       updated = await this.ordersRepo.cancelOrderAtomicTx(
         targetOrderId,
-        newStatus === 'REJECTED' ? 'Cửa hàng từ chối tiếp nhận đơn' : 'Cập nhật hủy đơn',
+        resolvedCancelReason,
         user?.userId || user?.id,
         newStatus as 'CANCELLED' | 'REJECTED',
         { mode: 'MANUAL' },
@@ -1051,7 +1058,7 @@ export class OrdersService {
       if (Array.isArray(cancelledLinkIds) && cancelledLinkIds.length > 0) {
         await this.paymentsService?.cancelRemotePayosLinksBestEffort?.(
           cancelledLinkIds,
-          newStatus === 'REJECTED' ? 'Cửa hàng từ chối tiếp nhận đơn' : 'Cập nhật hủy đơn',
+          resolvedCancelReason,
         );
       }
     } else {
@@ -1064,7 +1071,12 @@ export class OrdersService {
     }
 
     const formattedOrder = toOrderResponseDto(updated);
-    const statusPayload = { order: formattedOrder, storeId: order.storeId.toString(), customerId: order.customerId ? order.customerId.toString() : null };
+    const statusPayload = {
+      order: formattedOrder,
+      ...(resolvedCancelReason ? { reason: formattedOrder.failureNote || resolvedCancelReason } : {}),
+      storeId: order.storeId.toString(),
+      customerId: order.customerId ? order.customerId.toString() : null,
+    };
     this.eventsGateway.emitToStore(order.storeId.toString(), 'ORDER_STATUS_CHANGED', statusPayload);
     if (order.customerId) {
       this.eventsGateway.emitToCustomer(order.customerId.toString(), 'ORDER_STATUS_CHANGED', statusPayload);

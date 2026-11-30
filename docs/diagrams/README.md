@@ -27,7 +27,7 @@ Thư mục này lưu trọn vẹn **`166` file mã nguồn PlantUML (`.puml`)** 
 
 | Tab # | Tên Tab Draw.io | File PlantUML | Vị trí Báo cáo |
 | :---: | :--- | :--- | :--- |
-| `001` | [ERD Level 3] Physical Data Model (73 Tables) | [`erd-03-physical-73-tables.puml`](./erd-03-physical-73-tables.puml) | R4 mục 2.1–2.2 |
+| `001` | [ERD Level 3] Physical Data Model (74 Tables) | [`erd-03-physical-73-tables.puml`](./erd-03-physical-73-tables.puml) | R4 mục 2.1–2.2 |
 | `002` | [ERD Level 2] Logical Data Model | [`erd-02-logical-ldm.puml`](./erd-02-logical-ldm.puml) | R4 mục 2.1–2.2 |
 | `003` | [ERD Level 1] Conceptual Data Model (CDM) | [`erd-01-conceptual-cdm.puml`](./erd-01-conceptual-cdm.puml) | R4 mục 2.1–2.2 |
 | `004` | [ARCH] System Architecture | [`arch-01-system-architecture.puml`](./arch-01-system-architecture.puml) | R4 mục 1.1 / Kiến trúc |

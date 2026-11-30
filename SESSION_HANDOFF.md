@@ -1,5 +1,43 @@
 # Project Handoff & Session Context
 
+### [2026-11-30] Order Rejection Reason Persistence & Realtime Propagation
+- **Status**: VERIFIED LOCALLY (`tests/order-rejection-reason.spec.ts`: `8/8`, `tests/http-contract-validation.spec.ts`: `20/20`, `npx tsc --noEmit --incremental false`: exit `0`)
+- **Changes**:
+  - Added optional, trimmed, `@MaxLength(500)` `reason` field to `UpdateOrderStatusDto` in [`src/orders/dto/update-order-status.dto.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/dto/update-order-status.dto.ts#L51-L62).
+  - Updated [`src/orders/orders.controller.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.controller.ts#L174-L179) to pass `body.reason` into `OrdersService.updateOrderStatus` (preserving `@Roles('STORE_OWNER', 'SYSTEM_ADMIN', 'SUPER_ADMIN')`).
+  - Updated `OrdersService.updateOrderStatus` in [`src/orders/orders.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.service.ts#L994-L1072) to forward `resolvedCancelReason` into `cancelOrderAtomicTx` (with `{ mode: 'MANUAL' }`), `cancelRemotePayosLinksBestEffort`, and the `ORDER_STATUS_CHANGED` WebSocket payload (`reason`).
+  - Updated `OrdersRepository.cancelOrderAtomicTx` in [`src/orders/orders.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.repository.ts#L1088-L1101) to persist `failureNote` and `failureReasonCode` (`STORE_REJECTED` / `ORDER_CANCELLED`).
+  - Updated `NotificationsService.sendOrderStatusChanged` in [`src/notifications/notifications.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/notifications/notifications.service.ts#L252-L270) to include `failureNote` in FCM push notification `body` and `data.reason`.
+  - Added TDD suite [`tests/order-rejection-reason.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/order-rejection-reason.spec.ts).
+- **Verification**:
+  - `npx tsx tests/order-rejection-reason.spec.ts` — **PASS (`8 passed, 0 failed`)**.
+  - `npx tsx tests/http-contract-validation.spec.ts` — **PASS (`20 passed, 0 failed`)**.
+  - `npx tsc --noEmit --incremental false` — **PASS (exit `0`)**.
+
+### [2026-11-30] Platform Commission Rate Default Updated (`8.0% -> 1.0%`)
+- **Status**: VERIFIED LOCALLY & APPLIED TO NEON DB (`prisma migrate deploy`, `prisma generate`, `tsc --noEmit`: exit `0`, `batch1-9fixes-verification.spec.ts`: `9/9`, `order-lifecycle.spec.ts`: `7/7`, `order-minimum-value.spec.ts`: `15/15`, `http-contract-validation.spec.ts`: `20/20`)
+- **Changes**:
+  - Updated `Store.commissionRate` and `Order.commissionRate` defaults from `8.0` to `1.0` in [`prisma/schema.prisma`](file:///f:/Learning/SEM9-FPTu/backend/prisma/schema.prisma#L121) and [`prisma/schema.prisma`](file:///f:/Learning/SEM9-FPTu/backend/prisma/schema.prisma#L399).
+  - Added and applied migration [`prisma/migrations/20261130030000_set_commission_rate_1_percent/migration.sql`](file:///f:/Learning/SEM9-FPTu/backend/prisma/migrations/20261130030000_set_commission_rate_1_percent/migration.sql) altering `store.commission_rate` and `orders.commission_rate` defaults to `1.0`, migrating existing `8.0` / `NULL` stores to `1.0`, and updating `sp_create_order_from_button` fallback to `1.00`.
+  - Updated fallback commission rate (`8.0 -> 1.0`) and net payout multiplier (`0.92 -> 0.99`) in [`src/orders/orders.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.repository.ts#L481), [`src/stores/stores.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/stores/stores.service.ts#L224), and [`src/stores/dto/store-me-response.dto.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/stores/dto/store-me-response.dto.ts#L59).
+- **Verification**:
+  - `npx prisma migrate deploy` & `npx prisma generate` — **PASS (applied `20261130030000_set_commission_rate_1_percent` to Neon DB)**.
+  - `npx tsc --noEmit --incremental false` — **PASS (exit `0`)**.
+  - `npx tsx tests/batch1-9fixes-verification.spec.ts` — **PASS (`9/9`)**.
+  - `npx tsx tests/order-lifecycle.spec.ts` — **PASS (`7 passed, 0 failed`)**.
+  - `npx tsx tests/order-minimum-value.spec.ts` — **PASS (`15 passed, 0 failed`)**.
+  - `npx tsx tests/http-contract-validation.spec.ts` — **PASS (`20 passed, 0 failed`)**.
+  - Note: `tests/store-self-management.spec.ts` requires a running HTTP server (`fetch failed` when server is offline).
+
+### [2026-11-30] ERD Level 3 Physical Model Sync (`73 -> 74` Tables: `ota_releases` + `iot_button` IP/Firmware)
+- **Status**: VERIFIED LOCALLY (`update_erd_ota.js`: `Preserved 165/165 other tabs`, `Failures: 0`)
+- **Changes**:
+  - Updated Tab `#001` (`[ERD Level 3] Physical Data Model (74 Tables)`) in [`BRD/ERD_Level_3_Editable.drawio`](file:///f:/Learning/SEM9-FPTu/backend/BRD/ERD_Level_3_Editable.drawio) and [`docs/diagrams/erd-03-physical-73-tables.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/erd-03-physical-73-tables.puml) to add `ip_address` (`varchar(64)`) & `firmware_version` (`varchar(100)`) to `IOT_BUTTON` and add the `OTA_RELEASES` table (`11` columns).
+  - Updated Tab `#001` title in [`docs/diagrams/README.md`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/README.md#L30).
+  - Note: [`BRD/erd_level_3_drawio_editable.xml`](file:///f:/Learning/SEM9-FPTu/backend/BRD/erd_level_3_drawio_editable.xml) is a legacy `44`-tab archive (`[ERD] 66 Tables Schema`); the active `166`-tab master diagram file is [`BRD/ERD_Level_3_Editable.drawio`](file:///f:/Learning/SEM9-FPTu/backend/BRD/ERD_Level_3_Editable.drawio).
+- **Verification**:
+  - `node C:/Users/ttphatt_2403/.gemini/antigravity/brain/532ad8f8-07e9-4a01-aa11-516f6b17d7c3/scratch/update_erd_ota.js` — **PASS (`Preserved 165/165 other tabs`, `Failures: 0`)**.
+
 ### [2026-11-30] Web OTA Soft-Revoke & IoT Telemetry `ipAddress` / `firmwareVersion`
 - **Status**: VERIFIED LOCALLY (`device-ota-releases.spec.ts`: `24/24`, `iot-telemetry-ota-fields.spec.ts`: `6/6`, `device-credentials.spec.ts`: `11/11`, `http-contract-validation.spec.ts`: `20/20`, `npx tsc --noEmit --incremental false`: exit `0`)
 - **Changes**:

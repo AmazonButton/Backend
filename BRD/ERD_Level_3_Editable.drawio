@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.3.0 Chrome/140.0.7339.249 Electron/38.7.2 Safari/537.36" version="29.3.0" pages="166">
-  <diagram id="ERD_Level_3_Optimized" name="[ERD Level 3] Physical Data Model (73 Tables)">
-    <mxGraphModel dx="9507" dy="5660" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="7800" pageHeight="5150" math="0" shadow="0">
+  <diagram id="ERD_Level_3_Optimized" name="[ERD Level 3] Physical Data Model (74 Tables)">
+    <mxGraphModel dx="2852" dy="1766" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="7800" pageHeight="5150" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -2134,7 +2134,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="30A9bzpUEQ7j0Tngwrvw-421" parent="1" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=1;fontStyle=1;align=center;resizeLast=1;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontSize=12;" value="IOT_BUTTON" vertex="1">
-          <mxGeometry height="706" width="340" x="4300" y="3409" as="geometry" />
+          <mxGeometry height="758" width="340" x="4300" y="3409" as="geometry" />
         </mxCell>
         <mxCell id="30A9bzpUEQ7j0Tngwrvw-422" parent="30A9bzpUEQ7j0Tngwrvw-421" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
           <mxGeometry height="26" width="340" y="30" as="geometry" />
@@ -2600,6 +2600,42 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="ext_ib_r4_c3" parent="ext_ib_r4" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_ib_r5" parent="30A9bzpUEQ7j0Tngwrvw-421" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="706" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_ib_r5_c1" parent="ext_ib_r5" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="varchar(64)" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_ib_r5_c2" parent="ext_ib_r5" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="ip_address" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_ib_r5_c3" parent="ext_ib_r5" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_ib_r6" parent="30A9bzpUEQ7j0Tngwrvw-421" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="732" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_ib_r6_c1" parent="ext_ib_r6" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="varchar(100)" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_ib_r6_c2" parent="ext_ib_r6" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="firmware_version" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_ib_r6_c3" parent="ext_ib_r6" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
           <mxGeometry height="26" width="50" x="290" as="geometry">
             <mxRectangle height="26" width="50" as="alternateBounds" />
           </mxGeometry>
@@ -17669,6 +17705,207 @@
         </mxCell>
         <mxCell id="e_l3_prvv_att" edge="1" parent="1" source="tbl_payment_refund_payout_attempts_r6_c1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERone;startFill=0;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="tbl_payment_refund_verified_vouchers" value="attempt_id">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ota_releases" parent="1" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=12;strokeWidth=1.5;" value="OTA_RELEASES" vertex="1">
+          <mxGeometry height="316" width="340" x="4720" y="4969" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r1" parent="tbl_ota_releases" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r1_c1" parent="tbl_ota_releases_r1" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="bigint" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r1_c2" parent="tbl_ota_releases_r1" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="release_id" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r1_c3" parent="tbl_ota_releases_r1" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="PK" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r2" parent="tbl_ota_releases" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r2_c1" parent="tbl_ota_releases_r2" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="varchar(100)" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r2_c2" parent="tbl_ota_releases_r2" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="version" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r2_c3" parent="tbl_ota_releases_r2" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="NN" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r3" parent="tbl_ota_releases" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r3_c1" parent="tbl_ota_releases_r3" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="varchar(1000)" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r3_c2" parent="tbl_ota_releases_r3" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="bin_url" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r3_c3" parent="tbl_ota_releases_r3" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="NN" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r4" parent="tbl_ota_releases" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r4_c1" parent="tbl_ota_releases_r4" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="text" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r4_c2" parent="tbl_ota_releases_r4" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="notes" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r4_c3" parent="tbl_ota_releases_r4" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r5" parent="tbl_ota_releases" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r5_c1" parent="tbl_ota_releases_r5" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="varchar(20)" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r5_c2" parent="tbl_ota_releases_r5" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="target_scope" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r5_c3" parent="tbl_ota_releases_r5" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="NN" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r6" parent="tbl_ota_releases" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r6_c1" parent="tbl_ota_releases_r6" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="varchar(100)" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r6_c2" parent="tbl_ota_releases_r6" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="target_device_id" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r6_c3" parent="tbl_ota_releases_r6" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r7" parent="tbl_ota_releases" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="186" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r7_c1" parent="tbl_ota_releases_r7" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="boolean" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r7_c2" parent="tbl_ota_releases_r7" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="active" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r7_c3" parent="tbl_ota_releases_r7" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="NN" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r8" parent="tbl_ota_releases" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="212" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r8_c1" parent="tbl_ota_releases_r8" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="varchar(120)" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r8_c2" parent="tbl_ota_releases_r8" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="created_by" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r8_c3" parent="tbl_ota_releases_r8" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r9" parent="tbl_ota_releases" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r9_c1" parent="tbl_ota_releases_r9" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="timestamptz" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r9_c2" parent="tbl_ota_releases_r9" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="created_at" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r9_c3" parent="tbl_ota_releases_r9" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="NN" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r10" parent="tbl_ota_releases" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="264" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r10_c1" parent="tbl_ota_releases_r10" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="timestamptz" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r10_c2" parent="tbl_ota_releases_r10" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="revoked_at" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r10_c3" parent="tbl_ota_releases_r10" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r11" parent="tbl_ota_releases" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r11_c1" parent="tbl_ota_releases_r11" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="timestamptz" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r11_c2" parent="tbl_ota_releases_r11" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="updated_at" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tbl_ota_releases_r11_c3" parent="tbl_ota_releases_r11" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="NN" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>

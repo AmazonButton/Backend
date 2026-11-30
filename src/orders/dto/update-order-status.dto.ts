@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, IsIn } from 'class-validator';
+import { IsNotEmpty, IsString, IsIn, IsOptional, MaxLength } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 export const VALID_ORDER_STATUSES = [
@@ -47,4 +47,16 @@ export class UpdateOrderStatusDto {
     message: `Trạng thái phải là một trong: ${VALID_ORDER_STATUSES.join(', ')}`,
   })
   status: OrderStatusType;
+
+  @IsOptional()
+  @IsString({ message: 'Lý do cập nhật trạng thái phải là chuỗi ký tự' })
+  @MaxLength(500, { message: 'Lý do tối đa 500 ký tự' })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      return trimmed.length > 0 ? trimmed : undefined;
+    }
+    return value;
+  })
+  reason?: string;
 }

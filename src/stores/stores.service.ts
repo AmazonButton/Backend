@@ -221,7 +221,7 @@ export class StoresService {
         logoUrl: s.logoUrl || null,
         latitude: s.latitude != null ? Number(s.latitude) : null,
         longitude: s.longitude != null ? Number(s.longitude) : null,
-        commissionRate: s.commissionRate ? Number(s.commissionRate) : 8.0,
+        commissionRate: s.commissionRate ? Number(s.commissionRate) : 1.0,
         status: s.status,
         productCount: s._count.products,
         createdAt: s.createdAt,
@@ -287,7 +287,7 @@ export class StoresService {
       phone: store.phone,
       address: store.address,
       logoUrl: store.logoUrl || null,
-      commissionRate: store.commissionRate ? Number(store.commissionRate) : 8.0,
+      commissionRate: store.commissionRate ? Number(store.commissionRate) : 1.0,
       status: store.status,
       createdAt: store.createdAt,
       categories: store.categories.map((c) => ({
