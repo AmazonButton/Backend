@@ -7,6 +7,7 @@ import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { UpdateStoreMeDto } from './dto/update-store-me.dto';
+import { BatchDeliveryEligibilityDto } from '../orders/dto/batch-delivery-eligibility.dto';
 
 @Controller('stores')
 export class StoresController {
@@ -37,6 +38,17 @@ export class StoresController {
       result.pageSize,
       'Lấy danh sách cửa hàng thành công',
     );
+  }
+
+  @HttpCode(200)
+  @Post('delivery-eligibility/batch')
+  async checkPublicBatchDeliveryEligibility(@Body() body: BatchDeliveryEligibilityDto) {
+    const data = await this.storesService.checkPublicBatchDeliveryEligibility(body);
+    return {
+      success: true,
+      message: 'Kiểm tra khoảng cách giao hàng thành công',
+      data,
+    };
   }
 
   @UseGuards(JwtAuthGuard)

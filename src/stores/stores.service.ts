@@ -6,6 +6,7 @@ import { StoreMeResponseDto } from './dto/store-me-response.dto';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
 import { MediaService } from '../media/media.service';
 import { EventsGateway } from '../websocket/events.gateway';
+import { DeliveryEligibilityService } from '../orders/delivery-eligibility.service';
 import { buildActiveStoreSubscriptionPrismaFilter } from '../common/utils/store-subscription-policy.util';
 
 @Injectable()
@@ -16,7 +17,29 @@ export class StoresService {
     @Optional() private readonly cacheService?: DashboardCacheService,
     @Optional() @Inject(MediaService) private readonly mediaService?: MediaService,
     @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
+    @Optional() @Inject(DeliveryEligibilityService) private readonly deliveryEligibilityService?: DeliveryEligibilityService,
   ) {}
+
+  async checkPublicBatchDeliveryEligibility(dto: {
+    storeIds: string[];
+    addressId?: string;
+    latitude?: number;
+    longitude?: number;
+    requestKey?: string;
+  }) {
+    if (dto.addressId) {
+      throw new ForbiddenException('Vui lòng đăng nhập và sử dụng /api/v1/orders/delivery-eligibility/batch khi truyền addressId');
+    }
+    if (!this.deliveryEligibilityService) {
+      throw new BadRequestException('Dịch vụ kiểm tra khoảng cách giao hàng chưa sẵn sàng');
+    }
+    return this.deliveryEligibilityService.checkBatchEligibility({
+      storeIds: dto.storeIds,
+      latitude: dto.latitude,
+      longitude: dto.longitude,
+      requestKey: dto.requestKey,
+    });
+  }
 
   private async invalidateStoreCaches(storeId: bigint): Promise<void> {
     if (!this.cacheService) return;

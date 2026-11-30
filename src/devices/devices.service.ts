@@ -651,6 +651,12 @@ export class DevicesService {
     }
     await this.devicesRepo.update(BigInt(existing.buttonId), { status: 'INACTIVE', canOrder: false });
     await this.invalidateDeviceCaches(button.storeId, button.customer?.userId);
+    this.eventsGateway?.emitDeviceEvent(
+      button.storeId ? button.storeId.toString() : null,
+      button.customerId ? button.customerId.toString() : null,
+      'device:deleted',
+      { deviceId: existing.deviceId, buttonId: existing.buttonId },
+    );
     return { success: true, message: 'Đã hủy kích hoạt nút bấm thành công' };
   }
 
@@ -712,6 +718,12 @@ export class DevicesService {
     });
     this.deviceAuditLogs.set(existing.deviceId, logList);
     await this.invalidateDeviceCaches(button.storeId, button.customer?.userId);
+    this.eventsGateway?.emitDeviceEvent(
+      button.storeId ? button.storeId.toString() : null,
+      button.customerId ? button.customerId.toString() : null,
+      'device:product_changed',
+      { deviceId: existing.deviceId, buttonId: existing.buttonId, productId: body.productId?.toString() },
+    );
 
     return {
       success: true,
@@ -725,6 +737,12 @@ export class DevicesService {
     const existing = this.formatButton(button);
     await this.devicesRepo.setButtonProducts(BigInt(existing.buttonId), []);
     await this.invalidateDeviceCaches(button.storeId, button.customer?.userId);
+    this.eventsGateway?.emitDeviceEvent(
+      button.storeId ? button.storeId.toString() : null,
+      button.customerId ? button.customerId.toString() : null,
+      'device:product_changed',
+      { deviceId: existing.deviceId, buttonId: existing.buttonId, productId: null },
+    );
     return { success: true, message: 'Đã hủy toàn bộ sản phẩm trên nút bấm' };
   }
 
@@ -1044,6 +1062,12 @@ export class DevicesService {
     if (body.productId) {
       await this.assignProduct(rawButton.buttonId.toString(), body, user);
     }
+    this.eventsGateway?.emitDeviceEvent(
+      rawButton.storeId ? rawButton.storeId.toString() : null,
+      rawButton.customerId ? rawButton.customerId.toString() : null,
+      'device:configured',
+      { deviceId: rawButton.deviceId, buttonId: rawButton.buttonId.toString() },
+    );
     return this.getById(rawButton.buttonId.toString(), user);
   }
 

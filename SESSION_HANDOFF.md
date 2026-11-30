@@ -1,5 +1,16 @@
 # Project Handoff & Session Context
 
+### [2026-11-30] Socket Event Parity & Public Batch Delivery Distance Endpoint
+- **Status**: VERIFIED LOCALLY (`tsc --noEmit`: exit `0`, `store-gps-and-batch-distance.spec.ts`: `7/7`, `order-rejection-reason.spec.ts`: `8/8`, `http-contract-validation.spec.ts`: `20/20`)
+- **Changes**:
+  - **Public Storefront Batch Distance**: Added `POST /api/v1/stores/delivery-eligibility/batch` in [`src/stores/stores.controller.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/stores/stores.controller.ts#L42-L50) and [`src/stores/stores.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/stores/stores.service.ts#L22-L38) (allows guest coordinate checks while rejecting `addressId` without auth).
+  - **Missing Socket Events Parity**:
+    - `PRODUCT_DELETED` emitted on `ProductsService.remove` ([`src/products/products.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/products/products.service.ts#L630-L654)).
+    - `STORE_REGISTERED` emitted to `admin` room on `AuthService` store registration ([`src/auth/auth.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/auth.service.ts#L216-L221)).
+    - `WITHDRAWAL_REQUESTED` emitted to `admin` room on `StoreWalletService.requestWithdrawal` ([`src/store-wallet/store-wallet.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/store-wallet/store-wallet.service.ts#L376-L382)).
+    - `ORDER_PAYMENT_CHANGED` alias emitted alongside `ORDER_PAYMENT_METHOD_CHANGED` ([`src/payments/payments.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/payments/payments.service.ts#L830-L836)).
+    - `device:product_changed`, `device:configured`, `device:deleted` emitted in [`src/devices/devices.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.service.ts#L654-L660).
+
 ### [2026-11-30] Store GPS Sync, Batch Distance Eligibility, 1000-char Rejection Reason & L1+Redis Cache
 - **Status**: VERIFIED LOCALLY (`store-gps-and-batch-distance.spec.ts`: `7/7`, `order-rejection-reason.spec.ts`: `8/8`, `http-contract-validation.spec.ts`: `20/20`, `batch1-9fixes-verification.spec.ts`: `9/9`, `npx tsc --noEmit --incremental false`: exit `0`)
 - **Changes**:

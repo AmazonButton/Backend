@@ -41,6 +41,7 @@ import { LoginByPhoneDto } from './dto/login-by-phone.dto';
 import { FirebasePhoneService } from './firebase-phone.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { OAuth2Client } from 'google-auth-library';
+import { EventsGateway } from '../websocket/events.gateway';
 
 @Injectable()
 export class AuthService {
@@ -79,6 +80,7 @@ export class AuthService {
     @Inject(JwtService) private readonly jwtService: JwtService,
     @Inject(FirebasePhoneService) private readonly firebasePhoneService: FirebasePhoneService,
     @Optional() @Inject(MediaService) private readonly mediaService?: MediaService,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
   ) {}
 
   /**
@@ -210,6 +212,13 @@ export class AuthService {
         storeName,
       }).catch((err) => {
         this.logger.warn(`Failed to dispatch registration confirmation email: ${err?.message}`);
+      });
+
+      this.eventsGateway?.emitToAdmin('STORE_REGISTERED', {
+        storeId: newStore.storeId.toString(),
+        name: newStore.name,
+        code: newStore.code,
+        ownerUserId: newUser.userId.toString(),
       });
 
       return {
@@ -569,6 +578,12 @@ export class AuthService {
             storeStaffs: [],
             customerProfile: null,
           } as any;
+          this.eventsGateway?.emitToAdmin('STORE_REGISTERED', {
+            storeId: newStore.storeId.toString(),
+            name: newStore.name,
+            code: newStore.code,
+            ownerUserId: newUser.userId.toString(),
+          });
         } else {
           const { newUser, customerProfile } = await this.authRepo.createGoogleUserTx(
             {

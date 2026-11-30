@@ -14,6 +14,7 @@ import { WalletMapper } from './mappers/wallet.mapper';
 import { runWithTransactionRetry } from '../common/utils/transaction-retry.util';
 import { StoreWalletRepository } from './store-wallet.repository';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
+import { EventsGateway } from '../websocket/events.gateway';
 import { ensureAndLockStoreWalletByStoreId, lockStoreWalletById } from './store-wallet.lock';
 
 @Injectable()
@@ -26,6 +27,7 @@ export class StoreWalletService {
     @Optional() @Inject(PayOSPayoutService) private readonly payosPayoutService?: PayOSPayoutService,
     @Optional() @Inject(StoreWalletRepository) walletRepo?: StoreWalletRepository,
     @Optional() private readonly cacheService?: DashboardCacheService,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
   ) {
     this.repo = walletRepo || new StoreWalletRepository(this.prisma);
   }
@@ -371,6 +373,13 @@ export class StoreWalletService {
     }
 
     await this.invalidateWalletCaches(rawStoreId);
+    this.eventsGateway?.emitToAdmin('WITHDRAWAL_REQUESTED', {
+      withdrawalId: withdrawal.withdrawalId?.toString(),
+      withdrawalCode: withdrawal.withdrawalCode,
+      storeId: rawStoreId.toString(),
+      amount: Number(withdrawal.amount ?? amount),
+      status: withdrawal.status,
+    });
 
     const shouldAutoPayout = dto.autoPayout ?? options?.autoPayout ?? false;
     if (shouldAutoPayout && this.payosPayoutService) {

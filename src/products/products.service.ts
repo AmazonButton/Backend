@@ -637,7 +637,19 @@ export class ProductsService {
         message: 'Không thể ngừng kinh doanh hoặc xóa sản phẩm đang có đơn hàng xử lý.',
       });
     }
-    return this.update(id, { status: 'INACTIVE' }, user);
+    const result = await this.update(id, { status: 'INACTIVE' }, user);
+    const storeIdStr = (result as any)?.storeId?.toString();
+    if (storeIdStr) {
+      this.eventsGateway?.emitToStore(storeIdStr, 'PRODUCT_DELETED', {
+        productId: targetProductId.toString(),
+        storeId: storeIdStr,
+      });
+    }
+    this.eventsGateway?.emitGlobal('PRODUCT_DELETED', {
+      productId: targetProductId.toString(),
+      storeId: storeIdStr,
+    });
+    return result;
   }
 
   async getPriceHistory(productIdStr: string, query?: PaginationQueryDto, user?: any) {

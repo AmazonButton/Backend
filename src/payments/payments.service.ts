@@ -828,9 +828,11 @@ export class PaymentsService {
             };
             if (updated.storeId) {
                 this.eventsGateway.emitToStore(updated.storeId.toString(), 'ORDER_PAYMENT_METHOD_CHANGED', switchPayload);
+                this.eventsGateway.emitToStore(updated.storeId.toString(), 'ORDER_PAYMENT_CHANGED', switchPayload);
             }
             if (updated.customerId) {
                 this.eventsGateway.emitToCustomer(updated.customerId.toString(), 'ORDER_PAYMENT_METHOD_CHANGED', switchPayload);
+                this.eventsGateway.emitToCustomer(updated.customerId.toString(), 'ORDER_PAYMENT_CHANGED', switchPayload);
             }
         }
 
