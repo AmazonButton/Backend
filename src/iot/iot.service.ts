@@ -149,6 +149,53 @@ export class IotService {
         };
       }
 
+    // 3b. Handle physical FACTORY_RESET (10s button hold)
+    if (eventType === 'FACTORY_RESET') {
+      const prevCustomerId = device.customerId ? device.customerId.toString() : null;
+      const targetState = device.custodyStoreId ? 'ALLOCATED_TO_STORE' : 'IN_PLATFORM_WAREHOUSE';
+
+      await this.prisma.$transaction(async (tx) => {
+        await tx.buttonProduct.deleteMany({ where: { buttonId: device.buttonId } });
+        await tx.ioTButton.update({
+          where: { buttonId: device.buttonId },
+          data: {
+            customerId: null,
+            addressId: null,
+            deployedTemplateId: null,
+            customerChildLock: false,
+            inventoryState: targetState,
+          },
+        });
+      });
+
+      const resetPayload = {
+        deviceId: device.deviceId,
+        buttonId: device.buttonId.toString(),
+        inventoryState: targetState,
+        timestamp: new Date().toISOString(),
+      };
+      const gateway = this.ordersService['eventsGateway'];
+      if (gateway) {
+        if (device.storeId) {
+          gateway.emitToStore(device.storeId.toString(), 'DEVICE_FACTORY_RESET', resetPayload);
+        }
+        if (prevCustomerId) {
+          gateway.emitToCustomer(prevCustomerId, 'DEVICE_FACTORY_RESET', resetPayload);
+        }
+      }
+
+      return {
+        success: true,
+        code: 'DEVICE_FACTORY_RESET_OK',
+        message: 'Thiết bị đã được khôi phục về trạng thái trắng và gỡ liên kết người dùng!',
+        data: {
+          deviceId: device.deviceId,
+          inventoryState: targetState,
+          timestamp: resetPayload.timestamp,
+        },
+      };
+    }
+
     // 4. Multi-instance atomic idempotency lease acquisition with Fencing Token in PostgreSQL (Fail-Closed)
     const leaseToken = crypto.randomUUID();
     try {

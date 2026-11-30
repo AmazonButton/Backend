@@ -6,6 +6,7 @@ export enum IotEventType {
   LONG_PRESS = 'LONG_PRESS',
   HEARTBEAT = 'HEARTBEAT',
   CANCEL = 'CANCEL',
+  FACTORY_RESET = 'FACTORY_RESET',
 }
 
 export enum IotPaymentMethod {

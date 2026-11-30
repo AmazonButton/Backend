@@ -1,5 +1,12 @@
 # Project Handoff & Session Context
 
+### [2026-11-30] IoT Physical `FACTORY_RESET` (10s Hold) & Device Batch / Allocation Fixes
+- **Status**: VERIFIED LOCALLY (`iot-factory-reset-and-devices.spec.ts`: `6/6`, `http-contract-validation.spec.ts`: `20/20`, `npx tsc --noEmit --incremental false`: exit `0`)
+- **Changes**:
+  - **IoT `FACTORY_RESET`**: Added `FACTORY_RESET` to `IotEventType` in [`src/iot/dto/iot-event.dto.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/iot/dto/iot-event.dto.ts#L3-L10) and atomic transaction handler in [`src/iot/iot.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/iot/iot.service.ts#L152-L195) (clears `buttonProduct`, unlinks `customerId`/`addressId`/`deployedTemplateId`, resets `inventoryState` to `ALLOCATED_TO_STORE` or `IN_PLATFORM_WAREHOUSE`, emits `DEVICE_FACTORY_RESET`).
+  - **Device Generation, Bulk Import & Store Allocation**: Updated `generateNextDeviceId()`, `batchGenerateBlankDevices()`, `bulkImport()`, and `buildDeviceScope()` (`STORE_OWNER` `OR` filter on `custodyStoreId` / `storeId`) in [`src/devices/devices.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.service.ts#L344-L369), and updated `allocateDevicesToStoreTx()` in [`src/devices/devices.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.repository.ts#L573-L582) to set both `storeId` and `custodyStoreId`.
+  - **TDD Suite**: Added [`tests/iot-factory-reset-and-devices.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/iot-factory-reset-and-devices.spec.ts).
+
 ### [2026-11-30] Store Finance Contract Fields (Wallet, Bank Verification & Analytics Boundaries)
 - **Status**: VERIFIED LOCALLY (`store-finance-contract-fields.spec.ts`: `3/3`, `npx tsc --noEmit --incremental false`: exit `0`)
 - **Changes**:

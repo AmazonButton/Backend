@@ -345,7 +345,8 @@ export class DevicesService {
       if (!user.storeId) {
         throw new ForbiddenException('Tài khoản cửa hàng chưa được liên kết với cửa hàng nào');
       }
-      whereClause.storeId = BigInt(user.storeId);
+      const ownerStoreId = BigInt(user.storeId);
+      whereClause.OR = [{ custodyStoreId: ownerStoreId }, { storeId: ownerStoreId }];
       return whereClause;
     }
 
@@ -354,8 +355,16 @@ export class DevicesService {
 
   async generateNextDeviceId(): Promise<string> {
     const count = await this.devicesRepo.count();
-    const nextNumber = count + 1;
-    return `SOB-${nextNumber.toString().padStart(6, '0')}`;
+    let nextNumber = count + 1;
+    for (let attempt = 0; attempt < 500; attempt++) {
+      const candidate = `SOB-${nextNumber.toString().padStart(6, '0')}`;
+      const existing = await this.devicesRepo.findByDeviceId(candidate);
+      if (!existing) {
+        return candidate;
+      }
+      nextNumber++;
+    }
+    return `SOB-${Date.now().toString().slice(-6)}`;
   }
 
   async getFleetStats(user: any) {
@@ -420,7 +429,9 @@ export class DevicesService {
     if (deviceId) {
       const existingDev = await this.devicesRepo.findByDeviceId(deviceId);
       if (existingDev) {
-        throw new BadRequestException(`Mã thiết bị ${deviceId} đã tồn tại trong hệ thống.`);
+        throw new BadRequestException(
+          `Mã thiết bị ${deviceId} đã tồn tại trong hệ thống (trạng thái: ${existingDev.inventoryState || existingDev.status || 'ACTIVE'}).`,
+        );
       }
     } else {
       deviceId = await this.generateNextDeviceId();
@@ -943,24 +954,49 @@ export class DevicesService {
 
   async bulkImport(body: { rows: any[]; storeId?: string }, user: any) {
     const created: any[] = [];
-    for (const row of body.rows) {
-      const b = await this.registerDevice(
-        {
-          ...row,
-          storeId: body.storeId || user.storeId,
-        },
-        user,
-      );
-      created.push(b);
+    const errors: Array<{ rowIndex: number; deviceId?: string; message: string }> = [];
+    for (let idx = 0; idx < (body.rows || []).length; idx++) {
+      const row = body.rows[idx];
+      try {
+        const b = await this.registerDevice(
+          {
+            ...row,
+            storeId: row?.storeId || body.storeId || user.storeId,
+          },
+          user,
+        );
+        created.push(b);
+      } catch (err: any) {
+        errors.push({
+          rowIndex: idx + 1,
+          deviceId: row?.deviceId,
+          message: err?.message || 'Lỗi không xác định khi nhập dòng thiết bị',
+        });
+      }
     }
-    return { success: true, count: created.length, data: created };
+    return {
+      success: true,
+      count: created.length,
+      failedCount: errors.length,
+      data: created,
+      errors,
+    };
   }
 
   async batchGenerateBlankDevices(body: { count?: number; prefix?: string; model?: string }, user: any) {
     const count = body.count || 5;
+    const cleanPrefix = body.prefix?.trim()?.toUpperCase();
     const generated: any[] = [];
     for (let i = 0; i < count; i++) {
-      const b = await this.registerDevice({}, user);
+      const suffix = Math.floor(100000 + Math.random() * 900000);
+      const customButtonCode = cleanPrefix ? `${cleanPrefix}-${suffix}` : undefined;
+      const b = await this.registerDevice(
+        {
+          ...(customButtonCode ? { buttonCode: customButtonCode } : {}),
+          ...(body.model ? { model: body.model } : {}),
+        },
+        user,
+      );
       generated.push(b);
     }
     return { success: true, count: generated.length, data: generated };

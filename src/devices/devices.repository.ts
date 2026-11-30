@@ -570,10 +570,11 @@ export class DevicesRepository {
         }
       }
 
-      // CẬP NHẬT: Chỉ cập nhật custodyStoreId và inventoryState, KHÔNG ghi đè storeId (Store routing đặt hàng)
+      // Cập nhật cả storeId và custodyStoreId để chủ cửa hàng nhìn thấy ngay thiết bị được cấp phát
       await tx.ioTButton.updateMany({
         where: { deviceId: { in: deviceIds } },
         data: {
+          storeId: targetStoreId,
           custodyStoreId: targetStoreId,
           inventoryState: 'ALLOCATED_TO_STORE',
           status: 'ACTIVE',
