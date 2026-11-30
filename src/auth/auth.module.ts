@@ -16,7 +16,7 @@ import { MediaModule } from '../media/media.module';
     PassportModule,
     JwtModule.register({
       secret: process.env.JWT_SECRET,
-      signOptions: { expiresIn: '15m' },
+      signOptions: { expiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '2h' },
     }),
     MailModule,
     FirebaseModule,

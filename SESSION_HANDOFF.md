@@ -1,5 +1,12 @@
 # Project Handoff & Session Context
 
+### [2026-11-30] Auth Refresh 15s Grace Window & 2h Access Token TTL
+- **Status**: VERIFIED LOCALLY (`auth-refresh-grace-window.spec.ts`: `3/3`, `npx tsc --noEmit --incremental false`: exit `0`)
+- **Changes**:
+  - Extended default JWT Access Token TTL from `15m` to `2h` (`process.env.JWT_ACCESS_EXPIRES_IN || '2h'`) in [`src/auth/auth.module.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/auth.module.ts#L19) and [`src/auth/auth.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/auth.service.ts#L47).
+  - Added a 15-second Refresh Token Grace Window (`auth:refresh_grace:<tokenHash>` via L1 memory + Redis `DashboardCacheService`) in [`src/auth/auth.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/auth.service.ts#L861-L895) so concurrent multi-tab/socket refresh calls within 15s return the newly rotated pair instead of failing with `401`, while still enforcing `ACTIVE` status and `tokensInvalidBefore` / `passwordChangedAt` cutoffs.
+  - Added TDD suite [`tests/auth-refresh-grace-window.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/auth-refresh-grace-window.spec.ts).
+
 ### [2026-11-30] Socket Event Parity & Public Batch Delivery Distance Endpoint
 - **Status**: VERIFIED LOCALLY (`tsc --noEmit`: exit `0`, `store-gps-and-batch-distance.spec.ts`: `7/7`, `order-rejection-reason.spec.ts`: `8/8`, `http-contract-validation.spec.ts`: `20/20`)
 - **Changes**:

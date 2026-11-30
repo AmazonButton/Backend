@@ -42,12 +42,17 @@ import { FirebasePhoneService } from './firebase-phone.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { OAuth2Client } from 'google-auth-library';
 import { EventsGateway } from '../websocket/events.gateway';
+import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
+
+const ACCESS_TOKEN_EXPIRES_IN = process.env.JWT_ACCESS_EXPIRES_IN || '2h';
+const REFRESH_GRACE_TTL_SECONDS = 15;
 
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
   private readonly googleOAuthClient = new OAuth2Client();
   private resendCooldowns = new Map<string, number>();
+  private readonly refreshGraceMemory = new Map<string, { response: any; expiresAt: number }>();
 
   private getOtpPepper(): string {
     const pepper = process.env.OTP_PEPPER?.trim();
@@ -81,6 +86,7 @@ export class AuthService {
     @Inject(FirebasePhoneService) private readonly firebasePhoneService: FirebasePhoneService,
     @Optional() @Inject(MediaService) private readonly mediaService?: MediaService,
     @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
+    @Optional() private readonly cacheService?: DashboardCacheService,
   ) {}
 
   /**
@@ -768,7 +774,7 @@ export class AuthService {
         customerProfileId,
         tokenType: 'ACCESS',
       },
-      { expiresIn: '15m' },
+      { expiresIn: ACCESS_TOKEN_EXPIRES_IN },
     );
 
     // Generate secure 40-byte raw refresh token and store SHA-256 hash in database
@@ -853,11 +859,11 @@ export class AuthService {
       let newRawRefreshToken = '';
 
       if (storedToken) {
-        if (storedToken.isRevoked || storedToken.expiresAt < new Date()) {
-          throw new UnauthorizedException('Refresh token không hợp lệ hoặc đã bị thu hồi/hết hạn');
+        if (storedToken.expiresAt < new Date()) {
+          throw new UnauthorizedException('Refresh token không hợp lệ hoặc đã hết hạn');
         }
 
-        // Load user first to verify tokensInvalidBefore / passwordChangedAt multi-node cutoff
+        // Load user first to verify status and tokensInvalidBefore / passwordChangedAt multi-node cutoff
         const candidateUser = await this.authRepo.findById(storedToken.userId);
         if (!candidateUser || candidateUser.status !== 'ACTIVE') {
           throw new UnauthorizedException('Tài khoản không tồn tại hoặc đã bị khóa');
@@ -871,6 +877,21 @@ export class AuthService {
           )
         ) {
           throw new UnauthorizedException('Phiên đăng nhập đã bị thu hồi do thay đổi bảo mật hoặc phân quyền.');
+        }
+
+        if (storedToken.isRevoked) {
+          const graceKey = `auth:refresh_grace:${tokenHash}`;
+          let graceResponse: any = null;
+          const memEntry = this.refreshGraceMemory.get(graceKey);
+          if (memEntry && memEntry.expiresAt > Date.now()) {
+            graceResponse = memEntry.response;
+          } else if (this.cacheService) {
+            graceResponse = await this.cacheService.get(graceKey);
+          }
+          if (graceResponse) {
+            return graceResponse;
+          }
+          throw new UnauthorizedException('Refresh token không hợp lệ hoặc đã bị thu hồi/hết hạn');
         }
 
         // Atomic refresh token rotation
@@ -921,10 +942,10 @@ export class AuthService {
           customerProfileId,
           tokenType: 'ACCESS',
         },
-        { expiresIn: '15m' },
+        { expiresIn: ACCESS_TOKEN_EXPIRES_IN },
       );
 
-      return {
+      const responsePayload = {
         success: true,
         message: 'Làm mới token thành công',
         accessToken: newAccessToken,
@@ -936,6 +957,21 @@ export class AuthService {
           refreshToken: newRawRefreshToken,
         },
       };
+
+      if (storedToken) {
+        const graceKey = `auth:refresh_grace:${tokenHash}`;
+        this.refreshGraceMemory.set(graceKey, {
+          response: responsePayload,
+          expiresAt: Date.now() + REFRESH_GRACE_TTL_SECONDS * 1000,
+        });
+        if (this.refreshGraceMemory.size > 500) {
+          const firstKey = this.refreshGraceMemory.keys().next().value;
+          if (firstKey) this.refreshGraceMemory.delete(firstKey);
+        }
+        await this.cacheService?.set(graceKey, responsePayload, REFRESH_GRACE_TTL_SECONDS).catch(() => {});
+      }
+
+      return responsePayload;
     } catch (err: any) {
       if (err instanceof UnauthorizedException) throw err;
       throw new UnauthorizedException('Token không hợp lệ hoặc đã hết hạn');
@@ -1584,7 +1620,7 @@ export class AuthService {
         customerProfileId,
         tokenType: 'ACCESS',
       },
-      { expiresIn: '15m' },
+      { expiresIn: ACCESS_TOKEN_EXPIRES_IN },
     );
 
     const userPayload = {
@@ -1668,7 +1704,7 @@ export class AuthService {
         customerProfileId,
         tokenType: 'ACCESS',
       },
-      { expiresIn: '15m' },
+      { expiresIn: ACCESS_TOKEN_EXPIRES_IN },
     );
 
     // Rotated refresh token
