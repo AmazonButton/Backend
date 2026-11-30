@@ -1,5 +1,19 @@
 # Project Handoff & Session Context
 
+### [2026-11-30] Web OTA Soft-Revoke & IoT Telemetry `ipAddress` / `firmwareVersion`
+- **Status**: VERIFIED LOCALLY (`device-ota-releases.spec.ts`: `24/24`, `iot-telemetry-ota-fields.spec.ts`: `6/6`, `device-credentials.spec.ts`: `11/11`, `http-contract-validation.spec.ts`: `20/20`, `npx tsc --noEmit --incremental false`: exit `0`)
+- **Changes**:
+  - **Plan & Migration**: Created [`docs/superpowers/plans/2026-11-30-ota-telemetry-and-soft-revoke.md`](file:///f:/Learning/SEM9-FPTu/backend/docs/superpowers/plans/2026-11-30-ota-telemetry-and-soft-revoke.md) and additive migration [`prisma/migrations/20261130020000_ota_soft_revoke_and_button_ip_fw/migration.sql`](file:///f:/Learning/SEM9-FPTu/backend/prisma/migrations/20261130020000_ota_soft_revoke_and_button_ip_fw/migration.sql) adding `active` + `revoked_at` to `ota_releases` and `ip_address` + `firmware_version` to `iot_button` ([`prisma/schema.prisma`](file:///f:/Learning/SEM9-FPTu/backend/prisma/schema.prisma)).
+  - **Soft-Revoke OTA Releases**: Updated [`src/devices/devices.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.repository.ts#L825-L853) (`listOtaReleases` filters `active: true`, `deleteOtaRelease` sets `active: false, revokedAt: new Date()`) and [`src/devices/devices.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.service.ts#L1052-L1064) (`formatOtaRelease` includes `active` & `revokedAt`).
+  - **Telemetry & Button IP/Firmware Exposure**: Extended [`src/iot/dto/iot-telemetry.dto.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/iot/dto/iot-telemetry.dto.ts#L26-L36) with `ipAddress` and `firmwareVersion`, persisted them in [`src/iot/iot.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/iot/iot.service.ts#L307-L370), and exposed them in `DevicesService.formatButton()` ([`src/devices/devices.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.service.ts#L235-L238)).
+  - **TDD Tests**: Updated [`tests/device-ota-releases.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/device-ota-releases.spec.ts) and added [`tests/iot-telemetry-ota-fields.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/iot-telemetry-ota-fields.spec.ts).
+- **Verification**:
+  - `npx tsx tests/device-ota-releases.spec.ts` — **PASS (`24 passed, 0 failed`)**.
+  - `npx tsx tests/iot-telemetry-ota-fields.spec.ts` — **PASS (`6 passed, 0 failed`)**.
+  - `npx tsx tests/device-credentials.spec.ts` — **PASS (`11 passed, 0 failed`)**.
+  - `npx tsx tests/http-contract-validation.spec.ts` — **PASS (`20 passed, 0 failed`)**.
+  - `npx tsc --noEmit --incremental false` — **PASS (exit `0`)**.
+
 ### [2026-11-30] Web OTA Firmware Releases API (`GET/POST/DELETE /api/v1/devices/ota/releases`)
 - **Status**: VERIFIED LOCALLY (`tests/device-ota-releases.spec.ts`: `23 passed, 0 failed` RED→GREEN TDD; `npx tsc --noEmit --incremental false`: exit `0`; `npx prisma generate`: exit `0`)
 - **Changes**:

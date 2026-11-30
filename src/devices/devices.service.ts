@@ -233,6 +233,8 @@ export class DevicesService {
         category: b.deployedTemplate.category,
       } : null,
       wifiRSSI: b.wifiRssi ?? -55,
+      ipAddress: b.ipAddress ?? null,
+      firmwareVersion: b.firmwareVersion ?? null,
       healthScore: 95,
       healthStatus: 'OPTIMAL',
       qrPayload: 'SOBPAIR://device/' + b.deviceId,
@@ -1053,7 +1055,9 @@ export class DevicesService {
       notes: row.notes || undefined,
       targetScope: (row.targetScope === 'DEVICE' ? 'DEVICE' : 'ALL') as 'ALL' | 'DEVICE',
       targetDeviceId: row.targetDeviceId || null,
+      active: row.active !== false,
       createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt,
+      revokedAt: row.revokedAt instanceof Date ? row.revokedAt.toISOString() : row.revokedAt || null,
       createdBy: row.createdBy || undefined,
     };
   }

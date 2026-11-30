@@ -826,12 +826,13 @@ export class DevicesRepository {
     const cleanDeviceId = deviceId?.trim().toUpperCase();
     const where: any = cleanDeviceId
       ? {
+          active: true,
           OR: [
             { targetScope: 'ALL' },
             { targetScope: 'DEVICE', targetDeviceId: cleanDeviceId },
           ],
         }
-      : {};
+      : { active: true };
 
     return this.prisma.otaRelease.findMany({
       where,
@@ -841,8 +842,13 @@ export class DevicesRepository {
   }
 
   async deleteOtaRelease(releaseId: bigint) {
-    const existing = await this.prisma.otaRelease.findUnique({ where: { releaseId } });
+    const existing = await this.prisma.otaRelease.findFirst({
+      where: { releaseId, active: true },
+    });
     if (!existing) return null;
-    return this.prisma.otaRelease.delete({ where: { releaseId } });
+    return this.prisma.otaRelease.update({
+      where: { releaseId },
+      data: { active: false, revokedAt: new Date() },
+    });
   }
 }

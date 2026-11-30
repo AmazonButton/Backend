@@ -93,6 +93,8 @@ async function runOtaReleasesTddSuite() {
     createOtaRelease: async (data: any) => {
       const row = {
         releaseId: seq++,
+        active: true,
+        revokedAt: null,
         ...data,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -101,16 +103,19 @@ async function runOtaReleasesTddSuite() {
       return row;
     },
     listOtaReleases: async (deviceId?: string) => {
-      if (!deviceId) return [...store];
+      const activeOnly = store.filter((r) => r.active !== false);
+      if (!deviceId) return activeOnly;
       const upper = deviceId.trim().toUpperCase();
-      return store.filter(
+      return activeOnly.filter(
         (r) => r.targetScope === 'ALL' || (r.targetScope === 'DEVICE' && r.targetDeviceId === upper),
       );
     },
     deleteOtaRelease: async (releaseId: bigint) => {
-      const idx = store.findIndex((r) => r.releaseId === releaseId);
-      if (idx === -1) return null;
-      return store.splice(idx, 1)[0];
+      const target = store.find((r) => r.releaseId === releaseId && r.active !== false);
+      if (!target) return null;
+      target.active = false;
+      target.revokedAt = new Date();
+      return target;
     },
   };
 
@@ -156,17 +161,35 @@ async function runOtaReleasesTddSuite() {
       { userId: 2n, role: 'SYSTEM_STAFF', fullName: 'Staff' },
     );
 
-    assert(rAll?.id === '1' && rDev?.targetDeviceId === 'SOB-000050', 'Normalizes targetDeviceId to uppercase and string id');
+    assert(
+      rAll?.id === '1' && rAll?.active === true && rDev?.targetDeviceId === 'SOB-000050',
+      'Normalizes targetDeviceId to uppercase, returns string id and active=true',
+    );
 
     const for50 = await (service as any).listOtaReleases('SOB-000050');
     const for52 = await (service as any).listOtaReleases('SOB-000052');
     assert(for50.length === 2, 'Device SOB-000050 sees both ALL and SOB-000050 releases');
     assert(for52.length === 1 && for52[0].version === '4.8.0', 'Device SOB-000052 sees only ALL release');
 
-    // 3c. Delete existing & missing release
+    // 3c. Soft-revoke release (sets active=false & revokedAt) & missing/already-revoked release
     await (service as any).deleteOtaRelease('1');
     const afterDel = await (service as any).listOtaReleases();
-    assert(afterDel.length === 1 && afterDel[0].id === '2', 'deleteOtaRelease removes release by id');
+    const rawRevoked = store.find((r) => r.releaseId === 1n);
+    assert(
+      afterDel.length === 1 &&
+        afterDel[0].id === '2' &&
+        rawRevoked?.active === false &&
+        rawRevoked?.revokedAt instanceof Date,
+      'deleteOtaRelease soft-revokes (active=false, revokedAt) and excludes from active list',
+    );
+
+    let alreadyRevokedErr = false;
+    try {
+      await (service as any).deleteOtaRelease('1');
+    } catch (e: any) {
+      if (e instanceof NotFoundException) alreadyRevokedErr = true;
+    }
+    assert(alreadyRevokedErr, 'Revoking an already-revoked release throws NotFoundException');
 
     let notFoundDel = false;
     try {

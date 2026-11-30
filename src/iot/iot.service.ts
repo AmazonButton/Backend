@@ -305,12 +305,20 @@ export class IotService {
   }
 
   async handleTelemetry(device: any, body: any) {
-    const { battery = 100, rssi = -50, voltage } = body;
+    const { battery = 100, rssi = -50, voltage, ipAddress, firmwareVersion } = body;
+    const cleanIp = typeof ipAddress === 'string' && ipAddress.trim() ? ipAddress.trim().slice(0, 64) : undefined;
+    const cleanFw =
+      typeof firmwareVersion === 'string' && firmwareVersion.trim()
+        ? firmwareVersion.trim().slice(0, 100)
+        : undefined;
+
     await this.checkAndDispatchDeviceAlerts(device, {
       battery,
       voltage,
       eventType: 'TELEMETRY',
       rssi,
+      ipAddress: cleanIp,
+      firmwareVersion: cleanFw,
     });
 
     return {
@@ -321,6 +329,8 @@ export class IotService {
         battery,
         voltage: voltage !== undefined ? Number(voltage) : undefined,
         rssi,
+        ...(cleanIp ? { ipAddress: cleanIp } : {}),
+        ...(cleanFw ? { firmwareVersion: cleanFw } : {}),
         timestamp: new Date(),
       },
     };
@@ -333,17 +343,32 @@ export class IotService {
    */
   async checkAndDispatchDeviceAlerts(
     device: any,
-    info: { battery?: number; voltage?: number; eventType?: string; faultCode?: string; rssi?: number; pressCount?: number },
+    info: {
+      battery?: number;
+      voltage?: number;
+      eventType?: string;
+      faultCode?: string;
+      rssi?: number;
+      pressCount?: number;
+      ipAddress?: string;
+      firmwareVersion?: string;
+    },
   ) {
     try {
       const numBattery = info.battery !== undefined ? Number(info.battery) : 100;
 
-      // 1. Cập nhật batteryLevel trên iot_button
-      if (device?.buttonId && info.battery !== undefined) {
-        await this.prisma.ioTButton.update({
-          where: { buttonId: BigInt(device.buttonId) },
-          data: { batteryLevel: numBattery },
-        }).catch(() => { });
+      // 1. Cập nhật batteryLevel, ipAddress & firmwareVersion trên iot_button
+      if (device?.buttonId) {
+        const updateData: Record<string, any> = {};
+        if (info.battery !== undefined) updateData.batteryLevel = numBattery;
+        if (info.ipAddress) updateData.ipAddress = info.ipAddress;
+        if (info.firmwareVersion) updateData.firmwareVersion = info.firmwareVersion;
+        if (Object.keys(updateData).length > 0) {
+          await this.prisma.ioTButton.update({
+            where: { buttonId: BigInt(device.buttonId) },
+            data: updateData,
+          }).catch(() => { });
+        }
       }
 
       const isLowBattery = numBattery > 0 && numBattery < 20;
