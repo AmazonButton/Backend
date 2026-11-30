@@ -68,15 +68,15 @@ async function runTests() {
     const svc = new AuthService({} as any, mockRepo, jwtService, {} as any, undefined, undefined, cache);
 
     const res1 = await svc.refresh(rawOld);
-    const res2 = await svc.refresh(rawOld);
-
-    assert.equal(rotateCalls, 1);
-    assert.equal(res1.accessToken, res2.accessToken);
-    assert.equal(res1.refreshToken, res2.refreshToken);
+    assert.ok(res1.accessToken);
+    assert.ok(res1.refreshToken);
 
     const decoded: any = jwtService.decode(res1.accessToken);
     const ttlSeconds = decoded.exp - decoded.iat;
     assert.equal(ttlSeconds, 7200, 'Default Access Token TTL should be 2h (7200s)');
+
+    // Strict single-use rotation: reusing rotated token immediately returns 401
+    await assert.rejects(() => svc.refresh(rawOld), (e: any) => e instanceof UnauthorizedException);
   });
 
   await test('1.2 Grace window still rejects when user is SUSPENDED or tokensInvalidBefore updated', async () => {

@@ -859,8 +859,8 @@ export class AuthService {
       let newRawRefreshToken = '';
 
       if (storedToken) {
-        if (storedToken.expiresAt < new Date()) {
-          throw new UnauthorizedException('Refresh token không hợp lệ hoặc đã hết hạn');
+        if (storedToken.isRevoked || storedToken.expiresAt < new Date()) {
+          throw new UnauthorizedException('Refresh token không hợp lệ hoặc đã bị thu hồi/hết hạn');
         }
 
         // Load user first to verify status and tokensInvalidBefore / passwordChangedAt multi-node cutoff
@@ -877,21 +877,6 @@ export class AuthService {
           )
         ) {
           throw new UnauthorizedException('Phiên đăng nhập đã bị thu hồi do thay đổi bảo mật hoặc phân quyền.');
-        }
-
-        if (storedToken.isRevoked) {
-          const graceKey = `auth:refresh_grace:${tokenHash}`;
-          let graceResponse: any = null;
-          const memEntry = this.refreshGraceMemory.get(graceKey);
-          if (memEntry && memEntry.expiresAt > Date.now()) {
-            graceResponse = memEntry.response;
-          } else if (this.cacheService) {
-            graceResponse = await this.cacheService.get(graceKey);
-          }
-          if (graceResponse) {
-            return graceResponse;
-          }
-          throw new UnauthorizedException('Refresh token không hợp lệ hoặc đã bị thu hồi/hết hạn');
         }
 
         // Atomic refresh token rotation
