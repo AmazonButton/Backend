@@ -87,7 +87,7 @@ export class AuthService {
     @Optional() @Inject(MediaService) private readonly mediaService?: MediaService,
     @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
     @Optional() private readonly cacheService?: DashboardCacheService,
-  ) {}
+  ) { }
 
   /**
    * 1. Register new user (Global Customer or Store Owner)
@@ -380,10 +380,10 @@ export class AuthService {
                   if (gData.name) verifiedUser.name = gData.name;
                   if (gData.picture) verifiedUser.picture = gData.picture;
                 }
-              } catch (_) {}
+              } catch (_) { }
             }
           }
-        } catch (_) {}
+        } catch (_) { }
       }
 
       // 3. Fallback to Supabase Auth API if not verified via Google
@@ -414,7 +414,7 @@ export class AuthService {
                 };
               }
             }
-          } catch (_) {}
+          } catch (_) { }
         }
       }
     }
@@ -442,15 +442,15 @@ export class AuthService {
     const rawAvatarUrl = dto.avatarUrl || verifiedUser?.picture || null;
     const avatarUrl =
       typeof rawAvatarUrl === 'string' &&
-      (rawAvatarUrl.startsWith('http://') || rawAvatarUrl.startsWith('https://')) &&
-      rawAvatarUrl.length <= 512
+        (rawAvatarUrl.startsWith('http://') || rawAvatarUrl.startsWith('https://')) &&
+        rawAvatarUrl.length <= 512
         ? rawAvatarUrl
         : null;
 
     const googleSub = verifiedUser?.id?.toString()?.trim() || null;
     const authId =
       googleSub &&
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(googleSub)
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(googleSub)
         ? googleSub
         : null;
 
@@ -619,7 +619,7 @@ export class AuthService {
                 addressDetail: dto.address.trim(),
                 isDefault: true,
               });
-            } catch (_) {}
+            } catch (_) { }
           }
 
           user = {
@@ -953,7 +953,7 @@ export class AuthService {
           const firstKey = this.refreshGraceMemory.keys().next().value;
           if (firstKey) this.refreshGraceMemory.delete(firstKey);
         }
-        await this.cacheService?.set(graceKey, responsePayload, REFRESH_GRACE_TTL_SECONDS).catch(() => {});
+        await this.cacheService?.set(graceKey, responsePayload, REFRESH_GRACE_TTL_SECONDS).catch(() => { });
       }
 
       return responsePayload;
@@ -1266,7 +1266,7 @@ export class AuthService {
         // Vô hiệu hóa toàn bộ mã OTP EMAIL_VERIFICATION chưa sử dụng trước đó để tránh brute-force song song
         await this.authRepo.invalidateUnconsumedOtps(user.userId, 'EMAIL_VERIFICATION');
 
-      await this.authRepo.createAuthOtp({
+        await this.authRepo.createAuthOtp({
           userId: user.userId,
           email: user.email,
           purpose: 'EMAIL_VERIFICATION',
@@ -1335,12 +1335,12 @@ export class AuthService {
         customerProfileId: user.customerProfile?.customerId?.toString() || null,
         customerProfile: user.customerProfile
           ? {
-              ...user.customerProfile,
-              iotButtons: user.customerProfile.iotButtons?.map((btn: any) => {
-                const { hmacSecret, ...safeBtn } = btn;
-                return safeBtn;
-              }),
-            }
+            ...user.customerProfile,
+            iotButtons: user.customerProfile.iotButtons?.map((btn: any) => {
+              const { hmacSecret, ...safeBtn } = btn;
+              return safeBtn;
+            }),
+          }
           : null,
         ownedStores: user.ownedStores?.map(({ logoPublicId: _logoPublicId, ...safeStore }: any) => safeStore),
         storeStaffs: user.storeStaffs,

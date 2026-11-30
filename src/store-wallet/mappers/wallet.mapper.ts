@@ -12,7 +12,10 @@ export interface WalletResponseDto {
   walletId: string;
   storeId: string;
   balance: number;
+  availableBalance: number;
   frozenBalance: number;
+  asOf: string;
+  ledgerNote: string;
   bankName: string | null;
   bankAccountNumber: string | null;
   bankAccountNumberMasked: string | null;
@@ -81,7 +84,10 @@ export class WalletMapper {
       walletId: wallet.walletId?.toString(),
       storeId: wallet.storeId?.toString(),
       balance: Number(wallet.balance || 0),
+      availableBalance: Number(wallet.balance || 0),
       frozenBalance: Number(wallet.frozenBalance || 0),
+      asOf: new Date().toISOString(),
+      ledgerNote: 'Số dư ví cửa hàng trên nền tảng (không phải số dư tài khoản ngân hàng thực tế)',
       bankName: wallet.bankName || null,
       bankAccountNumber: masked,
       bankAccountNumberMasked: masked,

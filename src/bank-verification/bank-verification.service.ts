@@ -1171,7 +1171,20 @@ export class BankVerificationService implements OnModuleInit {
 
     const qrCodeUrl = `https://img.vietqr.io/image/${recipientBankBin}-${recipientAccountNumber}-compact2.png?amount=${expectedAmount}&addInfo=${encodeURIComponent(transferDescription)}&accountName=${encodeURIComponent(recipientAccountHolder)}`;
     const instructions = `Vui lòng chuyển chính xác ${expectedAmount.toLocaleString()} VND đến số tài khoản ${recipientAccountNumber} (${recipientBankName}) với nội dung "${transferDescription}" để xác minh chính chủ. Số tiền sẽ được hoàn trả tự động sau khi xác minh thành công.`;
-    const actualAmount = tx.receivedAmount ? Number(tx.receivedAmount) : (tx.actualAmount ? Number(tx.actualAmount) : null);
+    const actualAmount = tx.receivedAmount != null ? Number(tx.receivedAmount) : (tx.actualAmount != null ? Number(tx.actualAmount) : null);
+    const obligationAmt = tx.refundObligation?.amount != null ? Number(tx.refundObligation.amount) : actualAmount;
+    const refundedAmt =
+      tx.refundedAmount != null
+        ? Number(tx.refundedAmount)
+        : tx.refundStatus === 'REFUNDED' && actualAmount != null
+          ? actualAmount
+          : 0;
+    const pendingRefundAmt =
+      tx.refundStatus === 'REFUNDED'
+        ? 0
+        : obligationAmt != null
+          ? Math.max(0, obligationAmt - refundedAmt)
+          : null;
     const checkoutUrl =
       this.storeCheckoutUrls.get(tx.id?.toString()) ||
       this.storeCheckoutUrls.get(tx.referenceCode) ||
@@ -1190,8 +1203,15 @@ export class BankVerificationService implements OnModuleInit {
       referenceCode,
       transferDescription,
       expectedAmount,
+      requestedAmount: expectedAmount,
       actualAmount,
       receivedAmount: actualAmount,
+      refundObligationAmount: obligationAmt,
+      refundedAmount: refundedAmt,
+      pendingRefundAmount: pendingRefundAmt,
+      providerTransactionId: tx.providerTransactionId || null,
+      reconciliationStatus: tx.refundStatus || tx.status || 'PENDING',
+      confirmedAt: tx.verifiedAt || null,
       status: tx.status,
       refundStatus: tx.refundStatus,
       failureReason: tx.failureReason || null,

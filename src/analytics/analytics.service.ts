@@ -87,6 +87,11 @@ export class AnalyticsService {
         toDate: query?.toDate || null,
         groupBy,
       },
+      timezone: '+07:00',
+      periodBoundary: {
+        from: dateRange.fromDate ? dateRange.fromDate.toISOString() : null,
+        toExclusive: dateRange.toDateExclusive ? dateRange.toDateExclusive.toISOString() : null,
+      },
       totalOrders: summary.totalOrders,
       totalRevenue: summary.gmv,
       activeButtons: devices.activeDevices,
@@ -165,10 +170,18 @@ export class AnalyticsService {
     }
     const storeId = this.resolveStoreId(user, query?.storeId);
     const dateRange = buildAnalyticsDateRange(query?.fromDate, query?.toDate, 'day');
-    return this.analyticsRepo.getFinanceAnalytics(storeId, dateRange, {
+    const finance = await this.analyticsRepo.getFinanceAnalytics(storeId, dateRange, {
       page: Math.max(1, Number(query?.page) || 1),
       pageSize: Math.min(100, Math.max(1, Number(query?.pageSize) || 20)),
     });
+    return {
+      ...finance,
+      timezone: '+07:00',
+      periodBoundary: {
+        from: dateRange.fromDate ? dateRange.fromDate.toISOString() : null,
+        toExclusive: dateRange.toDateExclusive ? dateRange.toDateExclusive.toISOString() : null,
+      },
+    };
   }
 
   async getOperationsAnalytics(user: any, query?: any) {

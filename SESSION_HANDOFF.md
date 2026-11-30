@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-11-30] Store Finance Contract Fields (Wallet, Bank Verification & Analytics Boundaries)
+- **Status**: VERIFIED LOCALLY (`store-finance-contract-fields.spec.ts`: `3/3`, `npx tsc --noEmit --incremental false`: exit `0`)
+- **Changes**:
+  - **Wallet**: Added `availableBalance`, `asOf`, and `ledgerNote` to `WalletMapper.toWalletDto` in [`src/store-wallet/mappers/wallet.mapper.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/store-wallet/mappers/wallet.mapper.ts#L83-L91).
+  - **Bank Verification**: Separated `requestedAmount`, `receivedAmount`, `refundObligationAmount`, `refundedAmount`, `pendingRefundAmount`, `providerTransactionId`, `reconciliationStatus`, and `confirmedAt` in [`src/bank-verification/bank-verification.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/bank-verification/bank-verification.service.ts#L1174-L1220).
+  - **Analytics**: Added `timezone: '+07:00'` and `periodBoundary: { from, toExclusive }` to `getDashboardAnalytics` and `getFinanceAnalytics` in [`src/analytics/analytics.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/analytics/analytics.service.ts#L85-L96).
+  - **TDD Suite**: Added [`tests/store-finance-contract-fields.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/store-finance-contract-fields.spec.ts).
+
 ### [2026-11-30] Auth Access Token TTL Extended (`15m -> 2h`) & Strict Rotation Preserved
 - **Status**: VERIFIED LOCALLY (`auth-refresh-grace-window.spec.ts`: `3/3`, `npx tsc --noEmit --incremental false`: exit `0`)
 - **Changes**:
