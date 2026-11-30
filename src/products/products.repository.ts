@@ -458,6 +458,8 @@ export class ProductsRepository {
             code: true,
             address: true,
             phone: true,
+            latitude: true,
+            longitude: true,
           },
         },
         category: true,

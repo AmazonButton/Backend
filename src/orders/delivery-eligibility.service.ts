@@ -2,6 +2,7 @@ import {
   Injectable,
   BadRequestException,
   ForbiddenException,
+  NotFoundException,
   ConflictException,
   UnprocessableEntityException,
   ServiceUnavailableException,
@@ -623,5 +624,180 @@ export class DeliveryEligibilityService {
       addressIdRaw: targetAddress.addressId,
       requestId,
     });
+  }
+
+  /**
+   * Used by POST /api/v1/orders/delivery-eligibility/batch
+   * Evaluates delivery eligibility from a selected addressId or coordinate pair to up to 30 stores in parallel.
+   */
+  async checkBatchEligibility(params: {
+    user?: any;
+    storeIds: string[];
+    addressIdRaw?: string | null;
+    latitude?: number;
+    longitude?: number;
+    requestKey?: string;
+  }) {
+    const { user, storeIds, addressIdRaw, latitude, longitude, requestKey } = params;
+
+    let destAddressId: bigint = BigInt(0);
+    let destCoords: { latitude: number; longitude: number };
+
+    if (addressIdRaw && String(addressIdRaw).trim().length > 0) {
+      if (!/^[1-9]\d{0,18}$/.test(String(addressIdRaw).trim())) {
+        throw new BadRequestException({
+          success: false,
+          errorCode: 'INVALID_ADDRESS_ID',
+          message: 'addressId không hợp lệ',
+        });
+      }
+      const addrId = BigInt(String(addressIdRaw).trim());
+      const userIdStr = user?.userId || user?.id;
+      let customerId: bigint | null = user?.customerId ? BigInt(user.customerId) : null;
+      if (!customerId && userIdStr) {
+        const profile = await this.prisma.customerProfile.findUnique({
+          where: { userId: BigInt(userIdStr) },
+          select: { customerId: true },
+        });
+        customerId = profile?.customerId ?? null;
+      }
+
+      const address = await this.prisma.customerAddress.findUnique({
+        where: { addressId: addrId },
+      });
+      if (!address) {
+        throw new NotFoundException({
+          success: false,
+          errorCode: 'DELIVERY_ADDRESS_NOT_FOUND',
+          message: 'Địa chỉ giao hàng không tồn tại.',
+        });
+      }
+      if (!customerId || address.customerId !== customerId) {
+        throw new ForbiddenException({
+          success: false,
+          errorCode: 'DELIVERY_ADDRESS_FORBIDDEN',
+          message: 'Địa chỉ giao hàng không thuộc tài khoản của bạn.',
+        });
+      }
+
+      destCoords = this.validateCoordinatePair(
+        address.latitude,
+        address.longitude,
+        'ADDRESS_COORDINATES_MISSING',
+        'Địa chỉ giao hàng chưa có tọa độ hợp lệ. Vui lòng cập nhật lại địa chỉ trên bản đồ.',
+      );
+      if (destCoords.latitude === 0 && destCoords.longitude === 0) {
+        throw new BadRequestException({
+          success: false,
+          errorCode: 'ADDRESS_COORDINATES_MISSING',
+          message: 'Tọa độ (0, 0) không hợp lệ cho địa chỉ giao hàng.',
+        });
+      }
+      destAddressId = address.addressId;
+    } else {
+      destCoords = this.validateCoordinatePair(
+        latitude,
+        longitude,
+        'ADDRESS_COORDINATES_MISSING',
+        'Vui lòng cung cấp addressId hoặc cặp tọa độ (latitude, longitude) hợp lệ.',
+      );
+      if (destCoords.latitude === 0 && destCoords.longitude === 0) {
+        throw new BadRequestException({
+          success: false,
+          errorCode: 'INVALID_DELIVERY_COORDINATES',
+          message: 'Tọa độ (0, 0) không hợp lệ.',
+        });
+      }
+    }
+
+    const uniqueStoreIds: bigint[] = [];
+    const seen = new Set<string>();
+    for (const rawId of storeIds) {
+      const trimmed = String(rawId ?? '').trim();
+      if (/^[1-9]\d{0,18}$/.test(trimmed) && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        uniqueStoreIds.push(BigInt(trimmed));
+      }
+    }
+
+    const stores = uniqueStoreIds.length
+      ? await this.prisma.store.findMany({
+          where: { storeId: { in: uniqueStoreIds }, status: 'ACTIVE' },
+          select: { storeId: true, latitude: true, longitude: true },
+        })
+      : [];
+    const storeMap = new Map(stores.map((s: any) => [s.storeId.toString(), s]));
+
+    const results = await Promise.all(
+      Array.from(seen).map(async (storeIdStr) => {
+        const store = storeMap.get(storeIdStr);
+        if (!store) {
+          return {
+            storeId: storeIdStr,
+            distanceMeters: null,
+            maxDistanceMeters: MAX_FREE_DELIVERY_DISTANCE_METERS,
+            eligible: false,
+            distanceSource: 'UNAVAILABLE' as const,
+          };
+        }
+
+        const rawLat = store.latitude != null ? Number(store.latitude) : NaN;
+        const rawLng = store.longitude != null ? Number(store.longitude) : NaN;
+        if (
+          !Number.isFinite(rawLat) ||
+          !Number.isFinite(rawLng) ||
+          rawLat < -90 ||
+          rawLat > 90 ||
+          rawLng < -180 ||
+          rawLng > 180 ||
+          (rawLat === 0 && rawLng === 0)
+        ) {
+          return {
+            storeId: storeIdStr,
+            distanceMeters: null,
+            maxDistanceMeters: MAX_FREE_DELIVERY_DISTANCE_METERS,
+            eligible: false,
+            distanceSource: 'UNAVAILABLE' as const,
+          };
+        }
+
+        try {
+          const distanceMeters = await this.fetchGoongDistanceMeters({
+            storeId: BigInt(storeIdStr),
+            addressId: destAddressId,
+            storeLat: rawLat,
+            storeLng: rawLng,
+            addressLat: destCoords.latitude,
+            addressLng: destCoords.longitude,
+          });
+          return {
+            storeId: storeIdStr,
+            distanceMeters,
+            maxDistanceMeters: MAX_FREE_DELIVERY_DISTANCE_METERS,
+            eligible: distanceMeters <= MAX_FREE_DELIVERY_DISTANCE_METERS,
+            distanceSource: 'GOONG_DISTANCE_MATRIX' as const,
+          };
+        } catch {
+          return {
+            storeId: storeIdStr,
+            distanceMeters: null,
+            maxDistanceMeters: MAX_FREE_DELIVERY_DISTANCE_METERS,
+            eligible: false,
+            distanceSource: 'UNAVAILABLE' as const,
+          };
+        }
+      }),
+    );
+
+    return {
+      requestKey: requestKey || null,
+      destination: {
+        addressId: destAddressId > BigInt(0) ? destAddressId.toString() : null,
+        latitude: destCoords.latitude,
+        longitude: destCoords.longitude,
+      },
+      maxDistanceMeters: MAX_FREE_DELIVERY_DISTANCE_METERS,
+      results,
+    };
   }
 }

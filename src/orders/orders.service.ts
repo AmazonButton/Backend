@@ -531,6 +531,29 @@ export class OrdersService {
     });
   }
 
+  async checkBatchDeliveryEligibility(
+    user: any,
+    dto: {
+      storeIds: string[];
+      addressId?: string;
+      latitude?: number;
+      longitude?: number;
+      requestKey?: string;
+    },
+  ) {
+    if (!this.deliveryEligibilityService) {
+      throw new BadRequestException('Dịch vụ kiểm tra khoảng cách giao hàng chưa sẵn sàng');
+    }
+    return this.deliveryEligibilityService.checkBatchEligibility({
+      user,
+      storeIds: dto.storeIds,
+      addressIdRaw: dto.addressId || null,
+      latitude: dto.latitude,
+      longitude: dto.longitude,
+      requestKey: dto.requestKey,
+    });
+  }
+
   /**
    * Đặt hàng nhanh từ App dựa trên Nút bấm (Endpoint 2: POST /api/v1/orders/quick-reorder)
    * Hỗ trợ cả chữ ký mới quickReorder(dto, user) và chữ ký cũ quickReorder(user, deviceId, addressId)

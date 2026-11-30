@@ -5,6 +5,7 @@ import { UpdateStoreMeDto } from './dto/update-store-me.dto';
 import { StoreMeResponseDto } from './dto/store-me-response.dto';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
 import { MediaService } from '../media/media.service';
+import { EventsGateway } from '../websocket/events.gateway';
 import { buildActiveStoreSubscriptionPrismaFilter } from '../common/utils/store-subscription-policy.util';
 
 @Injectable()
@@ -14,6 +15,7 @@ export class StoresService {
     private readonly storesRepo: StoresRepository,
     @Optional() private readonly cacheService?: DashboardCacheService,
     @Optional() @Inject(MediaService) private readonly mediaService?: MediaService,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
   ) {}
 
   private async invalidateStoreCaches(storeId: bigint): Promise<void> {
@@ -22,6 +24,8 @@ export class StoresService {
       await Promise.all([
         this.cacheService.invalidateKey('stores:active_page1_20'),
         this.cacheService.invalidatePrefix?.('stores:') ?? Promise.resolve(),
+        this.cacheService.invalidatePrefix?.('catalog:') ?? Promise.resolve(),
+        this.cacheService.invalidatePrefix?.(`goong:dist:v2:s:${storeId.toString()}:`) ?? Promise.resolve(),
         this.cacheService.invalidatePrefix?.(`dash:store:${storeId.toString()}:`) ?? Promise.resolve(),
         this.cacheService.invalidatePrefix?.('admin:stores-leaderboard:') ?? Promise.resolve(),
         this.cacheService.invalidatePrefix?.('admin:dashboard:') ?? Promise.resolve(),
@@ -55,6 +59,15 @@ export class StoresService {
   }
 
   async updateStoreMe(user: any, dto: UpdateStoreMeDto): Promise<StoreMeResponseDto> {
+    const hasLat = dto.latitude !== undefined && dto.latitude !== null;
+    const hasLng = dto.longitude !== undefined && dto.longitude !== null;
+    if (hasLat !== hasLng) {
+      throw new BadRequestException('Vui lòng cung cấp đầy đủ cả vĩ độ (latitude) và kinh độ (longitude)');
+    }
+    if (hasLat && hasLng && Number(dto.latitude) === 0 && Number(dto.longitude) === 0) {
+      throw new BadRequestException('Tọa độ (0, 0) không hợp lệ cho vị trí cửa hàng');
+    }
+
     const storeId = await this.resolveStoreId(user);
     const current = dto.logoUrl !== undefined ? await this.storesRepo.findStoreForMe(storeId) : null;
     const previousLogoPublicId = current?.logoPublicId || null;
@@ -84,6 +97,7 @@ export class StoresService {
     }
     const updated = await this.storesRepo.findStoreForMe(storeId);
     await this.invalidateStoreCaches(storeId);
+    this.eventsGateway?.emitGlobal('STORE_UPDATED', { storeId: storeId.toString() });
     return StoreMeResponseDto.fromEntity(updated, user?.role);
   }
 

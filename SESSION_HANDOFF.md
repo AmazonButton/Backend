@@ -1,5 +1,15 @@
 # Project Handoff & Session Context
 
+### [2026-11-30] Store GPS Sync, Batch Distance Eligibility, 1000-char Rejection Reason & L1+Redis Cache
+- **Status**: VERIFIED LOCALLY (`store-gps-and-batch-distance.spec.ts`: `7/7`, `order-rejection-reason.spec.ts`: `8/8`, `http-contract-validation.spec.ts`: `20/20`, `batch1-9fixes-verification.spec.ts`: `9/9`, `npx tsc --noEmit --incremental false`: exit `0`)
+- **Changes**:
+  - **Order Rejection Reason Limit**: Raised `reason` limit from `500` to `1000` characters in [`src/orders/dto/update-order-status.dto.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/dto/update-order-status.dto.ts#L53) and [`src/orders/orders.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.repository.ts#L1090).
+  - **Store GPS Validation, Cache Invalidation & Realtime Sync**: Updated `StoresService.updateStoreMe` in [`src/stores/stores.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/stores/stores.service.ts#L57-L103) to require paired `(latitude, longitude)`, reject `(0, 0)`, invalidate `catalog:` and `goong:dist:v2:s:<storeId>:` caches, and emit `STORE_UPDATED` (`{ storeId }`) via `EventsGateway`.
+  - **Storefront Catalog GPS & Caching**: Added `store.latitude` and `store.longitude` (`number | null`) to [`src/products/products.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/products/products.repository.ts#L454-L464) and [`src/products/products.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/products/products.service.ts#L573-L632), backed by 60s `DashboardCacheService` cache-aside with automatic invalidation on product/store mutations.
+  - **Batch Delivery Distance API**: Added [`src/orders/dto/batch-delivery-eligibility.dto.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/dto/batch-delivery-eligibility.dto.ts), `DeliveryEligibilityService.checkBatchEligibility` in [`src/orders/delivery-eligibility.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/delivery-eligibility.service.ts#L632-L802), and `POST /api/v1/orders/delivery-eligibility/batch` in [`src/orders/orders.controller.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.controller.ts#L189-L194).
+  - **L1 Memory + Redis Pub/Sub Cache**: Upgraded [`src/common/cache/dashboard-cache.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/common/cache/dashboard-cache.service.ts) with a 10s L1 in-memory tier and `cache:invalidate:v1` Redis Pub/Sub cross-instance invalidation.
+  - **TDD Suite**: Added [`tests/store-gps-and-batch-distance.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/store-gps-and-batch-distance.spec.ts).
+
 ### [2026-11-30] Order Rejection Reason Persistence & Realtime Propagation
 - **Status**: VERIFIED LOCALLY (`tests/order-rejection-reason.spec.ts`: `8/8`, `tests/http-contract-validation.spec.ts`: `20/20`, `npx tsc --noEmit --incremental false`: exit `0`)
 - **Changes**:

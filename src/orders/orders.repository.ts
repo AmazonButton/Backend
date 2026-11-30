@@ -1087,7 +1087,7 @@ export class OrdersRepository {
 
           const normalizedReason =
             typeof reason === 'string' && reason.trim().length > 0
-              ? reason.trim().slice(0, 500)
+              ? reason.trim().slice(0, 1000)
               : targetStatus === 'REJECTED'
                 ? 'Cửa hàng từ chối tiếp nhận đơn'
                 : 'Khách hàng hủy đơn';

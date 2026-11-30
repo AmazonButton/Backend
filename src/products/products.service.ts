@@ -39,6 +39,7 @@ export class ProductsService {
     if (!this.cacheService || typeof this.cacheService.invalidatePrefix !== 'function') return;
     try {
       const promises: Promise<void>[] = [
+        this.cacheService.invalidatePrefix('catalog:'),
         this.cacheService.invalidatePrefix('admin:dashboard:'),
         this.cacheService.invalidatePrefix('admin:operations'),
       ];
@@ -570,50 +571,60 @@ export class ProductsService {
   }
 
   async getStorefrontCatalog(params: { search?: string; storeId?: string; category?: string }) {
-    const items = await this.productsRepo.findStorefrontCatalog(params);
-    return items.map((p: any) => {
-      const thumb = p.images?.find((img: any) => img.isThumbnail) || p.images?.[0];
-      const imageUrl = thumb?.imageUrl || '';
-      const availableStock = Number(p.inventory?.quantityOnHand || 0);
-      const reservedStock = Number(p.inventory?.reservedQuantity || 0);
+    const cacheKey = `catalog:storefront:s=${(params.search || '').trim().toLowerCase()}:st=${params.storeId || ''}:c=${(params.category || '').trim()}`;
+    const loader = async () => {
+      const items = await this.productsRepo.findStorefrontCatalog(params);
+      return items.map((p: any) => {
+        const thumb = p.images?.find((img: any) => img.isThumbnail) || p.images?.[0];
+        const imageUrl = thumb?.imageUrl || '';
+        const availableStock = Number(p.inventory?.quantityOnHand || 0);
+        const reservedStock = Number(p.inventory?.reservedQuantity || 0);
 
-      return {
-        id: p.productId.toString(),
-        productId: p.productId.toString(),
-        storeId: p.storeId.toString(),
-        name: p.productName,
-        productName: p.productName,
-        productCode: p.productCode,
-        sku: p.productCode,
-        brand: p.brand || '',
-        description: p.description || '',
-        category: p.category?.categoryName || 'Khác',
-        categoryId: p.categoryId ? p.categoryId.toString() : null,
-        unit: 'Sản phẩm',
-        price: Number(p.basePrice),
-        basePrice: Number(p.basePrice),
-        stock: availableStock,
-        reservedStock,
-        availableStock,
-        imageUrl,
-        thumbnailUrl: imageUrl,
-        images: p.images?.map((img: any) => ({
-          imageId: img.imageId.toString(),
-          productId: img.productId.toString(),
-          imageUrl: img.imageUrl,
-          isThumbnail: img.isThumbnail,
-          displayOrder: img.displayOrder,
-        })) || [],
-        store: {
-          id: p.store.storeId.toString(),
-          storeId: p.store.storeId.toString(),
-          name: p.store.name,
-          code: p.store.code,
-          address: p.store.address,
-          phone: p.store.phone,
-        },
-      };
-    });
+        return {
+          id: p.productId.toString(),
+          productId: p.productId.toString(),
+          storeId: p.storeId.toString(),
+          name: p.productName,
+          productName: p.productName,
+          productCode: p.productCode,
+          sku: p.productCode,
+          brand: p.brand || '',
+          description: p.description || '',
+          category: p.category?.categoryName || 'Khác',
+          categoryId: p.categoryId ? p.categoryId.toString() : null,
+          unit: 'Sản phẩm',
+          price: Number(p.basePrice),
+          basePrice: Number(p.basePrice),
+          stock: availableStock,
+          reservedStock,
+          availableStock,
+          imageUrl,
+          thumbnailUrl: imageUrl,
+          images: p.images?.map((img: any) => ({
+            imageId: img.imageId.toString(),
+            productId: img.productId.toString(),
+            imageUrl: img.imageUrl,
+            isThumbnail: img.isThumbnail,
+            displayOrder: img.displayOrder,
+          })) || [],
+          store: {
+            id: p.store.storeId.toString(),
+            storeId: p.store.storeId.toString(),
+            name: p.store.name,
+            code: p.store.code,
+            address: p.store.address,
+            phone: p.store.phone,
+            latitude: p.store.latitude != null ? Number(p.store.latitude) : null,
+            longitude: p.store.longitude != null ? Number(p.store.longitude) : null,
+          },
+        };
+      });
+    };
+
+    if (this.cacheService && typeof this.cacheService.getOrSet === 'function') {
+      return this.cacheService.getOrSet(cacheKey, 60, loader);
+    }
+    return loader();
   }
 
   async remove(id: string | number | bigint, user?: any) {

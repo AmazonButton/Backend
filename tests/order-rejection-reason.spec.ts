@@ -49,11 +49,11 @@ async function runTests() {
     assert.equal(dto.reason, undefined);
   });
 
-  await test('1.3 UpdateOrderStatusDto rejects reason exceeding 500 characters', async () => {
+  await test('1.3 UpdateOrderStatusDto rejects reason exceeding 1000 characters', async () => {
     await assert.rejects(
       () =>
         pipe.transform(
-          { status: 'REJECTED', reason: 'A'.repeat(501) },
+          { status: 'REJECTED', reason: 'A'.repeat(1001) },
           { type: 'body', metatype: UpdateOrderStatusDto },
         ),
       (err: any) => err instanceof BadRequestException,

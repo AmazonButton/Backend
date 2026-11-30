@@ -21,6 +21,7 @@ import { OrderQueryDto } from './dto/order-query.dto';
 import { SimulateButtonPressDto } from './dto/simulate-button-press.dto';
 import { RefundOrderDto } from './dto/refund-order.dto';
 import { DeliveryQuoteDto } from './dto/delivery-quote.dto';
+import { BatchDeliveryEligibilityDto } from './dto/batch-delivery-eligibility.dto';
 import { QuickReorderDto } from './dto/quick-reorder.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -183,6 +184,13 @@ export class OrdersController {
   async cancel(@Param('id') id: string, @Request() req: any, @Body('reason') reason?: string) {
     const data = await this.ordersService.cancelOrder(id, reason || 'Khách hàng hủy đơn', req.user);
     return { success: true, message: 'Đã hủy đơn hàng thành công', data };
+  }
+
+  @HttpCode(200)
+  @Post('delivery-eligibility/batch')
+  async checkBatchDeliveryEligibility(@Request() req: any, @Body() body: BatchDeliveryEligibilityDto) {
+    const data = await this.ordersService.checkBatchDeliveryEligibility(req.user, body);
+    return { success: true, message: 'Kiểm tra khoảng cách giao hàng thành công', data };
   }
 
   @Roles('SUPER_ADMIN')

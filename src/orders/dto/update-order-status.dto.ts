@@ -50,7 +50,7 @@ export class UpdateOrderStatusDto {
 
   @IsOptional()
   @IsString({ message: 'Lý do cập nhật trạng thái phải là chuỗi ký tự' })
-  @MaxLength(500, { message: 'Lý do tối đa 500 ký tự' })
+  @MaxLength(1000, { message: 'Lý do tối đa 1000 ký tự' })
   @Transform(({ value }) => {
     if (typeof value === 'string') {
       const trimmed = value.trim();
