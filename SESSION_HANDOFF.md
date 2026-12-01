@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-01] Performance Optimization: Auth L1 User Cache & List Read Caching
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/perf-auth-and-list-cache.spec.ts`: `4/4`; `tests/products-embedded-discounts.spec.ts`: `4/4`; `tests/ops-scripts-contract.spec.ts`: PASS)
+- **Changes**:
+  - Updated [`src/auth/jwt.strategy.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/jwt.strategy.ts): check in-memory `TokenBlacklist.isRevoked` first (`0ms`), added 15s L1 user/authority cache (max 2,000 entries + `JwtStrategy.invalidateUserCache`), and parallelized `revokedToken.findUnique` + `user.findUnique` on cache miss while preserving live PostgreSQL `revoked_tokens` checks on every request.
+  - Updated [`src/products/products.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/products/products.service.ts) (`list`, 20s TTL under `products:list:`) and [`src/product-discounts/product-discounts.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/product-discounts/product-discounts.service.ts) to cache and invalidate `products:list:` on product/discount mutations.
+  - Updated [`src/orders/orders.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.service.ts) (`list`, 10s TTL under `orders:list:`) and [`src/devices/devices.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.service.ts) (`list`, 15s TTL under `devices:list:`) with tenant-scoped cache keys and automatic invalidation on mutations.
+  - Added [`tests/perf-auth-and-list-cache.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/perf-auth-and-list-cache.spec.ts).
+
 ### [2026-12-01] AWS EC2 Node-3 Upgrade (`t3.small`, Elastic IP) & Worker Load Shift
 - **Status**: VERIFIED ON NODE-3 & WORKER CONTRACT (`npx tsc --noEmit --incremental false`: exit `0`; `tests/ops-scripts-contract.spec.ts`: PASS; Node-3 `http://ec2-54-253-62-160.ap-southeast-2.compute.amazonaws.com/healthz` `200 UP`, `/readyz` `200 READY`)
 - **Changes**:

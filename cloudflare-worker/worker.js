@@ -312,7 +312,7 @@ export default {
     return new Response(
       JSON.stringify({
         success: false,
-        message: 'Toàn bộ cụm multi-cloud (Render + AWS) đang bảo trì hoặc khởi động. Vui lòng thử lại sau giây lát.',
+        message: 'ToÃ n bá»™ cá»¥m multi-cloud (Render + AWS) Ä‘ang báº£o trÃ¬ hoáº·c khá»Ÿi Ä‘á»™ng. Vui lÃ²ng thá»­ láº¡i sau giÃ¢y lÃ¡t.',
         errorCode: 'CLUSTER_UNAVAILABLE',
         error: lastError ? lastError.message : 'All origins failed',
       }),

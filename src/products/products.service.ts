@@ -40,6 +40,7 @@ export class ProductsService {
     try {
       const promises: Promise<void>[] = [
         this.cacheService.invalidatePrefix('catalog:'),
+        this.cacheService.invalidatePrefix('products:list:'),
         this.cacheService.invalidatePrefix('admin:dashboard:'),
         this.cacheService.invalidatePrefix('admin:operations'),
       ];
@@ -252,24 +253,33 @@ export class ProductsService {
       throw new ForbiddenException('Yêu cầu xác thực cửa hàng hoặc vai trò hợp lệ khi truy vấn danh sách sản phẩm');
     }
 
-    const { items, total, page, pageSize } = await this.productsRepo.findMany(targetStoreId, {
-      ...options,
-      onlyActivePublic,
-    });
-    const data = items.map((p: any) => (onlyActivePublic ? this.formatPublicProduct(p) : this.formatProduct(p)));
-    const totalPages = Math.ceil(total / (pageSize || 20));
-    return {
-      data,
-      pagination: {
-        page: page || 1,
-        pageSize: pageSize || 20,
-        totalItems: total,
-        total,
-        totalPages,
-        hasNextPage: (page || 1) < totalPages,
-        hasPrevPage: (page || 1) > 1,
-      },
+    const compute = async () => {
+      const { items, total, page, pageSize } = await this.productsRepo.findMany(targetStoreId, {
+        ...options,
+        onlyActivePublic,
+      });
+      const data = items.map((p: any) => (onlyActivePublic ? this.formatPublicProduct(p) : this.formatProduct(p)));
+      const totalPages = Math.ceil(total / (pageSize || 20));
+      return {
+        data,
+        pagination: {
+          page: page || 1,
+          pageSize: pageSize || 20,
+          totalItems: total,
+          total,
+          totalPages,
+          hasNextPage: (page || 1) < totalPages,
+          hasPrevPage: (page || 1) > 1,
+        },
+      };
     };
+
+    if (this.cacheService && typeof this.cacheService.getOrSet === 'function') {
+      const cacheKey = `products:list:${targetStoreId?.toString() || 'all'}:${onlyActivePublic}:${options?.page || 1}:${options?.pageSize || 20}:${(options?.search || '').trim().toLowerCase()}:${(options?.category || '').trim().toLowerCase()}`;
+      return this.cacheService.getOrSet(cacheKey, 20, compute);
+    }
+
+    return compute();
   }
 
   async getById(id: string | number | bigint, user?: any) {

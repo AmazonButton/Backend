@@ -122,6 +122,7 @@ export class DevicesService {
     if (!this.cacheService) return;
     try {
       const promises: Promise<void>[] = [
+        this.cacheService.invalidatePrefix('devices:list:'),
         this.cacheService.invalidatePrefix('admin:dashboard:'),
         this.cacheService.invalidatePrefix('admin:operations'),
       ];
@@ -415,13 +416,23 @@ export class DevicesService {
     const rawPageSize = Number(query?.pageSize) || Number(query?.limit);
     const page = Number.isSafeInteger(rawPage) && rawPage >= 1 ? Math.min(500, rawPage) : 1;
     const pageSize = Number.isSafeInteger(rawPageSize) && rawPageSize >= 1 ? Math.min(100, rawPageSize) : 20;
-    const { items, total } = await this.devicesRepo.findMany(whereClause, { page, pageSize });
-    return {
-      items: items.map((b) => this.formatButton(b)),
-      total,
-      page,
-      pageSize,
+    const compute = async () => {
+      const { items, total } = await this.devicesRepo.findMany(whereClause, { page, pageSize });
+      return {
+        items: items.map((b) => this.formatButton(b)),
+        total,
+        page,
+        pageSize,
+      };
     };
+
+    if (this.cacheService && typeof this.cacheService.getOrSet === 'function') {
+      const scopeId = `${user?.role || 'anon'}:${user?.storeId || ''}:${user?.customerProfileId || ''}:${user?.userId || user?.id || ''}`;
+      const cacheKey = `devices:list:${scopeId}:${page}:${pageSize}:${query?.status || ''}:${(query?.search || '').trim().toLowerCase()}:${query?.storeId || ''}:${query?.inventoryState || ''}`;
+      return this.cacheService.getOrSet(cacheKey, 15, compute);
+    }
+
+    return compute();
   }
 
   async registerDevice(dto: any, user: any) {

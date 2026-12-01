@@ -58,6 +58,7 @@ export class OrdersService {
       const storeIdStr = storeId ? storeId.toString() : '';
       const customerUserIdStr = customerUserId ? customerUserId.toString() : '';
       const promises: Promise<void>[] = [
+        this.cacheService.invalidatePrefix('orders:list:'),
         this.cacheService.invalidatePrefix('admin:dashboard:'),
         this.cacheService.invalidatePrefix('admin:revenue:'),
         this.cacheService.invalidatePrefix('admin:growth:'),
@@ -689,24 +690,39 @@ export class OrdersService {
       if (query.toDate) whereClause.orderDate.lte = new Date(query.toDate);
     }
 
-    const { orders, total } = await this.ordersRepo.findPaginatedOrders(
-      whereClause,
-      skip,
-      cappedPageSize,
-    );
-    const totalPages = Math.ceil(total / cappedPageSize);
+    const compute = async () => {
+      const { orders, total } = await this.ordersRepo.findPaginatedOrders(
+        whereClause,
+        skip,
+        cappedPageSize,
+      );
+      const totalPages = Math.ceil(total / cappedPageSize);
 
-    return {
-      orders: orders.map((o) => toOrderResponseDto(o)),
-      pagination: {
-        page,
-        pageSize: cappedPageSize,
-        totalItems: total,
-        totalPages,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1,
-      },
+      return {
+        orders: orders.map((o) => toOrderResponseDto(o)),
+        pagination: {
+          page,
+          pageSize: cappedPageSize,
+          totalItems: total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
+      };
     };
+
+    if (this.cacheService && typeof this.cacheService.getOrSet === 'function') {
+      const scopeId =
+        user.role === 'CUSTOMER'
+          ? `cust:${user.customerProfileId}`
+          : user.role === 'STORE_OWNER'
+            ? `store:${user.storeId}`
+            : `admin:${user.userId || user.id || 'all'}`;
+      const cacheKey = `orders:list:${user.role}:${scopeId}:${page}:${cappedPageSize}:${query.status || ''}:${query.paymentStatus || ''}:${query.driverId || ''}:${query.fromDate || ''}:${query.toDate || ''}`;
+      return this.cacheService.getOrSet(cacheKey, 10, compute);
+    }
+
+    return compute();
   }
 
   async getDeliveryQueue(user: any, page: number = 1, pageSize: number = 20) {

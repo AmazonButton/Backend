@@ -22,7 +22,10 @@ export class ProductDiscountsService {
 
   private async invalidateCatalogCache() {
     if (this.cacheService && typeof this.cacheService.invalidatePrefix === 'function') {
-      await this.cacheService.invalidatePrefix('catalog:');
+      await Promise.all([
+        this.cacheService.invalidatePrefix('catalog:'),
+        this.cacheService.invalidatePrefix('products:list:'),
+      ]);
     }
   }
 

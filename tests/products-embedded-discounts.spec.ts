@@ -213,8 +213,15 @@ async function runTests() {
 
     await discountService.deleteDiscount(adminUser, '101');
 
-    assert.deepEqual(invalidatedPrefixes, ['catalog:', 'catalog:', 'catalog:']);
-    console.log('✓ ProductDiscountsService invalidates catalog: cache on create/update/delete');
+    assert.deepEqual(invalidatedPrefixes, [
+      'catalog:',
+      'products:list:',
+      'catalog:',
+      'products:list:',
+      'catalog:',
+      'products:list:',
+    ]);
+    console.log('✓ ProductDiscountsService invalidates catalog: and products:list: cache on create/update/delete');
   }
 
   console.log('All products-embedded-discounts tests passed!');

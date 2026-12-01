@@ -7,6 +7,18 @@ import { isTokenInvalidatedByTimestamps, resolveAuthority } from './authority.po
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
+  private static readonly USER_CACHE_TTL_MS = 15_000;
+  private static readonly USER_CACHE_MAX_SIZE = 2_000;
+  private static readonly userCache = new Map<string, { user: any; expiresAt: number }>();
+
+  static invalidateUserCache(userId: string | number | bigint) {
+    JwtStrategy.userCache.delete(userId.toString());
+  }
+
+  static clearUserCache() {
+    JwtStrategy.userCache.clear();
+  }
+
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -32,33 +44,61 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     const rawToken = ExtractJwt.fromAuthHeaderAsBearerToken()(req);
 
-    // Multi-Instance Distributed Blacklist Check via PostgreSQL
-    if (rawToken) {
-      const tokenHash = TokenBlacklist.hashToken(rawToken);
-      const revokedInDb = await this.prisma.revokedToken.findUnique({
-        where: { tokenHash },
-      });
-      if (revokedInDb) {
-        throw new UnauthorizedException('Phiên đăng nhập đã kết thúc do bạn đã đăng xuất. Vui lòng đăng nhập lại.');
-      }
-    }
-
-    // Check local memory cache & user-wide logout timestamp
+    // 1. Check local memory cache & user-wide logout timestamp first (0ms)
     if (TokenBlacklist.isRevoked(payload.userId, payload.iat, rawToken || undefined)) {
       throw new UnauthorizedException('Phiên đăng nhập đã kết thúc do bạn đã đăng xuất. Vui lòng đăng nhập lại.');
     }
 
+    const userKey = payload.userId.toString();
+    const now = Date.now();
+    const cached = JwtStrategy.userCache.get(userKey);
+    const hasFreshCachedUser = Boolean(cached && cached.expiresAt > now);
+
+    const revokedCheckPromise = rawToken
+      ? this.prisma.revokedToken.findUnique({
+          where: { tokenHash: TokenBlacklist.hashToken(rawToken) },
+        })
+      : Promise.resolve(null);
+
     try {
-      const targetUserId = BigInt(payload.userId);
-      const user = await this.prisma.user.findUnique({
-        where: { userId: targetUserId },
-        include: {
-          customerProfile: true,
-          ownedStores: true,
-          storeStaffs: { include: { role: true, store: true } },
-          platformMemberships: { where: { status: 'ACTIVE' }, include: { role: true } },
-        },
-      });
+      let user: any;
+      if (hasFreshCachedUser) {
+        const revokedInDb = await revokedCheckPromise;
+        if (revokedInDb) {
+          throw new UnauthorizedException('Phiên đăng nhập đã kết thúc do bạn đã đăng xuất. Vui lòng đăng nhập lại.');
+        }
+        user = cached!.user;
+      } else {
+        const targetUserId = BigInt(payload.userId);
+        const [revokedInDb, fetchedUser] = await Promise.all([
+          revokedCheckPromise,
+          this.prisma.user.findUnique({
+            where: { userId: targetUserId },
+            include: {
+              customerProfile: true,
+              ownedStores: true,
+              storeStaffs: { include: { role: true, store: true } },
+              platformMemberships: { where: { status: 'ACTIVE' }, include: { role: true } },
+            },
+          }),
+        ]);
+        if (revokedInDb) {
+          throw new UnauthorizedException('Phiên đăng nhập đã kết thúc do bạn đã đăng xuất. Vui lòng đăng nhập lại.');
+        }
+        user = fetchedUser;
+        if (user && user.status === 'ACTIVE') {
+          if (JwtStrategy.userCache.size >= JwtStrategy.USER_CACHE_MAX_SIZE) {
+            const firstKey = JwtStrategy.userCache.keys().next().value;
+            if (firstKey !== undefined) JwtStrategy.userCache.delete(firstKey);
+          }
+          JwtStrategy.userCache.set(userKey, {
+            user,
+            expiresAt: now + JwtStrategy.USER_CACHE_TTL_MS,
+          });
+        } else {
+          JwtStrategy.userCache.delete(userKey);
+        }
+      }
 
       if (!user || user.status !== 'ACTIVE') {
         throw new UnauthorizedException('Tài khoản không tồn tại hoặc đã bị vô hiệu hóa');
