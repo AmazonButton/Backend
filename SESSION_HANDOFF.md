@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-02] Instant Forgot-Password OTP, Reliable Registration Mail & CI Month-Boundary Fix
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/mail-delivery-improvements.spec.ts`: `3/3`)
+- **Changes**:
+  - Updated [`src/mail/mail.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/mail/mail.service.ts): enabled SMTP `pool: true` (`maxConnections: 3`, `maxMessages: 50`), updated `sendPasswordResetOtp` to dispatch directly via `sendMail` (with queue fallback only on failure), updated `enqueueMail` to fall back to direct dispatch on `QUEUE_UNAVAILABLE` and return `'failed'` instead of swallowing `false`, and surfaced real boolean status in `sendRegistrationConfirmationEmail` / `sendRegistrationOtp`.
+  - Updated [`src/auth/auth.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/auth.service.ts): awaited `sendPasswordResetOtp` in `forgotPassword` (preserving anti-enumeration) and logged failures in `register`.
+  - Fixed month-boundary assertion in [`tests/analytics-window-filters.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/analytics-window-filters.spec.ts) (`groupBy=month` across `2026-11`/`2026-12`).
+  - Added [`tests/mail-delivery-improvements.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/mail-delivery-improvements.spec.ts).
+
 ### [2026-12-02] COD Commission Debit (-100k Credit Limit) & Store Wallet PayOS Top-up
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/cod-commission-and-wallet-topup.spec.ts`: `4/4`)
 - **Changes**:

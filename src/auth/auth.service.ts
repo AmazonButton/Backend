@@ -216,6 +216,10 @@ export class AuthService {
         username,
         role: 'Chủ Cửa Hàng / Đại Lý',
         storeName,
+      }).then((sent) => {
+        if (!sent) {
+          this.logger.error(`Registration confirmation email failed for store owner ${email}`);
+        }
       }).catch((err) => {
         this.logger.warn(`Failed to dispatch registration confirmation email: ${err?.message}`);
       });
@@ -276,6 +280,10 @@ export class AuthService {
       fullName,
       username,
       role: 'Khách Hàng',
+    }).then((sent) => {
+      if (!sent) {
+        this.logger.error(`Registration confirmation email failed for customer ${email}`);
+      }
     }).catch((err) => {
       this.logger.warn(`Failed to dispatch registration confirmation email: ${err?.message}`);
     });
@@ -1079,10 +1087,15 @@ export class AuthService {
       });
       await this.authRepo.setPasswordResetToken(user.userId, tokenHash, expiresAt);
 
-      // Asynchronous / non-blocking email dispatch to prevent timing enumeration
-      this.mailService.sendPasswordResetOtp(user.email, otpCode).catch((err) => {
-        this.logger.error(`Failed to send password reset email: ${err.message}`);
-      });
+      // Direct OTP dispatch with anti-enumeration response preserved
+      try {
+        const sent = await this.mailService.sendPasswordResetOtp(user.email, otpCode);
+        if (!sent) {
+          this.logger.error(`Password reset OTP delivery failed for userId=${user.userId}`);
+        }
+      } catch (err: any) {
+        this.logger.error(`Failed to send password reset email: ${err?.message}`);
+      }
     } else {
       // Dummy bcrypt hashing pad to neutralize timing enumeration when email does not exist
       await bcrypt.hash('dummy_timing_salt_anti_enumeration_pad', 12);

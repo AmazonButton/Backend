@@ -84,16 +84,27 @@ export class MailService implements OnModuleDestroy {
 
   /**
    * Enqueue email for asynchronous background dispatch with automatic exponential retry and DLQ.
+   * Falls back to direct SMTP/HTTPS dispatch when QueueService is unavailable instead of dropping mail.
    */
   async enqueueMail(options: { to: string; subject: string; text: string; html: string }): Promise<string> {
     if (this.queueService) {
-      return this.queueService.enqueueJob('mail-queue', 'send-email', options, {
-        attempts: 3,
-        backoffDelayMs: 1000,
-        backoffType: 'exponential',
-      });
+      try {
+        return await this.queueService.enqueueJob('mail-queue', 'send-email', options, {
+          attempts: 3,
+          backoffDelayMs: 1000,
+          backoffType: 'exponential',
+        });
+      } catch (err: any) {
+        this.logger.warn(
+          `Queue unavailable for mail to ${this.maskEmail(options.to)} (${err?.message}); falling back to direct dispatch`,
+        );
+      }
     }
-    await this.sendMail(options);
+    const sent = await this.sendMail(options, false);
+    if (!sent) {
+      this.logger.error(`Direct email dispatch failed for ${this.maskEmail(options.to)} (subject: ${options.subject})`);
+      return 'failed';
+    }
     return 'direct-dispatch';
   }
 
@@ -144,6 +155,9 @@ export class MailService implements OnModuleDestroy {
       host: connectHost,
       port,
       secure: port === 465,
+      pool: true,
+      maxConnections: 3,
+      maxMessages: 50,
       auth: { user, pass },
       tls: servername && !net.isIP(servername) ? { servername } : undefined,
       connectionTimeout: 10000,
@@ -316,13 +330,13 @@ export class MailService implements OnModuleDestroy {
   async sendRegistrationOtp(email: string, otp: string): Promise<boolean> {
     const title = 'Xác minh kích hoạt tài khoản';
     const message = 'Cảm ơn bạn đã đăng ký tài khoản tại Smart Order Platform. Dưới đây là mã OTP kích hoạt tài khoản của bạn:';
-    await this.enqueueMail({
+    const result = await this.enqueueMail({
       to: email,
       subject: '[Smart Order] Mã OTP xác minh tài khoản',
       text: `${title} - ${message} Mã OTP: ${otp} (Hiệu lực: 15 phút)`,
       html: this.buildOtpTemplate(title, message, otp, 15),
     });
-    return true;
+    return result !== 'failed';
   }
 
   private buildRegistrationSuccessTemplate(params: {
@@ -404,24 +418,32 @@ export class MailService implements OnModuleDestroy {
   }): Promise<boolean> {
     const text = `Xin chào ${params.fullName},\n\nChúc mừng bạn đã đăng ký tài khoản thành công tại Smart Order Button Platform!\n\nThông tin tài khoản:\n- Tên đăng nhập: @${params.username}\n- Email: ${params.email}\n- Vai trò: ${params.role}${params.storeName ? `\n- Cửa hàng: ${params.storeName}` : ''}\n- Trạng thái: Đã kích hoạt\n\nTruy cập hệ sinh thái Smart Order tại: https://smart-order-button.vercel.app/login\n\nTrân trọng,\nSmart Order Platform Team`;
 
-    await this.enqueueMail({
+    const result = await this.enqueueMail({
       to: params.email,
       subject: '[Smart Order] Xác nhận đăng ký tài khoản thành công',
       text,
       html: this.buildRegistrationSuccessTemplate(params),
     });
-    return true;
+    return result !== 'failed';
   }
 
   async sendPasswordResetOtp(email: string, otp: string): Promise<boolean> {
     const title = 'Yêu cầu đặt lại mật khẩu';
     const message = 'Hệ thống nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Vui lòng nhập mã OTP sau:';
-    await this.enqueueMail({
+    const payload: MailPayload = {
       to: email,
       subject: '[Smart Order] Mã OTP đặt lại mật khẩu',
       text: `${title} - ${message} Mã OTP: ${otp} (Hiệu lực: 15 phút)`,
       html: this.buildOtpTemplate(title, message, otp, 15),
-    });
-    return true;
+    };
+
+    // Bypass mail-queue for immediate OTP delivery; fall back to queue only if direct send fails
+    const sent = await this.sendMail(payload, false);
+    if (!sent && this.queueService) {
+      this.logger.warn(`Direct OTP dispatch failed for ${this.maskEmail(email)}; enqueueing retry`);
+      const queued = await this.enqueueMail(payload);
+      return queued !== 'failed';
+    }
+    return sent;
   }
 }
