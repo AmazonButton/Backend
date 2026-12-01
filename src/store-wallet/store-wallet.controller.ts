@@ -1,6 +1,6 @@
-import { Controller, Get, Put, Body, UseGuards, UseInterceptors, Request, Param, Post, Query, ForbiddenException } from '@nestjs/common';
+import { Controller, Get, Put, Body, UseGuards, UseInterceptors, Request, Param, Post, Query, ForbiddenException, Inject, Optional, forwardRef, ServiceUnavailableException } from '@nestjs/common';
 import { StoreWalletService } from './store-wallet.service';
-import { UpdateBankAccountDto, StoreQueryDto, TransactionQueryDto, WithdrawalQueryDto } from './dto/wallet.dto';
+import { UpdateBankAccountDto, StoreQueryDto, TransactionQueryDto, WithdrawalQueryDto, TopupWalletDto } from './dto/wallet.dto';
 import { RequestWithdrawalDto } from './dto/withdrawal.dto';
 import { WalletMapper } from './mappers/wallet.mapper';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
@@ -9,12 +9,16 @@ import { Roles } from '../common/decorators/roles.decorator';
 import { buildPaginatedResponse } from '../common/utils/pagination.helper';
 import { IdempotencyInterceptor } from '../common/idempotency/idempotency.interceptor';
 import { Idempotent } from '../common/idempotency/idempotency.decorator';
+import { BillingChargesService } from '../billing-charges/billing-charges.service';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles('STORE_OWNER', 'STORE_MANAGER')
 @Controller('store/wallet')
 export class StoreWalletController {
-  constructor(private readonly walletService: StoreWalletService) {}
+  constructor(
+    private readonly walletService: StoreWalletService,
+    @Optional() @Inject(forwardRef(() => BillingChargesService)) private readonly billingChargesService?: BillingChargesService,
+  ) {}
 
   private extractStoreId(req: any, query?: StoreQueryDto | TransactionQueryDto | WithdrawalQueryDto): bigint {
     const isSuperAdmin = ['SUPER_ADMIN', 'SYSTEM_ADMIN'].includes(req.user?.role);
@@ -33,6 +37,35 @@ export class StoreWalletController {
     const storeId = this.extractStoreId(req, query);
     const data = await this.walletService.getWalletResponse(storeId);
     return { success: true, data };
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @Post('topup')
+  @Idempotent({ required: true, ttlSeconds: 86400 })
+  async createTopupPaymentLink(
+    @Request() req: any,
+    @Body() body: TopupWalletDto,
+    @Query() query?: StoreQueryDto,
+  ) {
+    if (!this.billingChargesService) {
+      throw new ServiceUnavailableException('Dịch vụ tạo liên kết nạp ví hiện chưa sẵn sàng');
+    }
+    const storeId = this.extractStoreId(req, query);
+    const charge = await this.billingChargesService.createStoreWalletTopupCharge({
+      storeId,
+      amount: body.amount,
+    });
+    const paymentLink = await this.billingChargesService.createPayosPaymentRequestForCharge(
+      charge.chargeId,
+      req.user,
+      body.returnUrl,
+      body.cancelUrl,
+    );
+    return {
+      success: true,
+      message: `Tạo liên kết nạp ${body.amount.toLocaleString('vi-VN')}đ vào ví cửa hàng thành công`,
+      data: paymentLink,
+    };
   }
 
   @Put('bank-account')

@@ -99,6 +99,37 @@ export class BillingChargesService {
     return this.repository.createChargeWithLines(chargeInput);
   }
 
+  async createStoreWalletTopupCharge(params: {
+    storeId: bigint;
+    amount: number;
+  }) {
+    const cleanAmount = Math.trunc(Number(params.amount));
+    if (!Number.isSafeInteger(cleanAmount) || cleanAmount < 10000 || cleanAmount > 50000000) {
+      throw new BadRequestException('Số tiền nạp ví phải là số nguyên từ 10.000đ đến 50.000.000đ');
+    }
+
+    const chargeInput: CreateChargeInput = {
+      storeId: params.storeId,
+      payerStoreId: params.storeId,
+      purpose: 'STORE_WALLET_TOPUP',
+      targetType: 'STORE',
+      targetId: params.storeId,
+      totalAmount: cleanAmount,
+      lines: [
+        {
+          lineType: 'STORE_WALLET_TOPUP',
+          amount: cleanAmount,
+          description: `Nạp tiền vào ví cửa hàng (${cleanAmount.toLocaleString('vi-VN')}đ)`,
+          quantity: 1,
+          unitPrice: cleanAmount,
+        },
+      ],
+      paymentMethod: 'PAYOS',
+    };
+
+    return this.repository.createChargeWithLines(chargeInput);
+  }
+
   async settleCharge(chargeId: bigint, receipt: any, actor?: any) {
     if (typeof receipt === 'string') {
       throw new BadRequestException('Chỉ chấp nhận biên lai thanh toán đã được xác minh từ cổng thanh toán (verified: true)');
@@ -245,6 +276,14 @@ export class BillingChargesService {
         const rental = await this.repository.findRentalWithCustomer(charge.targetId);
         await invalidateRentalMutationCaches(this.cacheService, rental?.customer?.userId, [rental?.fulfillmentStoreId]);
       } catch { /* Financial transaction already committed; never report a failed payment due to cache. */ }
+    } else if (this.cacheService && charge.purpose === 'STORE_WALLET_TOPUP' && charge.targetId) {
+      try {
+        await Promise.all([
+          this.cacheService.invalidatePrefix(`dash:store:${charge.targetId.toString()}:`),
+          this.cacheService.invalidatePrefix('admin:dashboard:'),
+          this.cacheService.invalidatePrefix('admin:operations'),
+        ]);
+      } catch { /* Financial transaction already committed. */ }
     }
     return result;
   }

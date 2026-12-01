@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-02] COD Commission Debit (-100k Credit Limit) & Store Wallet PayOS Top-up
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/cod-commission-and-wallet-topup.spec.ts`: `4/4`)
+- **Changes**:
+  - Added migration [`prisma/migrations/20261202010000_store_wallet_cod_credit_limit_floor/migration.sql`](file:///f:/Learning/SEM9-FPTu/backend/prisma/migrations/20261202010000_store_wallet_cod_credit_limit_floor/migration.sql) relaxing `chk_store_wallets_non_negative_balance` to `CHECK (balance >= -1000000 AND frozen_balance >= 0)` so in-flight COD deliveries never fail DB constraint while keeping `frozen_balance >= 0`.
+  - Updated [`src/orders/orders.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.repository.ts): added `COD_CREDIT_LIMIT_VND = -100_000`, `assertCodCreditLimitInTx` (blocks new `COD` orders when `balance <= -100000` with `STORE_COD_CREDIT_LIMIT_EXCEEDED`), and `debitCodCommissionInTx` (idempotent `COD_COMMISSION_DEBIT` on `DELIVERED`/`COMPLETED` COD orders).
+  - Added Store Wallet PayOS Top-up (`POST /api/v1/store/wallet/topup`, `10.000đ - 50.000.000đ`) via [`src/store-wallet/store-wallet.controller.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/store-wallet/store-wallet.controller.ts), [`src/store-wallet/dto/wallet.dto.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/store-wallet/dto/wallet.dto.ts), [`src/store-wallet/store-wallet.module.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/store-wallet/store-wallet.module.ts), [`src/billing-charges/billing-charges.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/billing-charges/billing-charges.service.ts), and [`src/billing-charges/billing-charges.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/billing-charges/billing-charges.repository.ts) (`WALLET_TOPUP` settlement & cache invalidation).
+  - Added [`tests/cod-commission-and-wallet-topup.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/cod-commission-and-wallet-topup.spec.ts).
+
 ### [2026-12-01] Performance Optimization: Auth L1 User Cache & List Read Caching
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/perf-auth-and-list-cache.spec.ts`: `4/4`; `tests/products-embedded-discounts.spec.ts`: `4/4`; `tests/ops-scripts-contract.spec.ts`: PASS)
 - **Changes**:

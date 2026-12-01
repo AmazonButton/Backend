@@ -1,10 +1,12 @@
 import { Injectable, Inject, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   recordRentalPayosReceiptInTx,
   recordSubscriptionPayosReceiptInTx,
 } from '../store-cash/store-cash-settlement.transaction';
 import { runWithTransactionRetry } from '../common/utils/transaction-retry.util';
+import { ensureAndLockStoreWalletByStoreId } from '../store-wallet/store-wallet.lock';
 
 export interface CreateChargeInput {
   rentalId?: bigint;
@@ -13,12 +15,12 @@ export interface CreateChargeInput {
   payerStoreId?: bigint;
   planId?: bigint;
   planSnapshot?: Record<string, any>;
-  purpose: 'RENTAL_INITIAL' | 'RENTAL_EXTENSION' | 'STORE_SUBSCRIPTION';
+  purpose: 'RENTAL_INITIAL' | 'RENTAL_EXTENSION' | 'STORE_SUBSCRIPTION' | 'STORE_WALLET_TOPUP';
   targetType: 'RENTAL' | 'STORE';
   targetId: bigint;
   totalAmount: number;
   lines: Array<{
-    lineType: 'RENT' | 'DEPOSIT' | 'STORE_SUBSCRIPTION';
+    lineType: 'RENT' | 'DEPOSIT' | 'STORE_SUBSCRIPTION' | 'STORE_WALLET_TOPUP';
     amount: number;
     description?: string;
     durationUnit?: string;
@@ -159,6 +161,72 @@ export class BillingChargesRepository {
           rentalUpdated,
           updatedStatus: rentalUpdated?.status,
           updatedPaidThrough: rentalUpdated?.paidThrough ?? undefined,
+        };
+      }
+
+      if (rawCharge.purpose === 'STORE_WALLET_TOPUP') {
+        const expectedAmount = Number(rawCharge.total_amount);
+        if (receipt.amount !== expectedAmount) {
+          throw new BadRequestException(
+            `Số tiền thanh toán (${receipt.amount}) không khớp số tiền nạp ví (${expectedAmount})`,
+          );
+        }
+        if (rawCharge.status === 'PAID') {
+          const charge = await tx.billingCharge.findUnique({ where: { chargeId }, include: { lines: true } });
+          return { alreadySettled: true, charge };
+        }
+        const changed = await tx.billingCharge.updateMany({
+          where: { chargeId, status: 'PENDING' },
+          data: {
+            status: 'PAID',
+            paidAt: receipt.paidAt || new Date(),
+            providerTransactionCode: receipt.providerTransactionCode.trim(),
+          },
+        });
+        if (changed.count !== 1) {
+          throw new ConflictException('Khoản nạp ví đã được xử lý đồng thời bởi một yêu cầu khác');
+        }
+
+        const storeId = BigInt(rawCharge.target_id);
+        const wallet = await ensureAndLockStoreWalletByStoreId(tx, storeId);
+        const topupRef = `CHARGE:${chargeId}`;
+        const existingTx = await tx.walletTransaction.findFirst({
+          where: {
+            walletId: wallet.wallet_id,
+            type: 'WALLET_TOPUP',
+            referenceId: topupRef,
+          },
+        });
+
+        let newBal = new Prisma.Decimal(wallet.balance);
+        if (!existingTx) {
+          const topupAmount = new Prisma.Decimal(rawCharge.total_amount);
+          const currentBal = new Prisma.Decimal(wallet.balance);
+          newBal = currentBal.plus(topupAmount);
+
+          await tx.storeWallet.update({
+            where: { walletId: wallet.wallet_id },
+            data: { balance: newBal },
+          });
+
+          await tx.walletTransaction.create({
+            data: {
+              walletId: wallet.wallet_id,
+              amount: topupAmount,
+              type: 'WALLET_TOPUP',
+              balanceBefore: currentBal,
+              balanceAfter: newBal,
+              referenceId: topupRef,
+              description: `Nạp tiền vào ví cửa hàng qua PayOS (#${rawCharge.charge_code || chargeId})`,
+            },
+          });
+        }
+
+        const charge = await tx.billingCharge.findUnique({ where: { chargeId }, include: { lines: true } });
+        return {
+          alreadySettled: false,
+          charge,
+          walletBalance: newBal.toString(),
         };
       }
 

@@ -12,6 +12,8 @@ import { ensureAndLockStoreWalletByStoreId } from '../store-wallet/store-wallet.
 import { PaymentRefundsRepository } from '../payments/payment-refunds.repository';
 import { hasStoreActiveSubscription } from '../common/utils/store-subscription-policy.util';
 
+export const COD_CREDIT_LIMIT_VND = -100_000;
+
 @Injectable()
 export class OrdersRepository {
   constructor(
@@ -21,6 +23,86 @@ export class OrdersRepository {
 
   private getRefundsRepo(): PaymentRefundsRepository {
     return this.paymentRefundsRepo || new PaymentRefundsRepository(this.prisma);
+  }
+
+  /**
+   * Blocks creating new COD orders when a store's wallet balance has hit or fallen below
+   * the COD commission credit limit (-100,000 VND). In-flight COD orders are never blocked at delivery.
+   */
+  async assertCodCreditLimitInTx(tx: any, storeId: bigint, paymentMethod?: string | null) {
+    const normalized = String(paymentMethod || '').trim().toUpperCase();
+    if (!['COD', 'CASH', 'CASH_ON_DELIVERY'].includes(normalized)) {
+      return;
+    }
+    const wallet = await tx.storeWallet.findUnique({
+      where: { storeId },
+      select: { balance: true },
+    });
+    if (wallet && Number(wallet.balance) <= COD_CREDIT_LIMIT_VND) {
+      throw new BadRequestException({
+        errorCode: 'STORE_COD_CREDIT_LIMIT_EXCEEDED',
+        message:
+          'Ví cửa hàng đã vượt hạn mức nợ hoa hồng COD (-100.000đ). Vui lòng nạp thêm tiền vào ví hoặc chọn thanh toán PayOS.',
+      });
+    }
+  }
+
+  /**
+   * Atomically and idempotently deducts platform commission from store_wallets when a COD order
+   * is delivered/completed, allowing negative balance within DB floor (-1,000,000 VND).
+   */
+  async debitCodCommissionInTx(tx: any, order: any, orderId: bigint) {
+    const normalized = String(order?.payment_method || '').trim().toUpperCase();
+    if (!['COD', 'CASH', 'CASH_ON_DELIVERY'].includes(normalized)) {
+      return;
+    }
+    if (!order?.store_id) {
+      return;
+    }
+
+    const commission =
+      order.commission_amount != null
+        ? new Prisma.Decimal(order.commission_amount)
+        : new Prisma.Decimal(order.total_amount).mul('0.01').toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP);
+
+    if (!commission.isFinite() || commission.lte(0)) {
+      return;
+    }
+
+    const wallet = await ensureAndLockStoreWalletByStoreId(tx, BigInt(order.store_id));
+    const walletId = wallet.wallet_id;
+    const orderRef = `ORDER:${orderId}`;
+
+    const existingTx = await tx.walletTransaction.findFirst({
+      where: {
+        walletId,
+        referenceId: orderRef,
+        type: 'COD_COMMISSION_DEBIT',
+      },
+    });
+    if (existingTx) {
+      return;
+    }
+
+    const currentBal = new Prisma.Decimal(wallet.balance);
+    const newBal = currentBal.minus(commission);
+
+    await tx.storeWallet.update({
+      where: { walletId },
+      data: { balance: newBal },
+    });
+
+    await tx.walletTransaction.create({
+      data: {
+        walletId,
+        amount: commission.negated(),
+        type: 'COD_COMMISSION_DEBIT',
+        balanceBefore: currentBal,
+        balanceAfter: newBal,
+        referenceId: orderRef,
+        description: `Khấu trừ hoa hồng COD đơn hàng #${order.order_code || orderId}`,
+      },
+    });
   }
 
   async findButtonByIdentifier(identifier: string) {
@@ -481,6 +563,8 @@ export class OrdersRepository {
           const commissionRate = rawCommissionRate != null ? Number(rawCommissionRate) : 1.0;
           const commissionAmount = Math.round((total * commissionRate / 100) * 100) / 100;
           const netAmount = Math.max(0, total - commissionAmount);
+
+          await this.assertCodCreditLimitInTx(tx, BigInt(button.storeId), paymentMethod);
 
           const createdOrder = await tx.order.create({
             data: {
@@ -962,6 +1046,8 @@ export class OrdersRepository {
                 });
               }
             }
+          } else {
+            await this.debitCodCommissionInTx(tx, order, BigInt(orderId));
           }
 
           // 4. Update order status
@@ -1569,6 +1655,8 @@ export class OrdersRepository {
                 });
               }
             }
+          } else {
+            await this.debitCodCommissionInTx(tx, { ...order, payment_method: effectivePaymentMethod }, BigInt(orderId));
           }
 
           await tx.order.update({
@@ -2083,6 +2171,9 @@ export class OrdersRepository {
           // 7. Order Code
           const orderCode = `WEB-${Date.now()}-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`;
 
+          const resolvedWebPaymentMethod = ['COD', 'CASH_ON_DELIVERY'].includes(paymentMethod) ? 'COD' : 'PAYOS';
+          await this.assertCodCreditLimitInTx(tx, storeId, resolvedWebPaymentMethod);
+
           // 8. Create Order in DB
           const created = await tx.order.create({
             data: {
@@ -2092,7 +2183,7 @@ export class OrdersRepository {
               buttonId: null,
               orderStatus: 'PENDING',
               paymentStatus: 'UNPAID',
-              paymentMethod: ['COD', 'CASH_ON_DELIVERY'].includes(paymentMethod) ? 'COD' : 'PAYOS',
+              paymentMethod: resolvedWebPaymentMethod,
               subtotalAmount,
               discountAmount,
               shippingFee,
