@@ -1,5 +1,12 @@
 # Project Handoff & Session Context
 
+### [2026-12-01] AWS EC2 Node-3 Upgrade (`t3.small`, Elastic IP) & Worker Load Shift
+- **Status**: VERIFIED ON NODE-3 & WORKER CONTRACT (`npx tsc --noEmit --incremental false`: exit `0`; `tests/ops-scripts-contract.spec.ts`: PASS; Node-3 `http://ec2-54-253-62-160.ap-southeast-2.compute.amazonaws.com/healthz` `200 UP`, `/readyz` `200 READY`)
+- **Changes**:
+  - Upgraded AWS EC2 Node-3 to `t3.small` (2 vCPU, `1.9Gi` RAM + `2.0Gi` `/swapfile`), Elastic IP `54.253.62.160`, PM2 `cluster` mode (`2` instances), and `DATABASE_URL` `connection_limit=8&pool_timeout=10`.
+  - Updated Node-3 host IP to `54.253.62.160` in [`scripts/aws_node3.js`](file:///f:/Learning/SEM9-FPTu/backend/scripts/aws_node3.js), [`scripts/benchmark_apis.js`](file:///f:/Learning/SEM9-FPTu/backend/scripts/benchmark_apis.js), [`tests/multicloud_load_stress_benchmark.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/multicloud_load_stress_benchmark.ts), [`tests/safe_capacity_limit_probe.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/safe_capacity_limit_probe.ts), and [`tests/verify_all_multicloud_scenarios.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/verify_all_multicloud_scenarios.ts).
+  - Updated [`cloudflare-worker/worker.js`](file:///f:/Learning/SEM9-FPTu/backend/cloudflare-worker/worker.js) (`NODE3_AWS_DEFAULT = 'http://ec2-54-253-62-160.ap-southeast-2.compute.amazonaws.com'`) and shifted Core Business API weights to **70% Node-3 (AWS) / 15% Node-1 (Render) / 15% Node-2 (Render)**; updated [`tests/ops-scripts-contract.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/ops-scripts-contract.spec.ts) random threshold for `node-2` failover case.
+
 ### [2026-12-01] Embedded Product Discounts in List & Storefront Catalog (Option A)
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/products-embedded-discounts.spec.ts`: `4/4`)
 - **Changes**:

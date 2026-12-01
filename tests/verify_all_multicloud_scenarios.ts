@@ -197,7 +197,7 @@ async function runScenario6() {
   try {
     const keyPath = path.join(process.env.USERPROFILE || '', '.ssh', 'id_aws_node3');
     const sshBin = 'C:\\Users\\ttphatt_2403\\git\\usr\\bin\\ssh.exe';
-    const output = execSync(`"${sshBin}" -i "${keyPath}" -o StrictHostKeyChecking=no ubuntu@3.25.136.6 "free -m && pm2 jlist"`, {
+    const output = execSync(`"${sshBin}" -i "${keyPath}" -o StrictHostKeyChecking=no ubuntu@54.253.62.160 "free -m && pm2 jlist"`, {
       encoding: 'utf8',
       timeout: 10000,
     });

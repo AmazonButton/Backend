@@ -230,8 +230,8 @@ async function testWorkerChallengeFailoverBehavior() {
   const origRandom = Math.random;
 
   try {
-    // Case 1: force primary selection -> node-2 (0.50 <= rand < 0.85), upstream returns CF 429 challenge -> fail over to node-1
-    Math.random = () => 0.6;
+    // Case 1: force primary selection -> node-2 (0.85 <= rand < 1.0), upstream returns CF 429 challenge -> fail over to node-1
+    Math.random = () => 0.9;
     const calledUrls: string[] = [];
     globalThis.fetch = (async (input: any) => {
       const url = typeof input === 'string' ? input : input.url;

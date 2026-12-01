@@ -6,9 +6,9 @@
  * 1. Third-Party Integrations (PayOS, Didit eKYC, Bank Verification):
  *    -> 100% routed to Node 1 (Render Primary)
  * 2. Core Business APIs (Orders, Devices, Products, Auth):
- *    -> 50% to Node 1 (Render Primary - Fast latency, keep-alive active)
- *    -> 35% to Node 2 (Render Secondary - High-throughput, keep-alive active)
- *    -> 15% to Node 3 (AWS EC2 Sydney - Fallback workhorse, avoiding cross-ocean RTT penalty)
+ *    -> 70% to Node 3 (AWS EC2 t3.small Primary - 24/7 PM2 Cluster)
+ *    -> 15% to Node 1 (Render Secondary - Warm failover)
+ *    -> 15% to Node 2 (Render Tertiary - Warm failover)
  * 3. 3-Way Cascading Failover across all 3 nodes on 502/503/504 or network drops
  * 4. Background Keep-Alive: Both Render Nodes pinged every 5-10 minutes via ctx.waitUntil & Cron
  */
@@ -16,7 +16,7 @@
 // Base origin configurations (Overridable via Worker environment variables)
 const NODE1_RENDER = 'https://backend-fae8.onrender.com';
 const NODE2_RENDER = 'https://backend-node2-ukib.onrender.com';
-const NODE3_AWS_DEFAULT = 'http://ec2-3-25-136-6.ap-southeast-2.compute.amazonaws.com';
+const NODE3_AWS_DEFAULT = 'http://ec2-54-253-62-160.ap-southeast-2.compute.amazonaws.com';
 
 // Dedicated routes requiring static whitelisted IP on AWS Node-3 (PayOS Payout / Refunds / Withdrawals)
 const PAYOUT_STATIC_IP_ROUTES = [
@@ -169,29 +169,28 @@ export default {
         { url: NODE2_RENDER, node: 'node-2', role: 'emergency-standby' },
       ];
     } else {
-      // Core Business APIs: 50% Render Node 1, 35% Render Node 2, 15% AWS EC2
-      // Render nodes connect significantly faster to Supabase Tokyo (~500ms vs ~1300ms Sydney RTT)
+      // Core Business APIs: 70% AWS EC2 Node 3 (t3.small 2-worker PM2 cluster), 15% Render Node 1, 15% Render Node 2
       const rand = Math.random() * 100;
-      if (rand < 50) {
-        // 50% to Node 1 (Render Primary - Fast & low latency)
+      if (rand < 70) {
+        // 70% to Node 3 (AWS EC2 Sydney - Primary workhorse)
         candidateOrigins = [
-          { url: NODE1_RENDER, node: 'node-1', role: 'render-primary-50pct' },
+          { url: node3Origin,   node: 'node-3', role: 'aws-primary-70pct' },
+          { url: NODE1_RENDER, node: 'node-1', role: 'render-primary-fallback' },
           { url: NODE2_RENDER, node: 'node-2', role: 'render-secondary-fallback' },
-          { url: node3Origin,   node: 'node-3', role: 'aws-fallback' },
         ];
       } else if (rand < 85) {
-        // 35% to Node 2 (Render Secondary - High-throughput & low latency)
+        // 15% to Node 1 (Render Secondary)
         candidateOrigins = [
-          { url: NODE2_RENDER, node: 'node-2', role: 'render-secondary-35pct' },
-          { url: NODE1_RENDER, node: 'node-1', role: 'render-primary-fallback' },
+          { url: NODE1_RENDER, node: 'node-1', role: 'render-primary-15pct' },
           { url: node3Origin,   node: 'node-3', role: 'aws-fallback' },
+          { url: NODE2_RENDER, node: 'node-2', role: 'render-secondary-fallback' },
         ];
       } else {
-        // 15% to Node 3 (AWS EC2 Sydney - Failover & backup)
+        // 15% to Node 2 (Render Tertiary)
         candidateOrigins = [
-          { url: node3Origin,   node: 'node-3', role: 'aws-backup-15pct' },
+          { url: NODE2_RENDER, node: 'node-2', role: 'render-secondary-15pct' },
           { url: NODE1_RENDER, node: 'node-1', role: 'render-primary-fallback' },
-          { url: NODE2_RENDER, node: 'node-2', role: 'render-secondary-fallback' },
+          { url: node3Origin,   node: 'node-3', role: 'aws-fallback' },
         ];
       }
     }

@@ -11,7 +11,7 @@ const { execSync } = require('child_process');
 const path = require('path');
 
 const keyPath = path.join(process.env.USERPROFILE, '.ssh', 'id_aws_node3');
-const host = 'ubuntu@3.25.136.6';
+const host = 'ubuntu@54.253.62.160';
 const sshBinary = 'C:\\Users\\ttphatt_2403\\git\\usr\\bin\\ssh.exe';
 
 const command = process.argv.slice(2).join(' ') || 'uptime && pm2 status';
