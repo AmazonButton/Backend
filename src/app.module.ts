@@ -1,3 +1,5 @@
+import { MiddlewareConsumer, NestModule } from '@nestjs/common';
+import { HttpAccessLoggerMiddleware } from './common/middleware/http-access-logger.middleware';
 import { ProductDiscountsModule } from './product-discounts/product-discounts.module';
 import { CategoriesModule } from './categories/categories.module';
 import { CustomerAddressesModule } from './customer-addresses/customer-addresses.module';
@@ -78,4 +80,8 @@ import { AppController } from './app.controller';
   ],
   controllers: [AppController],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(HttpAccessLoggerMiddleware).forRoutes('*');
+  }
+}

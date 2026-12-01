@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-01] Smart HTTP Error/Slow Access Logger (`>= 400` or `> 2000ms`)
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/http-access-logger.spec.ts`: `3/3`)
+- **Changes**:
+  - Added [`src/common/middleware/http-access-logger.middleware.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/common/middleware/http-access-logger.middleware.ts) and wired in [`src/app.module.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/app.module.ts) (`X-Request-Id`, `method`, redacted URL, `statusCode`, `durationMs`, `userId`, `role`; never logs Bearer tokens or fast `2xx/3xx` requests).
+  - Added [`tests/http-access-logger.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/http-access-logger.spec.ts).
+
 ### [2026-12-01] 3-Role Cashflow & Reconciliation APIs (`STORE_OWNER`, `ADMIN`, `CUSTOMER`)
 - **Status**: VERIFIED LOCALLY & REAL POSTGRESQL (`npx tsc --noEmit --incremental false`: exit `0`; `tests/store-cashflow.spec.ts`: `3/3`; `tests/admin-cashflow.spec.ts`: `3/3`; `tests/customer-cashflow.spec.ts`: `2/2`; `tests/cashflow-pg-verify.spec.ts` against real PostgreSQL with rolled-back fixtures: `6/6`)
 - **Changes**:
