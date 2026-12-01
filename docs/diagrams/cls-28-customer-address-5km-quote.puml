@@ -20,6 +20,7 @@ class CustomerAddressesController <<controller>> {
 class CustomerStoresController <<controller>> {
   - delivService : DeliveryEligibilityService
   + checkDeliveryQuote(storeId, req)
+  + checkBatchEligibility(dto : BatchDeliveryEligibilityDto)
 }
 class CustomerAddressesService <<service>> {
   - repo : CustomerAddressesRepository
@@ -32,6 +33,7 @@ class DeliveryEligibilityService <<service>> {
   - cache : DashboardCacheService
   + fetchGoongDistanceMeters(orig, dst) : int
   + resolveAndCheckAddressDistance() : boolean
+  + checkBatchEligibility(dto) : BatchResult
 }
 class DashboardCacheService <<service>> {
   - ttlSec : int

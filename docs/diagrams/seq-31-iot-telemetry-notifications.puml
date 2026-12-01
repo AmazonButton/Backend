@@ -15,11 +15,11 @@ participant "fcm:FirebaseFCM" as P9
 participant "db:PostgreSQL" as P10
 actor "User (Owner/Customer)" as P11
 
-P1 -> P2 : POST /api/v1/iot/telemetry({ battery, voltage, rssi })
+P1 -> P2 : POST /api/v1/iot/telemetry({ battery, voltage, rssi, ipAddress?, firmwareVersion? })
 P2 -> P2 : verify timestamp ≤ 300s, timingSafeEqual & nonce
 P2 -> P3 : handleTelemetry(req.device, body)
 P3 -> P4 : handleTelemetry(device, body)
-P4 -> P10 : UPDATE iot_button SET battery_level=$1 WHERE button_id=$2
+P4 -> P10 : UPDATE iot_button SET battery_level=$1, ip_address=$2, firmware_version=$3 WHERE button_id=$4 (OTA via /devices/ota/releases)
 P10 --> P4 : ok
 opt battery below 20% OR faultCode
   P4 -> P5 : emitToAdmin/Store/Customer(DEVICE_FAULT_ALERT)

@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.3.0 Chrome/140.0.7339.249 Electron/38.7.2 Safari/537.36" version="29.3.0" pages="166">
   <diagram id="ERD_Level_3_Optimized" name="[ERD Level 3] Physical Data Model (74 Tables)">
-    <mxGraphModel dx="2852" dy="1766" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="7800" pageHeight="5150" math="0" shadow="0">
+    <mxGraphModel dx="2037" dy="1261" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="7800" pageHeight="5150" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -17707,7 +17707,7 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="tbl_ota_releases" parent="1" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=12;strokeWidth=1.5;" value="OTA_RELEASES" vertex="1">
-          <mxGeometry height="316" width="340" x="4720" y="4969" as="geometry" />
+          <mxGeometry height="316" width="340" x="4880" y="4690" as="geometry" />
         </mxCell>
         <mxCell id="tbl_ota_releases_r1" parent="tbl_ota_releases" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
           <mxGeometry height="26" width="340" y="30" as="geometry" />
@@ -17911,7 +17911,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="page_erd_level_2" name="[ERD Level 2] Logical Data Model">
-    <mxGraphModel dx="1501" dy="894" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="5440" pageHeight="4320" math="0" shadow="0">
+    <mxGraphModel dx="1426" dy="883" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="5440" pageHeight="4320" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -19161,7 +19161,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_iot_button" parent="1" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=1;fontStyle=1;align=center;resizeLast=1;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontSize=12;" value="IOT_BUTTON" vertex="1">
-          <mxGeometry height="628" width="280" x="2030" y="2629" as="geometry" />
+          <mxGeometry height="706" width="280" x="2030" y="2629" as="geometry" />
         </mxCell>
         <mxCell id="l2_iot_button_r0" parent="l2_iot_button" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
           <mxGeometry height="26" width="280" y="30" as="geometry" />
@@ -19460,6 +19460,30 @@
         <mxCell id="l2_iot_button_r22_k" parent="l2_iot_button_r22" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
           <mxGeometry height="26" width="55" x="225" as="geometry">
             <mxRectangle height="26" width="55" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l2_iot_button_r23" parent="l2_iot_button" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="280" y="628" as="geometry" />
+        </mxCell>
+        <mxCell id="l2_iot_button_r23_a" parent="l2_iot_button_r23" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="hmac_secret" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l2_iot_button_r24" parent="l2_iot_button" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="280" y="654" as="geometry" />
+        </mxCell>
+        <mxCell id="l2_iot_button_r24_a" parent="l2_iot_button_r24" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="ip_address" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l2_iot_button_r25" parent="l2_iot_button" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="280" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="l2_iot_button_r25_a" parent="l2_iot_button_r25" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="firmware_version" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_button_product" parent="1" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=1;fontStyle=1;align=center;resizeLast=1;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontSize=12;" value="BUTTON_PRODUCT" vertex="1">
@@ -24531,10 +24555,10 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts" parent="1" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=1;fontStyle=1;align=center;resizeLast=1;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontSize=12;" value="CUSTOMER_BANK_REFUND_PAYOUT_ATTEMPTS" vertex="1">
-          <mxGeometry height="368" width="280" x="2090" y="3750" as="geometry" />
+          <mxGeometry height="372" width="340" x="2090" y="3750" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r0" parent="l2_customer_bank_refund_payout_attempts" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
-          <mxGeometry height="26" width="280" y="30" as="geometry" />
+          <mxGeometry height="26" width="340" y="30" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r0_a" parent="l2_customer_bank_refund_payout_attempts_r0" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;fontStyle=1;" value="id" vertex="1">
           <mxGeometry height="26" width="225" as="geometry">
@@ -24542,12 +24566,12 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r0_k" parent="l2_customer_bank_refund_payout_attempts_r0" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="PK" vertex="1">
-          <mxGeometry height="26" width="55" x="225" as="geometry">
-            <mxRectangle height="26" width="55" as="alternateBounds" />
+          <mxGeometry height="26" width="115" x="225" as="geometry">
+            <mxRectangle height="26" width="115" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r1" parent="l2_customer_bank_refund_payout_attempts" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
-          <mxGeometry height="26" width="280" y="56" as="geometry" />
+          <mxGeometry height="26" width="340" y="56" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r1_a" parent="l2_customer_bank_refund_payout_attempts_r1" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;fontStyle=2;" value="obligation_id" vertex="1">
           <mxGeometry height="26" width="225" as="geometry">
@@ -24555,12 +24579,12 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r1_k" parent="l2_customer_bank_refund_payout_attempts_r1" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="FK" vertex="1">
-          <mxGeometry height="26" width="55" x="225" as="geometry">
-            <mxRectangle height="26" width="55" as="alternateBounds" />
+          <mxGeometry height="26" width="115" x="225" as="geometry">
+            <mxRectangle height="26" width="115" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r2" parent="l2_customer_bank_refund_payout_attempts" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
-          <mxGeometry height="26" width="280" y="82" as="geometry" />
+          <mxGeometry height="26" width="340" y="82" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r2_a" parent="l2_customer_bank_refund_payout_attempts_r2" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="attempt_number" vertex="1">
           <mxGeometry height="26" width="225" as="geometry">
@@ -24568,12 +24592,12 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r2_k" parent="l2_customer_bank_refund_payout_attempts_r2" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
-          <mxGeometry height="26" width="55" x="225" as="geometry">
-            <mxRectangle height="26" width="55" as="alternateBounds" />
+          <mxGeometry height="26" width="115" x="225" as="geometry">
+            <mxRectangle height="26" width="115" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r3" parent="l2_customer_bank_refund_payout_attempts" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
-          <mxGeometry height="26" width="280" y="108" as="geometry" />
+          <mxGeometry height="26" width="340" y="108" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r3_a" parent="l2_customer_bank_refund_payout_attempts_r3" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="payout_provider" vertex="1">
           <mxGeometry height="26" width="225" as="geometry">
@@ -24581,12 +24605,12 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r3_k" parent="l2_customer_bank_refund_payout_attempts_r3" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
-          <mxGeometry height="26" width="55" x="225" as="geometry">
-            <mxRectangle height="26" width="55" as="alternateBounds" />
+          <mxGeometry height="26" width="115" x="225" as="geometry">
+            <mxRectangle height="26" width="115" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r4" parent="l2_customer_bank_refund_payout_attempts" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
-          <mxGeometry height="26" width="280" y="134" as="geometry" />
+          <mxGeometry height="26" width="340" y="134" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r4_a" parent="l2_customer_bank_refund_payout_attempts_r4" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="payout_reference" vertex="1">
           <mxGeometry height="26" width="225" as="geometry">
@@ -24594,25 +24618,25 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r4_k" parent="l2_customer_bank_refund_payout_attempts_r4" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="UK" vertex="1">
-          <mxGeometry height="26" width="55" x="225" as="geometry">
-            <mxRectangle height="26" width="55" as="alternateBounds" />
+          <mxGeometry height="26" width="115" x="225" as="geometry">
+            <mxRectangle height="26" width="115" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r5" parent="l2_customer_bank_refund_payout_attempts" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
-          <mxGeometry height="26" width="280" y="160" as="geometry" />
+          <mxGeometry height="30" width="340" y="160" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r5_a" parent="l2_customer_bank_refund_payout_attempts_r5" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="provider_payout_id" vertex="1">
-          <mxGeometry height="26" width="225" as="geometry">
-            <mxRectangle height="26" width="225" as="alternateBounds" />
+          <mxGeometry height="30" width="225" as="geometry">
+            <mxRectangle height="30" width="225" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r5_k" parent="l2_customer_bank_refund_payout_attempts_r5" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
-          <mxGeometry height="26" width="55" x="225" as="geometry">
-            <mxRectangle height="26" width="55" as="alternateBounds" />
+          <mxGeometry height="30" width="115" x="225" as="geometry">
+            <mxRectangle height="30" width="115" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r6" parent="l2_customer_bank_refund_payout_attempts" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
-          <mxGeometry height="26" width="280" y="186" as="geometry" />
+          <mxGeometry height="26" width="340" y="190" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r6_a" parent="l2_customer_bank_refund_payout_attempts_r6" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="status" vertex="1">
           <mxGeometry height="26" width="225" as="geometry">
@@ -24620,12 +24644,12 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r6_k" parent="l2_customer_bank_refund_payout_attempts_r6" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
-          <mxGeometry height="26" width="55" x="225" as="geometry">
-            <mxRectangle height="26" width="55" as="alternateBounds" />
+          <mxGeometry height="26" width="115" x="225" as="geometry">
+            <mxRectangle height="26" width="115" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r7" parent="l2_customer_bank_refund_payout_attempts" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
-          <mxGeometry height="26" width="280" y="212" as="geometry" />
+          <mxGeometry height="26" width="340" y="216" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r7_a" parent="l2_customer_bank_refund_payout_attempts_r7" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="dispatched_at" vertex="1">
           <mxGeometry height="26" width="225" as="geometry">
@@ -24633,12 +24657,12 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r7_k" parent="l2_customer_bank_refund_payout_attempts_r7" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
-          <mxGeometry height="26" width="55" x="225" as="geometry">
-            <mxRectangle height="26" width="55" as="alternateBounds" />
+          <mxGeometry height="26" width="115" x="225" as="geometry">
+            <mxRectangle height="26" width="115" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r8" parent="l2_customer_bank_refund_payout_attempts" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
-          <mxGeometry height="26" width="280" y="238" as="geometry" />
+          <mxGeometry height="26" width="340" y="242" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r8_a" parent="l2_customer_bank_refund_payout_attempts_r8" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="reconciled_at" vertex="1">
           <mxGeometry height="26" width="225" as="geometry">
@@ -24646,12 +24670,12 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r8_k" parent="l2_customer_bank_refund_payout_attempts_r8" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
-          <mxGeometry height="26" width="55" x="225" as="geometry">
-            <mxRectangle height="26" width="55" as="alternateBounds" />
+          <mxGeometry height="26" width="115" x="225" as="geometry">
+            <mxRectangle height="26" width="115" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r9" parent="l2_customer_bank_refund_payout_attempts" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
-          <mxGeometry height="26" width="280" y="264" as="geometry" />
+          <mxGeometry height="26" width="340" y="268" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r9_a" parent="l2_customer_bank_refund_payout_attempts_r9" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="response_code" vertex="1">
           <mxGeometry height="26" width="225" as="geometry">
@@ -24659,12 +24683,12 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r9_k" parent="l2_customer_bank_refund_payout_attempts_r9" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
-          <mxGeometry height="26" width="55" x="225" as="geometry">
-            <mxRectangle height="26" width="55" as="alternateBounds" />
+          <mxGeometry height="26" width="115" x="225" as="geometry">
+            <mxRectangle height="26" width="115" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r10" parent="l2_customer_bank_refund_payout_attempts" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
-          <mxGeometry height="26" width="280" y="290" as="geometry" />
+          <mxGeometry height="26" width="340" y="294" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r10_a" parent="l2_customer_bank_refund_payout_attempts_r10" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="failure_reason" vertex="1">
           <mxGeometry height="26" width="225" as="geometry">
@@ -24672,12 +24696,12 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r10_k" parent="l2_customer_bank_refund_payout_attempts_r10" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
-          <mxGeometry height="26" width="55" x="225" as="geometry">
-            <mxRectangle height="26" width="55" as="alternateBounds" />
+          <mxGeometry height="26" width="115" x="225" as="geometry">
+            <mxRectangle height="26" width="115" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r11" parent="l2_customer_bank_refund_payout_attempts" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
-          <mxGeometry height="26" width="280" y="316" as="geometry" />
+          <mxGeometry height="26" width="340" y="320" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r11_a" parent="l2_customer_bank_refund_payout_attempts_r11" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="next_reconcile_at" vertex="1">
           <mxGeometry height="26" width="225" as="geometry">
@@ -24685,12 +24709,12 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r11_k" parent="l2_customer_bank_refund_payout_attempts_r11" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
-          <mxGeometry height="26" width="55" x="225" as="geometry">
-            <mxRectangle height="26" width="55" as="alternateBounds" />
+          <mxGeometry height="26" width="115" x="225" as="geometry">
+            <mxRectangle height="26" width="115" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r12" parent="l2_customer_bank_refund_payout_attempts" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
-          <mxGeometry height="26" width="280" y="342" as="geometry" />
+          <mxGeometry height="26" width="340" y="346" as="geometry" />
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r12_a" parent="l2_customer_bank_refund_payout_attempts_r12" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="reconcile_attempts" vertex="1">
           <mxGeometry height="26" width="225" as="geometry">
@@ -24698,8 +24722,8 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_customer_bank_refund_payout_attempts_r12_k" parent="l2_customer_bank_refund_payout_attempts_r12" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
-          <mxGeometry height="26" width="55" x="225" as="geometry">
-            <mxRectangle height="26" width="55" as="alternateBounds" />
+          <mxGeometry height="26" width="115" x="225" as="geometry">
+            <mxRectangle height="26" width="115" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_store_cash_receipts" parent="1" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=1;fontStyle=1;align=center;resizeLast=1;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontSize=12;" value="STORE_CASH_RECEIPTS" vertex="1">
@@ -25649,9 +25673,7 @@
             <Array as="points">
               <mxPoint x="3430" y="2298" />
               <mxPoint x="3430" y="3610" />
-              <mxPoint x="2820" y="3610" />
-              <mxPoint x="2820" y="3620" />
-              <mxPoint x="2817" y="3620" />
+              <mxPoint x="2817" y="3610" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -25661,9 +25683,7 @@
               <mxPoint x="1237" y="1470" />
               <mxPoint x="1460" y="1470" />
               <mxPoint x="1460" y="3610" />
-              <mxPoint x="2720" y="3610" />
-              <mxPoint x="2720" y="3620" />
-              <mxPoint x="2723" y="3620" />
+              <mxPoint x="2723" y="3610" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -25748,10 +25768,7 @@
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1860" y="1037" />
-              <mxPoint x="1860" y="1700" />
-              <mxPoint x="1820" y="1700" />
-              <mxPoint x="1820" y="1704" />
-              <mxPoint x="1800" y="1704" />
+              <mxPoint x="1860" y="1730" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -25771,14 +25788,15 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="l2_e_24" edge="1" parent="1" source="l2_orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.6667;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="l2_order_item" value="orderId">
+        <mxCell id="l2_e_24" edge="1" parent="1" source="l2_orders_r21_k" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="l2_order_item" value="orderId">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2010" y="2000" />
+              <mxPoint x="2010" y="1997" />
               <mxPoint x="2010" y="1710" />
               <mxPoint x="2530" y="1710" />
               <mxPoint x="2530" y="1763" />
             </Array>
+            <mxPoint x="1840" y="1960" as="sourcePoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="l2_e_25" edge="1" parent="1" source="l2_product" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.3333;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="l2_order_item" value="productId">
@@ -25871,9 +25889,7 @@
         <mxCell id="l2_e_39" edge="1" parent="1" source="l2_iot_button" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="l2_provisioning_sessions" value="deviceId">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2320" y="3131" />
-              <mxPoint x="2320" y="3130" />
-              <mxPoint x="2610" y="3130" />
+              <mxPoint x="2610" y="3194" />
               <mxPoint x="2610" y="3370" />
             </Array>
           </mxGeometry>
@@ -26291,7 +26307,7 @@
         <mxCell id="l2_e_97" edge="1" parent="1" source="l2_iot_button" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;endArrow=ERmany;startFill=0;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.6;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="l2_warranty_tickets" value="replacement_button_id">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="2610" y="3006" />
+              <mxPoint x="2610" y="3053" />
               <mxPoint x="2610" y="2940" />
               <mxPoint x="3050" y="2940" />
               <mxPoint x="3050" y="3174" />
@@ -26306,12 +26322,12 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="l2_e_99" edge="1" parent="1" source="l2_customer_profile" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;endArrow=ERmany;startFill=0;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.8333;exitDx=0;exitDy=0;entryX=0.855;entryY=0.974;entryDx=0;entryDy=0;entryPerimeter=0;" target="l2_warranty_tickets_r15_a" value="customer_id">
+        <mxCell id="l2_e_99" edge="1" parent="1" source="l2_customer_profile" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;endArrow=ERmany;startFill=0;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.8333;exitDx=0;exitDy=0;entryX=1;entryY=1;entryDx=0;entryDy=0;" target="l2_warranty_tickets_r_rnt_a" value="customer_id">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1470" y="1578" />
               <mxPoint x="1470" y="3510" />
-              <mxPoint x="3272" y="3510" />
+              <mxPoint x="3305" y="3510" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -27799,6 +27815,152 @@
             </Array>
           </mxGeometry>
         </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-1" parent="1" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=1;fontStyle=1;align=center;resizeLast=1;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontSize=12;" value="OTA_RELEASES" vertex="1">
+          <mxGeometry height="316" width="280" x="2810" y="3840" as="geometry" />
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-2" parent="AolTqMt5fMlKa12bZPfI-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="280" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-3" parent="AolTqMt5fMlKa12bZPfI-2" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;fontStyle=1;" value="release_id" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-4" parent="AolTqMt5fMlKa12bZPfI-2" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="PK" vertex="1">
+          <mxGeometry height="26" width="55" x="225" as="geometry">
+            <mxRectangle height="26" width="55" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-5" parent="AolTqMt5fMlKa12bZPfI-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="280" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-6" parent="AolTqMt5fMlKa12bZPfI-5" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;fontStyle=2;" value="version" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-7" parent="AolTqMt5fMlKa12bZPfI-5" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
+          <mxGeometry height="26" width="55" x="225" as="geometry">
+            <mxRectangle height="26" width="55" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-8" parent="AolTqMt5fMlKa12bZPfI-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="280" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-9" parent="AolTqMt5fMlKa12bZPfI-8" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="bin_url" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-10" parent="AolTqMt5fMlKa12bZPfI-8" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
+          <mxGeometry height="26" width="55" x="225" as="geometry">
+            <mxRectangle height="26" width="55" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-11" parent="AolTqMt5fMlKa12bZPfI-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="280" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-12" parent="AolTqMt5fMlKa12bZPfI-11" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="notes" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-13" parent="AolTqMt5fMlKa12bZPfI-11" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
+          <mxGeometry height="26" width="55" x="225" as="geometry">
+            <mxRectangle height="26" width="55" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-14" parent="AolTqMt5fMlKa12bZPfI-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="280" y="134" as="geometry" />
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-15" parent="AolTqMt5fMlKa12bZPfI-14" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;fontStyle=2;" value="target_scope" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-16" parent="AolTqMt5fMlKa12bZPfI-14" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
+          <mxGeometry height="26" width="55" x="225" as="geometry">
+            <mxRectangle height="26" width="55" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-17" parent="AolTqMt5fMlKa12bZPfI-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="280" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-18" parent="AolTqMt5fMlKa12bZPfI-17" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="target_device_id" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-19" parent="AolTqMt5fMlKa12bZPfI-17" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
+          <mxGeometry height="26" width="55" x="225" as="geometry">
+            <mxRectangle height="26" width="55" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-29" parent="AolTqMt5fMlKa12bZPfI-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1">
+          <mxGeometry height="26" width="280" y="186" as="geometry" />
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-30" parent="AolTqMt5fMlKa12bZPfI-29" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="active" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-31" parent="AolTqMt5fMlKa12bZPfI-29" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" vertex="1">
+          <mxGeometry height="26" width="55" x="225" as="geometry">
+            <mxRectangle height="26" width="55" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-26" parent="AolTqMt5fMlKa12bZPfI-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1">
+          <mxGeometry height="26" width="280" y="212" as="geometry" />
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-27" parent="AolTqMt5fMlKa12bZPfI-26" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="created_by" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-28" parent="AolTqMt5fMlKa12bZPfI-26" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" vertex="1">
+          <mxGeometry height="26" width="55" x="225" as="geometry">
+            <mxRectangle height="26" width="55" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-23" parent="AolTqMt5fMlKa12bZPfI-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1">
+          <mxGeometry height="26" width="280" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-24" parent="AolTqMt5fMlKa12bZPfI-23" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="created_at" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-25" parent="AolTqMt5fMlKa12bZPfI-23" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" vertex="1">
+          <mxGeometry height="26" width="55" x="225" as="geometry">
+            <mxRectangle height="26" width="55" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-20" parent="AolTqMt5fMlKa12bZPfI-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1">
+          <mxGeometry height="26" width="280" y="264" as="geometry" />
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-21" parent="AolTqMt5fMlKa12bZPfI-20" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="revoked_at" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-22" parent="AolTqMt5fMlKa12bZPfI-20" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" vertex="1">
+          <mxGeometry height="26" width="55" x="225" as="geometry">
+            <mxRectangle height="26" width="55" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-32" parent="AolTqMt5fMlKa12bZPfI-1" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" vertex="1">
+          <mxGeometry height="26" width="280" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-33" parent="AolTqMt5fMlKa12bZPfI-32" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10.5;fontColor=#000000;fillColor=none;" value="updated_at" vertex="1">
+          <mxGeometry height="26" width="225" as="geometry">
+            <mxRectangle height="26" width="225" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AolTqMt5fMlKa12bZPfI-34" parent="AolTqMt5fMlKa12bZPfI-32" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" vertex="1">
+          <mxGeometry height="26" width="55" x="225" as="geometry">
+            <mxRectangle height="26" width="55" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -28050,7 +28212,7 @@
         <mxCell id="chen_v2_282" edge="1" parent="1" source="chen_v2_272" style="edgeStyle=straight;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#000000;strokeWidth=1;" target="chen_v2_281">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="chen_v2_283" parent="1" style="shape=ellipse;whiteSpace=wrap;html=1;double=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=10;align=center;" value="telemetry_logs" vertex="1">
+        <mxCell id="chen_v2_283" parent="1" style="shape=ellipse;whiteSpace=wrap;html=1;double=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=10;align=center;" value="telemetry_logs / firmware_version" vertex="1">
           <mxGeometry height="38" width="130" x="1477.5" y="1140" as="geometry" />
         </mxCell>
         <mxCell id="chen_v2_284" edge="1" parent="1" source="chen_v2_272" style="edgeStyle=straight;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#000000;strokeWidth=1;" target="chen_v2_283">
@@ -28789,7 +28951,7 @@
         <mxCell id="chen_v2_ord_pay_status_e" edge="1" parent="1" source="chen_v2_285" style="edgeStyle=straight;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#000000;strokeWidth=1.0;" target="chen_v2_ord_pay_status" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="chen_v2_ord_pod" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=10;align=center;" value="pod_image_url" vertex="1">
+        <mxCell id="chen_v2_ord_pod" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=10;align=center;" value="pod_image_url / failure_reason" vertex="1">
           <mxGeometry height="36" width="130" x="2020" y="810" as="geometry" />
         </mxCell>
         <mxCell id="chen_v2_ord_pod_e" edge="1" parent="1" source="chen_v2_285" style="edgeStyle=straight;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeColor=#000000;strokeWidth=1.0;" target="chen_v2_ord_pod" value="">
@@ -34700,10 +34862,10 @@
         <mxCell id="page_act01_auth_register_login_dec_valid" parent="page_act01_auth_register_login_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Credentials &amp; Phone/Status Valid?&lt;/b&gt;" vertex="1">
           <mxGeometry height="66" width="220" x="115" y="926" as="geometry" />
         </mxCell>
-        <mxCell id="page_act01_auth_register_login_issue_jwt" parent="page_act01_auth_register_login_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Issue 15m JWT &amp; 7d Refresh Token&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act01_auth_register_login_issue_jwt" parent="page_act01_auth_register_login_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Issue 2h JWT &amp; 7d Refresh Token&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="260" x="95" y="1042" as="geometry" />
         </mxCell>
-        <mxCell id="page_act01_auth_register_login_reg_email" parent="page_act01_auth_register_login_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Register User &amp; Issue HMAC Email OTP&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act01_auth_register_login_reg_email" parent="page_act01_auth_register_login_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Register User &amp; Issue OTP &amp;amp; Welcome Email&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="200" x="230" y="602" as="geometry" />
         </mxCell>
         <mxCell id="page_act01_auth_register_login_e7" edge="1" parent="page_act01_auth_register_login_lane_2" source="page_act01_auth_register_login_dec_chan" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act01_auth_register_login_reg_email" value="[Email Register]">
@@ -35305,7 +35467,7 @@
         <mxCell id="n_init" parent="page_act04_warehouse_allocate_buttons_lane_0" style="ellipse;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
           <mxGeometry height="28" width="28" x="201" y="60" as="geometry" />
         </mxCell>
-        <mxCell id="a_import" parent="page_act04_warehouse_allocate_buttons_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Register Button Batch &amp; Template&lt;/b&gt;" vertex="1">
+        <mxCell id="a_import" parent="page_act04_warehouse_allocate_buttons_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Register / Batch (prefix) / Bulk Import&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="256" x="87" y="138" as="geometry" />
         </mxCell>
         <mxCell id="a_qc" parent="page_act04_warehouse_allocate_buttons_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Perform Hardware &amp; Firmware QC&lt;/b&gt;" vertex="1">
@@ -35338,7 +35500,7 @@
         <mxCell id="f_alloc" parent="page_act04_warehouse_allocate_buttons_lane_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="376" x="27" y="805" as="geometry" />
         </mxCell>
-        <mxCell id="a_upd_alloc" parent="page_act04_warehouse_allocate_buttons_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Allocate Stock in DB&lt;/b&gt;" vertex="1">
+        <mxCell id="a_upd_alloc" parent="page_act04_warehouse_allocate_buttons_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Allocate Stock (set storeId &amp;amp; custodyStoreId)&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="172" x="35" y="863" as="geometry" />
         </mxCell>
         <mxCell id="a_notify" parent="page_act04_warehouse_allocate_buttons_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Notify Store Shipment&lt;/b&gt;" vertex="1">
@@ -35917,7 +36079,7 @@
         <mxCell id="a_own_ok" parent="page_act07b_store_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Set OWNERSHIP_VERIFIED&lt;/b&gt;" vertex="1">
           <mxGeometry height="63" width="186" x="45" y="995" as="geometry" />
         </mxCell>
-        <mxCell id="a_disp_ref" parent="page_act07b_store_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Trigger Auto-Refund&lt;/b&gt;" vertex="1">
+        <mxCell id="a_disp_ref" parent="page_act07b_store_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Trigger Auto-Refund &amp;amp; Reconciliation Metrics&lt;/b&gt;" vertex="1">
           <mxGeometry height="63" width="186" x="249" y="995" as="geometry" />
         </mxCell>
         <mxCell id="j_sb" parent="page_act07b_store_bank_verify_lane_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
@@ -36073,7 +36235,7 @@
         <mxCell id="sys_rej_409" parent="page_act08a_web_storefront_order_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Rollback &amp; Return 400 / 409&lt;/b&gt;" vertex="1">
           <mxGeometry height="58" width="176" x="24" y="714" as="geometry" />
         </mxCell>
-        <mxCell id="sys_ins_ord" parent="page_act08a_web_storefront_order_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Create Order &amp; Reserve Inventory&lt;/b&gt;" vertex="1">
+        <mxCell id="sys_ins_ord" parent="page_act08a_web_storefront_order_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Create Order (1% Fee) &amp;amp; Reserve Inventory&lt;/b&gt;" vertex="1">
           <mxGeometry height="72" width="340" x="320" y="814" as="geometry" />
         </mxCell>
         <mxCell id="page_act08a_web_storefront_order_e12" edge="1" parent="page_act08a_web_storefront_order_lane_1" source="dec_durable" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.996;entryY=0.53;entryDx=0;entryDy=0;entryPerimeter=0;" target="sys_lock_inv" value="[not found]">
@@ -36691,7 +36853,7 @@
         <mxCell id="a_req" parent="page_act10_store_withdrawal_payout_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Submit Store Withdrawal Request&lt;/b&gt;" vertex="1">
           <mxGeometry height="62" width="260" x="50" y="120" as="geometry" />
         </mxCell>
-        <mxCell id="a_view" parent="page_act10_store_withdrawal_payout_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;View Updated Wallet &amp; Ledger&lt;/b&gt;" vertex="1">
+        <mxCell id="a_view" parent="page_act10_store_withdrawal_payout_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;View Wallet (availableBalance, asOf, ledgerNote)&lt;/b&gt;" vertex="1">
           <mxGeometry height="62" width="260" x="50" y="1384" as="geometry" />
         </mxCell>
         <mxCell id="n_end" parent="page_act10_store_withdrawal_payout_lane_0" style="ellipse;shape=endState;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
@@ -36715,7 +36877,7 @@
         <mxCell id="a_err_req" parent="page_act10_store_withdrawal_payout_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Reject Withdrawal Request&lt;/b&gt;" vertex="1">
           <mxGeometry height="60" width="180" x="137" y="241" as="geometry" />
         </mxCell>
-        <mxCell id="a_freeze" parent="page_act10_store_withdrawal_payout_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Freeze Balance &amp; Create PENDING&lt;/b&gt;" vertex="1">
+        <mxCell id="a_freeze" parent="page_act10_store_withdrawal_payout_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Freeze Balance, Emit WITHDRAWAL_REQUESTED &amp;amp; PENDING&lt;/b&gt;" vertex="1">
           <mxGeometry height="66" width="224" x="620" y="336" as="geometry" />
         </mxCell>
         <mxCell id="a_adm_rej" parent="page_act10_store_withdrawal_payout_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Reject &amp; Unfreeze Balance&lt;/b&gt;" vertex="1">
@@ -37428,7 +37590,7 @@
         <mxCell id="sys_sw_err" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Reject Payment Switch (409)&lt;/b&gt;" vertex="1">
           <mxGeometry height="58" width="160" x="78" y="316" as="geometry" />
         </mxCell>
-        <mxCell id="sys_sw_tx" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Update Payment Method &amp; Cancel Link&lt;/b&gt;" vertex="1">
+        <mxCell id="sys_sw_tx" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Update Method, Emit ORDER_PAYMENT_CHANGED &amp;amp; Cancel Link&lt;/b&gt;" vertex="1">
           <mxGeometry height="68" width="360" x="310" y="412" as="geometry" />
         </mxCell>
         <mxCell id="m_req_canc" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
@@ -37443,7 +37605,7 @@
         <mxCell id="sys_canc_err" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Reject Cancellation (403 / 409)&lt;/b&gt;" vertex="1">
           <mxGeometry height="58" width="160" x="78" y="652" as="geometry" />
         </mxCell>
-        <mxCell id="sys_canc_tx" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Cancel Order &amp; Release Inventory&lt;/b&gt;" vertex="1">
+        <mxCell id="sys_canc_tx" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Cancel / Reject Order (failureNote) &amp;amp; Release Stock&lt;/b&gt;" vertex="1">
           <mxGeometry height="78" width="380" x="300" y="748" as="geometry" />
         </mxCell>
         <mxCell id="dec_was_paid" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Was Order&lt;br&gt;Already Paid?&lt;/b&gt;" vertex="1">
@@ -38534,7 +38696,7 @@
         <mxCell id="page_act18_address_geocode_5km_quote_save_addr" parent="page_act18_address_geocode_5km_quote_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Save Delivery Address &amp; Coordinates&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="270" x="35" y="108" as="geometry" />
         </mxCell>
-        <mxCell id="page_act18_address_geocode_5km_quote_req_quote" parent="page_act18_address_geocode_5km_quote_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Request Store Delivery Quote&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act18_address_geocode_5km_quote_req_quote" parent="page_act18_address_geocode_5km_quote_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Request Quote or Batch Eligibility (/delivery-eligibility/batch)&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="270" x="35" y="254" as="geometry" />
         </mxCell>
         <mxCell id="page_act18_address_geocode_5km_quote_ok_quote" parent="page_act18_address_geocode_5km_quote_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Proceed with Eligible Free Quote&lt;/b&gt;" vertex="1">
@@ -38573,7 +38735,7 @@
         <mxCell id="page_act18_address_geocode_5km_quote_goong_call" parent="page_act18_address_geocode_5km_quote_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Query Goong Distance Matrix V2 (bike)&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="300" x="40" y="482" as="geometry" />
         </mxCell>
-        <mxCell id="page_act18_address_geocode_5km_quote_save_cache" parent="page_act18_address_geocode_5km_quote_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Store Distance in Redis &amp; Memory&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act18_address_geocode_5km_quote_save_cache" parent="page_act18_address_geocode_5km_quote_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Store Distance (L1 10s + Redis + Pub/Sub invalidation)&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="280" x="50" y="573" as="geometry" />
         </mxCell>
         <mxCell id="page_act18_address_geocode_5km_quote_e1" edge="1" parent="1" source="page_act18_address_geocode_5km_quote_init" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act18_address_geocode_5km_quote_save_addr" value="">
@@ -38657,7 +38819,7 @@
         <mxCell id="page_act_sup4_forgot_reset_password_req_fp" parent="page_act_sup4_forgot_reset_password_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Submit Forgot Password Email&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="270" x="35" y="108" as="geometry" />
         </mxCell>
-        <mxCell id="page_act_sup4_forgot_reset_password_sub_otp" parent="page_act_sup4_forgot_reset_password_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Submit OTP Code &amp; New Password&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act_sup4_forgot_reset_password_sub_otp" parent="page_act_sup4_forgot_reset_password_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Verify Reset OTP (/verify-reset-otp) &amp;amp; Submit New Password&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="270" x="35" y="618" as="geometry" />
         </mxCell>
         <mxCell id="page_act_sup4_forgot_reset_password_done_ui" parent="page_act_sup4_forgot_reset_password_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Re-Login with New Password&lt;/b&gt;" vertex="1">
@@ -38963,7 +39125,7 @@
         <mxCell id="page_act20_iot_telemetry_notifications_init" parent="page_act20_iot_telemetry_notifications_lane_0" style="ellipse;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
           <mxGeometry height="28" width="28" x="146" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_send_tel" parent="page_act20_iot_telemetry_notifications_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Send POST /iot/telemetry (battery, voltage, rssi)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act20_iot_telemetry_notifications_send_tel" parent="page_act20_iot_telemetry_notifications_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Send POST /iot/telemetry (battery, voltage, rssi, ip, fw)&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="270" x="25" y="96" as="geometry" />
         </mxCell>
         <mxCell id="page_act20_iot_telemetry_notifications_ack_ok" parent="page_act20_iot_telemetry_notifications_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Receive 201 Telemetry Ack&lt;/b&gt;" vertex="1">
@@ -38981,7 +39143,7 @@
         <mxCell id="page_act20_iot_telemetry_notifications_rej_401" parent="page_act20_iot_telemetry_notifications_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Reject 401 / 409 Replay Error&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="280" x="360" y="332" as="geometry" />
         </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_upd_bat" parent="page_act20_iot_telemetry_notifications_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Update iot_button.battery_level in DB&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act20_iot_telemetry_notifications_upd_bat" parent="page_act20_iot_telemetry_notifications_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Update battery_level, ip_address, firmware_version in DB&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="300" x="20" y="332" as="geometry" />
         </mxCell>
         <mxCell id="page_act20_iot_telemetry_notifications_dec_alert" parent="page_act20_iot_telemetry_notifications_lane_1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Battery Below 20% or Fault Code?&lt;/b&gt;" vertex="1">
@@ -39325,7 +39487,7 @@
         <mxCell id="page_act22_device_template_deploy_lane_2" parent="page_act22_device_template_deploy_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="EventsGateway (WebSocket)" vertex="1">
           <mxGeometry height="878" width="430" x="1160" y="32" as="geometry" />
         </mxCell>
-        <mxCell id="page_act22_device_template_deploy_emit_ws" parent="page_act22_device_template_deploy_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Emit Template Deployed Fleet Updates&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act22_device_template_deploy_emit_ws" parent="page_act22_device_template_deploy_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Emit WS (device:product_changed / configured / FACTORY_RESET)&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="270" x="50" y="608" as="geometry" />
         </mxCell>
         <mxCell id="page_act22_device_template_deploy_e12" edge="1" parent="page_act22_device_template_deploy_pool" source="page_act22_device_template_deploy_emit_ws" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="page_act22_device_template_deploy_view_res" value="">
@@ -39694,7 +39856,7 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_st02_iot_button_t14" edge="1" parent="1" source="op_act" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.75;exitY=0;entryX=0.75;entryY=1;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="op_inact" value="confirmReturn | swap (old) | unclaim | factoryReset">
+        <mxCell id="page_st02_iot_button_t14" edge="1" parent="1" source="op_act" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.75;exitY=0;entryX=0.75;entryY=1;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="op_inact" value="confirmReturn | swap (old) | unclaim | FACTORY_RESET (10s hold)">
           <mxGeometry relative="1" x="-0.4563" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
@@ -40196,14 +40358,14 @@
         <mxCell id="op_end" parent="1" style="ellipse;shape=endState;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
           <mxGeometry height="28" width="28" x="1208" y="910" as="geometry" />
         </mxCell>
-        <mxCell id="page_st05_order_t2" edge="1" parent="1" source="o_pend" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0;exitY=0.75;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="o_rej" value="reject()">
+        <mxCell id="page_st05_order_t2" edge="1" parent="1" source="o_pend" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0;exitY=0.75;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="o_rej" value="reject(reason &lt;= 1000) [failureNote]">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="150" y="182" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_st05_order_t3" edge="1" parent="1" source="o_conf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="o_rej" value="reject()">
+        <mxCell id="page_st05_order_t3" edge="1" parent="1" source="o_conf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="o_rej" value="reject(reason &lt;= 1000) [failureNote]">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_st05_order_t4" edge="1" parent="1" source="o_pend" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;" target="o_conf" value="worker(60s) | PayOS PAID | /status">
@@ -44261,7 +44423,7 @@
         <mxCell id="cls_IotBtn_sep" parent="cls_IotBtn" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="350" y="94" as="geometry" />
         </mxCell>
-        <mxCell id="cls_IotBtn_meth" parent="cls_IotBtn" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ canAcceptButtonOrder() : boolean&lt;br/&gt;+ assignToCustomer(custId : bigint)&lt;br/&gt;+ lockDefective()" vertex="1">
+        <mxCell id="cls_IotBtn_meth" parent="cls_IotBtn" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ canAcceptButtonOrder() : boolean&lt;br/&gt;+ assignToCustomer(custId : bigint)&lt;br/&gt;+ lockDefective()&lt;br/&gt;+ ipAddress / firmwareVersion" vertex="1">
           <mxGeometry height="54" width="350" y="102" as="geometry" />
         </mxCell>
         <mxCell id="cls_Order" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«entity»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Order&lt;/b&gt;" vertex="1">
@@ -44645,7 +44807,7 @@
         <mxCell id="cls_JwtSvc_sep" parent="cls_JwtSvc" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="350" y="66" as="geometry" />
         </mxCell>
-        <mxCell id="cls_JwtSvc_meth" parent="cls_JwtSvc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ signAsync(payload) : string&lt;br/&gt;+ verifyAsync(token) : JwtPayload" vertex="1">
+        <mxCell id="cls_JwtSvc_meth" parent="cls_JwtSvc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="- accessTokenTtl : string = &quot;2h&quot;&lt;br/&gt;+ signAsync(payload) : string&lt;br/&gt;+ verifyAsync(token) : JwtPayload" vertex="1">
           <mxGeometry height="40" width="350" y="74" as="geometry" />
         </mxCell>
         <mxCell id="cls_AuthRepo" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«repository»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AuthRepository&lt;/b&gt;" vertex="1">
@@ -44795,7 +44957,7 @@
         <mxCell id="cls_AuthCtrl_sep" parent="cls_AuthCtrl" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="350" y="66" as="geometry" />
         </mxCell>
-        <mxCell id="cls_AuthCtrl_meth" parent="cls_AuthCtrl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ forgotPassword(dto) : UniformAck&lt;br/&gt;+ resetPassword(dto) : Ack" vertex="1">
+        <mxCell id="cls_AuthCtrl_meth" parent="cls_AuthCtrl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ forgotPassword(dto) : UniformAck&lt;br/&gt;+ verifyResetOtp(dto) : VerifyOtpDto&lt;br/&gt;+ resetPassword(dto) : Ack" vertex="1">
           <mxGeometry height="40" width="350" y="74" as="geometry" />
         </mxCell>
         <mxCell id="cls_AuthSvc" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«service»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AuthService&lt;/b&gt;" vertex="1">
@@ -44807,7 +44969,7 @@
         <mxCell id="cls_AuthSvc_sep" parent="cls_AuthSvc" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="350" y="80" as="geometry" />
         </mxCell>
-        <mxCell id="cls_AuthSvc_meth" parent="cls_AuthSvc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ forgotPassword(email : string) : Ack&lt;br/&gt;+ resetPassword(token, newPwd) : Ack&lt;br/&gt;- hashOtp(code, purpose) : string" vertex="1">
+        <mxCell id="cls_AuthSvc_meth" parent="cls_AuthSvc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ forgotPassword(email : string) : Ack&lt;br/&gt;+ verifyResetOtp(email, otp) : VerifyOtpDto&lt;br/&gt;+ resetPassword(token, newPwd) : Ack&lt;br/&gt;- hashOtp(code, purpose) : string" vertex="1">
           <mxGeometry height="54" width="350" y="88" as="geometry" />
         </mxCell>
         <mxCell id="cls_MailSvc" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«service»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;MailService&lt;/b&gt;" vertex="1">
@@ -45451,7 +45613,7 @@
         <mxCell id="cls_DevCtrl_sep" parent="cls_DevCtrl" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="350" y="66" as="geometry" />
         </mxCell>
-        <mxCell id="cls_DevCtrl_meth" parent="cls_DevCtrl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ registerDevice(dto, req) : ButtonDto&lt;br/&gt;+ allocateBatch(dto, req) : BatchResult&lt;br/&gt;+ list(query, req) : PageDto" vertex="1">
+        <mxCell id="cls_DevCtrl_meth" parent="cls_DevCtrl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ registerDevice(dto, req) : ButtonDto&lt;br/&gt;+ batchGenerateBlank(dto, req)&lt;br/&gt;+ bulkImport(dto, req)&lt;br/&gt;+ allocateBatch(dto, req) : BatchResult&lt;br/&gt;+ getCredentials(id, req)&lt;br/&gt;+ list(query, req) : PageDto" vertex="1">
           <mxGeometry height="54" width="350" y="74" as="geometry" />
         </mxCell>
         <mxCell id="cls_DevSvc" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«service»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;DevicesService&lt;/b&gt;" vertex="1">
@@ -45463,7 +45625,7 @@
         <mxCell id="cls_DevSvc_sep" parent="cls_DevSvc" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="350" y="80" as="geometry" />
         </mxCell>
-        <mxCell id="cls_DevSvc_meth" parent="cls_DevSvc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ registerDevice(dto, actor) : ButtonDto&lt;br/&gt;+ allocateToStore(dto, actor) : Ack&lt;br/&gt;- assertDeviceAccess(btn, user) : void" vertex="1">
+        <mxCell id="cls_DevSvc_meth" parent="cls_DevSvc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ registerDevice(dto, actor) : ButtonDto&lt;br/&gt;+ generateNextDeviceId() : string&lt;br/&gt;+ allocateToStore(dto, actor) : Ack&lt;br/&gt;- assertDeviceAccess(btn, user) : void" vertex="1">
           <mxGeometry height="54" width="350" y="88" as="geometry" />
         </mxCell>
         <mxCell id="cls_Gateway" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«service»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;EventsGateway&lt;/b&gt;" vertex="1">
@@ -46382,7 +46544,7 @@
         <mxCell id="cls_Order" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«entity»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Order&lt;/b&gt;" vertex="1">
           <mxGeometry height="142" width="350" x="880" y="646" as="geometry" />
         </mxCell>
-        <mxCell id="cls_Order_attr" parent="cls_Order" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="- orderId : bigint&lt;br/&gt;- orderStatus : OrderStatus&lt;br/&gt;- paymentMethod : string" vertex="1">
+        <mxCell id="cls_Order_attr" parent="cls_Order" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="- orderId : bigint&lt;br/&gt;- orderStatus : OrderStatus&lt;br/&gt;- paymentMethod : string&lt;br/&gt;- failureReasonCode : string&lt;br/&gt;- failureNote : text" vertex="1">
           <mxGeometry height="54" width="350" y="40" as="geometry" />
         </mxCell>
         <mxCell id="cls_Order_sep" parent="cls_Order" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
@@ -48241,7 +48403,7 @@
         <mxCell id="cls_VerTx_sep" parent="cls_VerTx" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="350" y="94" as="geometry" />
         </mxCell>
-        <mxCell id="cls_VerTx_meth" parent="cls_VerTx" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ verifyInboundReceipt() : void" vertex="1">
+        <mxCell id="cls_VerTx_meth" parent="cls_VerTx" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ verifyInboundReceipt() : void&lt;br/&gt;[requested/received/refunded/pending, providerTxId, reconStatus]" vertex="1">
           <mxGeometry height="26" width="350" y="102" as="geometry" />
         </mxCell>
         <mxCell id="cls_Oblig" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«entity»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;StoreBankRefundObligation&lt;/b&gt;" vertex="1">
@@ -48396,7 +48558,7 @@
         <mxCell id="cls_Wallet" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«entity»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;StoreWallet&lt;/b&gt;" vertex="1">
           <mxGeometry height="142" width="350" x="880" y="646" as="geometry" />
         </mxCell>
-        <mxCell id="cls_Wallet_attr" parent="cls_Wallet" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="- walletId : bigint&lt;br/&gt;- availableBalance : Decimal&lt;br/&gt;- pendingBalance : Decimal" vertex="1">
+        <mxCell id="cls_Wallet_attr" parent="cls_Wallet" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="- walletId : bigint&lt;br/&gt;- availableBalance : Decimal&lt;br/&gt;- pendingBalance : Decimal&lt;br/&gt;- asOf : Date&lt;br/&gt;- ledgerNote : string" vertex="1">
           <mxGeometry height="54" width="350" y="40" as="geometry" />
         </mxCell>
         <mxCell id="cls_Wallet_sep" parent="cls_Wallet" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
@@ -48453,7 +48615,7 @@
         <mxCell id="cls_WdrSt_meth" parent="cls_WdrSt" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="&lt;font color=&quot;#94A3B8&quot;&gt;&lt;i&gt;(enum values only)&lt;/i&gt;&lt;/font&gt;" vertex="1">
           <mxGeometry height="26" width="350" y="130" as="geometry" />
         </mxCell>
-        <mxCell id="note_br_cls23" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-WAL-01 (StoreWalletService): Phase-1 SELECT FOR UPDATE deducts availableBalance immediately to prevent double-spend&lt;br/&gt;BR-WAL-02 (StoreBankAccount): Requires VERIFIED StoreBankAccount; rejects unverified or insufficient balance" vertex="1">
+        <mxCell id="note_br_cls23" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-WAL-01 (StoreWalletService): Phase-1 SELECT FOR UPDATE deducts availableBalance immediately; emits WITHDRAWAL_REQUESTED&lt;br/&gt;BR-WAL-02 (StoreBankAccount): Requires VERIFIED StoreBankAccount; rejects unverified or insufficient balance" vertex="1">
           <mxGeometry height="114" width="350" x="40" y="956" as="geometry" />
         </mxCell>
         <mxCell id="rel_1_IdemInt_NestInt" edge="1" parent="1" source="cls_IdemInt" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=6 4;startArrow=none;endArrow=block;endFill=0;endSize=10;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="cls_NestInt" value="">
@@ -49190,7 +49352,7 @@
         <mxCell id="cls_ProdSt_meth" parent="cls_ProdSt" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="&lt;font color=&quot;#94A3B8&quot;&gt;&lt;i&gt;(enum values only)&lt;/i&gt;&lt;/font&gt;" vertex="1">
           <mxGeometry height="26" width="350" y="116" as="geometry" />
         </mxCell>
-        <mxCell id="note_br_cls27" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-CAT-01 (ProductsService): Strict tenant isolation product.storeId === req.user.storeId&lt;br/&gt;BR-CAT-02 (Inventory/ProductDiscount): quantityOnHand ≥ reservedQuantity; active subscription required to publish" vertex="1">
+        <mxCell id="note_br_cls27" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-CAT-01 (ProductsService): Strict tenant isolation product.storeId === req.user.storeId; emits PRODUCT_DELETED; 60s storefront cache&lt;br/&gt;BR-CAT-02 (Inventory/ProductDiscount): quantityOnHand ≥ reservedQuantity; active subscription required to publish" vertex="1">
           <mxGeometry height="114" width="350" x="40" y="956" as="geometry" />
         </mxCell>
         <mxCell id="rel_1_RolesGuard_CanActivate" edge="1" parent="1" source="cls_RolesGuard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=6 4;startArrow=none;endArrow=block;endFill=0;endSize=10;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="cls_CanActivate" value="">
@@ -49369,7 +49531,7 @@
         <mxCell id="cls_Quote_meth" parent="cls_Quote" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ isWithin5Km() : boolean" vertex="1">
           <mxGeometry height="26" width="350" y="102" as="geometry" />
         </mxCell>
-        <mxCell id="note_br_cls28" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-DEL-02 (CustomerAddressesRepository): Exactly one isDefault=true address per customer with valid GPS lat/lng&lt;br/&gt;BR-DEL-03 (DeliveryEligibilityService): Rejects ] 5,000m road distance; fails closed if Goong coordinates missing" vertex="1">
+        <mxCell id="note_br_cls28" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-DEL-02 (CustomerAddressesRepository): Exactly one isDefault=true address per customer with valid GPS lat/lng; supports /delivery-eligibility/batch&lt;br/&gt;BR-DEL-03 (DeliveryEligibilityService): Rejects ] 5,000m road distance; fails closed if Goong coordinates missing" vertex="1">
           <mxGeometry height="114" width="350" x="40" y="956" as="geometry" />
         </mxCell>
         <mxCell id="rel_1_JwtGuard_CanActivate" edge="1" parent="1" source="cls_JwtGuard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=6 4;startArrow=none;endArrow=block;endFill=0;endSize=10;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="cls_CanActivate" value="">
@@ -49545,7 +49707,7 @@
         <mxCell id="cls_OrderSt_meth" parent="cls_OrderSt" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="&lt;font color=&quot;#94A3B8&quot;&gt;&lt;i&gt;(enum values only)&lt;/i&gt;&lt;/font&gt;" vertex="1">
           <mxGeometry height="26" width="350" y="116" as="geometry" />
         </mxCell>
-        <mxCell id="note_br_cls29" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-ANA-01 (AnalyticsService): Realized revenue sums only DELIVERED/COMPLETED; excludes CANCELLED/REJECTED; SYSTEM_STAFF gets 403&lt;br/&gt;BR-ANA-02 (DashboardCacheService): Cache-Aside 30s TTL with automatic in-memory fallback when Redis unavailable" vertex="1">
+        <mxCell id="note_br_cls29" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-ANA-01 (AnalyticsService): Realized revenue sums only DELIVERED/COMPLETED; excludes CANCELLED/REJECTED; SYSTEM_STAFF gets 403&lt;br/&gt;BR-ANA-02 (DashboardCacheService): L1 10s + Redis 30s + cache:invalidate:v1 Pub/Sub; timezone +07:00 &amp;amp; periodBoundary when Redis unavailable" vertex="1">
           <mxGeometry height="114" width="350" x="40" y="956" as="geometry" />
         </mxCell>
         <mxCell id="rel_1_RolesGuard_CanActivate" edge="1" parent="1" source="cls_RolesGuard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=6 4;startArrow=none;endArrow=block;endFill=0;endSize=10;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="cls_CanActivate" value="">
@@ -49870,7 +50032,7 @@
         <mxCell id="cls_IotBtn_sep" parent="cls_IotBtn" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="350" y="94" as="geometry" />
         </mxCell>
-        <mxCell id="cls_IotBtn_meth" parent="cls_IotBtn" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ updateTelemetry(bat, volt, rssi)&lt;br/&gt;+ isLowBattery() : boolean" vertex="1">
+        <mxCell id="cls_IotBtn_meth" parent="cls_IotBtn" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ updateTelemetry(bat, volt, rssi, ip, fw)&lt;br/&gt;+ isLowBattery() : boolean" vertex="1">
           <mxGeometry height="40" width="350" y="102" as="geometry" />
         </mxCell>
         <mxCell id="cls_Notif" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«entity»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Notification&lt;/b&gt;" vertex="1">
@@ -50631,7 +50793,7 @@
         <mxCell id="cls_InvSt_meth" parent="cls_InvSt" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="&lt;font color=&quot;#94A3B8&quot;&gt;&lt;i&gt;(enum values only)&lt;/i&gt;&lt;/font&gt;" vertex="1">
           <mxGeometry height="26" width="350" y="116" as="geometry" />
         </mxCell>
-        <mxCell id="note_br_cls35" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-TPL-01 (DeviceTemplatesService): Batch deploy enforces SKU store ownership &amp; target device custody rights&lt;br/&gt;BR-TPL-02 (ProvisioningService): Factory reset revokes PairingTokens, clears customerId &amp; purges ButtonProducts" vertex="1">
+        <mxCell id="note_br_cls35" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-TPL-01 (DeviceTemplatesService): Batch deploy enforces SKU store ownership &amp; target device custody rights&lt;br/&gt;BR-TPL-02 (ProvisioningService): Web or 10s hardware FACTORY_RESET clears customerId/addressId/template/childLock, purges ButtonProducts &amp;amp; emits DEVICE_FACTORY_RESET" vertex="1">
           <mxGeometry height="114" width="350" x="40" y="956" as="geometry" />
         </mxCell>
         <mxCell id="rel_1_RolesGuard_CanActivate" edge="1" parent="1" source="cls_RolesGuard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=6 4;startArrow=none;endArrow=block;endFill=0;endSize=10;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="cls_CanActivate" value="">
@@ -51239,7 +51401,7 @@
             <mxPoint x="2511" y="3299" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="OHIffkkLzQQ85dwugQGH-82" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="sendRegistrationOtp(email, registrationOtp)">
+        <mxCell id="OHIffkkLzQQ85dwugQGH-82" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="sendRegistrationOtp &amp;amp; sendWelcomeEmail(email) [STORE_REGISTERED]">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2511" y="3343" as="sourcePoint" />
@@ -51755,7 +51917,7 @@
             <mxPoint x="1921" y="1108" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="ZHw1DNNM2InMQPCP8w3R-59" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="Require ACTIVE and valid bcrypt password&lt;br&gt;Resolve role and issue 15-min JWT">
+        <mxCell id="ZHw1DNNM2InMQPCP8w3R-59" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="Require ACTIVE and valid bcrypt password&lt;br&gt;Resolve role and issue 2h JWT">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="8" as="offset" />
             <Array as="points">
@@ -51794,7 +51956,7 @@
             <mxPoint x="1921" y="1504" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="ZHw1DNNM2InMQPCP8w3R-64" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="Access token (15 min), refresh token (7 days) and user">
+        <mxCell id="ZHw1DNNM2InMQPCP8w3R-64" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="Access token (2h), refresh token (7 days) and user">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1909" y="1564" as="sourcePoint" />
@@ -51974,7 +52136,7 @@
             <mxPoint x="1921" y="3175" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="ZHw1DNNM2InMQPCP8w3R-88" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="resolveAuthority(user) &amp;&lt;br/&gt;sign new 15 min Access JWT">
+        <mxCell id="ZHw1DNNM2InMQPCP8w3R-88" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="resolveAuthority(user) &amp;&lt;br/&gt;sign new 2h Access JWT">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="8" as="offset" />
             <Array as="points">
@@ -52155,7 +52317,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="page_seq_03_forgot_reset_password_title_1" value="&lt;b&gt;Sequence Diagram [SEQ 03]: Quên mật khẩu &amp; Đặt lại Mật khẩu (POST /auth/forgot-password, /reset-password)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontSize=12;align=left;spacingLeft=12;" vertex="1" parent="1">
+        <mxCell id="page_seq_03_forgot_reset_password_title_1" value="&lt;b&gt;Sequence Diagram [SEQ 03]: Quên mật khẩu &amp; Đặt lại Mật khẩu (POST /auth/forgot-password, /verify-reset-otp, /reset-password)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontSize=12;align=left;spacingLeft=12;" vertex="1" parent="1">
           <mxGeometry x="55" y="20" width="2350" height="40" as="geometry" />
         </mxCell>
         <mxCell id="page_seq_03_forgot_reset_password_frame_2" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=1;collapsible=0;width=54;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
@@ -54343,7 +54505,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_07_allocate_devices_msg_41" value="11. SQL: UPDATE iot_button SET&lt;br/&gt;custody_store_id=$1,&lt;br/&gt;inventory_state=&lt;br/&gt;&#39;ALLOCATED_TO_STORE&#39;, status=&lt;br/&gt;&#39;ACTIVE&#39;;&lt;br/&gt;INSERT INTO device_movements(&lt;br/&gt;source_type=&lt;br/&gt;&#39;PLATFORM_WAREHOUSE&#39;|&#39;STORE&#39;,&lt;br/&gt;dest_type=&#39;STORE&#39;, dest_store_id=&lt;br/&gt;$1); COMMIT" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_07_allocate_devices_msg_41" value="11. SQL: UPDATE iot_button SET&lt;br/&gt;store_id=$1, custody_store_id=$1,&lt;br/&gt;inventory_state=&lt;br/&gt;&#39;ALLOCATED_TO_STORE&#39;, status=&lt;br/&gt;&#39;ACTIVE&#39;;&lt;br/&gt;INSERT INTO device_movements(&lt;br/&gt;source_type=&lt;br/&gt;&#39;PLATFORM_WAREHOUSE&#39;|&#39;STORE&#39;,&lt;br/&gt;dest_type=&#39;STORE&#39;, dest_store_id=&lt;br/&gt;$1); COMMIT" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1506" y="1179" as="sourcePoint" />
             <mxPoint x="1764" y="1179" as="targetPoint" />
@@ -56543,7 +56705,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_12_cancel_or_change_payment_msg_66" value="24b. link cancelled (best-effort)" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_12_cancel_or_change_payment_msg_66" value="24b. link cancelled (best-effort) + emit ORDER_PAYMENT_CHANGED" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="2224" y="1718" as="sourcePoint" />
             <mxPoint x="1456" y="1718" as="targetPoint" />
@@ -56789,7 +56951,7 @@
         <mxCell id="page_seq_13_owner_process_deliver_pod_act_59" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" vertex="1" parent="1">
           <mxGeometry x="144" y="2709" width="12" height="451" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_60" value="1. PATCH /api/v1/orders/:id/status(&lt;br/&gt;CONFIRMED|PREPARING|READY_FOR_DELIVERY)" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_60" value="1. PATCH /api/v1/orders/:id/status(&lt;br/&gt;CONFIRMED|PREPARING|READY_FOR_DELIVERY|REJECTED, reason?)" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="156" y="264" as="sourcePoint" />
             <mxPoint x="684" y="264" as="targetPoint" />
@@ -56831,7 +56993,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_66" value="7. emitToStore &amp; Customer(&#39;ORDER_STATUS_CHANGED&#39; / &#39;ORDER_READY_FOR_DELIVERY&#39;)" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_66" value="7. emitToStore &amp; Customer(&#39;ORDER_STATUS_CHANGED&#39; { reason } + FCM / &#39;ORDER_READY_FOR_DELIVERY&#39;)" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1236" y="579" as="sourcePoint" />
             <mxPoint x="2304" y="579" as="targetPoint" />
@@ -61569,7 +61731,7 @@
             <mxPoint x="3611" y="5710" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="lO4T2MO4ylAsX-hTYqvi-96" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="Mark refund and verification transaction REFUNDED; record refund SUCCESS">
+        <mxCell id="lO4T2MO4ylAsX-hTYqvi-96" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="Mark refund and verification transaction REFUNDED; record refund SUCCESS (requested/received/refunded/pending, reconStatus, confirmedAt)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="3611" y="5770" as="sourcePoint" />
@@ -61836,7 +61998,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_23_store_request_withdrawal_msg_47" value="17. invalidateWalletCaches(&lt;br/&gt;storeId)" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" edge="1" parent="1">
+        <mxCell id="page_seq_23_store_request_withdrawal_msg_47" value="17. invalidateWalletCaches(&lt;br/&gt;storeId) + emit WITHDRAWAL_REQUESTED" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1531" y="1603" as="sourcePoint" />
             <mxPoint x="1531" y="1635" as="targetPoint" />
@@ -61854,7 +62016,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_23_store_request_withdrawal_msg_49" value="19. WalletMapper.toWithdrawal&lt;br/&gt;Dto(data)" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" edge="1" parent="1">
+        <mxCell id="page_seq_23_store_request_withdrawal_msg_49" value="19. WalletMapper.toWithdrawal&lt;br/&gt;Dto(data) [toWalletDto: availableBalance, asOf, ledgerNote]" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1256" y="1753" as="sourcePoint" />
             <mxPoint x="1256" y="1785" as="targetPoint" />
@@ -63683,7 +63845,7 @@
             <mxPoint x="1236" y="990" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_13" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="productDto (invalidate store caches)">
+        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_13" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="productDto (invalidate catalog: cache; DELETE emits PRODUCT_DELETED; 60s storefront + lat/lng)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1224" y="1050" as="sourcePoint" />
@@ -64008,7 +64170,7 @@
             <mxPoint x="156" y="810" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_28_customer_address_5km_quote_msg_11" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/orders/delivery-quote (storeId, deliveryAddressId)">
+        <mxCell id="page_seq_28_customer_address_5km_quote_msg_11" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /orders/delivery-quote (or /delivery-eligibility/batch &amp; /stores/delivery-eligibility/batch)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="156" y="900" as="sourcePoint" />
@@ -64117,7 +64279,7 @@
         <mxCell id="page_seq_29_analytics_dashboard_cache_frame_1" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=1;collapsible=0;width=54;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;" value="alt" vertex="1">
           <mxGeometry height="360" width="960" x="1440" y="420" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_29_analytics_dashboard_cache_fguard1_1" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" value="[Cache Hit (30s TTL)]" vertex="1">
+        <mxCell id="page_seq_29_analytics_dashboard_cache_fguard1_1" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" value="[Cache Hit (L1 10s + Redis 30s + Pub/Sub)]" vertex="1">
           <mxGeometry height="18" width="480" x="1500" y="422" as="geometry" />
         </mxCell>
         <mxCell id="page_seq_29_analytics_dashboard_cache_fdiv_1" edge="1" parent="1" style="edgeStyle=none;endArrow=none;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;html=1;" value="">
@@ -64314,7 +64476,7 @@
             <mxPoint x="1506" y="540" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_29_analytics_dashboard_cache_msg_9" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="SELECT realized revenue STRICTLY from DELIVERED/COMPLETED (exclude CANCELLED/REJECTED)">
+        <mxCell id="page_seq_29_analytics_dashboard_cache_msg_9" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="SELECT realized revenue STRICTLY from DELIVERED/COMPLETED (exclude CANCELLED/REJECTED; timezone +07:00 &amp; periodBoundary)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1506" y="600" as="sourcePoint" />
@@ -64995,7 +65157,7 @@
         <mxCell id="page_seq_31_iot_telemetry_notifications_act_16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
           <mxGeometry height="80" width="12" x="2574" y="1390" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_31_iot_telemetry_notifications_msg_1" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/iot/telemetry({ battery, voltage, rssi })">
+        <mxCell id="page_seq_31_iot_telemetry_notifications_msg_1" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/iot/telemetry({ battery, voltage, rssi, ipAddress?, firmwareVersion? })">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="156" y="250" as="sourcePoint" />
@@ -65027,7 +65189,7 @@
             <mxPoint x="954" y="380" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_31_iot_telemetry_notifications_msg_5" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="UPDATE iot_button SET battery_level=$1 WHERE button_id=$2">
+        <mxCell id="page_seq_31_iot_telemetry_notifications_msg_5" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="UPDATE iot_button SET battery_level=$1, ip_address=$2, firmware_version=$3 WHERE button_id=$4">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="966" y="410" as="sourcePoint" />
@@ -66642,7 +66804,7 @@
             <mxPoint x="156" y="1090" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_35_device_template_deploy_reset_msg_23" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/devices/:id/factory-reset (or /unclaim)">
+        <mxCell id="page_seq_35_device_template_deploy_reset_msg_23" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /devices/:id/factory-reset OR ESP32 POST /iot/events (FACTORY_RESET 10s)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="156" y="1140" as="sourcePoint" />
@@ -66663,7 +66825,7 @@
             <mxPoint x="1494" y="1200" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_35_device_template_deploy_reset_msg_26" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="Clear customer_id/products, reset pairing_tokens, status=INACTIVE|UNASSIGNED">
+        <mxCell id="page_seq_35_device_template_deploy_reset_msg_26" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="Clear customer_id/address_id/template/childLock, delete button_product, reset inventoryState + emit DEVICE_FACTORY_RESET">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1506" y="1215" as="sourcePoint" />

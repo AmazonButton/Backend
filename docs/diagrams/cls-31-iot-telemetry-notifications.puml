@@ -29,6 +29,7 @@ class NotificationsService <<service>> {
   - firebase : FirebaseService
   - repo : NotificationsRepository
   + sendPushToUser(uid, payload)
+  + sendOrderStatusChanged(order, reason)
   + registerFcmToken(uid, token)
   + deactivateTokensOnLogout(uid)
 }
@@ -49,7 +50,9 @@ class IoTButton <<entity>> {
   - batteryLevel : int
   - lastVoltage : float
   - rssi : int
-  + updateTelemetry(bat, volt, rssi)
+  - ipAddress : string
+  - firmwareVersion : string
+  + updateTelemetry(bat, volt, rssi, ip, fw)
   + isLowBattery() : boolean
 }
 class Notification <<entity>> {

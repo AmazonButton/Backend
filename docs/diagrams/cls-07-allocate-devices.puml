@@ -15,14 +15,21 @@ class RolesGuard <<guard>> {
 class DevicesController <<controller>> {
   - devicesService : DevicesService
   + registerDevice(dto, req) : ButtonDto
+  + batchGenerateBlank(dto, req) : BatchResult
+  + bulkImport(dto, req) : ImportResult
   + allocateBatch(dto, req) : BatchResult
+  + getCredentials(id, req) : CredentialsDto
   + list(query, req) : PageDto
 }
 class DevicesService <<service>> {
   - devicesRepo : DevicesRepository
   - gateway : EventsGateway
   + registerDevice(dto, actor) : ButtonDto
+  + batchGenerateBlankDevices(prefix, model)
+  + bulkImport(rows) : ImportResult
   + allocateToStore(dto, actor) : Ack
+  - generateNextDeviceId() : string
+  - buildDeviceScope(user) : WhereClause
   - assertDeviceAccess(btn, user) : void
 }
 class EventsGateway <<service>> {
@@ -32,6 +39,7 @@ class EventsGateway <<service>> {
 class DevicesRepository <<repository>> {
   - prisma : PrismaService
   + lockUnassignedButtonsForUpdate(ids)
+  + allocateDevicesToStoreTx(ids, targetStoreId)
   + recordAllocationMovementTx(ids, storeId)
 }
 class IoTButton <<entity>> {

@@ -31,13 +31,14 @@ class IotService <<service>> {
 class OrdersService <<service>> {
   - ordersRepo : OrdersRepository
   + handleButtonEvent(btn, dto) : OrderDto
-  + updateStatus(id, dto, user) : OrderDto
+  + updateOrderStatus(id, dto, user) : OrderDto
   - assertButtonStoreAndCustomerEligible()
 }
 class DeliveryEligibilityService <<service>> {
   - MAX_DISTANCE_M : number = 5000
   + fetchGoongDistanceMeters(a, b) : number
   + resolveAndCheckAddressDistance() : boolean
+  + checkBatchEligibility(dto) : BatchResult
 }
 class PayOSBankVerificationProvider <<service>> {
   - clientId : string
@@ -48,6 +49,8 @@ class IoTButton <<entity>> {
   - deviceId : string
   - inventoryState : IoTInventoryState
   - custodyStoreId : bigint
+  - ipAddress : string
+  - firmwareVersion : string
   + canAcceptButtonOrder() : boolean
   + assignToCustomer(custId : bigint)
   + lockDefective()

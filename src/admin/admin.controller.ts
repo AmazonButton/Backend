@@ -1,6 +1,8 @@
 import { Controller, Get, Post, Put, Patch, Delete, Param, Body, UseGuards, Request, Inject, Optional, Query, BadRequestException, ValidationPipe } from '@nestjs/common';
 import { AdminService } from './admin.service';
 import { PaymentRefundsService } from '../payments/payment-refunds.service';
+import { StoreSubscriptionsService } from '../store-subscriptions/store-subscriptions.service';
+import { AdminStoreSubscriptionsOverviewQueryDto } from '../store-subscriptions/dto/admin-store-subscriptions-overview-query.dto';
 import {
   AdminListPaymentRefundObligationsQueryDto,
   InitiatePaymentRefundPayoutDto,
@@ -34,6 +36,7 @@ export class AdminController {
   constructor(
     @Inject(AdminService) private readonly adminService: AdminService,
     @Optional() @Inject(PaymentRefundsService) private readonly paymentRefundsService?: PaymentRefundsService,
+    @Optional() @Inject(StoreSubscriptionsService) private readonly storeSubscriptionsService?: StoreSubscriptionsService,
   ) {}
 
   @Get('stores/pending')
@@ -385,6 +388,24 @@ export class AdminController {
   async getOperationsAnalytics() {
     const data = await this.adminService.getOperationsAnalytics();
     return { success: true, message: 'Lấy dữ liệu vận hành hệ thống thành công', data };
+  }
+
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Get('store-subscriptions/overview')
+  async getStoreSubscriptionsOverview(
+    @Query(new ValidationPipe({ transform: true, whitelist: true }))
+    query: AdminStoreSubscriptionsOverviewQueryDto,
+  ) {
+    if (!this.storeSubscriptionsService) {
+      throw new BadRequestException('StoreSubscriptionsService chưa sẵn sàng');
+    }
+    const result = await this.storeSubscriptionsService.getAdminSubscriptionsOverview(query);
+    return {
+      success: true,
+      message: 'Lấy tổng quan gói dịch vụ cửa hàng thành công',
+      data: result.data,
+      pagination: result.pagination,
+    };
   }
 
   @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')

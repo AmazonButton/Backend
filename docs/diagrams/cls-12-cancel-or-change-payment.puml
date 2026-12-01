@@ -42,6 +42,8 @@ class Order <<entity>> {
   - orderId : bigint
   - orderStatus : OrderStatus
   - paymentMethod : string
+  - failureReasonCode : string
+  - failureNote : text
   + cancel(reason : string) : void
   + switchPaymentMethod(method : string)
 }

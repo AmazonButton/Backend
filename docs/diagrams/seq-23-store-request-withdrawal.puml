@@ -29,9 +29,9 @@ P6 -> P8 : 14. SQL: UPDATE store_wallets SET balance -= amount, frozen_balance +
 P8 --> P6 : 15. committed { newWithdrawal }
 P6 --> P7 : «create» | StoreWithdrawal( | PENDING, bankSnapshot)
 P7 --> P6 : 16. newWithdrawal
-P6 -> P6 : 17. invalidateWalletCaches( | storeId)
+P6 -> P6 : 17. invalidateWalletCaches( | storeId) + emit WITHDRAWAL_REQUESTED
 P6 --> P5 : 18. newWithdrawal
-P5 -> P5 : 19. WalletMapper.toWithdrawal | Dto(data)
+P5 -> P5 : 19. WalletMapper.toWithdrawal | Dto(data) [toWalletDto exposes availableBalance, asOf, ledgerNote]
 P5 --> P4 : 20. { success: true, data: | withdrawalDto }
 P4 -> P8 : 21. SQL: IdempotencyService.finalizeSuccess(cache 201 response)
 P8 --> P4 : 22. finalized

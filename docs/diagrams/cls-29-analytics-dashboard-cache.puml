@@ -30,10 +30,12 @@ class AnalyticsService <<service>> {
 }
 class DashboardCacheService <<service>> {
   - TTL_SEC : int = 30
+  - L1_TTL_SEC : int = 10
   - memoryFallback : Map
   + onModuleInit() : void
   + getOrSet(key, ttl, fn)
   + invalidatePrefix(prefix) : void
+  + publishInvalidation(prefix) : void
 }
 interface OnModuleInit <<interface>> {
   + onModuleInit() : void
@@ -54,6 +56,8 @@ class Order <<entity>> {
 class AnalyticsSummaryDto <<entity>> {
   - realizedRevenue : Decimal
   - completedOrders : int
+  - timezone : string = "+07:00"
+  - periodBoundary : PeriodBoundary
   + buildTenantScoped() : AnalyticsSummaryDto
 }
 enum OrderStatus <<enumeration>> {
@@ -74,8 +78,8 @@ AnalyticsService ..> AnalyticsSummaryDto
 Order --> "1" OrderStatus : orderStatus
 
 note left of AnalyticsService
-  BR-ANA-01 (AnalyticsService): Realized revenue sums only DELIVERED/COMPLETED; excludes CANCELLED/REJECTED; SYSTEM_STAFF gets 403
-  BR-ANA-02 (DashboardCacheService): Cache-Aside 30s TTL with automatic in-memory fallback when Redis unavailable
+  BR-ANA-01 (AnalyticsService): Realized revenue sums only DELIVERED/COMPLETED; returns timezone (+07:00) & periodBoundary; SYSTEM_STAFF gets 403
+  BR-ANA-02 (DashboardCacheService): L1 10s memory + Redis 30s Cache-Aside + cache:invalidate:v1 Pub/Sub sync across nodes
 end note
 
 caption AnalyticsService và DashboardCacheService tách biệt quyền đọc Dashboard khỏi lệnh Admin mutation, chỉ tính doanh thu thực nhận từ đơn DELIVERED/COMPLETED.

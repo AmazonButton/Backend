@@ -5,7 +5,7 @@ hide empty description
 title ACT04 — Warehouse Intake & Button Allocation
 
 state "SYSTEM_STAFF / ADMIN" as page_act04_warehouse_allocate_buttons_lane_0 {
-  state "Register Button Batch & Template" as a_import
+  state "Register / Batch (prefix) / Bulk Import" as a_import
   state "Perform Hardware & Firmware QC" as a_qc
   state "Hardware QC Passed?" as d_qc <<choice>>
   state "Select Store & Allocate Stock" as a_sel_store
@@ -16,7 +16,7 @@ state "Store Owner" as page_act04_warehouse_allocate_buttons_lane_1 {
 state "System" as page_act04_warehouse_allocate_buttons_lane_2 {
   state "Provision Keys & Insert Warehouse" as a_ins_btn
   state "Quarantine Failed Units | (MAINTENANCE)" as a_hold
-  state "Allocate Stock in DB" as a_upd_alloc
+  state "Allocate Stock (set storeId & custodyStoreId)" as a_upd_alloc
   state "Notify Store Shipment" as a_notify
   state "Record Device Movement & Emit WS" as a_upd_recv
 }

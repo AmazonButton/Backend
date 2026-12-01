@@ -25,7 +25,7 @@ P9 --> P7 : effectiveSub (else 403 STORE_SUBSCRIPTION_EXPIRED)
 P7 -> P9 : BEGIN; INSERT INTO product; INSERT INTO inventory; INSERT product_price_history; COMMIT
 P9 --> P7 : createdProduct + inventory
 P7 --> P5 : productEntity
-P5 --> P3 : productDto (invalidate store caches)
+P5 --> P3 : productDto (invalidate catalog: caches; DELETE emits PRODUCT_DELETED; getStorefrontCatalog 60s cache + store lat/lng)
 P3 --> P1 : 201 Product Created
 P1 -> P3 : PATCH /api/v1/products/:id/inventory (quantity)
 P3 -> P5 : updateInventory(id, dto, req.user)

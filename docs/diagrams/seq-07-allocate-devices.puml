@@ -22,7 +22,7 @@ P6 -> P7 : 7. SQL: BEGIN; SELECT * FROM store | WHERE store_id = $1 (incl. owner
 P7 --> P6 : 8. store (verify exists [404] & | ACTIVE [400])
 P6 -> P7 : 9. SQL: SELECT button_id, | device_id, store_id, | custody_store_id, inventory_state, | rental_id, customer_id, status | FROM iot_button WHERE device_id = | ANY($1::text[]) FOR UPDATE
 P7 --> P6 : 10. lockedButtons[] (check missing | [404], !rental/customer, | !RETURN_IN_TRANSIT, custody match)
-P6 -> P7 : 11. SQL: UPDATE iot_button SET | custody_store_id=$1, | inventory_state= | 'ALLOCATED_TO_STORE', status= | 'ACTIVE'; | INSERT INTO device_movements( | source_type= | 'PLATFORM_WAREHOUSE'|'STORE', | dest_type='STORE', dest_store_id= | $1); COMMIT
+P6 -> P7 : 11. SQL: UPDATE iot_button SET | store_id=$1, custody_store_id=$1, | inventory_state= | 'ALLOCATED_TO_STORE', status= | 'ACTIVE'; | INSERT INTO device_movements( | source_type= | 'PLATFORM_WAREHOUSE'|'STORE', | dest_type='STORE', dest_store_id= | $1); COMMIT
 P7 --> P6 : 12. committed { allocatedCount, | ownerUserId }
 P6 --> P5 : 13. allocResult
 P5 -> P8 : 14. emitToStore(targetStoreId, 'devices:allocated', { storeId, deviceIds })

@@ -34,12 +34,12 @@ P8 --> P6 : ok
 P6 --> P5 : transferToken
 P5 --> P3 : { qrPayload: SOBPAIR://..., status: TRANSFER_PENDING }
 P3 --> P1 : 201 Transfer Payload
-P1 -> P3 : POST /api/v1/devices/:id/factory-reset (or /unclaim)
-P3 -> P5 : factoryReset(id, req.user) / unclaim(id, req.user)
+P1 -> P3 : POST /api/v1/devices/:id/factory-reset (or /unclaim) OR ESP32 POST /iot/events (FACTORY_RESET 10s hold)
+P3 -> P5 : factoryReset(id) / unclaim(id) / IotService.handleEvent(FACTORY_RESET)
 P5 -> P6 : factoryResetAtomicTx(buttonId) / unclaimDeviceAtomicTx()
-P6 -> P8 : Clear customer_id/products, reset pairing_tokens, status=INACTIVE|UNASSIGNED
+P6 -> P8 : Clear customer_id/address_id/deployed_template_id/child_lock, delete button_product, reset inventory_state (ALLOCATED_TO_STORE|IN_PLATFORM_WAREHOUSE)
 P8 --> P6 : reset
-P6 --> P5 : ok
+P6 --> P5 : ok (emit DEVICE_FACTORY_RESET / device:product_changed / device:configured / device:deleted)
 P5 --> P3 : { deviceId, status }
 P3 --> P1 : 200 Device Reset / Unclaimed
 P1 -> P3 : POST /api/v1/devices/:id/change-wifi (deprecated cloud Wi-Fi)

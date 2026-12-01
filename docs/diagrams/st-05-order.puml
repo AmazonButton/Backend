@@ -24,8 +24,8 @@ state "Machine 2: Order.paymentStatus" as f_pay_status {
 }
 
 [*] --> o_pend : "createOrder()"
-o_pend --> o_rej : "reject()"
-o_conf --> o_rej : "reject()"
+o_pend --> o_rej : "reject(reason <= 1000) [failureNote]"
+o_conf --> o_rej : "reject(reason <= 1000) [failureNote]"
 o_pend --> o_conf : "worker(60s) | PayOS PAID | /status"
 o_conf --> o_prep : "PATCH /status"
 o_prep --> o_ready : "PATCH /status"

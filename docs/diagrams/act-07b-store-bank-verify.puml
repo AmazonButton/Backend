@@ -16,7 +16,7 @@ state "System" as page_act07b_store_bank_verify_lane_1 {
   state "Inbound Check | Outcome?" as d_chk <<choice>>
   state "Mark Tx EXPIRED or FAILED" as a_fail
   state "Set OWNERSHIP_VERIFIED" as a_own_ok
-  state "Trigger Auto-Refund" as a_disp_ref
+  state "Trigger Auto-Refund & Reconciliation Metrics" as a_disp_ref
 }
 
 [*] --> a_put_bank

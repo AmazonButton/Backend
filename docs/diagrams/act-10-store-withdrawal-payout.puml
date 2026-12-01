@@ -6,7 +6,7 @@ title ACT10 — Store Withdrawal & Automated PayOS Payout
 
 state "Store Owner" as page_act10_store_withdrawal_payout_lane_0 {
   state "Submit Store Withdrawal Request" as a_req
-  state "View Updated Wallet & Ledger" as a_view
+  state "View Wallet (availableBalance, asOf, ledgerNote)" as a_view
 }
 state "SUPER_ADMIN" as page_act10_store_withdrawal_payout_lane_1 {
   state "SUPER_ADMIN | Decision?" as d_adm <<choice>>
@@ -16,7 +16,7 @@ state "System (Wallet & PayOS)" as page_act10_store_withdrawal_payout_lane_2 {
   state "Verify Bank Ownership & Lock Wallet" as a_val
   state "Verified Bank & | Sufficient Balance?" as d_elig <<choice>>
   state "Reject Withdrawal Request" as a_err_req
-  state "Freeze Balance & Create PENDING" as a_freeze
+  state "Freeze Balance, Emit WITHDRAWAL_REQUESTED & Create PENDING" as a_freeze
   state "Reject & Unfreeze Balance" as a_adm_rej
   state "Validate Bank Snapshot & Claim (CAS)" as a_cas_claim
   state "CAS Claim | Succeeded?" as d_cas_ok <<choice>>

@@ -6,7 +6,7 @@ title ACT18 — Customer Address Geocoding & 5km Store Eligibility
 
 state "Customer" as page_act18_address_geocode_5km_quote_lane_0 {
   state "Save Delivery Address & Coordinates" as page_act18_address_geocode_5km_quote_save_addr
-  state "Request Store Delivery Quote" as page_act18_address_geocode_5km_quote_req_quote
+  state "Request Quote or Batch Eligibility (/delivery-eligibility/batch)" as page_act18_address_geocode_5km_quote_req_quote
   state "Proceed with Eligible Free Quote" as page_act18_address_geocode_5km_quote_ok_quote
 }
 state "System (Addresses & Delivery)" as page_act18_address_geocode_5km_quote_lane_1 {
@@ -20,7 +20,7 @@ state "Goong API & Redis Cache" as page_act18_address_geocode_5km_quote_lane_2 {
   state "Lookup 15m Distance Cache" as page_act18_address_geocode_5km_quote_chk_cache
   state "Cache Hit?" as page_act18_address_geocode_5km_quote_dec_hit <<choice>>
   state "Query Goong Distance Matrix V2 (bike)" as page_act18_address_geocode_5km_quote_goong_call
-  state "Store Distance in Redis & Memory" as page_act18_address_geocode_5km_quote_save_cache
+  state "Store Distance (L1 10s + Redis + Pub/Sub invalidation)" as page_act18_address_geocode_5km_quote_save_cache
 }
 
 [*] --> page_act18_address_geocode_5km_quote_save_addr

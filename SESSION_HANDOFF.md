@@ -1,5 +1,24 @@
 # Project Handoff & Session Context
 
+### [2026-12-01] Admin Store Subscriptions Batch Overview API (`GET /api/v1/admin/store-subscriptions/overview`)
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`, `tests/admin-store-subscriptions-overview.spec.ts`: `4/4` PASS)
+- **Changes**:
+  - Added [`AdminStoreSubscriptionsOverviewQueryDto`](file:///f:/Learning/SEM9-FPTu/backend/src/store-subscriptions/dto/admin-store-subscriptions-overview-query.dto.ts) (`page`, `pageSize` max `100`, `search`, `filter: ALL | SUBSCRIBED | UNSUBSCRIBED`, `refresh`).
+  - Added batch query `getAdminSubscriptionsOverview()` in [`src/store-subscriptions/store-subscriptions.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/store-subscriptions/store-subscriptions.repository.ts) (no N+1; `summary` counts across `search` without `filter`, separating `paidStores` vs `trialStores`, `exemptStores: 0`).
+  - Added cached `getAdminSubscriptionsOverview()` (30s Redis / 10s L1 via `DashboardCacheService`, `?refresh=true` bypass) and `invalidateAdminOverviewCache()` in [`src/store-subscriptions/store-subscriptions.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/store-subscriptions/store-subscriptions.service.ts), wired cache invalidation in [`src/admin/admin.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/admin/admin.service.ts).
+  - Exposed `GET /api/v1/admin/store-subscriptions/overview` in [`src/admin/admin.controller.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/admin/admin.controller.ts) guarded by `@Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')`.
+  - Added [`tests/admin-store-subscriptions-overview.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/admin-store-subscriptions-overview.spec.ts).
+
+### [2026-12-01] Diagram Suite Sync (ERD, State, Class, Sequence, Activity) for 5-Day Backend Changes
+- **Status**: VERIFIED LOCALLY (`BRD/ERD_Level_3_Editable.drawio`: `39` target tabs updated, `127` non-target tabs SHA-256 unchanged, total `166` tabs; `39` `.puml` files updated)
+- **Changes**:
+  - **ERD**: Updated [`docs/diagrams/erd-02-logical-ldm.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/erd-02-logical-ldm.puml) (`hmac_secret`, `ip_address`, `firmware_version`, `OTA_RELEASES`) and [`docs/diagrams/erd-01-conceptual-cdm.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/erd-01-conceptual-cdm.puml) (`firmware_version`, `failure_reason`); [`docs/diagrams/erd-03-physical-73-tables.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/erd-03-physical-73-tables.puml) already contained `OTA_RELEASES` and new columns.
+  - **State**: Updated [`docs/diagrams/st-02-iot-button.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/st-02-iot-button.puml) (physical 10s `FACTORY_RESET` transitions) and [`docs/diagrams/st-05-order.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/st-05-order.puml) (`reject(reason <= 1000) [failureNote]`).
+  - **Class (12 files)**: Updated `cls-00`, `cls-02`, `cls-03`, `cls-07`, `cls-12`, `cls-22`, `cls-23`, `cls-27`, `cls-28`, `cls-29`, `cls-31`, `cls-35` in `docs/diagrams/`.
+  - **Sequence (13 files)**: Updated `seq-01`, `seq-02`, `seq-03`, `seq-07`, `seq-12`, `seq-13`, `seq-22`, `seq-23`, `seq-27`, `seq-28`, `seq-29`, `seq-31`, `seq-35` in `docs/diagrams/`.
+  - **Activity (10 files)**: Updated `act-01`, `act-04`, `act-07b`, `act-08a`, `act-10`, `act-14`, `act-18`, `act-sup-04`, `act-20`, `act-22` in `docs/diagrams/`.
+  - **Draw.io Master**: Synced all `39` corresponding tabs in [`BRD/ERD_Level_3_Editable.drawio`](file:///f:/Learning/SEM9-FPTu/backend/BRD/ERD_Level_3_Editable.drawio) (`[CTX]` `008` and `[UC 1..5]` `075–080` intentionally left untouched for a later pass).
+
 ### [2026-11-30] IoT Physical `FACTORY_RESET` (10s Hold) & Device Batch / Allocation Fixes
 - **Status**: VERIFIED LOCALLY (`iot-factory-reset-and-devices.spec.ts`: `6/6`, `http-contract-validation.spec.ts`: `20/20`, `npx tsc --noEmit --incremental false`: exit `0`)
 - **Changes**:

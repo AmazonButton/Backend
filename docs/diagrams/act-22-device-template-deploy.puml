@@ -19,7 +19,7 @@ state "System (DeviceTemplatesService & DB)" as page_act22_device_template_deplo
   state "Update Click Behavior, Template & ButtonProduct" as page_act22_device_template_deploy_apply
 }
 state "EventsGateway (WebSocket)" as page_act22_device_template_deploy_lane_2 {
-  state "Emit Template Deployed Fleet Updates" as page_act22_device_template_deploy_emit_ws
+  state "Emit WS (device:product_changed / configured / FACTORY_RESET)" as page_act22_device_template_deploy_emit_ws
 }
 
 [*] --> page_act22_device_template_deploy_crt_req

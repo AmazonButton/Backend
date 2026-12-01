@@ -16,11 +16,11 @@ state "Edge & AuthRateLimitGuard" as page_act01_auth_register_login_lane_1 {
 }
 state "System (AuthService & PostgreSQL)" as page_act01_auth_register_login_lane_2 {
   state "Auth Channel?" as page_act01_auth_register_login_dec_chan <<choice>>
-  state "Register User & Issue HMAC Email OTP" as page_act01_auth_register_login_reg_email
+  state "Register User, Issue OTP & Welcome Email" as page_act01_auth_register_login_reg_email
   state "Verify Password & Account ACTIVE" as page_act01_auth_register_login_login_pwd
   state "?" as page_act01_auth_register_login_m_auth <<choice>>
   state "Credentials & Phone/Status Valid?" as page_act01_auth_register_login_dec_valid <<choice>>
-  state "Issue 15m JWT & 7d Refresh Token" as page_act01_auth_register_login_issue_jwt
+  state "Issue 2h JWT & 7d Refresh Token" as page_act01_auth_register_login_issue_jwt
 }
 state "Firebase / Google / BullMQ Mail" as page_act01_auth_register_login_lane_3 {
   state "Enqueue Mail & Verify Email OTP" as page_act01_auth_register_login_mail_verify

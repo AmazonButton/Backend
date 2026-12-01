@@ -22,7 +22,7 @@ state "System (API, Idempotency & DB TX)" as page_act08a_web_storefront_order_la
   state "Lock Store, Product & Inventory" as sys_lock_inv
   state "Valid Stock & | ≥ 2,000 VND?" as dec_stock_ok <<choice>>
   state "Rollback & Return 400 / 409" as sys_rej_409
-  state "Create Order & Reserve Inventory" as sys_ins_ord
+  state "Create Order (1% Fee) & Reserve Inventory" as sys_ins_ord
 }
 state "Payment Link, PayOS & Lifecycle Worker" as page_act08a_web_storefront_order_lane_2 {
   state "Monitor Pending COD Order" as cod_wait

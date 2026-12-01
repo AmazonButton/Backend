@@ -75,7 +75,7 @@ IoTButton --> "1" IoTInventoryState : inventoryState
 
 note left of ProvisioningService
   BR-TPL-01 (DeviceTemplatesService): Batch deploy enforces SKU store ownership & target device custody rights
-  BR-TPL-02 (ProvisioningService): Factory reset revokes PairingTokens, clears customerId & purges ButtonProducts
+  BR-TPL-02 (Provisioning/IotService): Web factoryReset or 10s hardware FACTORY_RESET clears customerId/addressId/deployedTemplateId/childLock, purges ButtonProducts, resets inventoryState & emits DEVICE_FACTORY_RESET
 end note
 
 caption DeviceTemplatesService triển khai hàng loạt cấu hình sản phẩm vào nhiều nút trong khi ProvisioningService thu hồi token & xóa quyền sở hữu khi Factory Reset.

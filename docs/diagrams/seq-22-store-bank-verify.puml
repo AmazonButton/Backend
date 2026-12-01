@@ -62,7 +62,7 @@ P3 --> P6 : 200 OK
 P9 -> P5 : @Cron('*/2 * * * *') [Node-3] reconcilePendingStoreRefunds(10)
 P5 -> P7 : GET https://api-merchant.payos.vn/v1/payouts/{id}
 P7 --> P5 : payoutDetail (verifyPayosPayoutEvidence)
-P5 -> P10 : Mark refund and verification transaction REFUNDED; record refund SUCCESS
+P5 -> P10 : Mark refund and verification transaction REFUNDED; record refund SUCCESS (formatVerificationTransaction returns requested/received/refunded/pending amounts, providerTransactionId, reconciliationStatus, confirmedAt)
 P10 --> P5 : REFUNDED
 P5 --> P9 : reconciled
 

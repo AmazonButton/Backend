@@ -35,6 +35,8 @@ class StoreWallet <<entity>> {
   - walletId : bigint
   - availableBalance : Decimal
   - pendingBalance : Decimal
+  - asOf : Date
+  - ledgerNote : string
   + deductAvailableForPayout(amt : Decimal)
   + refundFailedPayout(amt : Decimal)
 }
@@ -73,8 +75,8 @@ StoreWithdrawal --> "1" StoreBankAccount : destination
 StoreWithdrawal --> "1" WithdrawalStatus : status
 
 note left of StoreWalletService
-  BR-WAL-01 (StoreWalletService): Phase-1 SELECT FOR UPDATE deducts availableBalance immediately to prevent double-spend
-  BR-WAL-02 (StoreBankAccount): Requires VERIFIED StoreBankAccount; rejects unverified or insufficient balance
+  BR-WAL-01 (StoreWalletService): Phase-1 SELECT FOR UPDATE deducts availableBalance immediately; emits WITHDRAWAL_REQUESTED
+  BR-WAL-02 (StoreBankAccount): Requires VERIFIED StoreBankAccount; WalletMapper exposes availableBalance, asOf & ledgerNote
 end note
 
 caption StoreWalletService thực thi khóa bi quan SELECT FOR UPDATE trên StoreWallet để trừ số dư khả dụng ngay tại Phase-1 trước khi xếp hàng rút tiền.

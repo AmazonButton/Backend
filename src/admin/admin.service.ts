@@ -42,6 +42,7 @@ export class AdminService {
         this.cacheService.invalidatePrefix('admin:revenue:'),
         this.cacheService.invalidatePrefix('admin:growth:'),
         this.cacheService.invalidatePrefix('admin:stores-leaderboard:'),
+        this.cacheService.invalidatePrefix('admin:store-subscriptions:'),
         this.cacheService.invalidatePrefix('stores:'),
         this.cacheService.invalidateKey('stores:active_page1_20'),
         this.cacheService.invalidateKey('rentals:available_packages'),

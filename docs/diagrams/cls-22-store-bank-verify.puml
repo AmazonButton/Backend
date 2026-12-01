@@ -31,6 +31,7 @@ class BankVerificationService <<service>> {
   - provider : BankVerificationProvider
   + createVerificationRequest(uid, dto)
   + handleVerificationWebhook(payload)
+  + formatVerificationTransaction(tx) : TxDto
   + setDefaultBankAccount(uid, accId)
 }
 class PayOSBankVerificationProvider <<service>> {
@@ -57,6 +58,14 @@ class StoreBankAccount <<entity>> {
 }
 class BankAccountVerificationTransaction <<entity>> {
   - referenceCode : string
+  - requestedAmount : Decimal
+  - receivedAmount : Decimal
+  - refundObligationAmount : Decimal
+  - refundedAmount : Decimal
+  - pendingRefundAmount : Decimal
+  - providerTransactionId : string
+  - reconciliationStatus : string
+  - confirmedAt : Date
   - status : string
   - refundStatus : string
   + verifyInboundReceipt() : void

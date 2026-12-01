@@ -5,14 +5,14 @@ hide empty description
 title ACT20 — IoT Telemetry Ingestion, Fault Alert Broadcast & FCM Push Notifications
 
 state "IoT Button (ESP32-S3)" as page_act20_iot_telemetry_notifications_lane_0 {
-  state "Send POST /iot/telemetry (battery, voltage, rssi)" as page_act20_iot_telemetry_notifications_send_tel
+  state "Send POST /iot/telemetry (battery, voltage, rssi, ip, fw)" as page_act20_iot_telemetry_notifications_send_tel
   state "Receive 201 Telemetry Ack" as page_act20_iot_telemetry_notifications_ack_ok
 }
 state "System (HmacAuth, Iot & Notifications)" as page_act20_iot_telemetry_notifications_lane_1 {
   state "Verify HMAC-SHA256 & Device Nonce" as page_act20_iot_telemetry_notifications_hmac_chk
   state "Valid HMAC & Fresh Nonce?" as page_act20_iot_telemetry_notifications_dec_hmac <<choice>>
   state "Reject 401 / 409 Replay Error" as page_act20_iot_telemetry_notifications_rej_401
-  state "Update iot_button.battery_level in DB" as page_act20_iot_telemetry_notifications_upd_bat
+  state "Update battery_level, ip_address, firmware_version in DB" as page_act20_iot_telemetry_notifications_upd_bat
   state "Battery Below 20% or Fault Code?" as page_act20_iot_telemetry_notifications_dec_alert <<choice>>
   state "Insert Notification (5m Idempotency Key)" as page_act20_iot_telemetry_notifications_save_notif
 }

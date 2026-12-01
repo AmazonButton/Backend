@@ -42,6 +42,7 @@ loop for each linkId in txResult.cancelledLinkIds
   P6 -> P9 : 24a. POST https://api-merchant.payos.vn/v2/payment-requests/{linkId}/cancel
   P9 --> P6 : 24b. link cancelled (best-effort)
 end
+P6 -> P11 : 24c. emitToStore & Customer('ORDER_PAYMENT_CHANGED')
 P6 --> P4 : 25. updatedOrderDto
 P4 --> P2 : 26. 200 OK
 P2 --> P1 : 27. 200 Payment Method Updated

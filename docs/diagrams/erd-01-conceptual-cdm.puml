@@ -52,6 +52,7 @@ entity "IOT_BUTTON (Nút bấm phần cứng)" as ent_5_IOT_BUTTON__N_t_b_ {
   battery_level
   inventory_state
   telemetry_logs
+  firmware_version
   can_order
 }
 entity "ORDER (Đơn hàng)" as ent_6_ORDER____n_h_ng_ {
@@ -65,6 +66,7 @@ entity "ORDER (Đơn hàng)" as ent_6_ORDER____n_h_ng_ {
   shipping_fee
   payment_status
   pod_image_url
+  failure_reason
 }
 entity "ORDER_ITEM (Chi tiết đơn hàng)" as ent_7_ORDER_ITEM__Chi_ti {
   item_seq_no

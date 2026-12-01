@@ -13,6 +13,7 @@ class RolesGuard <<guard>> {
 }
 class ProductsController <<controller>> {
   - prodService : ProductsService
+  + getStorefrontCatalog(storeId, query)
   + create(dto, req)
   + updateStock(id, dto, req)
   + toggleVisibility(id, req)
@@ -24,6 +25,7 @@ class ProductDiscountsController <<controller>> {
 }
 class ProductsService <<service>> {
   - repo : ProductsRepository
+  + getStorefrontCatalog(storeId, query)
   + create(storeId, dto)
   + updateStock(id, delta, storeId)
   - invalidateProductCaches(storeId)
@@ -79,8 +81,8 @@ Product "1" *-- "0..*" ProductDiscount : discounts
 Product --> "1" ProductStatus : status
 
 note left of ProductsService
-  BR-CAT-01 (ProductsService): Strict tenant isolation product.storeId === req.user.storeId
-  BR-CAT-02 (Inventory/ProductDiscount): quantityOnHand ≥ reservedQuantity; active subscription required to publish
+  BR-CAT-01 (ProductsService): Strict tenant isolation product.storeId === req.user.storeId; emits PRODUCT_DELETED on delete
+  BR-CAT-02 (Inventory/ProductDiscount): quantityOnHand ≥ reservedQuantity; storefront catalog uses 60s cache + store lat/lng
 end note
 
 caption ProductsService và ProductDiscountsService thực thi cô lập dữ liệu theo storeId, kiểm duyệt ảnh Cloudinary và bảo vệ bất biến tồn kho.

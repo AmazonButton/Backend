@@ -13,13 +13,13 @@ participant "ext:CloudStorage_S3" as P7
 participant "db:PostgreSQL" as P8
 participant ":EventsGateway" as P9
 
-P1 -> P3 : 1. PATCH /api/v1/orders/:id/status( | CONFIRMED|PREPARING|READY_FOR_DELIVERY)
-P3 -> P5 : 2. updateOrderStatus(id, body.status, req.user)
+P1 -> P3 : 1. PATCH /api/v1/orders/:id/status( | CONFIRMED|PREPARING|READY_FOR_DELIVERY|REJECTED, reason?)
+P3 -> P5 : 2. updateOrderStatus(id, body.status, body.reason, req.user)
 P5 -> P6 : 3. findOrderById → check storeId | BOLA & ALLOWED_ORDER_TRANSITIONS
-P6 -> P8 : 4. SQL: BEGIN; SELECT * FROM orders WHERE order_id=$1 FOR UPDATE; | SELECT set_config('app.current_user_id', $1, true); UPDATE orders SET | order_status=$2; COMMIT
+P6 -> P8 : 4. SQL: BEGIN; SELECT * FROM orders WHERE order_id=$1 FOR UPDATE; | opt (REJECTED) cancelOrderAtomicTx(failureNote=reason<=1000, failureReasonCode='STORE_REJECTED'); | else UPDATE orders SET order_status=$2; COMMIT
 P8 --> P6 : 5. updatedOrder
 P6 --> P5 : 6. updatedOrder
-P5 -> P9 : 7. emitToStore & Customer('ORDER_STATUS_CHANGED' / 'ORDER_READY_FOR_DELIVERY')
+P5 -> P9 : 7. emitToStore & Customer('ORDER_STATUS_CHANGED' { reason } / 'ORDER_READY_FOR_DELIVERY') + FCM sendOrderStatusChanged
 P5 --> P3 : 8. OrderResponseDto
 P3 --> P1 : 9. 200 Status Updated
 P1 -> P3 : 10. POST /api/v1/orders/:id/claim(@Roles('STORE_OWNER','SYSTEM_ADMIN', | ...))

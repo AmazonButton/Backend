@@ -334,4 +334,118 @@ export class StoreSubscriptionsRepository {
       { operationName: 'SubscribeWithWallet' },
     );
   }
+
+  async getAdminSubscriptionsOverview(params: {
+    page: number;
+    pageSize: number;
+    search?: string;
+    filter: 'ALL' | 'SUBSCRIBED' | 'UNSUBSCRIBED';
+  }) {
+    const now = new Date();
+    const trimmedSearch = params.search?.trim();
+
+    const searchWhere: Prisma.StoreWhereInput = trimmedSearch
+      ? {
+          OR: [
+            { name: { contains: trimmedSearch, mode: 'insensitive' } },
+            { code: { contains: trimmedSearch, mode: 'insensitive' } },
+            { email: { contains: trimmedSearch, mode: 'insensitive' } },
+            { phone: { contains: trimmedSearch, mode: 'insensitive' } },
+            { owner: { fullName: { contains: trimmedSearch, mode: 'insensitive' } } },
+            { owner: { email: { contains: trimmedSearch, mode: 'insensitive' } } },
+            { owner: { phone: { contains: trimmedSearch, mode: 'insensitive' } } },
+          ],
+        }
+      : {};
+
+    const activeSubSome: Prisma.StoreSubscriptionWhereInput = {
+      status: 'ACTIVE',
+      startDate: { lte: now },
+      endDate: { gte: now },
+    };
+
+    const trialPlanWhere: Prisma.SubscriptionPlanWhereInput = {
+      OR: [{ price: 0 }, { planCode: { contains: 'TRIAL', mode: 'insensitive' } }],
+    };
+
+    const [totalStores, subscribedStores, trialStores] = await Promise.all([
+      this.prisma.store.count({ where: searchWhere }),
+      this.prisma.store.count({
+        where: { ...searchWhere, subscriptions: { some: activeSubSome } },
+      }),
+      this.prisma.store.count({
+        where: {
+          ...searchWhere,
+          subscriptions: { some: { ...activeSubSome, plan: trialPlanWhere } },
+        },
+      }),
+    ]);
+
+    const unsubscribedStores = Math.max(0, totalStores - subscribedStores);
+    const paidStores = Math.max(0, subscribedStores - trialStores);
+
+    const listWhere: Prisma.StoreWhereInput =
+      params.filter === 'SUBSCRIBED'
+        ? { ...searchWhere, subscriptions: { some: activeSubSome } }
+        : params.filter === 'UNSUBSCRIBED'
+          ? { ...searchWhere, subscriptions: { none: activeSubSome } }
+          : searchWhere;
+
+    const totalItems =
+      params.filter === 'ALL'
+        ? totalStores
+        : params.filter === 'SUBSCRIBED'
+          ? subscribedStores
+          : unsubscribedStores;
+
+    const stores = await this.prisma.store.findMany({
+      where: listWhere,
+      orderBy: { storeId: 'asc' },
+      skip: (params.page - 1) * params.pageSize,
+      take: params.pageSize,
+      include: {
+        owner: {
+          select: { fullName: true, email: true, phone: true },
+        },
+      },
+    });
+
+    const storeIds = stores.map((s) => s.storeId);
+    const subscriptions =
+      storeIds.length > 0
+        ? await this.prisma.storeSubscription.findMany({
+            where: { storeId: { in: storeIds } },
+            include: { plan: true },
+            orderBy: [{ endDate: 'desc' }, { startDate: 'desc' }, { subscriptionId: 'desc' }],
+          })
+        : [];
+
+    const subsByStore = new Map<string, typeof subscriptions>();
+    for (const sub of subscriptions) {
+      const key = sub.storeId.toString();
+      const arr = subsByStore.get(key);
+      if (arr) {
+        arr.push(sub);
+      } else {
+        subsByStore.set(key, [sub]);
+      }
+    }
+
+    return {
+      now,
+      totalItems,
+      summary: {
+        totalStores,
+        subscribedStores,
+        unsubscribedStores,
+        paidStores,
+        trialStores,
+        exemptStores: 0,
+      },
+      stores: stores.map((store) => ({
+        store,
+        subscriptions: subsByStore.get(store.storeId.toString()) || [],
+      })),
+    };
+  }
 }

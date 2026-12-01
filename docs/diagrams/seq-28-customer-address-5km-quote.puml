@@ -23,8 +23,8 @@ P1 -> P3 : GET /api/v1/customers/me/stores
 P3 -> P9 : SELECT ACTIVE stores with active StoreSubscription & store_customer access
 P9 --> P3 : eligibleStores[]
 P3 --> P1 : 200 Eligible Stores
-P1 -> P4 : POST /api/v1/orders/delivery-quote (storeId, deliveryAddressId)
-P4 -> P6 : getDeliveryQuote(req.user.userId, dto)
+P1 -> P4 : POST /api/v1/orders/delivery-quote (or /delivery-eligibility/batch & /stores/delivery-eligibility/batch)
+P4 -> P6 : getDeliveryQuote / checkBatchEligibility(req.user.userId, dto)
 P6 -> P6 : checkQuoteRateLimit (30 req/min)
 P6 -> P9 : Load Store coords, Subscription eligibility & CustomerAddress coords
 P9 --> P6 : storeCoords, addrCoords

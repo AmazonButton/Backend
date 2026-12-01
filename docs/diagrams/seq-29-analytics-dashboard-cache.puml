@@ -17,13 +17,13 @@ P1 -> P2 : GET /api/v1/admin/dashboard?range=30d (JWT)
 P2 -> P3 : verify @Roles(SUPER_ADMIN, SYSTEM_ADMIN, ADMIN)
 P3 -> P4 : getDashboard(query)
 P4 -> P6 : getDashboard(query)
-alt Cache Hit (30s TTL)
+alt Cache Hit (10s L1 Memory + 30s Redis TTL + cache:invalidate:v1 Pub/Sub)
   P6 -> P7 : getOrSet(admin:dashboard:..., 30s TTL)
-  P7 -> P8 : GET cacheKey (fallback memory Map if Redis down)
+  P7 -> P8 : Check L1 memory (10s) -> GET Redis cacheKey (fallback memory Map if Redis down)
   P8 --> P7 : cachedDto
   P7 --> P6 : cachedDto
 else else: Cache Miss → Aggregate Realized Revenue
-  P6 -> P9 : SELECT realized revenue STRICTLY from DELIVERED/COMPLETED (exclude CANCELLED/REJECTED)
+  P6 -> P9 : SELECT realized revenue STRICTLY from DELIVERED/COMPLETED (exclude CANCELLED/REJECTED); return timezone='+07:00' & periodBoundary { from, toExclusive }
   P9 --> P6 : aggregatedMetrics
   P6 -> P7 : set(cacheKey, aggregatedMetrics, 30s)
   P7 -> P8 : SETEX 30s
