@@ -3,16 +3,28 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  Inject,
+  Optional,
 } from '@nestjs/common';
 import { ProductDiscountsRepository } from './product-discounts.repository';
 import { CreateProductDiscountDto } from './dto/create-product-discount.dto';
 import { UpdateProductDiscountDto } from './dto/update-product-discount.dto';
 import { ProductDiscountResponseDto } from './dto/product-discount-response.dto';
 import { requirePositivePostgresBigInt } from '../common/utils/validation.util';
+import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
 
 @Injectable()
 export class ProductDiscountsService {
-  constructor(private readonly repo: ProductDiscountsRepository) {}
+  constructor(
+    private readonly repo: ProductDiscountsRepository,
+    @Optional() @Inject(DashboardCacheService) private readonly cacheService?: DashboardCacheService,
+  ) {}
+
+  private async invalidateCatalogCache() {
+    if (this.cacheService && typeof this.cacheService.invalidatePrefix === 'function') {
+      await this.cacheService.invalidatePrefix('catalog:');
+    }
+  }
 
   async validateProductAndStoreAccess(user: any, productId: bigint) {
     if (!user) {
@@ -104,6 +116,7 @@ export class ProductDiscountsService {
       status,
     });
 
+    await this.invalidateCatalogCache();
     return ProductDiscountResponseDto.fromEntity(created);
   }
 
@@ -164,6 +177,7 @@ export class ProductDiscountsService {
       status: targetStatus,
     });
 
+    await this.invalidateCatalogCache();
     return ProductDiscountResponseDto.fromEntity(updated);
   }
 
@@ -178,5 +192,6 @@ export class ProductDiscountsService {
     await this.validateProductAndStoreAccess(user, existing.productId);
 
     await this.repo.delete(discountId);
+    await this.invalidateCatalogCache();
   }
 }

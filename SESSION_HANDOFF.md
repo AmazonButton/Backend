@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-01] Embedded Product Discounts in List & Storefront Catalog (Option A)
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/products-embedded-discounts.spec.ts`: `4/4`)
+- **Changes**:
+  - Updated [`src/products/products.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/products/products.repository.ts) (`findMany`, `findById`, `findStorefrontCatalog`) to `include` `discounts` (filtered by `status: 'ACTIVE'`, `startAt <= now`, `endAt >= now` for public/storefront queries; full list ordered by `startAt desc` for store/admin views).
+  - Updated [`src/products/products.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/products/products.service.ts) (`mapProductDiscounts`, `formatPublicProduct`, `formatProduct`, `getStorefrontCatalog`) to return `discounts` directly on each product item so FE/Mobile avoid N+1 `GET /api/v1/products/:id/discounts` bursts.
+  - Imported `DashboardCacheModule` in [`src/product-discounts/product-discounts.module.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/product-discounts/product-discounts.module.ts) and invalidated `catalog:` prefix on `createDiscount`, `updateDiscount`, and `deleteDiscount` in [`src/product-discounts/product-discounts.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/product-discounts/product-discounts.service.ts).
+  - Added [`tests/products-embedded-discounts.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/products-embedded-discounts.spec.ts).
+
 ### [2026-12-01] Smart HTTP Error/Slow Access Logger (`>= 400` or `> 2000ms`)
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/http-access-logger.spec.ts`: `3/3`)
 - **Changes**:

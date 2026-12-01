@@ -129,6 +129,21 @@ export class ProductsService {
     );
   }
 
+  private mapProductDiscounts(p: any) {
+    if (!Array.isArray(p?.discounts)) return [];
+    return p.discounts.map((d: any) => ({
+      discountId: d.discountId.toString(),
+      productId: (d.productId ?? p.productId).toString(),
+      discountPercent: d.discountPercent != null ? Number(d.discountPercent) : null,
+      discountAmount: d.discountAmount != null ? Number(d.discountAmount) : null,
+      startAt: d.startAt,
+      endAt: d.endAt,
+      status: d.status,
+      createdAt: d.createdAt,
+      updatedAt: d.updatedAt,
+    }));
+  }
+
   private formatPublicProduct(p: any) {
     if (!p) return null;
     const thumb = p.images?.find((img: any) => img.isThumbnail) || p.images?.[0];
@@ -161,6 +176,7 @@ export class ProductsService {
       imageUrl: thumbUrl,
       thumbnailUrl: thumbUrl,
       images: this.mapProductImages(p),
+      discounts: this.mapProductDiscounts(p),
       category: p.category
         ? {
           categoryId: p.category.categoryId?.toString?.() ?? null,
@@ -199,6 +215,7 @@ export class ProductsService {
       imageUrl: thumbUrl,
       thumbnailUrl: thumbUrl,
       images: this.mapProductImages(p),
+      discounts: this.mapProductDiscounts(p),
     };
   }
 
@@ -607,6 +624,7 @@ export class ProductsService {
             isThumbnail: img.isThumbnail,
             displayOrder: img.displayOrder,
           })) || [],
+          discounts: this.mapProductDiscounts(p),
           store: {
             id: p.store.storeId.toString(),
             storeId: p.store.storeId.toString(),

@@ -54,12 +54,25 @@ export class ProductsRepository {
     const skip = (page - 1) * pageSize;
     const take = pageSize;
 
+    const now = new Date();
     const includeClause: any = {
       inventory: true,
       category: true,
       images: {
         orderBy: { displayOrder: 'asc' },
       },
+      discounts: options?.onlyActivePublic
+        ? {
+            where: {
+              status: 'ACTIVE',
+              startAt: { lte: now },
+              endAt: { gte: now },
+            },
+            orderBy: [{ startAt: 'desc' }],
+          }
+        : {
+            orderBy: [{ startAt: 'desc' }],
+          },
     };
     if (options?.onlyActivePublic) {
       includeClause.store = {
@@ -93,6 +106,9 @@ export class ProductsRepository {
         category: true,
         images: {
           orderBy: { displayOrder: 'asc' },
+        },
+        discounts: {
+          orderBy: [{ startAt: 'desc' }],
         },
       },
     });
@@ -448,6 +464,7 @@ export class ProductsRepository {
       }));
     }
 
+    const now = new Date();
     return this.prisma.product.findMany({
       where: whereClause,
       include: {
@@ -466,6 +483,14 @@ export class ProductsRepository {
         inventory: true,
         images: {
           orderBy: { displayOrder: 'asc' },
+        },
+        discounts: {
+          where: {
+            status: 'ACTIVE',
+            startAt: { lte: now },
+            endAt: { gte: now },
+          },
+          orderBy: [{ startAt: 'desc' }],
         },
       },
       orderBy: { createdAt: 'desc' },
