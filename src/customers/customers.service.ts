@@ -2,6 +2,8 @@ import { Injectable, Inject, Optional, NotFoundException, BadRequestException } 
 import { CustomersRepository } from './customers.repository';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
 import { buildAnalyticsDateRange } from '../analytics/utils/analytics-date-range.util';
+import { buildCashflowDateRange, CASHFLOW_TIMEZONE_OFFSET } from '../common/cashflow/cashflow-date.util';
+import { CashflowQueryDto } from '../common/cashflow/cashflow-query.dto';
 import { CreateCustomerBankAccountDto } from './dto/create-customer-bank-account.dto';
 import { VerifyCustomerBankAccountDto } from './dto/verify-customer-bank-account.dto';
 import { CryptoVaultUtil } from '../common/utils/crypto-vault.util';
@@ -345,5 +347,47 @@ export class CustomersService {
         ? 'Tài khoản ngân hàng đã được xác minh trước đó'
         : 'Xác minh tài khoản ngân hàng thành công',
     };
+  }
+
+  async getCustomerCashflow(userIdInput: string | number | bigint | any, query?: CashflowQueryDto) {
+    const userId = BigInt(typeof userIdInput === 'object' ? (userIdInput?.userId || userIdInput?.id) : userIdInput);
+    const groupBy = query?.groupBy || 'month';
+    const dateRange = buildCashflowDateRange(query?.fromDate, query?.toDate, groupBy);
+    const bypassCache = query?.refresh === 'true' || query?.refresh === '1';
+    const cacheKey = `cashflow:customer:${userId.toString()}:${query?.fromDate || 'none'}:${query?.toDate || 'none'}:${groupBy}`;
+
+    const load = async () => {
+      const data = await this.customersRepo.getCustomerCashflowData(userId, dateRange, groupBy);
+      return {
+        filter: {
+          fromDate: query?.fromDate || null,
+          toDate: query?.toDate || null,
+          groupBy,
+        },
+        timezone: CASHFLOW_TIMEZONE_OFFSET,
+        periodBoundary: {
+          from: dateRange.fromDate ? dateRange.fromDate.toISOString() : null,
+          toExclusive: dateRange.toDateExclusive ? dateRange.toDateExclusive.toISOString() : null,
+        },
+        asOf: new Date().toISOString(),
+        ...data,
+      };
+    };
+
+    if (!bypassCache && this.cacheService && typeof this.cacheService.getOrSet === 'function') {
+      return this.cacheService.getOrSet(cacheKey, 30, load);
+    }
+    return load();
+  }
+
+  async getCustomerCashflowTransactions(userIdInput: string | number | bigint | any, query?: CashflowQueryDto) {
+    const userId = BigInt(typeof userIdInput === 'object' ? (userIdInput?.userId || userIdInput?.id) : userIdInput);
+    const dateRange = buildCashflowDateRange(query?.fromDate, query?.toDate, 'month');
+    return this.customersRepo.getCustomerCashflowTransactions(userId, dateRange, {
+      page: query?.page,
+      pageSize: query?.pageSize,
+      type: query?.type,
+      paymentMethod: query?.paymentMethod,
+    });
   }
 }

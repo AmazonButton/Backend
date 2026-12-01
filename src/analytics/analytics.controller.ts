@@ -5,6 +5,8 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { AnalyticsService } from './analytics.service';
 import { DashboardAnalyticsQueryDto } from './dto/dashboard-analytics-query.dto';
+import { CashflowQueryDto } from '../common/cashflow/cashflow-query.dto';
+import { buildPaginatedResponse } from '../common/utils/pagination.helper';
 import {
   OrderAnalyticsQueryDto,
   ProductAnalyticsQueryDto,
@@ -132,5 +134,41 @@ export class AnalyticsController {
       message: 'Lấy danh sách cảnh báo thành công',
       data,
     };
+  }
+
+  @ApiBearerAuth('JWT-auth')
+  @Roles('STORE_OWNER', 'SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Get('cashflow')
+  @ApiOperation({ summary: 'Báo cáo Thu-Chi tổng hợp cho cửa hàng (Doanh thu, Ví, COD/PayOS, Thu hộ, Chi phí)' })
+  async getCashflow(@Request() req: any, @Query() query?: CashflowQueryDto) {
+    const data = await this.analyticsService.getStoreCashflow(req.user?.storeId, req.user, query);
+    return { success: true, message: 'Lấy dữ liệu thu chi cửa hàng thành công', data };
+  }
+
+  @ApiBearerAuth('JWT-auth')
+  @Roles('STORE_OWNER', 'SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Get('cashflow/ledger')
+  @ApiOperation({ summary: 'Sổ ví cửa hàng phân rã theo loại biến động' })
+  async getCashflowLedger(@Request() req: any, @Query() query?: CashflowQueryDto) {
+    const result = await this.analyticsService.getStoreCashflowLedger(req.user?.storeId, req.user, query);
+    return buildPaginatedResponse(result.items, result.total, result.page, result.pageSize, 'Lấy sổ giao dịch ví thành công');
+  }
+
+  @ApiBearerAuth('JWT-auth')
+  @Roles('STORE_OWNER', 'SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Get('cashflow/withdrawals')
+  @ApiOperation({ summary: 'Bảng theo dõi rút tiền cửa hàng' })
+  async getCashflowWithdrawals(@Request() req: any, @Query() query?: CashflowQueryDto) {
+    const result = await this.analyticsService.getStoreCashflowWithdrawals(req.user?.storeId, req.user, query);
+    return buildPaginatedResponse(result.items, result.total, result.page, result.pageSize, 'Lấy danh sách rút tiền thành công');
+  }
+
+  @ApiBearerAuth('JWT-auth')
+  @Roles('STORE_OWNER', 'SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Get('cashflow/store-cash')
+  @ApiOperation({ summary: 'Bảng thu tiền mặt hộ và bù trừ ví cửa hàng' })
+  async getCashflowStoreCash(@Request() req: any, @Query() query?: CashflowQueryDto) {
+    const result = await this.analyticsService.getStoreCashflowStoreCash(req.user?.storeId, req.user, query);
+    return buildPaginatedResponse(result.items, result.total, result.page, result.pageSize, 'Lấy danh sách thu tiền mặt hộ thành công');
   }
 }

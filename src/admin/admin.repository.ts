@@ -2,6 +2,11 @@ import { Injectable, Inject, ConflictException, NotFoundException, ForbiddenExce
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import {
+  buildCashflowPeriodSql,
+  CashflowDateRange,
+  CashflowGroupBy,
+} from '../common/cashflow/cashflow-date.util';
+import {
   advanceMonotonicTokensInvalidBefore,
   computeMonotonicWatermark,
   isBootstrapSuperAdmin,
@@ -1491,6 +1496,460 @@ export class AdminRepository {
         totalItems: countRows,
         totalPages: Math.ceil(countRows / pageSize),
       },
+    };
+  }
+
+  async getAdminCashflowData(
+    dateRange: CashflowDateRange = {},
+    groupBy: CashflowGroupBy = 'month',
+  ) {
+    const n = (v: unknown) => Number(v || 0);
+    const rangeFilter = (col: string) => {
+      const c = Prisma.raw(col);
+      return Prisma.sql`
+        ${dateRange.fromDate ? Prisma.sql`AND ${c} >= ${dateRange.fromDate}` : Prisma.empty}
+        ${dateRange.toDateExclusive ? Prisma.sql`AND ${c} < ${dateRange.toDateExclusive}` : Prisma.empty}
+      `;
+    };
+
+    const receiptPeriod = buildCashflowPeriodSql('por.received_at', groupBy);
+    const billingPeriod = buildCashflowPeriodSql('bpr.received_at', groupBy);
+    const storeVerifyInPeriod = buildCashflowPeriodSql('sbir.received_at', groupBy);
+    const custVerifyInPeriod = buildCashflowPeriodSql('cbit.received_at', groupBy);
+
+    const wdrPeriod = buildCashflowPeriodSql('sw.processed_at', groupBy);
+    const orderRefundPeriod = buildCashflowPeriodSql('pro.refunded_at', groupBy);
+    const depRefundPeriod = buildCashflowPeriodSql('dr.refunded_at', groupBy);
+    const storeVerifyOutPeriod = buildCashflowPeriodSql('sbro.refunded_at', groupBy);
+    const custVerifyOutPeriod = buildCashflowPeriodSql('cbro.refunded_at', groupBy);
+
+    const [
+      orderReceiptRows,
+      billingReceiptRows,
+      storeVerifyInRows,
+      custVerifyInRows,
+      internalLedgerRows,
+      commissionRows,
+      rentalFeeRows,
+      deductionRows,
+      codCollectedRows,
+      wdrOutRows,
+      orderRefundOutRows,
+      depRefundOutRows,
+      storeVerifyOutRows,
+      custVerifyOutRows,
+      billingOverpayRows,
+      pendingSnapshotRows,
+      timelineInRows,
+      timelineOutRows,
+    ] = await Promise.all([
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT
+          COALESCE(SUM(por.amount), 0)::numeric AS total_amount,
+          COALESCE(SUM(por.amount) FILTER (WHERE por.classification = 'ORDER_PAYMENT'), 0)::numeric AS valid_amount,
+          COALESCE(SUM(por.amount) FILTER (WHERE por.classification IN ('EXCESS_DUPLICATE', 'LATE_CANCELLED_OR_COD')), 0)::numeric AS excess_or_late_amount
+        FROM payment_order_receipts por
+        WHERE 1=1 ${rangeFilter('por.received_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT COALESCE(SUM(bpr.amount), 0)::numeric AS total_amount
+        FROM billing_payment_receipts bpr
+        WHERE 1=1 ${rangeFilter('bpr.received_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT COALESCE(SUM(sbir.amount), 0)::numeric AS total_amount
+        FROM store_bank_inbound_receipts sbir
+        WHERE 1=1 ${rangeFilter('sbir.received_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT COALESCE(SUM(cbit.amount), 0)::numeric AS total_amount
+        FROM customer_bank_inbound_transactions cbit
+        WHERE cbit.merged_into_inbound_id IS NULL
+          AND cbit.match_decision <> 'MERGED_INTO_CONFIRMED'
+          ${rangeFilter('cbit.received_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT
+          COALESCE(SUM(wt.amount) FILTER (WHERE wt.type = 'ORDER_REVENUE' AND wt.amount > 0), 0)::numeric AS order_revenue_credited,
+          COALESCE(SUM(ABS(wt.amount)) FILTER (WHERE wt.type = 'SUBSCRIPTION_PAYMENT'), 0)::numeric AS subscription_paid_wallet,
+          COALESCE(SUM(ABS(wt.amount)) FILTER (WHERE wt.type = 'RENTAL_CASH_COLLECTION_OFFSET'), 0)::numeric AS store_cash_offset
+        FROM wallet_transactions wt
+        WHERE 1=1 ${rangeFilter('wt.created_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT
+          COALESCE(SUM(o.commission_amount) FILTER (WHERE o.order_status IN ('DELIVERED', 'COMPLETED')), 0)::numeric AS commission_total,
+          COALESCE(SUM(o.commission_amount) FILTER (WHERE o.order_status IN ('DELIVERED', 'COMPLETED') AND o.payment_method <> 'COD'), 0)::numeric AS commission_payos,
+          COALESCE(SUM(o.commission_amount) FILTER (WHERE o.order_status IN ('DELIVERED', 'COMPLETED') AND o.payment_method = 'COD'), 0)::numeric AS commission_cod,
+          COALESCE(SUM(o.total_amount) FILTER (WHERE o.order_status IN ('DELIVERED', 'COMPLETED') AND o.payment_method = 'COD'), 0)::numeric AS cod_collected
+        FROM orders o
+        WHERE 1=1 ${rangeFilter('COALESCE(o.delivered_at, o.completed_at, o.updated_at)')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT
+          COALESCE(SUM(bcl.amount) FILTER (WHERE bc.purpose LIKE 'STORE_SUBSCRIPTION%' AND bcl.line_type = 'STORE_SUBSCRIPTION'), 0)::numeric AS sub_fee_payos,
+          COALESCE(SUM(bcl.amount) FILTER (WHERE bc.target_type = 'RENTAL' AND bc.payer_store_id IS NULL AND bcl.line_type IN ('RENT', 'STORE_RENT')), 0)::numeric AS rental_fee_customer,
+          COALESCE(SUM(bcl.amount) FILTER (WHERE bc.target_type = 'RENTAL' AND bc.payer_store_id IS NOT NULL AND bcl.line_type IN ('RENT', 'STORE_RENT')), 0)::numeric AS rental_fee_store
+        FROM billing_payment_receipts bpr
+        INNER JOIN billing_charges bc ON bc.charge_id = bpr.charge_id
+        INNER JOIN billing_charge_lines bcl ON bcl.charge_id = bc.charge_id
+        WHERE bpr.classification = 'SETTLEMENT_RECEIPT'
+          ${rangeFilter('bpr.received_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT COALESCE(SUM(dr.deduction_amount) FILTER (WHERE dr.status = 'REFUNDED'), 0)::numeric AS deposit_deductions
+        FROM deposit_refunds dr
+        WHERE 1=1 ${rangeFilter('dr.refunded_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT COALESCE(SUM(scr.amount), 0)::numeric AS rental_cash_collected
+        FROM store_cash_receipts scr
+        WHERE 1=1 ${rangeFilter('scr.created_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT COALESCE(SUM(sw.amount), 0)::numeric AS succeeded_amount
+        FROM store_withdrawals sw
+        WHERE sw.status = 'SUCCEEDED' ${rangeFilter('sw.processed_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT COALESCE(SUM(pro.refund_amount), 0)::numeric AS settled_amount
+        FROM payment_refund_obligations pro
+        WHERE pro.status = 'SETTLED' ${rangeFilter('pro.refunded_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT COALESCE(SUM(dr.amount), 0)::numeric AS refunded_amount
+        FROM deposit_refunds dr
+        WHERE dr.status = 'REFUNDED' ${rangeFilter('dr.refunded_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT COALESCE(SUM(sbro.refund_amount), 0)::numeric AS refunded_amount
+        FROM store_bank_refund_obligations sbro
+        WHERE sbro.refund_status = 'REFUNDED' ${rangeFilter('sbro.refunded_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT COALESCE(SUM(cbro.refund_amount), 0)::numeric AS refunded_amount
+        FROM customer_bank_refund_obligations cbro
+        WHERE cbro.refund_status = 'REFUNDED' ${rangeFilter('cbro.refunded_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT
+          COALESCE(SUM(boo.amount), 0)::numeric AS total_amount,
+          COALESCE(SUM(boo.amount) FILTER (WHERE boo.status = 'PENDING_RECONCILIATION'), 0)::numeric AS open_amount,
+          COALESCE(SUM(boo.amount) FILTER (WHERE boo.status = 'RESOLVED'), 0)::numeric AS resolved_amount
+        FROM billing_overpayment_obligations boo
+        WHERE 1=1 ${rangeFilter('boo.created_at')}
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT
+          (SELECT COALESCE(SUM(balance), 0)::numeric FROM store_wallets) AS wallets_available,
+          (SELECT COALESCE(SUM(frozen_balance), 0)::numeric FROM store_wallets) AS wallets_frozen,
+          (SELECT COALESCE(SUM(held_amount), 0)::numeric FROM rental_deposits) AS deposits_held,
+          (SELECT COALESCE(SUM(refund_reserved_amount), 0)::numeric FROM rental_deposits) AS deposits_refund_reserved,
+          (SELECT COALESCE(SUM(refund_amount), 0)::numeric FROM payment_refund_obligations WHERE status IN ('PENDING_RECIPIENT_VERIFICATION', 'READY_FOR_PAYOUT', 'PROCESSING_PAYOUT', 'PENDING_RECONCILIATION')) AS order_refunds_pending,
+          (SELECT COALESCE(SUM(refund_amount), 0)::numeric FROM store_bank_refund_obligations WHERE refund_status IN ('PENDING_REFUND', 'PROCESSING_REFUND', 'PENDING_RECONCILIATION')) AS store_verify_pending,
+          (SELECT COALESCE(SUM(refund_amount), 0)::numeric FROM customer_bank_refund_obligations WHERE refund_status IN ('PENDING_REFUND', 'PROCESSING_REFUND', 'PENDING_RECONCILIATION', 'PENDING_MANUAL_REFUND')) AS cust_verify_pending,
+          (SELECT COALESCE(SUM(amount), 0)::numeric FROM billing_overpayment_obligations WHERE status = 'PENDING_RECONCILIATION') AS billing_overpay_open,
+          (SELECT COALESCE(SUM(amount), 0)::numeric FROM store_withdrawals WHERE status = 'PENDING_RECONCILIATION') AS payouts_pending_recon
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT period, COALESCE(SUM(cash_in), 0)::numeric AS cash_in FROM (
+          SELECT ${receiptPeriod} AS period, por.amount AS cash_in FROM payment_order_receipts por WHERE 1=1 ${rangeFilter('por.received_at')}
+          UNION ALL
+          SELECT ${billingPeriod} AS period, bpr.amount AS cash_in FROM billing_payment_receipts bpr WHERE 1=1 ${rangeFilter('bpr.received_at')}
+          UNION ALL
+          SELECT ${storeVerifyInPeriod} AS period, sbir.amount AS cash_in FROM store_bank_inbound_receipts sbir WHERE 1=1 ${rangeFilter('sbir.received_at')}
+          UNION ALL
+          SELECT ${custVerifyInPeriod} AS period, cbit.amount AS cash_in FROM customer_bank_inbound_transactions cbit WHERE cbit.merged_into_inbound_id IS NULL AND cbit.match_decision <> 'MERGED_INTO_CONFIRMED' ${rangeFilter('cbit.received_at')}
+        ) t GROUP BY period ORDER BY period ASC
+      `),
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT period, COALESCE(SUM(cash_out), 0)::numeric AS cash_out FROM (
+          SELECT ${wdrPeriod} AS period, sw.amount AS cash_out FROM store_withdrawals sw WHERE sw.status = 'SUCCEEDED' ${rangeFilter('sw.processed_at')}
+          UNION ALL
+          SELECT ${orderRefundPeriod} AS period, pro.refund_amount AS cash_out FROM payment_refund_obligations pro WHERE pro.status = 'SETTLED' ${rangeFilter('pro.refunded_at')}
+          UNION ALL
+          SELECT ${depRefundPeriod} AS period, dr.amount AS cash_out FROM deposit_refunds dr WHERE dr.status = 'REFUNDED' ${rangeFilter('dr.refunded_at')}
+          UNION ALL
+          SELECT ${storeVerifyOutPeriod} AS period, sbro.refund_amount AS cash_out FROM store_bank_refund_obligations sbro WHERE sbro.refund_status = 'REFUNDED' ${rangeFilter('sbro.refunded_at')}
+          UNION ALL
+          SELECT ${custVerifyOutPeriod} AS period, cbro.refund_amount AS cash_out FROM customer_bank_refund_obligations cbro WHERE cbro.refund_status = 'REFUNDED' ${rangeFilter('cbro.refunded_at')}
+        ) t GROUP BY period ORDER BY period ASC
+      `),
+    ]);
+
+    const ordIn = orderReceiptRows[0] || {};
+    const orderPayosReceiptsTotal = n(ordIn.total_amount);
+    const billingPayosReceiptsTotal = n(billingReceiptRows[0]?.total_amount);
+    const storeBankVerifyInboundTotal = n(storeVerifyInRows[0]?.total_amount);
+    const customerBankVerifyInboundTotal = n(custVerifyInRows[0]?.total_amount);
+    const totalRealCashInflow =
+      orderPayosReceiptsTotal + billingPayosReceiptsTotal + storeBankVerifyInboundTotal + customerBankVerifyInboundTotal;
+
+    const il = internalLedgerRows[0] || {};
+    const subscriptionPaidByWallet = n(il.subscription_paid_wallet);
+    const cm = commissionRows[0] || {};
+    const rf = rentalFeeRows[0] || {};
+    const subFeeTotal = n(rf.sub_fee_payos) + subscriptionPaidByWallet;
+    const rentalFeeCustomer = n(rf.rental_fee_customer);
+    const rentalFeeStore = n(rf.rental_fee_store);
+    const depositDeductions = n(deductionRows[0]?.deposit_deductions);
+    const commissionTotal = n(cm.commission_total);
+
+    const codCollectedByStores = n(cm.cod_collected);
+    const rentalCashCollectedByStores = n(codCollectedRows[0]?.rental_cash_collected);
+
+    const storeWithdrawalsSucceeded = n(wdrOutRows[0]?.succeeded_amount);
+    const orderRefundsSettled = n(orderRefundOutRows[0]?.settled_amount);
+    const depositRefundsSucceeded = n(depRefundOutRows[0]?.refunded_amount);
+    const storeBankVerifyRefunded = n(storeVerifyOutRows[0]?.refunded_amount);
+    const customerBankVerifyRefunded = n(custVerifyOutRows[0]?.refunded_amount);
+    const totalRealCashOutflow =
+      storeWithdrawalsSucceeded + orderRefundsSettled + depositRefundsSucceeded + storeBankVerifyRefunded + customerBankVerifyRefunded;
+
+    const bo = billingOverpayRows[0] || {};
+    const po = pendingSnapshotRows[0] || {};
+
+    const pMap = new Map<string, { period: string; realCashInflow: number; realCashOutflow: number }>();
+    for (const r of timelineInRows) {
+      pMap.set(r.period, { period: r.period, realCashInflow: n(r.cash_in), realCashOutflow: 0 });
+    }
+    for (const r of timelineOutRows) {
+      const cur = pMap.get(r.period) || { period: r.period, realCashInflow: 0, realCashOutflow: 0 };
+      cur.realCashOutflow = n(r.cash_out);
+      pMap.set(r.period, cur);
+    }
+
+    return {
+      realCashInflow: {
+        orderPayosReceiptsTotal,
+        orderPayosValidAmount: n(ordIn.valid_amount),
+        orderPayosExcessAmount: n(ordIn.excess_or_late_amount),
+        billingPayosReceiptsTotal,
+        storeBankVerifyInboundTotal,
+        customerBankVerifyInboundTotal,
+        totalRealCashInflow,
+      },
+      internalLedgerMovements: {
+        orderRevenueCreditedToWallets: n(il.order_revenue_credited),
+        subscriptionPaidByWallet,
+        storeCashWalletOffset: n(il.store_cash_offset),
+      },
+      platformRevenue: {
+        commissionTotal,
+        commissionFromPayos: n(cm.commission_payos),
+        commissionFromCod: n(cm.commission_cod),
+        subscriptionFeeTotal: subFeeTotal,
+        rentalFeeCustomer,
+        rentalFeeStore,
+        depositDeductions,
+        totalPlatformRevenue: commissionTotal + subFeeTotal + rentalFeeCustomer + rentalFeeStore + depositDeductions,
+      },
+      storeCashCollected: {
+        codCollectedByStores,
+        rentalCashCollectedByStores,
+        totalStoreCashCollected: codCollectedByStores + rentalCashCollectedByStores,
+      },
+      realCashOutflow: {
+        storeWithdrawalsSucceeded,
+        orderRefundsSettled,
+        depositRefundsSucceeded,
+        storeBankVerifyRefunded,
+        customerBankVerifyRefunded,
+        totalRealCashOutflow,
+      },
+      billingOverpayment: {
+        totalAmount: n(bo.total_amount),
+        openAmount: n(bo.open_amount),
+        resolvedObligationsAmount: n(bo.resolved_amount),
+        actualPayoutAmount: 0,
+      },
+      pendingObligations: {
+        storeWalletsAvailable: n(po.wallets_available),
+        storeWalletsFrozen: n(po.wallets_frozen),
+        rentalDepositsHeld: n(po.deposits_held),
+        rentalDepositsRefundReserved: n(po.deposits_refund_reserved),
+        orderRefundsPending: n(po.order_refunds_pending),
+        storeBankVerifyPendingRefund: n(po.store_verify_pending),
+        customerBankVerifyPendingRefund: n(po.cust_verify_pending),
+        billingOverpaymentOpen: n(po.billing_overpay_open),
+        payoutsPendingReconciliation: n(po.payouts_pending_recon),
+      },
+      timeline: Array.from(pMap.values()).sort((a, b) => a.period.localeCompare(b.period)),
+    };
+  }
+
+  async getAdminReconciliation(
+    type: string,
+    options: { page?: number; pageSize?: number; status?: string } = {},
+  ) {
+    const page = Math.max(1, Number(options.page) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(options.pageSize) || 20));
+    const offset = (page - 1) * pageSize;
+    const n = (v: unknown) => Number(v || 0);
+
+    if (type === 'orders') {
+      const [rows, cnt] = await Promise.all([
+        this.prisma.$queryRaw<any[]>(Prisma.sql`
+          SELECT o.order_id::text, o.order_code, o.order_status, o.payment_status, o.payment_method,
+                 o.total_amount::numeric, o.commission_amount::numeric, o.net_amount::numeric,
+                 EXISTS (SELECT 1 FROM payment_order_receipts por WHERE por.order_id = o.order_id) AS has_receipt,
+                 EXISTS (
+                   SELECT 1 FROM wallet_transactions wt
+                   INNER JOIN store_wallets w ON w.wallet_id = wt.wallet_id
+                   WHERE w.store_id = o.store_id AND wt.type = 'ORDER_REVENUE'
+                     AND wt.reference_id = ('ORDER:' || o.order_id::text)
+                 ) AS credited_to_wallet,
+                 o.order_date
+          FROM orders o ORDER BY o.order_date DESC, o.order_id DESC LIMIT ${pageSize} OFFSET ${offset}
+        `),
+        this.prisma.$queryRaw<Array<{ count: number }>>(Prisma.sql`SELECT COUNT(*)::int AS count FROM orders`),
+      ]);
+      return {
+        items: rows.map((r) => ({ ...r, totalAmount: n(r.total_amount), commissionAmount: n(r.commission_amount), netAmount: n(r.net_amount) })),
+        total: Number(cnt[0]?.count || 0),
+        page,
+        pageSize,
+      };
+    }
+
+    if (type === 'wallets') {
+      const [rows, cnt] = await Promise.all([
+        this.prisma.$queryRaw<any[]>(Prisma.sql`
+          SELECT w.wallet_id::text, w.store_id::text, s.name AS store_name, w.balance::numeric, w.frozen_balance::numeric,
+                 COALESCE((SELECT SUM(wt.amount) FROM wallet_transactions wt WHERE wt.wallet_id = w.wallet_id), 0)::numeric AS ledger_sum
+          FROM store_wallets w INNER JOIN store s ON s.store_id = w.store_id
+          ORDER BY w.wallet_id ASC LIMIT ${pageSize} OFFSET ${offset}
+        `),
+        this.prisma.$queryRaw<Array<{ count: number }>>(Prisma.sql`SELECT COUNT(*)::int AS count FROM store_wallets`),
+      ]);
+      return {
+        items: rows.map((r) => ({
+          walletId: r.wallet_id,
+          storeId: r.store_id,
+          storeName: r.store_name,
+          balance: n(r.balance),
+          frozenBalance: n(r.frozen_balance),
+          ledgerSum: n(r.ledger_sum),
+          discrepancy: Number((n(r.balance) - n(r.ledger_sum)).toFixed(2)),
+        })),
+        total: Number(cnt[0]?.count || 0),
+        page,
+        pageSize,
+      };
+    }
+
+    if (type === 'deposits') {
+      const [rows, cnt] = await Promise.all([
+        this.prisma.$queryRaw<any[]>(Prisma.sql`
+          SELECT rd.deposit_id::text, rd.rental_id::text, br.rental_code,
+                 rd.collected_amount::numeric, rd.held_amount::numeric, rd.refund_reserved_amount::numeric,
+                 rd.refunded_amount::numeric, rd.deducted_amount::numeric
+          FROM rental_deposits rd INNER JOIN button_rentals br ON br.rental_id = rd.rental_id
+          ORDER BY rd.deposit_id DESC LIMIT ${pageSize} OFFSET ${offset}
+        `),
+        this.prisma.$queryRaw<Array<{ count: number }>>(Prisma.sql`SELECT COUNT(*)::int AS count FROM rental_deposits`),
+      ]);
+      return {
+        items: rows.map((r) => ({
+          depositId: r.deposit_id,
+          rentalId: r.rental_id,
+          rentalCode: r.rental_code,
+          collectedAmount: n(r.collected_amount),
+          heldAmount: n(r.held_amount),
+          refundReservedAmount: n(r.refund_reserved_amount),
+          refundedAmount: n(r.refunded_amount),
+          deductedAmount: n(r.deducted_amount),
+        })),
+        total: Number(cnt[0]?.count || 0),
+        page,
+        pageSize,
+      };
+    }
+
+    if (type === 'payouts') {
+      const [rows, cnt] = await Promise.all([
+        this.prisma.$queryRaw<any[]>(Prisma.sql`
+          SELECT sw.withdrawal_id::text, sw.store_id::text, sw.amount::numeric, sw.status, sw.bank_account_masked,
+                 sw.failure_reason, sw.processed_at, sw.created_at
+          FROM store_withdrawals sw
+          ORDER BY sw.created_at DESC, sw.withdrawal_id DESC LIMIT ${pageSize} OFFSET ${offset}
+        `),
+        this.prisma.$queryRaw<Array<{ count: number }>>(Prisma.sql`SELECT COUNT(*)::int AS count FROM store_withdrawals`),
+      ]);
+      return {
+        items: rows.map((r) => ({ ...r, amount: n(r.amount) })),
+        total: Number(cnt[0]?.count || 0),
+        page,
+        pageSize,
+      };
+    }
+
+    if (type === 'overpayments') {
+      const [rows, cnt] = await Promise.all([
+        this.prisma.$queryRaw<any[]>(Prisma.sql`
+          SELECT boo.id::text, bpr.charge_id::text, boo.receipt_id::text, boo.amount::numeric, boo.status, boo.resolution_note, boo.created_at
+          FROM billing_overpayment_obligations boo
+          INNER JOIN billing_payment_receipts bpr ON bpr.id = boo.receipt_id
+          ORDER BY boo.created_at DESC, boo.id DESC LIMIT ${pageSize} OFFSET ${offset}
+        `),
+        this.prisma.$queryRaw<Array<{ count: number }>>(Prisma.sql`SELECT COUNT(*)::int AS count FROM billing_overpayment_obligations`),
+      ]);
+      return {
+        items: rows.map((r) => ({ ...r, amount: n(r.amount) })),
+        total: Number(cnt[0]?.count || 0),
+        page,
+        pageSize,
+      };
+    }
+
+    if (type === 'bank-verifications') {
+      const [rows, cnt] = await Promise.all([
+        this.prisma.$queryRaw<any[]>(Prisma.sql`
+          SELECT 'STORE' AS owner_type, bavt.id::text, bavt.reference_code, bavt.expected_amount::numeric,
+                 sbir.amount::numeric AS received_amount, sbro.refund_amount::numeric, sbro.refund_status, bavt.created_at
+          FROM bank_account_verification_transactions bavt
+          LEFT JOIN store_bank_inbound_receipts sbir ON sbir.verification_tx_id = bavt.id
+          LEFT JOIN store_bank_refund_obligations sbro ON sbro.receipt_id = sbir.id
+          ORDER BY bavt.created_at DESC LIMIT ${pageSize} OFFSET ${offset}
+        `),
+        this.prisma.$queryRaw<Array<{ count: number }>>(Prisma.sql`SELECT COUNT(*)::int AS count FROM bank_account_verification_transactions`),
+      ]);
+      return {
+        items: rows.map((r) => ({
+          ...r,
+          expectedAmount: n(r.expected_amount),
+          receivedAmount: r.received_amount != null ? n(r.received_amount) : null,
+          refundAmount: r.refund_amount != null ? n(r.refund_amount) : null,
+        })),
+        total: Number(cnt[0]?.count || 0),
+        page,
+        pageSize,
+      };
+    }
+
+    // store-cash
+    const [rows, cnt] = await Promise.all([
+      this.prisma.$queryRaw<any[]>(Prisma.sql`
+        SELECT scv.id::text AS voucher_id, ('VCH-' || scv.id::text) AS code, scv.collecting_store_id::text AS store_id, scv.rental_id::text,
+               scv.amount::numeric, scv.status, scr.created_at AS collected_at, scr.wallet_transaction_id::text,
+               wt.amount::numeric AS offset_amount
+        FROM store_cash_vouchers scv
+        LEFT JOIN store_cash_receipts scr ON scr.voucher_id = scv.id
+        LEFT JOIN wallet_transactions wt ON wt.transaction_id = scr.wallet_transaction_id
+        ORDER BY scv.created_at DESC, scv.id DESC LIMIT ${pageSize} OFFSET ${offset}
+      `),
+      this.prisma.$queryRaw<Array<{ count: number }>>(Prisma.sql`SELECT COUNT(*)::int AS count FROM store_cash_vouchers`),
+    ]);
+    return {
+      items: rows.map((r) => ({
+        ...r,
+        amount: n(r.amount),
+        offsetAmount: r.offset_amount != null ? Math.abs(n(r.offset_amount)) : 0,
+        matched: Boolean(r.wallet_transaction_id),
+      })),
+      total: Number(cnt[0]?.count || 0),
+      page,
+      pageSize,
     };
   }
 }

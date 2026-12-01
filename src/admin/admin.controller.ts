@@ -3,6 +3,7 @@ import { AdminService } from './admin.service';
 import { PaymentRefundsService } from '../payments/payment-refunds.service';
 import { StoreSubscriptionsService } from '../store-subscriptions/store-subscriptions.service';
 import { AdminStoreSubscriptionsOverviewQueryDto } from '../store-subscriptions/dto/admin-store-subscriptions-overview-query.dto';
+import { CashflowQueryDto } from '../common/cashflow/cashflow-query.dto';
 import {
   AdminListPaymentRefundObligationsQueryDto,
   InitiatePaymentRefundPayoutDto,
@@ -418,5 +419,28 @@ export class AdminController {
       data: result.stores,
       pagination: result.pagination,
     };
+  }
+
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Get('analytics/cashflow')
+  async getAdminCashflow(@Query() query?: CashflowQueryDto) {
+    const data = await this.adminService.getAdminCashflow(query);
+    return { success: true, message: 'Lấy báo cáo thu chi nền tảng thành công', data };
+  }
+
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Get('analytics/reconciliation')
+  async getAdminReconciliation(
+    @Query('type') type: string,
+    @Query() query?: CashflowQueryDto,
+  ) {
+    const result = await this.adminService.getAdminReconciliation(type, query);
+    return buildPaginatedResponse(
+      result.items,
+      result.total,
+      result.page,
+      result.pageSize,
+      'Lấy dữ liệu đối soát thành công',
+    );
   }
 }

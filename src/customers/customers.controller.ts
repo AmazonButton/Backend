@@ -7,6 +7,8 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CreateCustomerBankAccountDto } from './dto/create-customer-bank-account.dto';
 import { VerifyCustomerBankAccountDto } from './dto/verify-customer-bank-account.dto';
+import { CashflowQueryDto } from '../common/cashflow/cashflow-query.dto';
+import { buildPaginatedResponse } from '../common/utils/pagination.helper';
 
 @ApiTags('Customers')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -68,6 +70,24 @@ export class CustomersController {
       message: 'Lấy dữ liệu các gói thuê nút IoT thành công',
       data,
     };
+  }
+
+  @ApiBearerAuth('JWT-auth')
+  @Roles('CUSTOMER')
+  @ApiOperation({ summary: 'Báo cáo chi tiêu, tiền cọc và hoàn tiền của khách hàng' })
+  @Get('me/analytics/cashflow')
+  async getCustomerCashflow(@Request() req: any, @Query() query?: CashflowQueryDto) {
+    const data = await this.customersService.getCustomerCashflow(req.user, query);
+    return { success: true, message: 'Lấy báo cáo chi tiêu và hoàn tiền thành công', data };
+  }
+
+  @ApiBearerAuth('JWT-auth')
+  @Roles('CUSTOMER')
+  @ApiOperation({ summary: 'Danh sách giao dịch cá nhân hợp nhất (mua hàng, hoàn tiền, hoàn cọc)' })
+  @Get('me/analytics/cashflow/transactions')
+  async getCustomerCashflowTransactions(@Request() req: any, @Query() query?: CashflowQueryDto) {
+    const result = await this.customersService.getCustomerCashflowTransactions(req.user, query);
+    return buildPaginatedResponse(result.items, result.total, result.page, result.pageSize, 'Lấy danh sách giao dịch cá nhân thành công');
   }
 
   @ApiBearerAuth('JWT-auth')

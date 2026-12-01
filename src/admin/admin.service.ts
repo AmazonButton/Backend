@@ -11,6 +11,8 @@ import {
 } from '../payments/payos-payout-verifier';
 import { WalletMapper } from '../store-wallet/mappers/wallet.mapper';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
+import { buildCashflowDateRange, CASHFLOW_TIMEZONE_OFFSET } from '../common/cashflow/cashflow-date.util';
+import { CashflowQueryDto } from '../common/cashflow/cashflow-query.dto';
 import { EventsGateway } from '../websocket/events.gateway';
 import { isBootstrapSuperAdmin, isDeprecatedStoreRole, isPlatformRoleCode, resolveAuthority } from '../auth/authority.policy';
 import { buildAnalyticsDateRange } from '../analytics/utils/analytics-date-range.util';
@@ -1146,5 +1148,48 @@ export class AdminService {
       return this.cacheService.getOrSet(cacheKey, 30, fetcher);
     }
     return fetcher();
+  }
+
+  async getAdminCashflow(query?: CashflowQueryDto) {
+    const groupBy = query?.groupBy || 'month';
+    const dateRange = buildCashflowDateRange(query?.fromDate, query?.toDate, groupBy);
+    const bypassCache = query?.refresh === 'true' || query?.refresh === '1';
+    const cacheKey = `admin:cashflow:${query?.fromDate || 'none'}:${query?.toDate || 'none'}:${groupBy}`;
+
+    const load = async () => {
+      const data = await this.adminRepo.getAdminCashflowData(dateRange, groupBy);
+      return {
+        filter: {
+          fromDate: query?.fromDate || null,
+          toDate: query?.toDate || null,
+          groupBy,
+        },
+        timezone: CASHFLOW_TIMEZONE_OFFSET,
+        periodBoundary: {
+          from: dateRange.fromDate ? dateRange.fromDate.toISOString() : null,
+          toExclusive: dateRange.toDateExclusive ? dateRange.toDateExclusive.toISOString() : null,
+        },
+        asOf: new Date().toISOString(),
+        ...data,
+      };
+    };
+
+    if (!bypassCache && this.cacheService && typeof this.cacheService.getOrSet === 'function') {
+      return this.cacheService.getOrSet(cacheKey, 30, load);
+    }
+    return load();
+  }
+
+  async getAdminReconciliation(type: string, query?: CashflowQueryDto) {
+    const allowed = ['orders', 'wallets', 'deposits', 'payouts', 'overpayments', 'bank-verifications', 'store-cash'];
+    const normalized = (type || '').trim().toLowerCase();
+    if (!allowed.includes(normalized)) {
+      throw new BadRequestException(`type đối soát phải thuộc: ${allowed.join(', ')}`);
+    }
+    return this.adminRepo.getAdminReconciliation(normalized, {
+      page: query?.page,
+      pageSize: query?.pageSize,
+      status: query?.status,
+    });
   }
 }
