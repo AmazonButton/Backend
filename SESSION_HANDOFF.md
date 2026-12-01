@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-02] Store Owner Cancelled-Order Refund Delegation (Escrow vs Store Wallet)
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/store-owner-order-refund.spec.ts`: `4/4`)
+- **Changes**:
+  - Added [`src/payments/store-payment-refunds.controller.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/payments/store-payment-refunds.controller.ts) and registered in [`src/payments/payments.module.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/payments/payments.module.ts): exposes `GET /api/v1/store/payment-refunds/obligations`, `GET .../obligations/:id`, `POST .../obligations/:id/payout` (`x-idempotency-key` required, `{ note }` only), and `POST .../obligations/:id/sync`, strictly guarded by `@Roles('STORE_OWNER')`.
+  - Updated [`src/payments/payment-refunds.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/payments/payment-refunds.service.ts) and [`src/payments/dto/refund-obligation.dto.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/payments/dto/refund-obligation.dto.ts): enforces `owner -> store -> order -> receipt -> obligation` isolation, excludes guest orders and `EXCESS_DUPLICATE`/`LEGACY_UNCLASSIFIED`, blocks Admin payout on delegated `ORDER_REFUND` obligations (`REFUND_DELEGATED_TO_STORE_OWNER`), and enriches responses with `fundingSource`, `availableBalance`, `frozenBalance`, `heldAmount`, `requiredWalletFundingAmount`, `shortfallAmount`, `canPayout`, `blockedReasonCode`.
+  - Updated [`src/payments/payment-refunds.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/payments/payment-refunds.repository.ts): separates `PLATFORM_ESCROW` (pre-delivery cancelled orders where `ORDER_REVENUE` was never credited to `store_wallets`) from `STORE_WALLET` (post-revenue refunds, using atomic `ORDER_REFUND_HOLD`, `ORDER_REFUND_RELEASE` on failure, and `ORDER_REFUND_DEBIT` on settlement).
+  - Added [`tests/store-owner-order-refund.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/store-owner-order-refund.spec.ts).
+
 ### [2026-12-02] Instant Forgot-Password OTP, Reliable Registration Mail & CI Month-Boundary Fix
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/mail-delivery-improvements.spec.ts`: `3/3`)
 - **Changes**:

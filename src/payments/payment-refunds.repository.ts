@@ -11,6 +11,7 @@ import { normalizeBankBin } from '../common/utils/bank-identifier.util';
 import { CryptoVaultUtil } from '../common/utils/crypto-vault.util';
 import { runWithTransactionRetry } from '../common/utils/transaction-retry.util';
 import { InboundPaymentSourceMeta } from './payment-source-evidence.util';
+import { ensureAndLockStoreWalletByStoreId } from '../store-wallet/store-wallet.lock';
 
 export type ReceiptClassification =
   | 'ORDER_PAYMENT'
@@ -138,6 +139,315 @@ export class PaymentRefundsRepository {
     ]);
 
     return { items, total, page, pageSize };
+  }
+
+  /**
+   * Lists cancelled-order ORDER_REFUND obligations strictly scoped to a specific STORE_OWNER and storeId.
+   * Excludes guest orders, EXCESS_DUPLICATE, and LEGACY_UNCLASSIFIED.
+   */
+  async listStoreOwnerObligations(params: {
+    ownerUserId: bigint;
+    storeId: bigint;
+    page?: number;
+    pageSize?: number;
+    status?: string;
+    orderId?: bigint;
+  }) {
+    const page = Math.max(1, Number(params.page) || 1);
+    const pageSize = Math.min(Math.max(1, Number(params.pageSize) || 20), 100);
+    const where: Prisma.PaymentRefundObligationWhereInput = {
+      obligationType: 'ORDER_REFUND',
+      order: {
+        storeId: params.storeId,
+        customerId: { not: null },
+        store: { ownerUserId: params.ownerUserId },
+      },
+    };
+    if (params.status) where.status = params.status;
+    if (params.orderId) where.orderId = params.orderId;
+
+    const [items, total] = await Promise.all([
+      this.prisma.paymentRefundObligation.findMany({
+        where,
+        include: {
+          receipt: true,
+          order: {
+            select: {
+              orderId: true,
+              orderCode: true,
+              orderStatus: true,
+              paymentStatus: true,
+              customerId: true,
+              storeId: true,
+              netAmount: true,
+            },
+          },
+          payoutAttempts: { orderBy: { attemptNumber: 'desc' }, take: 5 },
+          verifiedVoucher: true,
+        },
+        orderBy: { obligationId: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.paymentRefundObligation.count({ where }),
+    ]);
+
+    return { items, total, page, pageSize };
+  }
+
+  async findObligationWithStoreForOwnerCheck(obligationId: bigint) {
+    return this.prisma.paymentRefundObligation.findUnique({
+      where: { obligationId },
+      include: {
+        receipt: true,
+        order: {
+          include: {
+            store: { select: { storeId: true, ownerUserId: true, name: true, code: true } },
+          },
+        },
+        payoutAttempts: { orderBy: { attemptNumber: 'desc' } },
+        verifiedVoucher: true,
+      },
+    });
+  }
+
+  async hasOrderRevenueCreditedInTx(
+    tx: any,
+    storeId: bigint,
+    orderId: bigint,
+    orderCode?: string | null,
+  ): Promise<{ credited: boolean; walletId: bigint | null; availableBalance: number; frozenBalance: number }> {
+    const wallet = await tx.storeWallet.findUnique({
+      where: { storeId },
+      select: { walletId: true, balance: true, frozenBalance: true },
+    });
+    if (!wallet) {
+      return { credited: false, walletId: null, availableBalance: 0, frozenBalance: 0 };
+    }
+    const refs = [`ORDER:${orderId}`, orderId.toString()];
+    if (orderCode) refs.push(orderCode);
+    const revTx = await tx.walletTransaction.findFirst({
+      where: {
+        walletId: wallet.walletId,
+        type: { in: ['ORDER_REVENUE', 'PAYMENT_CREDIT'] },
+        referenceId: { in: refs },
+      },
+      select: { transactionId: true },
+    });
+    return {
+      credited: Boolean(revTx),
+      walletId: wallet.walletId,
+      availableBalance: Number(wallet.balance || 0),
+      frozenBalance: Number(wallet.frozenBalance || 0),
+    };
+  }
+
+  async getObligationFundingSummary(obl: any) {
+    const storeId = obl?.order?.storeId != null ? BigInt(obl.order.storeId) : null;
+    const orderId = obl?.orderId != null ? BigInt(obl.orderId) : null;
+    const refundAmount = Number(obl?.refundAmount || 0);
+
+    if (!storeId || !orderId) {
+      return {
+        fundingSource: 'PLATFORM_ESCROW' as const,
+        walletId: null as string | null,
+        availableBalance: 0,
+        frozenBalance: 0,
+        heldAmount: 0,
+        requiredWalletFundingAmount: 0,
+        shortfallAmount: 0,
+      };
+    }
+
+    const revInfo = await this.hasOrderRevenueCreditedInTx(
+      this.prisma,
+      storeId,
+      orderId,
+      obl?.order?.orderCode,
+    );
+
+    if (!revInfo.credited) {
+      return {
+        fundingSource: 'PLATFORM_ESCROW' as const,
+        walletId: revInfo.walletId ? revInfo.walletId.toString() : null,
+        availableBalance: revInfo.availableBalance,
+        frozenBalance: revInfo.frozenBalance,
+        heldAmount: 0,
+        requiredWalletFundingAmount: 0,
+        shortfallAmount: 0,
+      };
+    }
+
+    const oblRef = `REFUND_OBLIGATION:${obl.obligationId}`;
+    const [holdTx, settledOrReleasedTx] = revInfo.walletId
+      ? await Promise.all([
+          this.prisma.walletTransaction.findFirst({
+            where: { walletId: revInfo.walletId, type: 'ORDER_REFUND_HOLD', referenceId: oblRef },
+            select: { amount: true },
+          }),
+          this.prisma.walletTransaction.findFirst({
+            where: {
+              walletId: revInfo.walletId,
+              type: { in: ['ORDER_REFUND_DEBIT', 'ORDER_REFUND_RELEASE'] },
+              referenceId: oblRef,
+            },
+            select: { transactionId: true },
+          }),
+        ])
+      : [null, null];
+
+    const heldAmount = holdTx && !settledOrReleasedTx ? Math.abs(Number(holdTx.amount)) : 0;
+    const requiredWalletFundingAmount = heldAmount > 0 ? 0 : refundAmount;
+    const shortfallAmount = Math.max(0, requiredWalletFundingAmount - Math.max(0, revInfo.availableBalance));
+
+    return {
+      fundingSource: 'STORE_WALLET' as const,
+      walletId: revInfo.walletId ? revInfo.walletId.toString() : null,
+      availableBalance: revInfo.availableBalance,
+      frozenBalance: revInfo.frozenBalance,
+      heldAmount,
+      requiredWalletFundingAmount,
+      shortfallAmount,
+    };
+  }
+
+  private async holdStoreWalletForRefundInTx(
+    tx: any,
+    storeId: bigint,
+    obligationId: bigint,
+    orderId: bigint,
+    orderCode: string | null | undefined,
+    refundAmount: number,
+  ) {
+    const revInfo = await this.hasOrderRevenueCreditedInTx(tx, storeId, orderId, orderCode);
+    if (!revInfo.credited) {
+      return; // Pre-delivery cancelled order: funded from PLATFORM_ESCROW, never debit store wallet
+    }
+
+    const lockedWallet = await ensureAndLockStoreWalletByStoreId(tx, storeId);
+    const walletId = lockedWallet.wallet_id;
+    const oblRef = `REFUND_OBLIGATION:${obligationId}`;
+
+    const existingHold = await tx.walletTransaction.findFirst({
+      where: { walletId, type: 'ORDER_REFUND_HOLD', referenceId: oblRef },
+    });
+    if (existingHold) {
+      return; // Idempotent: already held
+    }
+
+    const available = new Prisma.Decimal(lockedWallet.balance);
+    const required = new Prisma.Decimal(refundAmount);
+    if (available.lt(required)) {
+      const shortfall = required.minus(Prisma.Decimal.max(available, new Prisma.Decimal(0)));
+      throw new ConflictException({
+        errorCode: 'STORE_WALLET_INSUFFICIENT_BALANCE',
+        message: `Số dư khả dụng ví cửa hàng (${Number(available).toLocaleString('vi-VN')}đ) không đủ để tài trợ hoàn tiền (${Number(required).toLocaleString('vi-VN')}đ). Vui lòng nạp thêm ít nhất ${Number(shortfall).toLocaleString('vi-VN')}đ.`,
+        availableBalance: Number(available),
+        requiredAmount: Number(required),
+        shortfallAmount: Number(shortfall),
+      });
+    }
+
+    const newBal = available.minus(required);
+    const newFrozen = new Prisma.Decimal(lockedWallet.frozen_balance).plus(required);
+
+    await tx.storeWallet.update({
+      where: { walletId },
+      data: { balance: newBal, frozenBalance: newFrozen },
+    });
+
+    await tx.walletTransaction.create({
+      data: {
+        walletId,
+        amount: required.negated(),
+        type: 'ORDER_REFUND_HOLD',
+        balanceBefore: available,
+        balanceAfter: newBal,
+        referenceId: oblRef,
+        description: `Tạm giữ số dư ví hoàn tiền đơn hàng #${orderCode || orderId}`,
+      },
+    });
+  }
+
+  private async releaseStoreWalletHoldOnFailureInTx(tx: any, obligationId: bigint, orderId: bigint) {
+    const oblRef = `REFUND_OBLIGATION:${obligationId}`;
+    const holdTx = await tx.walletTransaction.findFirst({
+      where: { type: 'ORDER_REFUND_HOLD', referenceId: oblRef },
+    });
+    if (!holdTx) return;
+
+    const alreadyFinalized = await tx.walletTransaction.findFirst({
+      where: {
+        walletId: holdTx.walletId,
+        type: { in: ['ORDER_REFUND_RELEASE', 'ORDER_REFUND_DEBIT'] },
+        referenceId: oblRef,
+      },
+    });
+    if (alreadyFinalized) return;
+
+    const order = await tx.order.findUnique({ where: { orderId }, select: { storeId: true, orderCode: true } });
+    if (!order?.storeId) return;
+    const lockedWallet = await ensureAndLockStoreWalletByStoreId(tx, BigInt(order.storeId));
+    const releaseAmount = new Prisma.Decimal(holdTx.amount).abs();
+    const currentBal = new Prisma.Decimal(lockedWallet.balance);
+    const currentFrozen = new Prisma.Decimal(lockedWallet.frozen_balance);
+    const newBal = currentBal.plus(releaseAmount);
+    const newFrozen = Prisma.Decimal.max(new Prisma.Decimal(0), currentFrozen.minus(releaseAmount));
+
+    await tx.storeWallet.update({
+      where: { walletId: lockedWallet.wallet_id },
+      data: { balance: newBal, frozenBalance: newFrozen },
+    });
+
+    await tx.walletTransaction.create({
+      data: {
+        walletId: lockedWallet.wallet_id,
+        amount: releaseAmount,
+        type: 'ORDER_REFUND_RELEASE',
+        balanceBefore: currentBal,
+        balanceAfter: newBal,
+        referenceId: oblRef,
+        description: `Hoàn trả tạm giữ ví do chi hoàn tiền thất bại đơn #${order.orderCode || orderId}`,
+      },
+    });
+  }
+
+  private async finalizeStoreWalletHoldOnSuccessInTx(tx: any, obligationId: bigint, orderId: bigint) {
+    const oblRef = `REFUND_OBLIGATION:${obligationId}`;
+    const holdTx = await tx.walletTransaction.findFirst({
+      where: { type: 'ORDER_REFUND_HOLD', referenceId: oblRef },
+    });
+    if (!holdTx) return;
+
+    const alreadyDebited = await tx.walletTransaction.findFirst({
+      where: { walletId: holdTx.walletId, type: 'ORDER_REFUND_DEBIT', referenceId: oblRef },
+    });
+    if (alreadyDebited) return;
+
+    const order = await tx.order.findUnique({ where: { orderId }, select: { storeId: true, orderCode: true } });
+    if (!order?.storeId) return;
+    const lockedWallet = await ensureAndLockStoreWalletByStoreId(tx, BigInt(order.storeId));
+    const debitAmount = new Prisma.Decimal(holdTx.amount).abs();
+    const currentBal = new Prisma.Decimal(lockedWallet.balance);
+    const currentFrozen = new Prisma.Decimal(lockedWallet.frozen_balance);
+    const newFrozen = Prisma.Decimal.max(new Prisma.Decimal(0), currentFrozen.minus(debitAmount));
+
+    await tx.storeWallet.update({
+      where: { walletId: lockedWallet.wallet_id },
+      data: { frozenBalance: newFrozen },
+    });
+
+    await tx.walletTransaction.create({
+      data: {
+        walletId: lockedWallet.wallet_id,
+        amount: new Prisma.Decimal(0),
+        type: 'ORDER_REFUND_DEBIT',
+        balanceBefore: currentBal,
+        balanceAfter: currentBal,
+        referenceId: oblRef,
+        description: `Xác nhận chi hoàn tiền từ ví cửa hàng cho đơn #${order.orderCode || orderId}`,
+      },
+    });
   }
 
   /**
@@ -788,6 +1098,17 @@ export class PaymentRefundsRepository {
             },
           });
 
+          if (order.store_id != null) {
+            await this.holdStoreWalletForRefundInTx(
+              tx,
+              BigInt(order.store_id),
+              obligationId,
+              orderId,
+              order.order_code,
+              Number(lockedObl.refund_amount),
+            );
+          }
+
           return {
             alreadySettled: false,
             obligation: await this.findObligationByIdInTx(tx, obligationId),
@@ -1193,6 +1514,12 @@ export class PaymentRefundsRepository {
             },
           });
 
+          await this.releaseStoreWalletHoldOnFailureInTx(
+            tx,
+            params.obligationId,
+            BigInt(obl.order_id),
+          );
+
           return this.findObligationByIdInTx(tx, params.obligationId);
         }),
       { operationName: 'markAttemptFailedAndReleaseTx' },
@@ -1357,6 +1684,12 @@ export class PaymentRefundsRepository {
               failureReason: null,
             },
           });
+
+          await this.finalizeStoreWalletHoldOnSuccessInTx(
+            tx,
+            params.obligationId,
+            BigInt(obl.order_id),
+          );
 
           // Lock & evaluate parent PaymentTransaction ONLY if all obligations on that tx are settled
           // AND this settlement is NOT an excess duplicate riding on an active PAID primary tx.

@@ -11,6 +11,13 @@ export class InitiatePaymentRefundPayoutDto {
   note?: string;
 }
 
+export class StoreInitiatePaymentRefundPayoutDto {
+  @IsOptional()
+  @IsString({ message: 'note phải là chuỗi' })
+  @MaxLength(500, { message: 'note tối đa 500 ký tự' })
+  note?: string;
+}
+
 export class AdminListPaymentRefundObligationsQueryDto {
   @IsOptional()
   @Matches(/^\d+$/, { message: 'page phải là số nguyên dương' })

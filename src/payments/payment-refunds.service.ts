@@ -129,6 +129,133 @@ export class PaymentRefundsService {
     }
   }
 
+  private assertStoreOwnerIdentity(user?: any): { ownerUserId: bigint; storeId: bigint } {
+    if (!user || user.role !== 'STORE_OWNER') {
+      throw new ForbiddenException({
+        errorCode: 'REFUND_STORE_ACCESS_DENIED',
+        message: 'Chỉ chủ cửa hàng (STORE_OWNER) mới có quyền xem hoặc thực hiện hoàn tiền đơn hủy của cửa hàng.',
+      });
+    }
+    const rawUserId = user.userId || user.id;
+    const rawStoreId = user.storeId;
+    if (!rawUserId || !/^\d+$/.test(String(rawUserId)) || !rawStoreId || !/^\d+$/.test(String(rawStoreId))) {
+      throw new ForbiddenException({
+        errorCode: 'REFUND_STORE_ACCESS_DENIED',
+        message: 'Tài khoản chủ cửa hàng thiếu thông tin định danh cửa hàng hợp lệ (storeId).',
+      });
+    }
+    return { ownerUserId: BigInt(rawUserId), storeId: BigInt(rawStoreId) };
+  }
+
+  private async assertStoreOwnerObligationAccess(idParam: string | number | bigint, user?: any) {
+    const { ownerUserId, storeId } = this.assertStoreOwnerIdentity(user);
+    if (!/^\d+$/.test(String(idParam))) {
+      throw new BadRequestException('Mã nghĩa vụ hoàn tiền không hợp lệ');
+    }
+    const obligationId = BigInt(idParam);
+    const obl = await this.repo.findObligationWithStoreForOwnerCheck(obligationId);
+    if (!obl) {
+      throw new NotFoundException('Không tìm thấy nghĩa vụ hoàn tiền');
+    }
+    if (obl.obligationType !== 'ORDER_REFUND' || obl.order?.customerId == null) {
+      throw new ForbiddenException({
+        errorCode: 'REFUND_NOT_ELIGIBLE',
+        message: 'Nghĩa vụ hoàn tiền này thuộc quyền xử lý của Quản trị viên nền tảng.',
+      });
+    }
+    if (
+      !obl.order?.store ||
+      BigInt(obl.order.storeId) !== storeId ||
+      BigInt(obl.order.store.ownerUserId) !== ownerUserId
+    ) {
+      throw new ForbiddenException({
+        errorCode: 'REFUND_STORE_ACCESS_DENIED',
+        message: 'Bạn không có quyền truy cập nghĩa vụ hoàn tiền của cửa hàng khác.',
+      });
+    }
+    return { obligationId, obl, ownerUserId, storeId };
+  }
+
+  private isDelegatedToStoreOwner(obl: any): boolean {
+    return Boolean(
+      obl &&
+        obl.obligationType === 'ORDER_REFUND' &&
+        obl.order?.storeId != null &&
+        obl.order?.customerId != null &&
+        obl.status === 'READY_FOR_PAYOUT',
+    );
+  }
+
+  private async enrichStoreOwnerObligationDto(obl: any) {
+    const base = toPaymentRefundObligationDto(obl);
+    if (!base) return null;
+    const funding = await this.repo.getObligationFundingSummary(obl);
+
+    let canPayout = false;
+    let blockedReasonCode: string | null = null;
+    let blockedReasonMessage: string | null = null;
+
+    if (obl.status === 'REFUNDED') {
+      blockedReasonCode = 'REFUND_ALREADY_SETTLED';
+      blockedReasonMessage = 'Nghĩa vụ hoàn tiền đã được chi trả thành công.';
+    } else if (obl.status === 'PROCESSING_PAYOUT') {
+      blockedReasonCode = 'REFUND_IN_PROGRESS';
+      blockedReasonMessage = 'Lệnh chi hoàn tiền đang được xử lý.';
+    } else if (obl.status === 'PENDING_RECONCILIATION') {
+      blockedReasonCode = 'REFUND_RECONCILIATION_REQUIRED';
+      blockedReasonMessage = 'Lệnh chi đang chờ đối soát với PayOS.';
+    } else if (obl.status !== 'READY_FOR_PAYOUT') {
+      const statusMap: Record<string, string> = {
+        SOURCE_INSUFFICIENT: 'REFUND_SOURCE_BANK_UNRESOLVED',
+        SOURCE_CONFLICTING: 'REFUND_SOURCE_BANK_UNRESOLVED',
+        CUSTOMER_NO_VERIFIED_BANK: 'REFUND_RECIPIENT_NOT_VERIFIED',
+        GUEST_UNVERIFIED: 'REFUND_RECIPIENT_MISMATCH',
+      };
+      blockedReasonCode = statusMap[obl.recipientVerificationStatus] || 'REFUND_NOT_ELIGIBLE';
+      blockedReasonMessage = obl.verificationNote || 'Chưa đủ điều kiện đối soát tài khoản nhận hoàn.';
+    } else if (funding.shortfallAmount > 0) {
+      blockedReasonCode = 'STORE_WALLET_INSUFFICIENT_BALANCE';
+      blockedReasonMessage = `Số dư khả dụng ví cửa hàng không đủ để hoàn tiền (thiếu ${funding.shortfallAmount.toLocaleString('vi-VN')}đ).`;
+    } else {
+      canPayout = true;
+    }
+
+    return {
+      ...base,
+      ...funding,
+      canPayout,
+      blockedReasonCode,
+      blockedReasonMessage,
+    };
+  }
+
+  async listStoreOwnerObligations(
+    query: { page?: any; pageSize?: any; status?: string; orderId?: string },
+    user?: any,
+  ) {
+    const { ownerUserId, storeId } = this.assertStoreOwnerIdentity(user);
+    const res = await this.repo.listStoreOwnerObligations({
+      ownerUserId,
+      storeId,
+      page: query.page ? Number(query.page) : 1,
+      pageSize: query.pageSize ? Number(query.pageSize) : 20,
+      status: query.status,
+      orderId: query.orderId && /^\d+$/.test(query.orderId) ? BigInt(query.orderId) : undefined,
+    });
+    const items = await Promise.all(res.items.map((item: any) => this.enrichStoreOwnerObligationDto(item)));
+    return {
+      items,
+      total: res.total,
+      page: res.page,
+      pageSize: res.pageSize,
+    };
+  }
+
+  async getStoreOwnerObligationById(idParam: string | bigint, user?: any) {
+    const { obl } = await this.assertStoreOwnerObligationAccess(idParam, user);
+    return this.enrichStoreOwnerObligationDto(obl);
+  }
+
   async listObligations(query: { page?: any; pageSize?: any; status?: string; orderId?: string }, user?: any) {
     this.assertSuperAdmin(user);
     const res = await this.repo.listObligations({
@@ -186,15 +313,57 @@ export class PaymentRefundsService {
       throw new BadRequestException('Mã nghĩa vụ hoàn tiền không hợp lệ');
     }
     const obligationId = BigInt(obligationIdParam);
+    const existingObl = await this.repo.findObligationById(obligationId);
+    if (!existingObl) {
+      throw new NotFoundException('Không tìm thấy nghĩa vụ hoàn tiền');
+    }
+    if (this.isDelegatedToStoreOwner(existingObl)) {
+      throw new ForbiddenException({
+        errorCode: 'REFUND_DELEGATED_TO_STORE_OWNER',
+        message:
+          'Nghĩa vụ hoàn tiền đơn hủy này đã được chuyển cho chủ cửa hàng (STORE_OWNER) thực hiện qua /api/v1/store/payment-refunds/obligations/:id/payout.',
+      });
+    }
+
     const actorUserId = user?.userId ? BigInt(user.userId) : null;
     const customerBankAccountId =
       dto?.customerBankAccountId && /^\d+$/.test(dto.customerBankAccountId)
         ? BigInt(dto.customerBankAccountId)
         : null;
 
-    const claimed = await this.repo.claimObligationForPayoutTx(obligationId, actorUserId, {
+    return this.executeClaimAndDispatchPayout(obligationId, actorUserId, {
       customerBankAccountId,
       note: dto?.note,
+    }, options);
+  }
+
+  async initiateStoreOwnerObligationPayout(
+    obligationIdParam: string | number | bigint,
+    dto: { note?: string } = {},
+    user?: any,
+    options?: { dispatchNow?: boolean },
+  ) {
+    const { obligationId, ownerUserId } = await this.assertStoreOwnerObligationAccess(obligationIdParam, user);
+    const result = await this.executeClaimAndDispatchPayout(
+      obligationId,
+      ownerUserId,
+      { note: dto?.note }, // Never accept customerBankAccountId from Store Owner
+      options,
+    );
+    const refreshed = await this.repo.findObligationWithStoreForOwnerCheck(obligationId);
+    return this.enrichStoreOwnerObligationDto(refreshed || result);
+  }
+
+  private async executeClaimAndDispatchPayout(
+    obligationId: bigint,
+    actorUserId: bigint | null,
+    claimDto: { customerBankAccountId?: bigint | null; note?: string },
+    options?: { dispatchNow?: boolean },
+  ) {
+
+    const claimed = await this.repo.claimObligationForPayoutTx(obligationId, actorUserId, {
+      customerBankAccountId: claimDto.customerBankAccountId ?? null,
+      note: claimDto.note,
     });
 
     if (claimed.alreadySettled) {
@@ -514,6 +683,20 @@ export class PaymentRefundsService {
     const obligationId = BigInt(obligationIdParam);
     const obl = await this.repo.findObligationById(obligationId);
     if (!obl) throw new NotFoundException('Không tìm thấy nghĩa vụ hoàn tiền');
+    return this.executeSyncObligationStatus(obligationId, obl, user);
+  }
+
+  async syncStoreOwnerObligationStatus(obligationIdParam: string | bigint, user?: any) {
+    const { obligationId, obl } = await this.assertStoreOwnerObligationAccess(obligationIdParam, user);
+    const res: any = await this.executeSyncObligationStatus(obligationId, obl, user);
+    const refreshed = await this.repo.findObligationWithStoreForOwnerCheck(obligationId);
+    return {
+      ...res,
+      obligation: await this.enrichStoreOwnerObligationDto(refreshed || res?.obligation),
+    };
+  }
+
+  private async executeSyncObligationStatus(obligationId: bigint, obl: any, user?: any) {
 
     if (obl.status === 'REFUNDED') {
       return { settled: true, obligation: toPaymentRefundObligationDto(obl) };

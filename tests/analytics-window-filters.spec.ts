@@ -303,7 +303,7 @@ async function runAnalyticsWindowFiltersSuite() {
       if (storeB) await prisma.store.deleteMany({ where: { storeId: storeB.storeId } });
       if (ownerB) await prisma.user.deleteMany({ where: { userId: ownerB.userId } });
       await prisma.$disconnect();
-    } catch (_) {}
+    } catch (_) { }
   }
 
   console.log(`\n========================================================================`);

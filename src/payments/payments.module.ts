@@ -3,6 +3,7 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { WebSocketModule } from '../websocket/websocket.module';
 import { PaymentsController } from './payments.controller';
 import { PayoutWebhookController } from './payout-webhook.controller';
+import { StorePaymentRefundsController } from './store-payment-refunds.controller';
 import { PaymentsService } from './payments.service';
 import { PaymentsRepository } from './payments.repository';
 import { PayOSPayoutService } from './payos-payout.service';
@@ -27,7 +28,7 @@ import { RentalsModule } from '../rentals/rentals.module';
     forwardRef(() => BankVerificationModule),
     forwardRef(() => RentalsModule),
   ],
-  controllers: [PaymentsController, PayoutWebhookController],
+  controllers: [PaymentsController, PayoutWebhookController, StorePaymentRefundsController],
   providers: [
     PaymentsService,
     PaymentsRepository,

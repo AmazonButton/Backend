@@ -68,7 +68,7 @@ export class MailService implements OnModuleDestroy {
     if (this.transporter) {
       try {
         this.transporter.close();
-      } catch (_) {}
+      } catch (_) { }
       this.transporter = null;
     }
   }
@@ -245,7 +245,7 @@ export class MailService implements OnModuleDestroy {
     const maskedText = options.text.replace(/\b\d{6}\b/g, '******');
 
     const isDummyDomain = /@.*\.(local|test|example|invalid)$/i.test(options.to) ||
-                          /@(smartorder\.local|smartorder\.test|localhost|example\.com|realdomain\.com|test\.com)$/i.test(options.to);
+      /@(smartorder\.local|smartorder\.test|localhost|example\.com|realdomain\.com|test\.com)$/i.test(options.to);
     const isTestEnv = process.env.NODE_ENV === 'test' || process.env.DISABLE_REAL_EMAIL === 'true';
 
     const httpsProvider = this.getHttpsProvider();
@@ -312,7 +312,7 @@ export class MailService implements OnModuleDestroy {
         if (activeTransporter !== this.transporter) {
           try {
             activeTransporter.close();
-          } catch (_) {}
+          } catch (_) { }
         }
       }
 
