@@ -48,6 +48,26 @@ async function runTests() {
       paymentStatus: 'PAID',
       customerId: BigInt(22),
       storeId: BigInt(12),
+      createdAt: now,
+      orderDate: now,
+      totalAmount: 100_000,
+      shippingRecipientName: 'Nguyen Van A',
+      shippingPhone: '0901234567',
+      shippingAddress: '123 Le Loi, Q1',
+      customer: { phone: '0901234567', user: { fullName: 'Nguyen Van A' } },
+      items: [
+        {
+          orderItemId: BigInt(1),
+          productId: BigInt(99),
+          productNameSnapshot: 'Nuoc suoi 20L',
+          unitPriceSnapshot: 50_000,
+          discountPercentSnapshot: 0,
+          discountAmountSnapshot: 0,
+          finalUnitPrice: 50_000,
+          quantity: 2,
+          itemSubtotal: 100_000,
+        },
+      ],
       store: { storeId: BigInt(12), ownerUserId: BigInt(5), name: 'Shop A', code: 'SA' },
     },
     payoutAttempts: [],
@@ -134,6 +154,11 @@ async function runTests() {
     assert.equal(detailShort?.canPayout, false);
     assert.equal(detailShort?.blockedReasonCode, 'STORE_WALLET_INSUFFICIENT_BALANCE');
     assert.equal(detailShort?.shortfallAmount, 80_000);
+    assert.equal(detailShort?.order?.shippingRecipientName, 'Nguyen Van A');
+    assert.equal(detailShort?.order?.customer?.fullName, 'Nguyen Van A');
+    assert.equal(detailShort?.order?.store?.name, 'Shop A');
+    assert.equal(detailShort?.order?.items?.length, 1);
+    assert.equal(detailShort?.order?.items?.[0]?.productName, 'Nuoc suoi 20L');
     console.log('✓ Guest/EXCESS_DUPLICATE scoping & STORE_WALLET shortfall evaluation verified');
   }
 

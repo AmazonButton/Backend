@@ -4,12 +4,14 @@ import { Prisma } from '@prisma/client';
 import { calculateRentalPricing } from '../rentals/rental-pricing';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
 import { invalidateRentalMutationCaches } from '../rentals/rental-cache-invalidation';
+import { EventsGateway } from '../websocket/events.gateway';
 
 @Injectable()
 export class BillingChargesService {
   constructor(
     @Inject(BillingChargesRepository) private readonly repository: BillingChargesRepository,
     @Optional() @Inject(DashboardCacheService) private readonly cacheService?: DashboardCacheService,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
   ) {}
 
   async createInitialRentalCharge(params: {
@@ -276,14 +278,22 @@ export class BillingChargesService {
         const rental = await this.repository.findRentalWithCustomer(charge.targetId);
         await invalidateRentalMutationCaches(this.cacheService, rental?.customer?.userId, [rental?.fulfillmentStoreId]);
       } catch { /* Financial transaction already committed; never report a failed payment due to cache. */ }
-    } else if (this.cacheService && charge.purpose === 'STORE_WALLET_TOPUP' && charge.targetId) {
-      try {
-        await Promise.all([
-          this.cacheService.invalidatePrefix(`dash:store:${charge.targetId.toString()}:`),
-          this.cacheService.invalidatePrefix('admin:dashboard:'),
-          this.cacheService.invalidatePrefix('admin:operations'),
-        ]);
-      } catch { /* Financial transaction already committed. */ }
+    } else if (charge.purpose === 'STORE_WALLET_TOPUP' && charge.targetId) {
+      if (this.cacheService) {
+        try {
+          await Promise.all([
+            this.cacheService.invalidatePrefix(`dash:store:${charge.targetId.toString()}:`),
+            this.cacheService.invalidatePrefix('admin:dashboard:'),
+            this.cacheService.invalidatePrefix('admin:operations'),
+          ]);
+        } catch { /* Financial transaction already committed. */ }
+      }
+      this.eventsGateway?.emitToStore(charge.targetId.toString(), 'WALLET_UPDATED', {
+        storeId: charge.targetId.toString(),
+        reason: 'WALLET_TOPUP',
+        chargeId: chargeId.toString(),
+        amount: Number(charge.totalAmount || 0),
+      });
     }
     return result;
   }

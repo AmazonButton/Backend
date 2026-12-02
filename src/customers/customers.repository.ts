@@ -1842,7 +1842,16 @@ export class CustomersRepository {
       take: limit,
       orderBy: { createdAt: 'asc' },
       include: {
-        inboundTransaction: true,
+        inboundTransaction: {
+          include: {
+            proof: {
+              select: {
+                customerId: true,
+                accountId: true,
+              },
+            },
+          },
+        },
       },
     });
   }

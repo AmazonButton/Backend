@@ -203,6 +203,27 @@ export class PaymentRefundsRepository {
         order: {
           include: {
             store: { select: { storeId: true, ownerUserId: true, name: true, code: true } },
+            customer: {
+              select: {
+                customerId: true,
+                phone: true,
+                user: { select: { fullName: true } },
+              },
+            },
+            items: {
+              select: {
+                orderItemId: true,
+                productId: true,
+                productNameSnapshot: true,
+                unitPriceSnapshot: true,
+                discountPercentSnapshot: true,
+                discountAmountSnapshot: true,
+                finalUnitPrice: true,
+                quantity: true,
+                itemSubtotal: true,
+              },
+              orderBy: { orderItemId: 'asc' },
+            },
           },
         },
         payoutAttempts: { orderBy: { attemptNumber: 'desc' } },

@@ -940,6 +940,15 @@ export class OrdersService {
           idempotencyKey: `order_refund_required:${order.orderId.toString()}`,
         })
         .catch(() => {});
+
+      this.eventsGateway?.emitToStore(order.storeId.toString(), 'ORDER_REFUND_REQUIRED', {
+        orderId: order.orderId.toString(),
+        orderCode: formattedOrder.orderCode,
+        storeId: order.storeId.toString(),
+        refundAmount: Number(formattedOrder.totalAmount || 0),
+        orderStatus: 'CANCELLED',
+        paymentStatus: 'REFUND_PENDING',
+      });
     }
   }
 

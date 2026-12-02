@@ -190,25 +190,37 @@ export class AdminRepository {
     };
   }
 
-  async findAuditLogs() {
-    return Promise.all([
+  async findAuditLogs(query?: { page?: number; pageSize?: number }) {
+    const rawPage = Number(query?.page);
+    const rawPageSize = Number(query?.pageSize);
+    const page = Number.isSafeInteger(rawPage) && rawPage >= 1 ? Math.min(500, rawPage) : 1;
+    const pageSize = Number.isSafeInteger(rawPageSize) && rawPageSize >= 1 ? Math.min(100, rawPageSize) : 20;
+    const skip = (page - 1) * pageSize;
+
+    const [orderLogs, totalOrderLogs, priceLogs, totalPriceLogs] = await Promise.all([
       this.prisma.orderStatusHistory.findMany({
-        take: 50,
+        skip,
+        take: pageSize,
         orderBy: { changedAt: 'desc' },
         include: {
           changedByUser: { select: SAFE_USER_SELECT },
           order: true,
         },
       }),
+      this.prisma.orderStatusHistory.count(),
       this.prisma.productPriceHistory.findMany({
-        take: 50,
+        skip,
+        take: pageSize,
         orderBy: { changedAt: 'desc' },
         include: {
           changedByUser: { select: SAFE_USER_SELECT },
           product: true,
         },
       }),
+      this.prisma.productPriceHistory.count(),
     ]);
+
+    return { orderLogs, priceLogs, totalOrderLogs, totalPriceLogs, page, pageSize };
   }
 
   async findUsers(query?: { page?: number; pageSize?: number; search?: string; role?: string; status?: string }) {

@@ -8,6 +8,7 @@ import cors from 'cors';
 import express from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import compression from 'compression';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
 import { extractTrustedClientIp } from './common/utils/client-ip.util';
 import { AppController } from './app.controller';
@@ -47,6 +48,9 @@ async function bootstrap() {
 
   // Enable shutdown hooks for graceful termination
   app.enableShutdownHooks();
+
+  // Enable HTTP response compression (gzip/deflate) for JSON APIs
+  app.use(compression());
 
   // Express body size limit with rawBody retention for webhooks
   // Webhooks (Didit eKYC dossiers with AML/OCR) can reach ~50kb; standard routes keep strict 10kb limit (RULE-14)

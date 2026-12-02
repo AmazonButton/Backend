@@ -24,7 +24,10 @@ import { normalizeBankBin } from '../common/utils/bank-identifier.util';
 import { NotificationsService } from '../notifications/notifications.service';
 import { EventsGateway } from '../websocket/events.gateway';
 
-export function toPaymentRefundObligationDto(obligation: any) {
+export function toPaymentRefundObligationDto(
+  obligation: any,
+  options?: { includeOrderDetails?: boolean },
+) {
   if (!obligation) return null;
   return {
     obligationId: obligation.obligationId?.toString(),
@@ -79,6 +82,51 @@ export function toPaymentRefundObligationDto(obligation: any) {
           paymentStatus: obligation.order.paymentStatus,
           isGuestOrder: obligation.order.customerId == null,
           storeId: obligation.order.storeId?.toString(),
+          ...(options?.includeOrderDetails
+            ? {
+                createdAt: obligation.order.createdAt ?? null,
+                orderDate: obligation.order.orderDate ?? null,
+                totalAmount:
+                  obligation.order.totalAmount != null
+                    ? Number(obligation.order.totalAmount)
+                    : undefined,
+                shippingRecipientName: obligation.order.shippingRecipientName ?? null,
+                shippingPhone: obligation.order.shippingPhone ?? null,
+                shippingAddress: obligation.order.shippingAddress ?? null,
+                customer: obligation.order.customer
+                  ? {
+                      fullName: obligation.order.customer.user?.fullName ?? null,
+                      phone: obligation.order.customer.phone ?? null,
+                    }
+                  : null,
+                store: obligation.order.store
+                  ? {
+                      storeId: obligation.order.store.storeId?.toString(),
+                      name: obligation.order.store.name ?? null,
+                      code: obligation.order.store.code ?? null,
+                    }
+                  : null,
+                items: Array.isArray(obligation.order.items)
+                  ? obligation.order.items.map((item: any) => ({
+                      orderItemId: item.orderItemId?.toString(),
+                      productId: item.productId?.toString(),
+                      productName: item.productNameSnapshot,
+                      unitPrice: Number(item.unitPriceSnapshot),
+                      discountPercent:
+                        item.discountPercentSnapshot != null
+                          ? Number(item.discountPercentSnapshot)
+                          : 0,
+                      discountAmount:
+                        item.discountAmountSnapshot != null
+                          ? Number(item.discountAmountSnapshot)
+                          : 0,
+                      finalUnitPrice: Number(item.finalUnitPrice),
+                      quantity: Number(item.quantity),
+                      itemSubtotal: Number(item.itemSubtotal),
+                    }))
+                  : [],
+              }
+            : {}),
         }
       : undefined,
     payoutAttempts: Array.isArray(obligation.payoutAttempts)
@@ -187,8 +235,11 @@ export class PaymentRefundsService {
     );
   }
 
-  private async enrichStoreOwnerObligationDto(obl: any) {
-    const base = toPaymentRefundObligationDto(obl);
+  private async enrichStoreOwnerObligationDto(
+    obl: any,
+    options?: { includeOrderDetails?: boolean },
+  ) {
+    const base = toPaymentRefundObligationDto(obl, options);
     if (!base) return null;
     const funding = await this.repo.getObligationFundingSummary(obl);
 
@@ -254,7 +305,7 @@ export class PaymentRefundsService {
 
   async getStoreOwnerObligationById(idParam: string | bigint, user?: any) {
     const { obl } = await this.assertStoreOwnerObligationAccess(idParam, user);
-    return this.enrichStoreOwnerObligationDto(obl);
+    return this.enrichStoreOwnerObligationDto(obl, { includeOrderDetails: true });
   }
 
   async listObligations(query: { page?: any; pageSize?: any; status?: string; orderId?: string }, user?: any) {
@@ -266,7 +317,7 @@ export class PaymentRefundsService {
       orderId: query.orderId && /^\d+$/.test(query.orderId) ? BigInt(query.orderId) : undefined,
     });
     return {
-      items: res.items.map(toPaymentRefundObligationDto),
+      items: res.items.map((item: any) => toPaymentRefundObligationDto(item)),
       total: res.total,
       page: res.page,
       pageSize: res.pageSize,

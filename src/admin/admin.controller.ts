@@ -97,9 +97,18 @@ export class AdminController {
   }
 
   @Get('audit-logs')
-  async listAuditLogs() {
-    const data = await this.adminService.listAuditLogs();
-    return { success: true, data };
+  async listAuditLogs(
+    @Query(new ValidationPipe({ transform: true, whitelist: true })) query: PaginationQueryDto,
+  ) {
+    const result = await this.adminService.listAuditLogs(query);
+    return {
+      success: true,
+      data: {
+        orderLogs: result.orderLogs,
+        priceLogs: result.priceLogs,
+      },
+      pagination: result.pagination,
+    };
   }
 
   @Get('users')

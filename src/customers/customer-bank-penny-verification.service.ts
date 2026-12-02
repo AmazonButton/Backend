@@ -34,6 +34,7 @@ import {
   verifyPayosPayoutEvidence,
   verifyPayosPayoutRejectionEvidence,
 } from "../payments/payos-payout-verifier";
+import { EventsGateway } from "../websocket/events.gateway";
 
 @Injectable()
 export class CustomerBankPennyVerificationService {
@@ -50,6 +51,9 @@ export class CustomerBankPennyVerificationService {
     @Optional()
     @Inject(PayOSPayoutService)
     private readonly payosPayoutService?: PayOSPayoutService,
+    @Optional()
+    @Inject(EventsGateway)
+    private readonly eventsGateway?: EventsGateway,
   ) { }
 
   /**
@@ -1320,6 +1324,19 @@ export class CustomerBankPennyVerificationService {
         `matchDecision=${result.matchDecision} shouldActivate=${result.shouldActivate}`,
       );
 
+      if (result.shouldActivate && session?.customerId) {
+        this.eventsGateway?.emitToCustomer(
+          session.customerId.toString(),
+          "BANK_VERIFICATION_UPDATED",
+          {
+            customerId: session.customerId.toString(),
+            customerBankAccountId: session.accountId?.toString?.() ?? null,
+            verificationStatus: "VERIFIED",
+            sessionReference: session.proofReference ?? null,
+          },
+        );
+      }
+
       return {
         success: true,
         message: result.shouldActivate
@@ -1546,6 +1563,21 @@ export class CustomerBankPennyVerificationService {
             providerPayoutId: verification.providerPayoutId,
             responseCode: "00",
           });
+          const refundedCustomerId = obligation.inboundTransaction?.proof?.customerId;
+          if (refundedCustomerId) {
+            this.eventsGateway?.emitToCustomer(
+              refundedCustomerId.toString(),
+              "BANK_VERIFICATION_UPDATED",
+              {
+                customerId: refundedCustomerId.toString(),
+                customerBankAccountId:
+                  obligation.inboundTransaction?.proof?.accountId?.toString?.() ?? null,
+                refundStatus: "REFUNDED",
+                obligationId: obligation.id?.toString?.() ?? null,
+                refundAmount: Number(obligation.refundAmount || 0),
+              },
+            );
+          }
           succeeded++;
         } else {
           // Xác minh bằng chứng thất bại terminal nghiêm ngặt (Fail-Closed)

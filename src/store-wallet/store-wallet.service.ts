@@ -380,6 +380,12 @@ export class StoreWalletService {
       amount: Number(withdrawal.amount ?? amount),
       status: withdrawal.status,
     });
+    this.eventsGateway?.emitToStore(rawStoreId.toString(), 'WALLET_UPDATED', {
+      storeId: rawStoreId.toString(),
+      reason: 'WITHDRAWAL_DEBIT',
+      withdrawalId: withdrawal.withdrawalId?.toString(),
+      amount: Number(withdrawal.amount ?? amount),
+    });
 
     const shouldAutoPayout = dto.autoPayout ?? options?.autoPayout ?? false;
     if (shouldAutoPayout && this.payosPayoutService) {

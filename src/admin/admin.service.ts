@@ -122,8 +122,10 @@ export class AdminService {
     return this.adminRepo.getCounts();
   }
 
-  async getAuditLogs() {
-    const [orderLogs, priceLogs] = await this.adminRepo.findAuditLogs();
+  async getAuditLogs(query?: { page?: number; pageSize?: number }) {
+    const { orderLogs, priceLogs, totalOrderLogs, totalPriceLogs, page, pageSize } =
+      await this.adminRepo.findAuditLogs(query);
+    const total = Math.max(totalOrderLogs, totalPriceLogs);
     return {
       orderLogs: orderLogs.map((l: any) => ({
         id: l.historyId.toString(),
@@ -144,11 +146,19 @@ export class AdminService {
         reason: p.reason,
         changedAt: p.changedAt,
       })),
+      pagination: {
+        page,
+        pageSize,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / pageSize)),
+        totalOrderLogs,
+        totalPriceLogs,
+      },
     };
   }
 
-  async listAuditLogs() {
-    return this.getAuditLogs();
+  async listAuditLogs(query?: { page?: number; pageSize?: number }) {
+    return this.getAuditLogs(query);
   }
 
   async listUsers(query?: any) {
