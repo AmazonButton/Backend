@@ -13,6 +13,8 @@ import { ProvisioningRepository } from './provisioning.repository';
 import { EventsGateway } from '../websocket/events.gateway';
 import * as crypto from 'crypto';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
+import { OrdersRepository } from '../orders/orders.repository';
+import { DeliveryEligibilityService } from '../orders/delivery-eligibility.service';
 
 @Injectable()
 export class DevicesService {
@@ -111,6 +113,8 @@ export class DevicesService {
     @Inject(EventsGateway) private readonly eventsGateway: EventsGateway,
     @Optional() @Inject(ProvisioningRepository) private readonly provRepo?: ProvisioningRepository,
     @Optional() private readonly cacheService?: DashboardCacheService,
+    @Optional() @Inject(OrdersRepository) private readonly ordersRepo?: OrdersRepository,
+    @Optional() @Inject(DeliveryEligibilityService) private readonly deliveryEligibilityService?: DeliveryEligibilityService,
   ) {
     if (provRepo) DevicesService.provRepoInstance = provRepo;
   }
@@ -858,52 +862,125 @@ export class DevicesService {
 
   async customerUpdateConfig(id: string, body: any, user: any) {
     const before = await this.assertDeviceAccess(id, user);
+    if (before.status !== 'ACTIVE') {
+      throw new BadRequestException({
+        errorCode: 'DEVICE_NOT_ACTIVE',
+        message: 'Nút bấm hiện không ở trạng thái ACTIVE nên không thể thay đổi cấu hình',
+      });
+    }
+
     const existing = this.formatButton(before);
     const buttonId = BigInt(existing.buttonId);
+    const isChangingStore = Boolean(
+      body.storeId && body.storeId.toString() !== existing.storeId?.toString(),
+    );
 
-    // 1. Re-map Store if storeId is provided and different from current
-    if (body.storeId && body.storeId.toString() !== existing.storeId?.toString()) {
+    let targetStoreId = before.storeId ? BigInt(before.storeId) : null;
+    let targetStoreRecord: any = before.store || null;
+
+    // 1. Validate new Store + required productId + customer block BEFORE mutating anything
+    if (isChangingStore) {
       const newStoreId = BigInt(body.storeId);
+      if (!body.productId) {
+        throw new BadRequestException({
+          errorCode: 'PRODUCT_REQUIRED_ON_STORE_CHANGE',
+          message: 'Vui lòng chọn sản phẩm của cửa hàng mới khi đổi cửa hàng cho nút bấm',
+        });
+      }
+
       const store = await this.devicesRepo.findActiveStoreById(newStoreId);
       if (!store) {
         throw new BadRequestException('Cửa hàng được chọn không tồn tại hoặc đã ngừng hoạt động');
       }
 
-      const customerId = existing.customerId ? BigInt(existing.customerId) : undefined;
-      await this.devicesRepo.remapStore(buttonId, newStoreId, customerId);
+      if (existing.customerId && this.ordersRepo && typeof this.ordersRepo.assertCustomerNotBlockedByStore === 'function') {
+        await this.ordersRepo.assertCustomerNotBlockedByStore(newStoreId, BigInt(existing.customerId));
+      }
+
+      const newProduct = await this.devicesRepo.findActiveProductInStore(BigInt(body.productId), newStoreId);
+      if (!newProduct) {
+        throw new BadRequestException('Sản phẩm không tồn tại hoặc không thuộc cửa hàng mới này');
+      }
+
+      targetStoreId = newStoreId;
+      targetStoreRecord = store;
     }
 
-    // 2. Update button name and/or delivery address if provided
-    const buttonPatch: Record<string, any> = {};
-    if (body.buttonName) {
-      buttonPatch.buttonName = body.buttonName;
-    }
+    // 2. Validate delivery address ownership, GPS, and delivery distance (<= 5km)
+    const effectiveAddressId =
+      body.addressId !== undefined && body.addressId !== null
+        ? BigInt(body.addressId)
+        : before.addressId
+          ? BigInt(before.addressId)
+          : null;
+
     if (body.addressId !== undefined && body.addressId !== null && existing.customerId) {
-      const targetAddressId = BigInt(body.addressId);
-      const addr = await this.devicesRepo.resolveCustomerOwnedAddress(BigInt(existing.customerId), targetAddressId);
+      const addr = await this.devicesRepo.resolveCustomerOwnedAddress(
+        BigInt(existing.customerId),
+        BigInt(body.addressId),
+      );
       if (!addr) {
         throw new BadRequestException('Địa chỉ giao hàng không thuộc về tài khoản sở hữu nút bấm');
       }
       if (addr.latitude == null || addr.longitude == null) {
         throw new BadRequestException('Địa chỉ giao hàng chưa có tọa độ GPS hợp lệ để đặt hàng qua nút bấm');
       }
-      buttonPatch.addressId = targetAddressId;
+    }
+
+    if (
+      (isChangingStore || (body.addressId !== undefined && body.addressId !== null)) &&
+      existing.customerId &&
+      effectiveAddressId &&
+      targetStoreRecord &&
+      this.deliveryEligibilityService &&
+      typeof this.deliveryEligibilityService.evaluateQuote === 'function'
+    ) {
+      const quote = await this.deliveryEligibilityService.evaluateQuote({
+        userId: String(user?.userId || user?.id || existing.customerId),
+        customerId: BigInt(existing.customerId),
+        deviceId: existing.deviceId,
+        store: targetStoreRecord,
+        addressIdRaw: effectiveAddressId.toString(),
+      });
+      if (!quote.eligible) {
+        throw new BadRequestException({
+          errorCode: quote.reasonCode || 'ADDRESS_OUTSIDE_DELIVERY_AREA',
+          message: `Địa chỉ giao hàng của nút nằm ngoài phạm vi giao hàng (${Math.round(quote.distanceMeters)}m > ${quote.maxDistanceMeters}m) của cửa hàng này`,
+          distanceMeters: quote.distanceMeters,
+          maxDistanceMeters: quote.maxDistanceMeters,
+        });
+      }
+    }
+
+    // 3. Validate productId when staying on current store BEFORE mutating button
+    if (!isChangingStore && body.productId && targetStoreId) {
+      const product = await this.devicesRepo.findActiveProductInStore(BigInt(body.productId), targetStoreId);
+      if (!product) {
+        throw new BadRequestException('Sản phẩm không tồn tại hoặc không thuộc cửa hàng này');
+      }
+    }
+
+    // 4. Perform store remap (clears old store buttonProducts & links customer)
+    if (isChangingStore && targetStoreId) {
+      const customerId = existing.customerId ? BigInt(existing.customerId) : undefined;
+      await this.devicesRepo.remapStore(buttonId, targetStoreId, customerId);
+    }
+
+    // 5. Update button name and/or delivery address if provided
+    const buttonPatch: Record<string, any> = {};
+    if (body.buttonName) {
+      buttonPatch.buttonName = body.buttonName;
+    }
+    if (body.addressId !== undefined && body.addressId !== null && existing.customerId) {
+      buttonPatch.addressId = BigInt(body.addressId);
     }
     if (Object.keys(buttonPatch).length > 0) {
       await this.devicesRepo.update(buttonId, buttonPatch);
     }
 
-    // 3. Assign product if productId is provided
+    // 6. Assign product if productId is provided
     if (body.productId) {
-      const current = await this.getById(existing.buttonId, user);
-      const targetStoreId = BigInt(current.storeId);
       const targetProductId = BigInt(body.productId);
-
-      const product = await this.devicesRepo.findActiveProductInStore(targetProductId, targetStoreId);
-      if (!product) {
-        throw new BadRequestException('Sản phẩm không tồn tại hoặc không thuộc cửa hàng này');
-      }
-
       await this.devicesRepo.setButtonProducts(buttonId, [
         { productId: targetProductId, quantity: body.quantity || 1 },
       ]);
@@ -922,6 +999,17 @@ export class DevicesService {
         after.customer?.userId,
       );
     }
+
+    this.eventsGateway?.emitDeviceEvent(
+      after.storeId ? after.storeId.toString() : null,
+      after.customerId ? after.customerId.toString() : null,
+      'device:configured',
+      {
+        deviceId: after.deviceId,
+        buttonId: after.buttonId?.toString(),
+        storeId: after.storeId ? after.storeId.toString() : null,
+      },
+    );
 
     return this.formatButton(after);
   }

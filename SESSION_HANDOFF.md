@@ -1,5 +1,19 @@
 # Project Handoff & Session Context
 
+### [2026-12-02] Customer IoT Button Config & Store-Switch Constraints
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/customer-button-config-constraints.spec.ts`: `6/6`)
+- **Changes**:
+  - Updated [`src/devices/devices.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.service.ts) (`customerUpdateConfig` on `PUT /api/v1/devices/:id/customer-config`) with pre-mutation validation invariants:
+    1. **Ownership & Role**: Only `CUSTOMER` owning `button.customerId` (or `SUPER_ADMIN`) via `assertDeviceAccess`.
+    2. **Button Active Status**: Rejects non-`ACTIVE` buttons with `400 DEVICE_NOT_ACTIVE`.
+    3. **Store Switch Requires Product**: Switching `storeId` without `productId` is rejected with `400 PRODUCT_REQUIRED_ON_STORE_CHANGE` before `remapStore` runs (prevents orphan zero-product buttons).
+    4. **Target Store Active & Unblocked**: Verifies `findActiveStoreById(newStoreId)` and `OrdersRepository.assertCustomerNotBlockedByStore(newStoreId, customerId)`.
+    5. **Product Belongs to Target Store & Active**: Validates `findActiveProductInStore(productId, targetStoreId)` *before* `remapStore` mutates the button; `quantity >= 1`.
+    6. **Address Ownership, GPS & 5km Delivery Radius**: Validates `resolveCustomerOwnedAddress`, required `latitude`/`longitude`, and `DeliveryEligibilityService.evaluateQuote` (`<= 5,000m`, else `400 ADDRESS_OUTSIDE_DELIVERY_AREA`) on store or address change.
+    7. **Historical Order Isolation**: `Order.storeId` & `OrderItem` snapshots remain untouched on old orders, so both Customer (`GET /api/v1/orders`) and the old Store Owner retain full access to past orders.
+    8. **Cache & Socket**: Invalidates both old and new `storeId` + customer caches and emits `device:configured`.
+  - Added [`tests/customer-button-config-constraints.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/customer-button-config-constraints.spec.ts).
+
 ### [2026-12-02] Frontend-Requested Performance & Real-Time Optimizations
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `npm run build`: exit `0`; `tests/store-owner-order-refund.spec.ts`: `4/4`; `tests/cod-commission-and-wallet-topup.spec.ts`: `4/4`; `tests/http-contract-validation.spec.ts`: `20/20`)
 - **Changes**:
