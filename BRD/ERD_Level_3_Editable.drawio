@@ -35739,6 +35739,9 @@
         <mxCell id="page_act05_rental_and_handover_e20" edge="1" parent="1" source="a_take_btn" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="n_end" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="note-20261202-final-act05" value="&lt;b&gt;Cập nhật 02/12/2026 (Cuối ngày): Gộp Tiền thuê + Cọc &amp; Kích hoạt khi bàn giao&lt;/b&gt;&lt;br/&gt;• Thanh toán 1 lần gồm Tiền thuê kỳ đầu (RENT) + Tiền cọc (DEPOSIT) qua RENTAL_INITIAL.&lt;br/&gt;• Hủy trước khi nhận nút (PAID_PENDING_HANDOVER) -&gt; hoàn 100% Tiền cọc + Tiền thuê.&lt;br/&gt;• Khi bàn giao nút (handoverRental): kích hoạt gói ACTIVE &amp; gửi WS + Notif RENTAL_ACTIVATED." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1970" width="580" height="86" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -40851,6 +40854,9 @@
         </mxCell>
         <mxCell id="note-20261202-p2-st09" value="&lt;b&gt;2026-12-02 PM Sync: Auto-Transition on Staff Inspection&lt;/b&gt;&lt;br/&gt;• confirm-receipt (autoPayout: true) transitions PENDING_APPROVAL -&gt; PENDING_PAYOUT&lt;br/&gt;  (or REFUNDED immediately when deductionPercent = 100%, amount = 0).&lt;br/&gt;• Graceful fallback to PENDING_APPROVAL if customer lacks VERIFIED bank account." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="608" width="560" height="84" as="geometry"/>
+        </mxCell>
+        <mxCell id="note-20261202-final-st09" value="&lt;b&gt;Cập nhật 02/12/2026 (Cuối ngày): Hoàn 100% Cọc + Thuê khi hủy trước bàn giao&lt;/b&gt;&lt;br/&gt;• cancelRentalBeforeHandover (PAID_PENDING_HANDOVER): hoàn 100% DEPOSIT + RENT đã trả.&lt;br/&gt;• Tự động duyệt sang PENDING_PAYOUT (fallback PENDING_APPROVAL nếu chưa verify bank).&lt;br/&gt;• Gửi WS + In-App Notification RENTAL_CANCELLED." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="608" width="580" height="86" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -55947,6 +55953,9 @@
         <mxCell id="note_seq10_cod_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Hạn mức nợ COD (-100.000đ)&lt;/b&gt;&lt;br/&gt;• assertCodCreditLimitInTx(tx, storeId, COD): nếu balance &lt;= -100.000đ -&gt; 400 STORE_COD_CREDIT_LIMIT_EXCEEDED.&lt;br/&gt;• Đơn PAYOS vẫn cho phép đặt bình thường để doanh thu online tự bù phần âm ví." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="90" width="520" height="66" as="geometry"/>
         </mxCell>
+        <mxCell id="note-20261202-final-seq10" value="&lt;b&gt;Cập nhật 02/12/2026 (Cuối ngày): Chặn bán kính 5 km cho Storefront Checkout&lt;/b&gt;&lt;br/&gt;• DeliveryEligibilityService.verifyForStorefrontOrder kiểm tra &lt;= 5 km (Goong Distance Matrix).&lt;br/&gt;• Lỗi: 400 ADDRESS_COORDINATES_MISSING / STORE_COORDINATES_MISSING, 409 ADDRESS_OUTSIDE_DELIVERY_AREA." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="580" height="70" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -57891,6 +57900,9 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="note-20261202-final-seq14" value="&lt;b&gt;Cập nhật 02/12/2026 (Cuối ngày): Gộp Rent+Deposit &amp; WS RENTAL_PAYMENT_CONFIRMED&lt;/b&gt;&lt;br/&gt;• Mặc định billingPolicy = LEGACY_CUSTOMER_RENT (gộp RENT + DEPOSIT vào RENTAL_INITIAL).&lt;br/&gt;• Khi PayOS webhook settle: emit WS RENTAL_PAYMENT_CONFIRMED tới customer &amp; store.&lt;br/&gt;• Thời hạn gói chỉ kích hoạt khi handoverRental; hủy trước bàn giao hoàn 100% DEPOSIT + RENT." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="580" height="86" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -59220,6 +59232,9 @@
             <mxPoint x="2529" y="2529" as="targetPoint" />
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="note-20261202-final-seq17" value="&lt;b&gt;Cập nhật 02/12/2026 (Cuối ngày): Gia hạn tự chọn &amp; Cảnh báo Sắp hết hạn / Quá hạn&lt;/b&gt;&lt;br/&gt;• Từ kỳ thứ 2 trở đi Customer tự chọn gia hạn (WS + Notif RENTAL_EXTENDED) hoặc trả nút.&lt;br/&gt;• Cron */10m: RENTAL_EXPIRING_SOON (&lt;= 3 ngày), RENTAL_EXPIRED, RENTAL_OVERDUE (&gt;= 1 ngày, overdueDays)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="580" height="70" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>

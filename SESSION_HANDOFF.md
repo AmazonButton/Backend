@@ -1,5 +1,16 @@
 # Project Handoff & Session Context
 
+### [2026-12-02] CI/CD Test Suite Alignment & Final Diagram Sync (5 PUMLs + 5 Draw.io Tabs)
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/analytics-dashboard-e2e.spec.ts`: `87/87`; `tests/platform-button-rental-task1-billing-charge.spec.ts`: `10/10`; `BRD/ERD_Level_3_Editable.drawio`: `5` target tabs updated, `161` non-target tabs SHA-256 unchanged, total `166` tabs)
+- **Changes**:
+  - Updated 6 integration test suites to align with the 5 km Storefront delivery check, 8 button-config invariants, and default upfront `RENT + DEPOSIT` rental policy:
+    - [`tests/storefront-checkout-refactor.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/storefront-checkout-refactor.spec.ts) & [`tests/inventory-concurrency-race.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/inventory-concurrency-race.spec.ts) (GPS coordinates on test store & checkout payload; accept `400`/`404` on non-existent store).
+    - [`tests/rentals-lifecycle-e2e.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/rentals-lifecycle-e2e.spec.ts) (customer renewal allowed under default `LEGACY_CUSTOMER_RENT`, unauthorized store extension rejected with `403`).
+    - [`tests/analytics-dashboard-e2e.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/analytics-dashboard-e2e.spec.ts) (`findActiveProductInStore`, `setButtonProducts`, `eventsGateway` mock for `customerUpdateConfig`).
+    - [`tests/platform-button-rental-task1-billing-charge.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/platform-button-rental-task1-billing-charge.spec.ts) (`totalAmount === 230000` with `RENT` + `DEPOSIT` lines).
+    - [`tests/rental-closeout-postgres.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/rental-closeout-postgres.spec.ts) (explicit `billingPolicy: 'STORE_RENT_CUSTOMER_DEPOSIT'` for store-cash deposit closeout test).
+  - Updated 5 PUML diagrams (`act-05-rental-and-handover.puml`, `st-09-deposit-refund.puml`, `seq-10-storefront-order.puml`, `seq-14-rental-register-payos.puml`, `seq-17-rental-extension.puml`) and matching tabs (`#28`, `#61`, `#139`, `#143`, `#146`) in [`BRD/ERD_Level_3_Editable.drawio`](file:///f:/Learning/SEM9-FPTu/backend/BRD/ERD_Level_3_Editable.drawio).
+
 ### [2026-12-02] Upfront Rental + Deposit Bundle, Full Pre-Handover Refund & Lifecycle Alerts
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/rental-bundle-refund-and-alerts.spec.ts`: `4/4`; `tests/rental-two-step-return-and-inspection.spec.ts`: `2/2`; `tests/platform-button-rental-task4-return-and-deposit-refund.spec.ts`: `5/5`)
 - **Changes**:

@@ -46,7 +46,10 @@ caption [SEQ 10] Website Storefront Checkout (9 lifelines, 25 messages)
 
 ' SEQ10_COD_20261202
 note as N_SEQ10_COD_20261202
-  Cập nhật 02/12/2026: assertCodCreditLimitInTx chặn COD mới khi balance <= -100.000đ.
+  Cập nhật 02/12/2026:
+  • DeliveryEligibilityService.verifyForStorefrontOrder kiểm tra bán kính <= 5 km (Goong Distance Matrix)
+    trước khi tạo đơn (400 ADDRESS_COORDINATES_MISSING / STORE_COORDINATES_MISSING, 409 ADDRESS_OUTSIDE_DELIVERY_AREA).
+  • assertCodCreditLimitInTx chặn COD mới khi balance <= -100.000đ.
 end note
 
 @enduml

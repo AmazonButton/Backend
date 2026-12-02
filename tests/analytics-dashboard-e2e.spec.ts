@@ -699,6 +699,8 @@ async function runAnalyticsDashboardE2ESuite() {
         status: 'ACTIVE',
       }),
       findActiveStoreById: async () => ({ storeId: 43n, status: 'ACTIVE' }),
+      findActiveProductInStore: async () => ({ productId: 500n, storeId: 43n, status: 'ACTIVE' }),
+      setButtonProducts: async () => {},
       remapStore: async (_bId: any, newStoreId: any) => { currentStore = newStoreId; },
       update: async (_bId: any, data: any) => ({
         buttonId: 2n,
@@ -709,14 +711,14 @@ async function runAnalyticsDashboardE2ESuite() {
         ...data,
       }),
     };
-    const devRemapSvc = new DevicesService(mockRemapRepo, {} as any, undefined, cacheService);
+    const devRemapSvc = new DevicesService(mockRemapRepo, { emitDeviceEvent: () => {} } as any, undefined, cacheService);
 
     await cacheService.set('dash:store:42:summary', { marker: 'old' }, 30);
     await cacheService.set('dash:store:43:summary', { marker: 'old' }, 30);
     await cacheService.set('dash:store:88:summary', { marker: 'keep' }, 30);
     await cacheService.set('customer:dashboard:99', { marker: 'old' }, 30);
 
-    await devRemapSvc.customerUpdateConfig('2', { storeId: '43' }, { role: 'CUSTOMER', userId: '99', customerProfileId: '7' });
+    await devRemapSvc.customerUpdateConfig('2', { storeId: '43', productId: '500' }, { role: 'CUSTOMER', userId: '99', customerProfileId: '7' });
 
     check((await cacheService.get('dash:store:42:summary')) === null, 'Device remap: old store 42 cache cleared');
     check((await cacheService.get('dash:store:43:summary')) === null, 'Device remap: new store 43 cache cleared');

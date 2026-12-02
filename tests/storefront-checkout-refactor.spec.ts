@@ -37,9 +37,16 @@ async function runStorefrontCheckoutRefactorSuite() {
           code: `STORE-REF-${Date.now()}`,
           phone: '0901234567',
           address: '123 Storefront St',
+          latitude: 10.7769,
+          longitude: 106.7009,
           ownerId: 1n,
           status: 'ACTIVE',
         },
+      });
+    } else if (testStore.latitude == null || testStore.longitude == null) {
+      testStore = await prisma.store.update({
+        where: { storeId: testStore.storeId },
+        data: { latitude: 10.7769, longitude: 106.7009 },
       });
     }
 
@@ -85,6 +92,8 @@ async function runStorefrontCheckoutRefactorSuite() {
       customerName: 'Nguyễn Văn Test',
       customerPhone: '0912345678',
       deliveryAddress: '123 Đường Test, Quận 1, TP.HCM',
+      latitude: Number(testStore.latitude ?? 10.7769),
+      longitude: Number(testStore.longitude ?? 106.7009),
       paymentMethod: 'COD',
       orderNote: 'Giao giờ hành chính',
     };
@@ -151,8 +160,8 @@ async function runStorefrontCheckoutRefactorSuite() {
       }),
     });
     const invalidStoreBody = (await invalidStoreRes.json()) as any;
-    if (invalidStoreRes.status === 400 && invalidStoreBody.success === false) {
-      logTest('1.3 Validation Guard: Non-existent storeId rejected with 400 Bad Request', true);
+    if ((invalidStoreRes.status === 400 || invalidStoreRes.status === 404) && invalidStoreBody.success === false) {
+      logTest('1.3 Validation Guard: Non-existent storeId rejected with 400/404', true);
       passed++;
     } else {
       logTest('1.3 Validation Guard: Non-existent storeId rejected with 400', false, `status=${invalidStoreRes.status}`);

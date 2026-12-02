@@ -8,7 +8,7 @@ state "PENDING_APPROVAL" as dr_pend_app
 state "PENDING_PAYOUT" as dr_pend_pay
 state "REFUNDED" as dr_refd
 
-[*] --> dr_pend_app : "confirmReturnReceiptTx() | | lockDeviceAtomicTx()"
+[*] --> dr_pend_app : "confirmReturnReceiptTx() | | cancelRentalBeforeHandoverTx() | | lockDeviceAtomicTx()"
 dr_pend_app --> dr_pend_pay : "approve() [refundAmount > 0 && | VERIFIED bank]"
 dr_pend_app --> dr_refd : "approve() [refundAmount == 0 / | WARRANTY_DEDUCTION]"
 dr_pend_pay --> dr_pend_pay : "payoutError() / keep | PENDING_PAYOUT & retry | Outbox/DeadLetterJob"
@@ -22,6 +22,8 @@ note as N_note_20261202_p2_st09
 2026-12-02 PM Sync: Auto-Transition on Staff Inspection
 • confirm-receipt (autoPayout: true) transitions PENDING_APPROVAL -> PENDING_PAYOUT
   (or REFUNDED immediately when deductionPercent = 100%, amount = 0).
+• cancelRentalBeforeHandover (PAID_PENDING_HANDOVER): refunds 100% DEPOSIT + paid RENT,
+  auto-approves to PENDING_PAYOUT & emits WS + Notif RENTAL_CANCELLED.
 • Graceful fallback to PENDING_APPROVAL if customer lacks VERIFIED bank account.
 end note
 @enduml

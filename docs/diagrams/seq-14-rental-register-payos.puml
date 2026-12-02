@@ -22,7 +22,7 @@ P5 -> P8 : 4. findPackageById & countCustomerPriorRentals(customerId)
 P8 -> P11 : 5. SQL: SELECT * FROM rental_packages; SELECT COUNT(*) FROM button_rentals WHERE customer_id=$1
 P11 --> P8 : 6. package & priorCount (0 → +7 bonus trial days!)
 P8 --> P5 : 7. pkg, priorCount
-P5 -> P5 : 8. calculateRentalPricing( | rentTotal, depositTotal, | STORE_RENT_CUSTOMER_DEPOSIT)
+P5 -> P5 : 8. calculateRentalPricing( | rentTotal, depositTotal, | LEGACY_CUSTOMER_RENT [default])
 P5 -> P8 : 9. createRental(customer, package, pricing)
 P8 -> P11 : 10. SQL: BEGIN; cancel stale PENDING_PAYMENT button_rentals & billing_charges; | INSERT INTO button_rentals(PENDING_PAYMENT); INSERT INTO billing_charges(RENTAL_INITIAL, PENDING) | + billing_charge_lines(DEPOSIT or RENT+DEPOSIT); COMMIT
 P11 --> P8 : 11. createdRental + initialCharge
@@ -65,4 +65,13 @@ P6 --> P4 : 47. { success: true }
 P4 --> P10 : 48. 200 OK
 
 caption [SEQ 14] Button Rental & PayOS Payment (11 lifelines, 48 messages)
+
+' note-20261202-p3-seq14
+note as N_note_20261202_p3_seq14
+  Cập nhật 02/12/2026 (Cuối ngày):
+  • Mặc định gộp Tiền thuê kỳ đầu (RENT) + Tiền cọc (DEPOSIT) thanh toán 1 lần qua RENTAL_INITIAL.
+  • Sau settleInitialRentalInTx: emit WS RENTAL_PAYMENT_CONFIRMED tới customer & store.
+  • Thời hạn gói chỉ kích hoạt khi handoverRental (emit WS + Notif RENTAL_ACTIVATED).
+  • Nếu hủy trước khi nhận nút (PAID_PENDING_HANDOVER): hoàn 100% cả DEPOSIT + RENT.
+end note
 @enduml

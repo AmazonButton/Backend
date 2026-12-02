@@ -320,7 +320,7 @@ async function runRentalsLifecycleSuite() {
           { expiresIn: '1h' },
         );
 
-        // 1. Customer is blocked from paying rent under STORE_RENT_CUSTOMER_DEPOSIT policy
+        // 1. Customer creates extension under default LEGACY_CUSTOMER_RENT policy
         const custRes = await fetch(`${BASE_URL}/rentals/${rentalA.rentalId}/extensions`, {
           method: 'POST',
           headers: {
@@ -331,9 +331,8 @@ async function runRentalsLifecycleSuite() {
           body: JSON.stringify({ additionalMonths: 2 }),
         });
         const custBody = await custRes.json();
-        const custBlocked = custRes.status === 400 && custBody.success === false;
 
-        // 2. Store Owner creates extension obligation under STORE_RENT_CUSTOMER_DEPOSIT policy
+        // 2. Store Owner cannot extend a customer-billed rental (403 Forbidden)
         const res = await fetch(`${BASE_URL}/rentals/${rentalA.rentalId}/extensions`, {
           method: 'POST',
           headers: {
@@ -346,15 +345,16 @@ async function runRentalsLifecycleSuite() {
         const body = await res.json();
 
         if (
-          custBlocked &&
-          (res.status === 200 || res.status === 201) &&
-          body.success === true &&
-          body.data.payer === 'STORE'
+          (custRes.status === 200 || custRes.status === 201) &&
+          custBody.success === true &&
+          custBody.data?.payer === 'CUSTOMER' &&
+          res.status === 403 &&
+          body.success === false
         ) {
-          logTest('POST /rentals/:id/extensions enforces store policy & creates store obligation', true);
+          logTest('POST /rentals/:id/extensions allows customer renewal & blocks unauthorized store extension', true);
           passed++;
         } else {
-          logTest('POST /rentals/:id/extensions enforces store policy & creates store obligation', false, JSON.stringify(body));
+          logTest('POST /rentals/:id/extensions allows customer renewal & blocks unauthorized store extension', false, JSON.stringify({ custStatus: custRes.status, custBody, storeStatus: res.status, body }));
           failed++;
         }
       } catch (err: any) {

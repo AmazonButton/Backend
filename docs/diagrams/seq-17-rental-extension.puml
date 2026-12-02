@@ -57,4 +57,12 @@ P8 --> P5 : 30. { success: true }
 P5 --> P10 : 31. 200 OK
 
 caption [SEQ 17] Rental Contract Extension (11 lifelines, 37 messages)
+
+' note-20261202-p3-seq17
+note as N_note_20261202_p3_seq17
+  Cập nhật 02/12/2026 (Cuối ngày):
+  • Mặc định LEGACY_CUSTOMER_RENT: từ kỳ thứ 2 trở đi Customer tự chọn gia hạn hoặc trả nút.
+  • Khi thanh toán gia hạn thành công: emit WS RENTAL_EXTENDED + In-App Notification.
+  • Cron (*/10m) tự động gửi RENTAL_EXPIRING_SOON (<= 3 ngày), RENTAL_EXPIRED, RENTAL_OVERDUE (>= 1 ngày).
+end note
 @enduml

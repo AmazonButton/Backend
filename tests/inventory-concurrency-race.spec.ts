@@ -36,9 +36,16 @@ async function runInventoryConcurrencyRaceSuite() {
           code: `STORE-CONC-${Date.now()}`,
           phone: '0901234567',
           address: '123 Concurrency St',
+          latitude: 10.7769,
+          longitude: 106.7009,
           ownerId: 1n,
           status: 'ACTIVE',
         },
+      });
+    } else if (testStore.latitude == null || testStore.longitude == null) {
+      testStore = await prisma.store.update({
+        where: { storeId: testStore.storeId },
+        data: { latitude: 10.7769, longitude: 106.7009 },
       });
     }
 
@@ -79,6 +86,8 @@ async function runInventoryConcurrencyRaceSuite() {
       customerName: 'Khách Hàng Tranh Mua',
       customerPhone: '0988776655',
       deliveryAddress: '456 Phố Tranh Mua, Hà Nội',
+      latitude: Number(testStore.latitude ?? 10.7769),
+      longitude: Number(testStore.longitude ?? 106.7009),
       paymentMethod: 'COD',
       orderNote: 'Ai nhanh tay hơn',
     };
