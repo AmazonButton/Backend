@@ -349,6 +349,12 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
       }
 
       if (process.env.NODE_ENV === 'production') {
+        if (process.env.RENDER === 'true') {
+          this.logger.error(
+            `Redis initialization failed on Render (${safeUrl}): ${err.message}. Starting in degraded queue mode so rolling deploy can pass healthcheck and release old instance connections.`,
+          );
+          return;
+        }
         this.logger.error(
           `Redis initialization failed (${safeUrl}): ${err.message}`,
         );
