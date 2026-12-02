@@ -1,5 +1,12 @@
 # Project Handoff & Session Context
 
+### [2026-12-02] 2-Step Rental Button Return Flow (Staff Collect + Inspect + Auto-Payout)
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/rental-two-step-return-and-inspection.spec.ts`: `2/2`; `tests/platform-button-rental-task4-return-and-deposit-refund.spec.ts`: `5/5`)
+- **Changes**:
+  - Updated [`src/rentals/dto/return-request.dto.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/rentals/dto/return-request.dto.ts) (`ConfirmReturnReceiptDto`): added optional `condition` (`GOOD` `0%` | `MINOR_DAMAGE` `30%` | `SEVERE_DAMAGE` `70-100%`), `deductionPercent` (`0..100`), and `autoPayout` (`boolean`, default `true`).
+  - Updated [`src/rentals/rentals.controller.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/rentals/rentals.controller.ts), [`src/rentals/rentals.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/rentals/rentals.repository.ts) (`confirmReturnReceiptTx`), and [`src/rentals/rentals.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/rentals/rentals.service.ts) (`confirmReturnReceipt`): calculates `deductionAmount` and `refundAmount`, creates `DepositRefund`, and automatically runs `approveDepositRefundTx` (`PENDING_PAYOUT` -> Outbox PayOS Payout, or `REFUNDED` for `0đ`) without requiring a separate Admin approval step (falling back gracefully to `PENDING_APPROVAL` if customer has no `VERIFIED` bank account yet).
+  - Added [`tests/rental-two-step-return-and-inspection.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/rental-two-step-return-and-deposit-refund.spec.ts).
+
 ### [2026-12-02] Prioritize Button's Configured `buttonAddress` Over Profile `defaultAddress`
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`)
 - **Changes**:

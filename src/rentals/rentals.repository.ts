@@ -597,7 +597,12 @@ export class RentalsRepository {
     });
   }
 
-  async confirmReturnReceiptTx(returnId: bigint, storeStaffUser: any, inspectionNote?: string) {
+  async confirmReturnReceiptTx(
+    returnId: bigint,
+    storeStaffUser: any,
+    inspectionNote?: string,
+    options?: { condition?: 'GOOD' | 'MINOR_DAMAGE' | 'SEVERE_DAMAGE'; deductionPercent?: number },
+  ) {
     return this.prisma.$transaction(async (tx) => {
       // 1. Khóa và kiểm tra return request dưới row lock
       const lockedReturns = await tx.$queryRawUnsafe<any[]>(
@@ -739,6 +744,31 @@ export class RentalsRepository {
         throw new BadRequestException('Số dư tiền cọc đang giữ không đủ để hoàn trả cho thiết bị này');
       }
 
+      // Tính khấu trừ theo tình trạng hư hỏng (GOOD: 0%, MINOR_DAMAGE: 30%, SEVERE_DAMAGE: 70-100%)
+      const condition = options?.condition || 'GOOD';
+      let minPct = 0;
+      let maxPct = 0;
+      let defaultPct = 0;
+      if (condition === 'MINOR_DAMAGE') {
+        minPct = 30;
+        maxPct = 30;
+        defaultPct = 30;
+      } else if (condition === 'SEVERE_DAMAGE') {
+        minPct = 70;
+        maxPct = 100;
+        defaultPct = 100;
+      }
+      const rawPct =
+        options?.deductionPercent !== undefined
+          ? Number(options.deductionPercent)
+          : defaultPct;
+      const appliedDeductionPercent = Math.min(
+        maxPct,
+        Math.max(minPct, Number.isFinite(rawPct) ? rawPct : defaultPct),
+      );
+      const deductionAmount = Math.round((fixedPerButtonDeposit * appliedDeductionPercent) / 100);
+      const refundAmount = Math.max(0, fixedPerButtonDeposit - deductionAmount);
+
       // Kiểm tra xem đã có refund claim cho return này chưa
       let depositRefund = await tx.depositRefund.findFirst({
         where: { returnId },
@@ -752,7 +782,8 @@ export class RentalsRepository {
             returnId,
             rentalId: rawReturn.rental_id,
             customerId: rental.customerId,
-            amount: fixedPerButtonDeposit,
+            amount: refundAmount,
+            deductionAmount,
             status: 'PENDING_APPROVAL',
           },
         });

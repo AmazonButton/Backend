@@ -1,4 +1,5 @@
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsBoolean, IsIn, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class CreateReturnRequestDto {
   @IsOptional()
@@ -16,6 +17,23 @@ export class ConfirmReturnReceiptDto {
   @IsString({ message: 'Ghi chú kiểm tra thiết bị phải là chuỗi' })
   @MaxLength(500, { message: 'Ghi chú kiểm tra thiết bị tối đa 500 ký tự' })
   inspectionNote?: string;
+
+  @IsOptional()
+  @IsIn(['GOOD', 'MINOR_DAMAGE', 'SEVERE_DAMAGE'], {
+    message: 'Tình trạng thiết bị phải là GOOD, MINOR_DAMAGE hoặc SEVERE_DAMAGE',
+  })
+  condition?: 'GOOD' | 'MINOR_DAMAGE' | 'SEVERE_DAMAGE';
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({}, { message: 'Phần trăm khấu trừ phải là số' })
+  @Min(0, { message: 'Phần trăm khấu trừ tối thiểu 0%' })
+  @Max(100, { message: 'Phần trăm khấu trừ tối đa 100%' })
+  deductionPercent?: number;
+
+  @IsOptional()
+  @IsBoolean({ message: 'autoPayout phải là boolean' })
+  autoPayout?: boolean;
 }
 
 export class ListReturnRequestsQueryDto {

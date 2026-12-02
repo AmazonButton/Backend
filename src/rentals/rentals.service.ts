@@ -621,9 +621,46 @@ export class RentalsService {
     returnIdStr: string | bigint,
     user: any,
     inspectionNote?: string,
+    options?: {
+      condition?: 'GOOD' | 'MINOR_DAMAGE' | 'SEVERE_DAMAGE';
+      deductionPercent?: number;
+      autoPayout?: boolean;
+    },
   ) {
     const returnId = BigInt(returnIdStr);
-    const result = await this.rentalsRepo.confirmReturnReceiptTx(returnId, user, inspectionNote);
+    const result = await this.rentalsRepo.confirmReturnReceiptTx(
+      returnId,
+      user,
+      inspectionNote,
+      options,
+    );
+
+    let finalRefund = result.depositRefund;
+    let autoPayoutStatus: string = finalRefund?.status || 'PENDING_APPROVAL';
+
+    if (
+      options?.autoPayout !== false &&
+      result.depositRefund?.refundId &&
+      typeof this.rentalsRepo.approveDepositRefundTx === 'function'
+    ) {
+      try {
+        const payoutResult = await this.rentalsRepo.approveDepositRefundTx(
+          result.depositRefund.refundId,
+          user,
+        );
+        if (payoutResult?.status) {
+          autoPayoutStatus = payoutResult.status;
+          finalRefund = {
+            ...result.depositRefund,
+            status: payoutResult.status,
+          };
+        }
+      } catch (err: any) {
+        // Nếu khách chưa có tài khoản ngân hàng VERIFIED, giữ PENDING_APPROVAL để chi sau khi xác minh
+        autoPayoutStatus = err?.message || 'PENDING_APPROVAL';
+      }
+    }
+
     if (this.cacheService) {
       try {
         const rentalId = result.depositRefund?.rentalId;
@@ -633,10 +670,11 @@ export class RentalsService {
     }
     return { returnId: String(result.returnId), status: result.status, movementLogged: result.movementLogged,
       rentalCompleted: result.rentalCompleted,
+      autoPayoutStatus,
       button: { buttonId: String(result.button.buttonId), customerId: result.button.customerId?.toString() ?? null,
         rentalId: result.button.rentalId?.toString() ?? null, custodyStoreId: result.button.custodyStoreId?.toString() ?? null,
         inventoryState: result.button.inventoryState, canOrder: result.button.canOrder },
-      depositRefund: toRentalRefundDto(result.depositRefund) };
+      depositRefund: toRentalRefundDto(finalRefund) };
   }
 
   async approveDepositRefund(

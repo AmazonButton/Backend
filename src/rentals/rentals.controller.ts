@@ -162,6 +162,11 @@ export class RentalsController {
       returnId,
       req.user,
       body.inspectionNote,
+      {
+        condition: body.condition,
+        deductionPercent: body.deductionPercent,
+        autoPayout: body.autoPayout,
+      },
     );
     return {
       success: true,
