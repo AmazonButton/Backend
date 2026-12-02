@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-02] Prioritize Button's Configured `buttonAddress` Over Profile `defaultAddress`
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`)
+- **Changes**:
+  - Updated [`src/orders/delivery-eligibility.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/delivery-eligibility.service.ts) (`verifyAndResolveForPhysicalButton`) to prioritize `buttonAddress || defaultAddress || null` so a physical/simulated button press uses the address explicitly configured on that button instead of being overridden by the customer's profile default address.
+
 ### [2026-12-02] Quick Reorder Button Address Fallback & Clean Vietnamese Error Message
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`)
 - **Changes**:

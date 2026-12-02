@@ -585,8 +585,8 @@ export class DeliveryEligibilityService {
   }): Promise<VerifiedDeliverySnapshot | null> {
     const { customerId, store, buttonAddress, defaultAddress, requestId } = params;
 
-    // Physical button uses the customer's current default address first (per spec: "1. Lấy địa chỉ mặc định hiện tại của khách hàng sở hữu nút.")
-    const targetAddress = defaultAddress || buttonAddress || null;
+    // Use the button's explicitly configured address first; fall back to the customer's default address.
+    const targetAddress = buttonAddress || defaultAddress || null;
 
     const hasStoreCoords =
       store?.latitude !== null &&
