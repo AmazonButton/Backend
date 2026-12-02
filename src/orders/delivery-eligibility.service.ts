@@ -418,7 +418,7 @@ export class DeliveryEligibilityService {
         success: false,
         errorCode: 'DELIVERY_ADDRESS_REQUIRED',
         code: 'DELIVERY_ADDRESS_REQUIRED',
-        message: 'Vui lòng chọn địa chỉ giao hàng (addressId là bắt buộc).',
+        message: 'Vui lòng chọn địa chỉ giao hàng.',
       });
     }
 

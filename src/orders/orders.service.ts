@@ -627,7 +627,7 @@ export class OrdersService {
       await this.deliveryEligibilityService.verifyAndResolveForMobileOrder({
         customerId: targetCustomerId,
         store: button.store,
-        addressIdRaw: dto?.addressId,
+        addressIdRaw: dto?.addressId ?? (button.addressId ? button.addressId.toString() : undefined),
         requestId,
       });
 

@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-02] Quick Reorder Button Address Fallback & Clean Vietnamese Error Message
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`)
+- **Changes**:
+  - Updated [`src/orders/orders.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.service.ts) (`quickReorder`) to fall back to `button.addressId` when `dto.addressId` is omitted.
+  - Updated [`src/orders/delivery-eligibility.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/delivery-eligibility.service.ts) (`resolveAndCheckAddressDistance`) to remove English `(addressId là bắt buộc)` from the missing-address message.
+
 ### [2026-12-02] Customer IoT Button Config & Store-Switch Constraints
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/customer-button-config-constraints.spec.ts`: `6/6`)
 - **Changes**:
