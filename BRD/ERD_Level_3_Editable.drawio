@@ -31517,297 +31517,343 @@
     </mxGraphModel>
   </diagram>
   <diagram id="sf_01_customer_clean" name="[SF 01] Customer Screen Flow">
-    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1425" pageHeight="700" math="0" shadow="0">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="820" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
         <mxCell id="sf_01_customer_clean_start" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="987" y="15" width="18" height="18" as="geometry"/>
+          <mxGeometry x="1117" y="14" width="18" height="18" as="geometry"/>
         </mxCell>
         <mxCell id="sf_01_customer_clean_home" value="Home Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="926" y="55" width="140" height="34" as="geometry"/>
+          <mxGeometry x="1051" y="55" width="150" height="34" as="geometry"/>
         </mxCell>
         <mxCell id="sf_01_customer_clean_e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_start" target="sf_01_customer_clean_home">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
+        <mxCell id="sf_01_customer_clean_help_policies" value="Help &amp; Policies Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="148" width="175" height="34" as="geometry"/>
+        </mxCell>
         <mxCell id="sf_01_customer_clean_login" value="Login Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="753" y="142" width="140" height="34" as="geometry"/>
+          <mxGeometry x="848" y="148" width="150" height="34" as="geometry"/>
         </mxCell>
         <mxCell id="sf_01_customer_clean_register" value="Register Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1093" y="142" width="150" height="34" as="geometry"/>
+          <mxGeometry x="1248" y="148" width="160" height="34" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e2" value="Click Login" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_home" target="sf_01_customer_clean_login">
+        <mxCell id="sf_01_customer_clean_e2" value="Click Help / Policy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_home" target="sf_01_customer_clean_help_policies">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="996" y="112"/>
-              <mxPoint x="823" y="112"/>
+              <mxPoint x="1126" y="114"/>
+              <mxPoint x="117" y="114"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e3" value="Click Sign up" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_home" target="sf_01_customer_clean_register">
+        <mxCell id="sf_01_customer_clean_e3" value="Click Login" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_home" target="sf_01_customer_clean_login">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="996" y="112"/>
-              <mxPoint x="1168" y="112"/>
+              <mxPoint x="1126" y="114"/>
+              <mxPoint x="923" y="114"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sf_01_customer_clean_e4" value="Click Sign up" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_home" target="sf_01_customer_clean_register">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1126" y="114"/>
+              <mxPoint x="1328" y="114"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_forgot" value="Forgot Password Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="20" y="220" width="170" height="36" as="geometry"/>
+          <mxGeometry x="25" y="250" width="175" height="36" as="geometry"/>
         </mxCell>
         <mxCell id="sf_01_customer_clean_reset" value="Reset Password Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="40" y="302" width="170" height="36" as="geometry"/>
+          <mxGeometry x="45" y="336" width="175" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e4" value="Click Forgot password" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_login" target="sf_01_customer_clean_forgot">
+        <mxCell id="sf_01_customer_clean_e5" value="Click Forgot password" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_login" target="sf_01_customer_clean_forgot">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="196"/>
-              <mxPoint x="105" y="196"/>
+              <mxPoint x="923" y="208"/>
+              <mxPoint x="112" y="208"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e5" value="Send reset code" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_forgot" target="sf_01_customer_clean_reset">
+        <mxCell id="sf_01_customer_clean_e6" value="Send reset code" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_forgot" target="sf_01_customer_clean_reset">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="105" y="276"/>
-              <mxPoint x="26" y="276"/>
-              <mxPoint x="26" y="320"/>
+              <mxPoint x="112" y="308"/>
+              <mxPoint x="31" y="308"/>
+              <mxPoint x="31" y="354"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sf_01_customer_clean_phone_auth" value="Phone Auth Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1043" y="250" width="165" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="sf_01_customer_clean_e7" value="Click Phone OTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_login" target="sf_01_customer_clean_phone_auth">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="923" y="208"/>
+              <mxPoint x="1125" y="208"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_verify_otp" value="Verify Email OTP Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1078" y="220" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1238" y="250" width="180" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e6" value="Register -&gt; Verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_register" target="sf_01_customer_clean_verify_otp">
+        <mxCell id="sf_01_customer_clean_e8" value="Register -&gt; Verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_register" target="sf_01_customer_clean_verify_otp">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1168" y="196"/>
-              <mxPoint x="1063" y="196"/>
-              <mxPoint x="1063" y="238"/>
+              <mxPoint x="1328" y="208"/>
+              <mxPoint x="1220" y="208"/>
+              <mxPoint x="1220" y="268"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_dashboard" value="Customer Dashboard Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="718" y="220" width="210" height="38" as="geometry"/>
+          <mxGeometry x="813" y="250" width="220" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e7" value="Login successful" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_login" target="sf_01_customer_clean_dashboard">
+        <mxCell id="sf_01_customer_clean_e9" value="Login successful" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_login" target="sf_01_customer_clean_dashboard">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_profile" value="Profile &amp; Addresses Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="315" width="185" height="34" as="geometry"/>
+          <mxGeometry x="264" y="355" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e8" value="Click Profile" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_profile">
+        <mxCell id="sf_01_customer_clean_e10" value="Click Profile" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_profile">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="332"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="373"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_c_banking" value="Bank &amp; 2k Verify Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="383" width="185" height="34" as="geometry"/>
+        <mxCell id="sf_01_customer_clean_c_banking" value="Customer Banking Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="264" y="433" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e9" value="Click Banking" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_banking">
+        <mxCell id="sf_01_customer_clean_e11" value="Click Banking" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_banking">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="400"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="451"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_c_ekyc" value="Didit eKYC Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="451" width="185" height="34" as="geometry"/>
+        <mxCell id="sf_01_customer_clean_c_ekyc" value="Didit eKYC Verification Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="264" y="511" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e10" value="Click eKYC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_ekyc">
+        <mxCell id="sf_01_customer_clean_e12" value="Click eKYC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_ekyc">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="468"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="529"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sf_01_customer_clean_c_become" value="Become Store Owner Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="264" y="589" width="195" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="sf_01_customer_clean_e13" value="Click Become Owner" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_become">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="607"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_notif" value="Notifications Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="519" width="185" height="34" as="geometry"/>
+          <mxGeometry x="264" y="667" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e11" value="Click Bell" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_notif">
+        <mxCell id="sf_01_customer_clean_e14" value="Click Bell" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_notif">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="536"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="685"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_shop" value="Storefront Shop Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="480" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="520" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e12" value="Click Shop" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_shop">
+        <mxCell id="sf_01_customer_clean_e15" value="Click Shop" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_shop">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="567.5" y="282"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="612.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_checkout" value="Checkout &amp; 5km Quote Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="480" y="393" width="175" height="36" as="geometry"/>
+          <mxGeometry x="520" y="441" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e13" value="Checkout" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_shop" target="sf_01_customer_clean_c_checkout">
+        <mxCell id="sf_01_customer_clean_e16" value="Proceed checkout" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_shop" target="sf_01_customer_clean_c_checkout">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_pay_qr" value="PayOS Order QR Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="496" y="467" width="175" height="34" as="geometry"/>
+          <mxGeometry x="538" y="523" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e14" value="Pay online (PayOS)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_checkout" target="sf_01_customer_clean_c_pay_qr">
+        <mxCell id="sf_01_customer_clean_e17" value="Pay online (PayOS)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_checkout" target="sf_01_customer_clean_c_pay_qr">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="567.5" y="447"/>
-              <mxPoint x="470" y="447"/>
-              <mxPoint x="470" y="484"/>
+              <mxPoint x="612.5" y="499"/>
+              <mxPoint x="508" y="499"/>
+              <mxPoint x="508" y="541"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_receipt" value="Order Success Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="496" y="533" width="175" height="34" as="geometry"/>
+          <mxGeometry x="538" y="599" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e15" value="Confirm COD" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_checkout" target="sf_01_customer_clean_c_receipt">
+        <mxCell id="sf_01_customer_clean_e18" value="Confirm COD" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_checkout" target="sf_01_customer_clean_c_receipt">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="567.5" y="447"/>
-              <mxPoint x="470" y="447"/>
-              <mxPoint x="470" y="550"/>
+              <mxPoint x="612.5" y="499"/>
+              <mxPoint x="508" y="499"/>
+              <mxPoint x="508" y="617"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_orders" value="My Orders Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="710" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="780" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e16" value="Click Orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_orders">
+        <mxCell id="sf_01_customer_clean_e19" value="Click Orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_orders">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="797.5" y="282"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="872.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_order_detail" value="Order Detail Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="710" y="393" width="175" height="36" as="geometry"/>
+          <mxGeometry x="780" y="441" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e17" value="Select order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_orders" target="sf_01_customer_clean_c_order_detail">
+        <mxCell id="sf_01_customer_clean_e20" value="Select order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_orders" target="sf_01_customer_clean_c_order_detail">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_pod" value="POD Photo Viewer Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="726" y="467" width="175" height="34" as="geometry"/>
+          <mxGeometry x="798" y="523" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e18" value="Click POD" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_order_detail" target="sf_01_customer_clean_c_pod">
+        <mxCell id="sf_01_customer_clean_e21" value="Click POD" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_order_detail" target="sf_01_customer_clean_c_pod">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="797.5" y="447"/>
-              <mxPoint x="700" y="447"/>
-              <mxPoint x="700" y="484"/>
+              <mxPoint x="872.5" y="499"/>
+              <mxPoint x="768" y="499"/>
+              <mxPoint x="768" y="541"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_reorder" value="Quick Reorder Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="726" y="533" width="175" height="34" as="geometry"/>
+          <mxGeometry x="798" y="599" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e19" value="Click Reorder" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_order_detail" target="sf_01_customer_clean_c_reorder">
+        <mxCell id="sf_01_customer_clean_e22" value="Click Reorder" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_order_detail" target="sf_01_customer_clean_c_reorder">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="797.5" y="447"/>
-              <mxPoint x="700" y="447"/>
-              <mxPoint x="700" y="550"/>
+              <mxPoint x="872.5" y="499"/>
+              <mxPoint x="768" y="499"/>
+              <mxPoint x="768" y="617"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_devices" value="My IoT Devices Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="940" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1040" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e20" value="Click IoT Devices" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_devices">
+        <mxCell id="sf_01_customer_clean_e23" value="Click IoT Devices" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_devices">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="1027.5" y="282"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="1132.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_dev_detail" value="Device Detail &amp; Config Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="940" y="393" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1040" y="441" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e21" value="Select device" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_devices" target="sf_01_customer_clean_c_dev_detail">
+        <mxCell id="sf_01_customer_clean_e24" value="Select device" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_devices" target="sf_01_customer_clean_c_dev_detail">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_c_pair" value="Pair QR / BLE Wi-Fi Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="956" y="467" width="175" height="34" as="geometry"/>
+        <mxCell id="sf_01_customer_clean_c_pair" value="Pair Device QR Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1058" y="523" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e22" value="Pair / Wi-Fi" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_dev_detail" target="sf_01_customer_clean_c_pair">
+        <mxCell id="sf_01_customer_clean_e25" value="Pair QR" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_dev_detail" target="sf_01_customer_clean_c_pair">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1027.5" y="447"/>
-              <mxPoint x="930" y="447"/>
-              <mxPoint x="930" y="484"/>
+              <mxPoint x="1132.5" y="499"/>
+              <mxPoint x="1028" y="499"/>
+              <mxPoint x="1028" y="541"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sf_01_customer_clean_c_quick_setup" value="Quick Setup Wizard Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1058" y="599" width="185" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="sf_01_customer_clean_e26" value="Quick Setup" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_dev_detail" target="sf_01_customer_clean_c_quick_setup">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1132.5" y="499"/>
+              <mxPoint x="1028" y="499"/>
+              <mxPoint x="1028" y="617"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_transfer" value="Transfer Custody Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="956" y="533" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1058" y="675" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e23" value="Transfer button" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_dev_detail" target="sf_01_customer_clean_c_transfer">
+        <mxCell id="sf_01_customer_clean_e27" value="Transfer button" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_dev_detail" target="sf_01_customer_clean_c_transfer">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1027.5" y="447"/>
-              <mxPoint x="930" y="447"/>
-              <mxPoint x="930" y="550"/>
+              <mxPoint x="1132.5" y="499"/>
+              <mxPoint x="1028" y="499"/>
+              <mxPoint x="1028" y="693"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_rentals" value="Button Rentals Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1170" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1300" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e24" value="Click Rentals" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_rentals">
+        <mxCell id="sf_01_customer_clean_e28" value="Click Rentals" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_dashboard" target="sf_01_customer_clean_c_rentals">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="1257.5" y="282"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="1392.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_rent_detail" value="Rental Detail &amp; Plan Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1170" y="393" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1300" y="441" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e25" value="Select / Register" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_rentals" target="sf_01_customer_clean_c_rent_detail">
+        <mxCell id="sf_01_customer_clean_e29" value="Select / Register" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_rentals" target="sf_01_customer_clean_c_rent_detail">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_rent_pay" value="PayOS / Cash Voucher Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1186" y="467" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1318" y="523" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e26" value="Pay Rent+Deposit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_rent_detail" target="sf_01_customer_clean_c_rent_pay">
+        <mxCell id="sf_01_customer_clean_e30" value="Pay Rent+Deposit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_rent_detail" target="sf_01_customer_clean_c_rent_pay">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1257.5" y="447"/>
-              <mxPoint x="1160" y="447"/>
-              <mxPoint x="1160" y="484"/>
+              <mxPoint x="1392.5" y="499"/>
+              <mxPoint x="1288" y="499"/>
+              <mxPoint x="1288" y="541"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_01_customer_clean_c_rent_extend" value="Extend or Return Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1186" y="533" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1318" y="599" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e27" value="Extend / Return" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_rent_detail" target="sf_01_customer_clean_c_rent_extend">
+        <mxCell id="sf_01_customer_clean_e31" value="Extend / Return" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_01_customer_clean_c_rent_detail" target="sf_01_customer_clean_c_rent_extend">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1257.5" y="447"/>
-              <mxPoint x="1160" y="447"/>
-              <mxPoint x="1160" y="550"/>
+              <mxPoint x="1392.5" y="499"/>
+              <mxPoint x="1288" y="499"/>
+              <mxPoint x="1288" y="617"/>
             </Array>
           </mxGeometry>
         </mxCell>
@@ -31815,311 +31861,333 @@
     </mxGraphModel>
   </diagram>
   <diagram id="sf_02_store_owner_clean" name="[SF 02] Store Owner Screen Flow">
-    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1655" pageHeight="700" math="0" shadow="0">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1845" pageHeight="820" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
         <mxCell id="sf_02_store_owner_clean_start" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="1102" y="15" width="18" height="18" as="geometry"/>
+          <mxGeometry x="1247" y="14" width="18" height="18" as="geometry"/>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_home" value="Home Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1041" y="55" width="140" height="34" as="geometry"/>
+          <mxGeometry x="1181" y="55" width="150" height="34" as="geometry"/>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_start" target="sf_02_store_owner_clean_home">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
+        <mxCell id="sf_02_store_owner_clean_help_policies" value="Help &amp; Policies Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="148" width="175" height="34" as="geometry"/>
+        </mxCell>
         <mxCell id="sf_02_store_owner_clean_login" value="Login Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="868" y="142" width="140" height="34" as="geometry"/>
+          <mxGeometry x="978" y="148" width="150" height="34" as="geometry"/>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_register" value="Register Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1208" y="142" width="150" height="34" as="geometry"/>
+          <mxGeometry x="1378" y="148" width="160" height="34" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e2" value="Click Login" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_home" target="sf_02_store_owner_clean_login">
+        <mxCell id="sf_02_store_owner_clean_e2" value="Click Help / Policy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_home" target="sf_02_store_owner_clean_help_policies">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1111" y="112"/>
-              <mxPoint x="938" y="112"/>
+              <mxPoint x="1256" y="114"/>
+              <mxPoint x="117" y="114"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e3" value="Click Sign up" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_home" target="sf_02_store_owner_clean_register">
+        <mxCell id="sf_02_store_owner_clean_e3" value="Click Login" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_home" target="sf_02_store_owner_clean_login">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1111" y="112"/>
-              <mxPoint x="1283" y="112"/>
+              <mxPoint x="1256" y="114"/>
+              <mxPoint x="1053" y="114"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sf_02_store_owner_clean_e4" value="Click Sign up" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_home" target="sf_02_store_owner_clean_register">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1256" y="114"/>
+              <mxPoint x="1458" y="114"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_forgot" value="Forgot Password Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="20" y="220" width="170" height="36" as="geometry"/>
+          <mxGeometry x="25" y="250" width="175" height="36" as="geometry"/>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_reset" value="Reset Password Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="40" y="302" width="170" height="36" as="geometry"/>
+          <mxGeometry x="45" y="336" width="175" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e4" value="Click Forgot password" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_login" target="sf_02_store_owner_clean_forgot">
+        <mxCell id="sf_02_store_owner_clean_e5" value="Click Forgot password" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_login" target="sf_02_store_owner_clean_forgot">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="196"/>
-              <mxPoint x="105" y="196"/>
+              <mxPoint x="1053" y="208"/>
+              <mxPoint x="112" y="208"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e5" value="Send reset code" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_forgot" target="sf_02_store_owner_clean_reset">
+        <mxCell id="sf_02_store_owner_clean_e6" value="Send reset code" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_forgot" target="sf_02_store_owner_clean_reset">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="105" y="276"/>
-              <mxPoint x="26" y="276"/>
-              <mxPoint x="26" y="320"/>
+              <mxPoint x="112" y="308"/>
+              <mxPoint x="31" y="308"/>
+              <mxPoint x="31" y="354"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sf_02_store_owner_clean_phone_auth" value="Phone Auth Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1173" y="250" width="165" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="sf_02_store_owner_clean_e7" value="Click Phone OTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_login" target="sf_02_store_owner_clean_phone_auth">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1053" y="208"/>
+              <mxPoint x="1255" y="208"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_verify_otp" value="Verify Email OTP Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1193" y="220" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1368" y="250" width="180" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e6" value="Register -&gt; Verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_register" target="sf_02_store_owner_clean_verify_otp">
+        <mxCell id="sf_02_store_owner_clean_e8" value="Register -&gt; Verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_register" target="sf_02_store_owner_clean_verify_otp">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1283" y="196"/>
-              <mxPoint x="1178" y="196"/>
-              <mxPoint x="1178" y="238"/>
+              <mxPoint x="1458" y="208"/>
+              <mxPoint x="1350" y="208"/>
+              <mxPoint x="1350" y="268"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_dashboard" value="Store Owner Dashboard Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="833" y="220" width="210" height="38" as="geometry"/>
+          <mxGeometry x="943" y="250" width="220" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e7" value="Login successful" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_login" target="sf_02_store_owner_clean_dashboard">
+        <mxCell id="sf_02_store_owner_clean_e9" value="Login successful" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_login" target="sf_02_store_owner_clean_dashboard">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_profile" value="Store Profile &amp; Logo Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="315" width="185" height="34" as="geometry"/>
+          <mxGeometry x="264" y="355" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e8" value="Click Profile" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_profile">
+        <mxCell id="sf_02_store_owner_clean_e10" value="Click Profile" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_profile">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="332"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="373"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_s_plans" value="Service Plans &amp; Billing Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="383" width="185" height="34" as="geometry"/>
+        <mxCell id="sf_02_store_owner_clean_s_plans" value="Service Plans Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="264" y="433" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e9" value="Click Plans" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_plans">
+        <mxCell id="sf_02_store_owner_clean_e11" value="Click Plans" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_plans">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="400"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="451"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_s_bank" value="Store Bank &amp; 2k Verify Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="451" width="185" height="34" as="geometry"/>
+        <mxCell id="sf_02_store_owner_clean_s_finance" value="Store Finance &amp; Bank Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="264" y="511" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e10" value="Click Bank" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_bank">
+        <mxCell id="sf_02_store_owner_clean_e12" value="Click Finance" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_finance">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="468"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="529"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_crm" value="Store Customers CRM Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="519" width="185" height="34" as="geometry"/>
+          <mxGeometry x="264" y="589" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e11" value="Click Customers" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_crm">
+        <mxCell id="sf_02_store_owner_clean_e13" value="Click Customers" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_crm">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="536"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="607"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_orders" value="Live Orders Queue Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="480" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="520" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e12" value="Click Orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_orders">
+        <mxCell id="sf_02_store_owner_clean_e14" value="Click Orders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_orders">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="567.5" y="282"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="612.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_order_detail" value="Order Accept / Reject Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="480" y="393" width="175" height="36" as="geometry"/>
+          <mxGeometry x="520" y="441" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e13" value="Select order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_orders" target="sf_02_store_owner_clean_s_order_detail">
+        <mxCell id="sf_02_store_owner_clean_e15" value="Select order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_orders" target="sf_02_store_owner_clean_s_order_detail">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_pod" value="Order POD &amp; Refund Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="496" y="467" width="175" height="34" as="geometry"/>
+          <mxGeometry x="538" y="523" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e14" value="POD / Refund" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_order_detail" target="sf_02_store_owner_clean_s_pod">
+        <mxCell id="sf_02_store_owner_clean_e16" value="POD / Refund" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_order_detail" target="sf_02_store_owner_clean_s_pod">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="567.5" y="447"/>
-              <mxPoint x="470" y="447"/>
-              <mxPoint x="470" y="484"/>
+              <mxPoint x="612.5" y="499"/>
+              <mxPoint x="508" y="499"/>
+              <mxPoint x="508" y="541"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_delivery" value="Self-Delivery Queue Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="710" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="780" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e15" value="Click Deliveries" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_delivery">
+        <mxCell id="sf_02_store_owner_clean_e17" value="Click Deliveries" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_delivery">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="797.5" y="282"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="872.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_upload_pod" value="Upload POD &amp; Deliver Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="726" y="389" width="175" height="34" as="geometry"/>
+          <mxGeometry x="798" y="437" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e16" value="Complete delivery" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_delivery" target="sf_02_store_owner_clean_s_upload_pod">
+        <mxCell id="sf_02_store_owner_clean_e18" value="Complete delivery" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_delivery" target="sf_02_store_owner_clean_s_upload_pod">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="797.5" y="369"/>
-              <mxPoint x="700" y="369"/>
-              <mxPoint x="700" y="406"/>
+              <mxPoint x="872.5" y="413"/>
+              <mxPoint x="768" y="413"/>
+              <mxPoint x="768" y="455"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_shifts" value="Delivery Shifts &amp; COD Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="726" y="455" width="175" height="34" as="geometry"/>
+          <mxGeometry x="798" y="513" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e17" value="Manage shifts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_delivery" target="sf_02_store_owner_clean_s_shifts">
+        <mxCell id="sf_02_store_owner_clean_e19" value="Manage shifts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_delivery" target="sf_02_store_owner_clean_s_shifts">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="797.5" y="369"/>
-              <mxPoint x="700" y="369"/>
-              <mxPoint x="700" y="472"/>
+              <mxPoint x="872.5" y="413"/>
+              <mxPoint x="768" y="413"/>
+              <mxPoint x="768" y="531"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_fleet" value="Store Fleet &amp; Rentals Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="940" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1040" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e18" value="Click Devices" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_fleet">
+        <mxCell id="sf_02_store_owner_clean_e20" value="Click Devices" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_fleet">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="1027.5" y="282"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="1132.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_direct_rent" value="Direct Button Rentals Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="956" y="389" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1058" y="437" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e19" value="Store rentals" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_fleet" target="sf_02_store_owner_clean_s_direct_rent">
+        <mxCell id="sf_02_store_owner_clean_e21" value="Store rentals" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_fleet" target="sf_02_store_owner_clean_s_direct_rent">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1027.5" y="369"/>
-              <mxPoint x="930" y="369"/>
-              <mxPoint x="930" y="406"/>
+              <mxPoint x="1132.5" y="413"/>
+              <mxPoint x="1028" y="413"/>
+              <mxPoint x="1028" y="455"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_cash_col" value="Confirm Cash &amp; Handover Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="956" y="455" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1058" y="513" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e20" value="Collect cash" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_fleet" target="sf_02_store_owner_clean_s_cash_col">
+        <mxCell id="sf_02_store_owner_clean_e22" value="Collect cash" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_fleet" target="sf_02_store_owner_clean_s_cash_col">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1027.5" y="369"/>
-              <mxPoint x="930" y="369"/>
-              <mxPoint x="930" y="472"/>
+              <mxPoint x="1132.5" y="413"/>
+              <mxPoint x="1028" y="413"/>
+              <mxPoint x="1028" y="531"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_templates" value="Device Templates Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="956" y="521" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1058" y="589" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e21" value="Deploy template" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_fleet" target="sf_02_store_owner_clean_s_templates">
+        <mxCell id="sf_02_store_owner_clean_e23" value="Deploy template" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_fleet" target="sf_02_store_owner_clean_s_templates">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1027.5" y="369"/>
-              <mxPoint x="930" y="369"/>
-              <mxPoint x="930" y="538"/>
+              <mxPoint x="1132.5" y="413"/>
+              <mxPoint x="1028" y="413"/>
+              <mxPoint x="1028" y="607"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_catalog" value="Products &amp; Stock Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1170" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1300" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e22" value="Click Products" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_catalog">
+        <mxCell id="sf_02_store_owner_clean_e24" value="Click Products" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_catalog">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="1257.5" y="282"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="1392.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_sku" value="Create / Edit SKU &amp; Stock Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1186" y="389" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1318" y="437" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e23" value="Edit SKU" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_catalog" target="sf_02_store_owner_clean_s_sku">
+        <mxCell id="sf_02_store_owner_clean_e25" value="Edit SKU" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_catalog" target="sf_02_store_owner_clean_s_sku">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1257.5" y="369"/>
-              <mxPoint x="1160" y="369"/>
-              <mxPoint x="1160" y="406"/>
+              <mxPoint x="1392.5" y="413"/>
+              <mxPoint x="1288" y="413"/>
+              <mxPoint x="1288" y="455"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_02_store_owner_clean_s_discount" value="Discount Campaigns Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1186" y="455" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1318" y="513" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e24" value="Discounts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_catalog" target="sf_02_store_owner_clean_s_discount">
+        <mxCell id="sf_02_store_owner_clean_e26" value="Discounts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_catalog" target="sf_02_store_owner_clean_s_discount">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1257.5" y="369"/>
-              <mxPoint x="1160" y="369"/>
-              <mxPoint x="1160" y="472"/>
+              <mxPoint x="1392.5" y="413"/>
+              <mxPoint x="1288" y="413"/>
+              <mxPoint x="1288" y="531"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_s_analytics" value="Revenue &amp; Wallet Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1400" y="315" width="175" height="36" as="geometry"/>
+        <mxCell id="sf_02_store_owner_clean_s_analytics" value="Revenue &amp; Analytics Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1560" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e25" value="Click Analytics" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_analytics">
+        <mxCell id="sf_02_store_owner_clean_e27" value="Click Analytics" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_dashboard" target="sf_02_store_owner_clean_s_analytics">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="1487.5" y="282"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="1652.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_s_withdraw" value="Request Withdrawal Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1416" y="389" width="175" height="34" as="geometry"/>
+        <mxCell id="sf_02_store_owner_clean_s_wallet" value="Store Wallet &amp; Withdraw Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1578" y="437" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e26" value="Withdraw &gt;=50k" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_analytics" target="sf_02_store_owner_clean_s_withdraw">
+        <mxCell id="sf_02_store_owner_clean_e28" value="Wallet / Withdraw" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_analytics" target="sf_02_store_owner_clean_s_wallet">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1487.5" y="369"/>
-              <mxPoint x="1390" y="369"/>
-              <mxPoint x="1390" y="406"/>
+              <mxPoint x="1652.5" y="413"/>
+              <mxPoint x="1548" y="413"/>
+              <mxPoint x="1548" y="455"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_s_tx_hist" value="Wallet Transactions Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1416" y="455" width="175" height="34" as="geometry"/>
+        <mxCell id="sf_02_store_owner_clean_s_cashflow" value="Store Cashflow Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1578" y="513" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_02_store_owner_clean_e27" value="View ledger" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_analytics" target="sf_02_store_owner_clean_s_tx_hist">
+        <mxCell id="sf_02_store_owner_clean_e29" value="View cashflow" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_02_store_owner_clean_s_analytics" target="sf_02_store_owner_clean_s_cashflow">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1487.5" y="369"/>
-              <mxPoint x="1390" y="369"/>
-              <mxPoint x="1390" y="472"/>
+              <mxPoint x="1652.5" y="413"/>
+              <mxPoint x="1548" y="413"/>
+              <mxPoint x="1548" y="531"/>
             </Array>
           </mxGeometry>
         </mxCell>
@@ -32127,276 +32195,298 @@
     </mxGraphModel>
   </diagram>
   <diagram id="sf_03_system_staff_clean" name="[SF 03] System Staff Screen Flow">
-    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1425" pageHeight="700" math="0" shadow="0">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="820" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
         <mxCell id="sf_03_system_staff_clean_start" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="987" y="15" width="18" height="18" as="geometry"/>
+          <mxGeometry x="1117" y="14" width="18" height="18" as="geometry"/>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_home" value="Home Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="926" y="55" width="140" height="34" as="geometry"/>
+          <mxGeometry x="1051" y="55" width="150" height="34" as="geometry"/>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_start" target="sf_03_system_staff_clean_home">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
+        <mxCell id="sf_03_system_staff_clean_help_policies" value="Help &amp; Policies Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="148" width="175" height="34" as="geometry"/>
+        </mxCell>
         <mxCell id="sf_03_system_staff_clean_login" value="Login Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="753" y="142" width="140" height="34" as="geometry"/>
+          <mxGeometry x="848" y="148" width="150" height="34" as="geometry"/>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_register" value="Register Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1093" y="142" width="150" height="34" as="geometry"/>
+          <mxGeometry x="1248" y="148" width="160" height="34" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e2" value="Click Login" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_home" target="sf_03_system_staff_clean_login">
+        <mxCell id="sf_03_system_staff_clean_e2" value="Click Help / Policy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_home" target="sf_03_system_staff_clean_help_policies">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="996" y="112"/>
-              <mxPoint x="823" y="112"/>
+              <mxPoint x="1126" y="114"/>
+              <mxPoint x="117" y="114"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e3" value="Click Sign up" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_home" target="sf_03_system_staff_clean_register">
+        <mxCell id="sf_03_system_staff_clean_e3" value="Click Login" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_home" target="sf_03_system_staff_clean_login">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="996" y="112"/>
-              <mxPoint x="1168" y="112"/>
+              <mxPoint x="1126" y="114"/>
+              <mxPoint x="923" y="114"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sf_03_system_staff_clean_e4" value="Click Sign up" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_home" target="sf_03_system_staff_clean_register">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1126" y="114"/>
+              <mxPoint x="1328" y="114"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_forgot" value="Forgot Password Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="20" y="220" width="170" height="36" as="geometry"/>
+          <mxGeometry x="25" y="250" width="175" height="36" as="geometry"/>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_reset" value="Reset Password Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="40" y="302" width="170" height="36" as="geometry"/>
+          <mxGeometry x="45" y="336" width="175" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e4" value="Click Forgot password" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_login" target="sf_03_system_staff_clean_forgot">
+        <mxCell id="sf_03_system_staff_clean_e5" value="Click Forgot password" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_login" target="sf_03_system_staff_clean_forgot">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="196"/>
-              <mxPoint x="105" y="196"/>
+              <mxPoint x="923" y="208"/>
+              <mxPoint x="112" y="208"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e5" value="Send reset code" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_forgot" target="sf_03_system_staff_clean_reset">
+        <mxCell id="sf_03_system_staff_clean_e6" value="Send reset code" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_forgot" target="sf_03_system_staff_clean_reset">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="105" y="276"/>
-              <mxPoint x="26" y="276"/>
-              <mxPoint x="26" y="320"/>
+              <mxPoint x="112" y="308"/>
+              <mxPoint x="31" y="308"/>
+              <mxPoint x="31" y="354"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sf_03_system_staff_clean_phone_auth" value="Phone Auth Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1043" y="250" width="165" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="sf_03_system_staff_clean_e7" value="Click Phone OTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_login" target="sf_03_system_staff_clean_phone_auth">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="923" y="208"/>
+              <mxPoint x="1125" y="208"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_verify_otp" value="Verify Email OTP Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1078" y="220" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1238" y="250" width="180" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e6" value="Register -&gt; Verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_register" target="sf_03_system_staff_clean_verify_otp">
+        <mxCell id="sf_03_system_staff_clean_e8" value="Register -&gt; Verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_register" target="sf_03_system_staff_clean_verify_otp">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1168" y="196"/>
-              <mxPoint x="1063" y="196"/>
-              <mxPoint x="1063" y="238"/>
+              <mxPoint x="1328" y="208"/>
+              <mxPoint x="1220" y="208"/>
+              <mxPoint x="1220" y="268"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_dashboard" value="System Staff Dashboard Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="718" y="220" width="210" height="38" as="geometry"/>
+          <mxGeometry x="813" y="250" width="220" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e7" value="Login successful" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_login" target="sf_03_system_staff_clean_dashboard">
+        <mxCell id="sf_03_system_staff_clean_e9" value="Login successful" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_login" target="sf_03_system_staff_clean_dashboard">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_profile" value="Staff Profile &amp; Phone Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="315" width="185" height="34" as="geometry"/>
+          <mxGeometry x="264" y="355" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e8" value="Click Profile" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_profile">
+        <mxCell id="sf_03_system_staff_clean_e10" value="Click Profile" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_profile">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="332"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="373"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_notif" value="Notifications &amp; Alerts Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="383" width="185" height="34" as="geometry"/>
+          <mxGeometry x="264" y="433" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e9" value="Click Bell" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_notif">
+        <mxCell id="sf_03_system_staff_clean_e11" value="Click Bell" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_notif">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="400"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="451"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_403" value="Access Forbidden (/403) Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="451" width="185" height="34" as="geometry"/>
+          <mxGeometry x="264" y="511" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e10" value="Finance / Admin" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_403">
+        <mxCell id="sf_03_system_staff_clean_e12" value="Finance / Admin" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_403">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="468"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="529"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_unassigned" value="Warehouse Fleet Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="480" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="520" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e11" value="Click Devices" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_unassigned">
+        <mxCell id="sf_03_system_staff_clean_e13" value="Click Devices" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_unassigned">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="567.5" y="282"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="612.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_gen" value="Generate Serial / CSV Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="496" y="389" width="175" height="34" as="geometry"/>
+          <mxGeometry x="538" y="437" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e12" value="Batch / CSV" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_unassigned" target="sf_03_system_staff_clean_st_gen">
+        <mxCell id="sf_03_system_staff_clean_e14" value="Batch / CSV" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_unassigned" target="sf_03_system_staff_clean_st_gen">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="567.5" y="369"/>
-              <mxPoint x="470" y="369"/>
-              <mxPoint x="470" y="406"/>
+              <mxPoint x="612.5" y="413"/>
+              <mxPoint x="508" y="413"/>
+              <mxPoint x="508" y="455"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_alloc" value="Allocated Fleet &amp; Allocate Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="496" y="455" width="175" height="34" as="geometry"/>
+          <mxGeometry x="538" y="513" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e13" value="Allocate store" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_unassigned" target="sf_03_system_staff_clean_st_alloc">
+        <mxCell id="sf_03_system_staff_clean_e15" value="Allocate store" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_unassigned" target="sf_03_system_staff_clean_st_alloc">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="567.5" y="369"/>
-              <mxPoint x="470" y="369"/>
-              <mxPoint x="470" y="472"/>
+              <mxPoint x="612.5" y="413"/>
+              <mxPoint x="508" y="413"/>
+              <mxPoint x="508" y="531"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_reset" value="Factory Reset Device Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="496" y="521" width="175" height="34" as="geometry"/>
+          <mxGeometry x="538" y="589" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e14" value="Factory reset" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_unassigned" target="sf_03_system_staff_clean_st_reset">
+        <mxCell id="sf_03_system_staff_clean_e16" value="Factory reset" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_unassigned" target="sf_03_system_staff_clean_st_reset">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="567.5" y="369"/>
-              <mxPoint x="470" y="369"/>
-              <mxPoint x="470" y="538"/>
+              <mxPoint x="612.5" y="413"/>
+              <mxPoint x="508" y="413"/>
+              <mxPoint x="508" y="607"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_warranty" value="Hardware Warranty Queue Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="710" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="780" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e15" value="Click Warranty" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_warranty">
+        <mxCell id="sf_03_system_staff_clean_e17" value="Click Warranty" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_warranty">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="797.5" y="282"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="872.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_swap" value="Approve 1-1 Swap Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="726" y="389" width="175" height="34" as="geometry"/>
+          <mxGeometry x="798" y="437" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e16" value="Group A/B swap" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_warranty" target="sf_03_system_staff_clean_st_swap">
+        <mxCell id="sf_03_system_staff_clean_e18" value="Group A/B swap" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_warranty" target="sf_03_system_staff_clean_st_swap">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="797.5" y="369"/>
-              <mxPoint x="700" y="369"/>
-              <mxPoint x="700" y="406"/>
+              <mxPoint x="872.5" y="413"/>
+              <mxPoint x="768" y="413"/>
+              <mxPoint x="768" y="455"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_lock" value="Lock Device &amp; Refund Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="726" y="455" width="175" height="34" as="geometry"/>
+          <mxGeometry x="798" y="513" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e17" value="Group C/D lock" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_warranty" target="sf_03_system_staff_clean_st_lock">
+        <mxCell id="sf_03_system_staff_clean_e19" value="Group C/D lock" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_warranty" target="sf_03_system_staff_clean_st_lock">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="797.5" y="369"/>
-              <mxPoint x="700" y="369"/>
-              <mxPoint x="700" y="472"/>
+              <mxPoint x="872.5" y="413"/>
+              <mxPoint x="768" y="413"/>
+              <mxPoint x="768" y="531"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_resolve" value="Resolve / Reject Ticket Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="726" y="521" width="175" height="34" as="geometry"/>
+          <mxGeometry x="798" y="589" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e18" value="Close ticket" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_warranty" target="sf_03_system_staff_clean_st_resolve">
+        <mxCell id="sf_03_system_staff_clean_e20" value="Close ticket" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_warranty" target="sf_03_system_staff_clean_st_resolve">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="797.5" y="369"/>
-              <mxPoint x="700" y="369"/>
-              <mxPoint x="700" y="538"/>
+              <mxPoint x="872.5" y="413"/>
+              <mxPoint x="768" y="413"/>
+              <mxPoint x="768" y="607"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_returns" value="Returns Inspection Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="940" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1040" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e19" value="Click Returns" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_returns">
+        <mxCell id="sf_03_system_staff_clean_e21" value="Click Returns" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_returns">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="1027.5" y="282"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="1132.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_inspect" value="Inspect &amp; Confirm Receipt Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="940" y="393" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1040" y="441" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e20" value="Select return" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_returns" target="sf_03_system_staff_clean_st_inspect">
+        <mxCell id="sf_03_system_staff_clean_e22" value="Select return" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_returns" target="sf_03_system_staff_clean_st_inspect">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_auto_pay" value="Auto-Payout Deposit Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="956" y="467" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1058" y="523" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e21" value="Submit condition" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_inspect" target="sf_03_system_staff_clean_st_auto_pay">
+        <mxCell id="sf_03_system_staff_clean_e23" value="Submit condition" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_inspect" target="sf_03_system_staff_clean_st_auto_pay">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1027.5" y="447"/>
-              <mxPoint x="930" y="447"/>
-              <mxPoint x="930" y="484"/>
+              <mxPoint x="1132.5" y="499"/>
+              <mxPoint x="1028" y="499"/>
+              <mxPoint x="1028" y="541"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_templates" value="Platform Templates Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1170" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1300" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e22" value="Click Templates" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_templates">
+        <mxCell id="sf_03_system_staff_clean_e24" value="Click Templates" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_dashboard" target="sf_03_system_staff_clean_st_templates">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="823" y="282"/>
-              <mxPoint x="1257.5" y="282"/>
+              <mxPoint x="923" y="316"/>
+              <mxPoint x="1392.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_tpl_edit" value="Create / Edit Template Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1186" y="389" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1318" y="437" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e23" value="Edit template" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_templates" target="sf_03_system_staff_clean_st_tpl_edit">
+        <mxCell id="sf_03_system_staff_clean_e25" value="Edit template" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_templates" target="sf_03_system_staff_clean_st_tpl_edit">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1257.5" y="369"/>
-              <mxPoint x="1160" y="369"/>
-              <mxPoint x="1160" y="406"/>
+              <mxPoint x="1392.5" y="413"/>
+              <mxPoint x="1288" y="413"/>
+              <mxPoint x="1288" y="455"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_03_system_staff_clean_st_tpl_deploy" value="Batch Deploy &lt;= 100 Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1186" y="455" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1318" y="513" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e24" value="Deploy batch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_templates" target="sf_03_system_staff_clean_st_tpl_deploy">
+        <mxCell id="sf_03_system_staff_clean_e26" value="Deploy batch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_03_system_staff_clean_st_templates" target="sf_03_system_staff_clean_st_tpl_deploy">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1257.5" y="369"/>
-              <mxPoint x="1160" y="369"/>
-              <mxPoint x="1160" y="472"/>
+              <mxPoint x="1392.5" y="413"/>
+              <mxPoint x="1288" y="413"/>
+              <mxPoint x="1288" y="531"/>
             </Array>
           </mxGeometry>
         </mxCell>
@@ -32404,292 +32494,338 @@
     </mxGraphModel>
   </diagram>
   <diagram id="sf_04_admin_clean" name="[SF 04] Admin &amp; Super Admin Screen Flow">
-    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1655" pageHeight="700" math="0" shadow="0">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1845" pageHeight="820" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
         <mxCell id="sf_04_admin_clean_start" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;strokeColor=#000000;" vertex="1" parent="1">
-          <mxGeometry x="1102" y="15" width="18" height="18" as="geometry"/>
+          <mxGeometry x="1247" y="14" width="18" height="18" as="geometry"/>
         </mxCell>
         <mxCell id="sf_04_admin_clean_home" value="Home Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1041" y="55" width="140" height="34" as="geometry"/>
+          <mxGeometry x="1181" y="55" width="150" height="34" as="geometry"/>
         </mxCell>
         <mxCell id="sf_04_admin_clean_e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_start" target="sf_04_admin_clean_home">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
+        <mxCell id="sf_04_admin_clean_help_policies" value="Help &amp; Policies Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="148" width="175" height="34" as="geometry"/>
+        </mxCell>
         <mxCell id="sf_04_admin_clean_login" value="Login Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="868" y="142" width="140" height="34" as="geometry"/>
+          <mxGeometry x="978" y="148" width="150" height="34" as="geometry"/>
         </mxCell>
         <mxCell id="sf_04_admin_clean_register" value="Register Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1208" y="142" width="150" height="34" as="geometry"/>
+          <mxGeometry x="1378" y="148" width="160" height="34" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e2" value="Click Login" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_home" target="sf_04_admin_clean_login">
+        <mxCell id="sf_04_admin_clean_e2" value="Click Help / Policy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_home" target="sf_04_admin_clean_help_policies">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1111" y="112"/>
-              <mxPoint x="938" y="112"/>
+              <mxPoint x="1256" y="114"/>
+              <mxPoint x="117" y="114"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e3" value="Click Sign up" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_home" target="sf_04_admin_clean_register">
+        <mxCell id="sf_04_admin_clean_e3" value="Click Login" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_home" target="sf_04_admin_clean_login">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1111" y="112"/>
-              <mxPoint x="1283" y="112"/>
+              <mxPoint x="1256" y="114"/>
+              <mxPoint x="1053" y="114"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sf_04_admin_clean_e4" value="Click Sign up" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_home" target="sf_04_admin_clean_register">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1256" y="114"/>
+              <mxPoint x="1458" y="114"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_forgot" value="Forgot Password Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="20" y="220" width="170" height="36" as="geometry"/>
+          <mxGeometry x="25" y="250" width="175" height="36" as="geometry"/>
         </mxCell>
         <mxCell id="sf_04_admin_clean_reset" value="Reset Password Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="40" y="302" width="170" height="36" as="geometry"/>
+          <mxGeometry x="45" y="336" width="175" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e4" value="Click Forgot password" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_login" target="sf_04_admin_clean_forgot">
+        <mxCell id="sf_04_admin_clean_e5" value="Click Forgot password" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_login" target="sf_04_admin_clean_forgot">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="196"/>
-              <mxPoint x="105" y="196"/>
+              <mxPoint x="1053" y="208"/>
+              <mxPoint x="112" y="208"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e5" value="Send reset code" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_forgot" target="sf_04_admin_clean_reset">
+        <mxCell id="sf_04_admin_clean_e6" value="Send reset code" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_forgot" target="sf_04_admin_clean_reset">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="105" y="276"/>
-              <mxPoint x="26" y="276"/>
-              <mxPoint x="26" y="320"/>
+              <mxPoint x="112" y="308"/>
+              <mxPoint x="31" y="308"/>
+              <mxPoint x="31" y="354"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sf_04_admin_clean_phone_auth" value="Phone Auth Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1173" y="250" width="165" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="sf_04_admin_clean_e7" value="Click Phone OTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_login" target="sf_04_admin_clean_phone_auth">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1053" y="208"/>
+              <mxPoint x="1255" y="208"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_verify_otp" value="Verify Email OTP Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1193" y="220" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1368" y="250" width="180" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e6" value="Register -&gt; Verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_register" target="sf_04_admin_clean_verify_otp">
+        <mxCell id="sf_04_admin_clean_e8" value="Register -&gt; Verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_register" target="sf_04_admin_clean_verify_otp">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1283" y="196"/>
-              <mxPoint x="1178" y="196"/>
-              <mxPoint x="1178" y="238"/>
+              <mxPoint x="1458" y="208"/>
+              <mxPoint x="1350" y="208"/>
+              <mxPoint x="1350" y="268"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_dashboard" value="Admin Dashboard Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="833" y="220" width="210" height="38" as="geometry"/>
+          <mxGeometry x="943" y="250" width="220" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e7" value="Login successful" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_login" target="sf_04_admin_clean_dashboard">
+        <mxCell id="sf_04_admin_clean_e9" value="Login successful" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_login" target="sf_04_admin_clean_dashboard">
           <mxGeometry relative="1" as="geometry">
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_profile" value="Admin Profile Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="315" width="185" height="34" as="geometry"/>
+          <mxGeometry x="264" y="355" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e8" value="Click Profile" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_profile">
+        <mxCell id="sf_04_admin_clean_e10" value="Click Profile" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_profile">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="332"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="373"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_analytics" value="Platform Analytics &amp; GMV Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="383" width="185" height="34" as="geometry"/>
+          <mxGeometry x="264" y="433" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e9" value="Click Analytics" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_analytics">
+        <mxCell id="sf_04_admin_clean_e11" value="Click Analytics" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_analytics">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="400"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="451"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sf_04_admin_clean_a_cashflow" value="Platform Cashflow Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="264" y="511" width="195" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="sf_04_admin_clean_e12" value="Click Cashflow" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_cashflow">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="529"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_notif" value="Notification Governance Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="244" y="451" width="185" height="34" as="geometry"/>
+          <mxGeometry x="264" y="589" width="195" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e10" value="Click Bell" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_notif">
+        <mxCell id="sf_04_admin_clean_e13" value="Click Bell" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_notif">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="222" y="282"/>
-              <mxPoint x="222" y="468"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="240" y="316"/>
+              <mxPoint x="240" y="607"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_rbac" value="Users &amp; Platform RBAC Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="480" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="520" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e11" value="Click RBAC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_rbac">
+        <mxCell id="sf_04_admin_clean_e14" value="Click RBAC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_rbac">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="567.5" y="282"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="612.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_role" value="Grant / Revoke Role Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="496" y="389" width="175" height="34" as="geometry"/>
+          <mxGeometry x="538" y="437" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e12" value="Manage roles" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_rbac" target="sf_04_admin_clean_a_role">
+        <mxCell id="sf_04_admin_clean_e15" value="Manage roles" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_rbac" target="sf_04_admin_clean_a_role">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="567.5" y="369"/>
-              <mxPoint x="470" y="369"/>
-              <mxPoint x="470" y="406"/>
+              <mxPoint x="612.5" y="413"/>
+              <mxPoint x="508" y="413"/>
+              <mxPoint x="508" y="455"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_audit" value="Security Audit Logs Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="496" y="455" width="175" height="34" as="geometry"/>
+          <mxGeometry x="538" y="513" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e13" value="Audit logs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_rbac" target="sf_04_admin_clean_a_audit">
+        <mxCell id="sf_04_admin_clean_e16" value="Audit logs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_rbac" target="sf_04_admin_clean_a_audit">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="567.5" y="369"/>
-              <mxPoint x="470" y="369"/>
-              <mxPoint x="470" y="472"/>
+              <mxPoint x="612.5" y="413"/>
+              <mxPoint x="508" y="413"/>
+              <mxPoint x="508" y="531"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_stores" value="Stores &amp; eKYC Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="710" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="780" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e14" value="Click Stores" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_stores">
+        <mxCell id="sf_04_admin_clean_e17" value="Click Stores" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_stores">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="797.5" y="282"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="872.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_approve_st" value="Approve / Suspend Store Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="726" y="389" width="175" height="34" as="geometry"/>
+          <mxGeometry x="798" y="437" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e15" value="Review store" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_stores" target="sf_04_admin_clean_a_approve_st">
+        <mxCell id="sf_04_admin_clean_e18" value="Review store" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_stores" target="sf_04_admin_clean_a_approve_st">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="797.5" y="369"/>
-              <mxPoint x="700" y="369"/>
-              <mxPoint x="700" y="406"/>
+              <mxPoint x="872.5" y="413"/>
+              <mxPoint x="768" y="413"/>
+              <mxPoint x="768" y="455"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_ekyc" value="Admin eKYC Sessions Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="726" y="455" width="175" height="34" as="geometry"/>
+          <mxGeometry x="798" y="513" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e16" value="Review eKYC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_stores" target="sf_04_admin_clean_a_ekyc">
+        <mxCell id="sf_04_admin_clean_e19" value="Review eKYC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_stores" target="sf_04_admin_clean_a_ekyc">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="797.5" y="369"/>
-              <mxPoint x="700" y="369"/>
-              <mxPoint x="700" y="472"/>
+              <mxPoint x="872.5" y="413"/>
+              <mxPoint x="768" y="413"/>
+              <mxPoint x="768" y="531"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_a_catalog" value="Plans, Packages &amp; Fleet Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="940" y="315" width="175" height="36" as="geometry"/>
+        <mxCell id="sf_04_admin_clean_a_catalog" value="Plans, Packages &amp; OTA Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e17" value="Click Plans" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_catalog">
+        <mxCell id="sf_04_admin_clean_e20" value="Click Plans &amp; OTA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_catalog">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="1027.5" y="282"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="1132.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_plans" value="Subscription &amp; Rental Plans Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="956" y="389" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1058" y="437" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e18" value="Manage plans" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_catalog" target="sf_04_admin_clean_a_plans">
+        <mxCell id="sf_04_admin_clean_e21" value="Manage plans" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_catalog" target="sf_04_admin_clean_a_plans">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1027.5" y="369"/>
-              <mxPoint x="930" y="369"/>
-              <mxPoint x="930" y="406"/>
+              <mxPoint x="1132.5" y="413"/>
+              <mxPoint x="1028" y="413"/>
+              <mxPoint x="1028" y="455"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_handover" value="Rental Fulfillment &amp; Handover Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="956" y="455" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1058" y="513" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e19" value="Handover" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_catalog" target="sf_04_admin_clean_a_handover">
+        <mxCell id="sf_04_admin_clean_e22" value="Handover" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_catalog" target="sf_04_admin_clean_a_handover">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1027.5" y="369"/>
-              <mxPoint x="930" y="369"/>
-              <mxPoint x="930" y="472"/>
+              <mxPoint x="1132.5" y="413"/>
+              <mxPoint x="1028" y="413"/>
+              <mxPoint x="1028" y="531"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sf_04_admin_clean_a_ota" value="OTA Firmware Releases Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1058" y="589" width="185" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="sf_04_admin_clean_e23" value="Manage OTA" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_catalog" target="sf_04_admin_clean_a_ota">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1132.5" y="413"/>
+              <mxPoint x="1028" y="413"/>
+              <mxPoint x="1028" y="607"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_payouts" value="Store Payouts Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1170" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1300" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e20" value="Click Payouts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_payouts">
+        <mxCell id="sf_04_admin_clean_e24" value="Click Payouts" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_payouts">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="1257.5" y="282"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="1392.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_single_pay" value="PayOS Single / Batch Payout Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1186" y="389" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1318" y="437" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e21" value="Execute payout" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_payouts" target="sf_04_admin_clean_a_single_pay">
+        <mxCell id="sf_04_admin_clean_e25" value="Execute payout" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_payouts" target="sf_04_admin_clean_a_single_pay">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1257.5" y="369"/>
-              <mxPoint x="1160" y="369"/>
-              <mxPoint x="1160" y="406"/>
+              <mxPoint x="1392.5" y="413"/>
+              <mxPoint x="1288" y="413"/>
+              <mxPoint x="1288" y="455"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_reject_wd" value="Reject Withdrawal Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1186" y="455" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1318" y="513" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e22" value="Reject request" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_payouts" target="sf_04_admin_clean_a_reject_wd">
+        <mxCell id="sf_04_admin_clean_e26" value="Reject request" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_payouts" target="sf_04_admin_clean_a_reject_wd">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1257.5" y="369"/>
-              <mxPoint x="1160" y="369"/>
-              <mxPoint x="1160" y="472"/>
+              <mxPoint x="1392.5" y="413"/>
+              <mxPoint x="1288" y="413"/>
+              <mxPoint x="1288" y="531"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_refunds" value="Refunds &amp; Overpayments Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1400" y="315" width="175" height="36" as="geometry"/>
+          <mxGeometry x="1560" y="355" width="185" height="38" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e23" value="Click Refunds" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_refunds">
+        <mxCell id="sf_04_admin_clean_e27" value="Click Refunds" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_dashboard" target="sf_04_admin_clean_a_refunds">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="938" y="282"/>
-              <mxPoint x="1487.5" y="282"/>
+              <mxPoint x="1053" y="316"/>
+              <mxPoint x="1652.5" y="316"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_ord_ref" value="Order Refund Payout Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1416" y="389" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1578" y="437" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e24" value="Order refund" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_refunds" target="sf_04_admin_clean_a_ord_ref">
+        <mxCell id="sf_04_admin_clean_e28" value="Order refund" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_refunds" target="sf_04_admin_clean_a_ord_ref">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1487.5" y="369"/>
-              <mxPoint x="1390" y="369"/>
-              <mxPoint x="1390" y="406"/>
+              <mxPoint x="1652.5" y="413"/>
+              <mxPoint x="1548" y="413"/>
+              <mxPoint x="1548" y="455"/>
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="sf_04_admin_clean_a_dep_ref" value="Deposit Refund &amp; Excess Screen" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" vertex="1" parent="1">
-          <mxGeometry x="1416" y="455" width="175" height="34" as="geometry"/>
+          <mxGeometry x="1578" y="513" width="185" height="36" as="geometry"/>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e25" value="Deposit / Excess" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_refunds" target="sf_04_admin_clean_a_dep_ref">
+        <mxCell id="sf_04_admin_clean_e29" value="Deposit / Excess" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sf_04_admin_clean_a_refunds" target="sf_04_admin_clean_a_dep_ref">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1487.5" y="369"/>
-              <mxPoint x="1390" y="369"/>
-              <mxPoint x="1390" y="472"/>
+              <mxPoint x="1652.5" y="413"/>
+              <mxPoint x="1548" y="413"/>
+              <mxPoint x="1548" y="531"/>
             </Array>
           </mxGeometry>
         </mxCell>
