@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-02] Enforce 5 km Delivery Radius on `POST /api/v1/storefront/orders`
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/storefront-order-5km-limit.spec.ts`: `3/3`; `tests/audit-44-fixes-verification.spec.ts` unit cases `1-12`: PASS)
+- **Changes**:
+  - Updated [`src/orders/dto/create-storefront-order.dto.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/dto/create-storefront-order.dto.ts): added optional `addressId`, `latitude`, and `longitude`.
+  - Updated [`src/orders/delivery-eligibility.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/delivery-eligibility.service.ts): added `verifyForStorefrontOrder` enforcing `<= 5,000 m` via Goong Distance Matrix (`409 ADDRESS_OUTSIDE_DELIVERY_AREA`, `400 ADDRESS_COORDINATES_MISSING`, `400 STORE_COORDINATES_MISSING`).
+  - Updated [`src/orders/orders.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.service.ts) (`createStorefrontOrder`) and [`src/orders/orders.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.repository.ts) (`findStoreBasicById`, `findCustomerProfileByUserId`, `createStorefrontOrderTx`) to verify eligibility before order creation and persist `deliveryDistanceMeters`, `deliveryDistanceSource`, `shippingLatitude`, `shippingLongitude`, and `deliveryAddressId`.
+  - Added [`tests/storefront-order-5km-limit.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/storefront-order-5km-limit.spec.ts).
+
 ### [2026-12-02] Diagram Suite & Draw.io Master Sync (12 PUMLs + 12 Draw.io Tabs)
 - **Status**: VERIFIED LOCALLY (`BRD/ERD_Level_3_Editable.drawio`: `12` target tabs updated, `154` non-target tabs SHA-256 unchanged, total `166` tabs, `0` duplicate IDs; `12` `.puml` files updated)
 - **Changes**:

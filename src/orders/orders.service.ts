@@ -1379,6 +1379,40 @@ export class OrdersService {
       }
     }
 
+    let deliverySnapshot:
+      | {
+          distanceMeters: number;
+          deliveryDistanceSource: string;
+          shippingLatitude: number;
+          shippingLongitude: number;
+          deliveryAddressId?: bigint;
+        }
+      | undefined;
+
+    if (
+      this.deliveryEligibilityService &&
+      typeof this.ordersRepo.findStoreBasicById === 'function'
+    ) {
+      const store = await this.ordersRepo.findStoreBasicById(storeId);
+      if (!store) {
+        throw new NotFoundException('Cửa hàng không tồn tại');
+      }
+      const customerProfile =
+        customerUserBigInt && typeof this.ordersRepo.findCustomerProfileByUserId === 'function'
+          ? await this.ordersRepo.findCustomerProfileByUserId(customerUserBigInt)
+          : null;
+
+      deliverySnapshot = await this.deliveryEligibilityService.verifyForStorefrontOrder({
+        store,
+        customerId: customerProfile?.customerId ?? null,
+        addressIdRaw: body.addressId,
+        latitude: body.latitude,
+        longitude: body.longitude,
+        deliveryAddress,
+        requestId: idempotency?.idempotencyKey,
+      });
+    }
+
     const createdOrder = await this.ordersRepo.createStorefrontOrderTx({
       storeId,
       items,
@@ -1388,6 +1422,7 @@ export class OrdersService {
       paymentMethod,
       orderNote,
       customerUserId: customerUserBigInt,
+      deliverySnapshot,
       idempotency,
     });
     const isRecoveredIdempotentReplay = Boolean(

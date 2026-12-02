@@ -1917,6 +1917,20 @@ export class OrdersRepository {
    * Tạo đơn hàng Storefront trực tiếp trong Transaction an toàn với Row-Locking (Task 1.1 + Task 1.2)
    * Kèm ràng buộc định danh checkout bền vững (F4) để chống tạo đơn trùng khi retry sau crash window.
    */
+  async findStoreBasicById(storeId: bigint) {
+    return this.prisma.store.findUnique({
+      where: { storeId },
+      select: { storeId: true, name: true, status: true, address: true, latitude: true, longitude: true },
+    });
+  }
+
+  async findCustomerProfileByUserId(userId: bigint) {
+    return this.prisma.customerProfile.findUnique({
+      where: { userId },
+      select: { customerId: true },
+    });
+  }
+
   async createStorefrontOrderTx(payload: {
     storeId: bigint;
     items: Array<{ productId: string | number; quantity: number }>;
@@ -1926,6 +1940,13 @@ export class OrdersRepository {
     paymentMethod: string;
     orderNote?: string;
     customerUserId?: bigint;
+    deliverySnapshot?: {
+      distanceMeters: number;
+      deliveryDistanceSource: string;
+      shippingLatitude: number;
+      shippingLongitude: number;
+      deliveryAddressId?: bigint;
+    };
     idempotency?: {
       actorScope?: string;
       idempotencyKey: string;
@@ -1934,7 +1955,7 @@ export class OrdersRepository {
       lockToken?: string;
     };
   }) {
-    const { storeId, items, customerName, customerPhone, deliveryAddress, paymentMethod, orderNote, customerUserId, idempotency } = payload;
+    const { storeId, items, customerName, customerPhone, deliveryAddress, paymentMethod, orderNote, customerUserId, deliverySnapshot, idempotency } = payload;
 
     const cleanIdempKey = idempotency?.idempotencyKey?.trim() || null;
     const cleanActorScope = cleanIdempKey
@@ -2194,6 +2215,17 @@ export class OrdersRepository {
               shippingRecipientName: customerName.trim(),
               shippingPhone: customerPhone.trim(),
               shippingAddress: deliveryAddress.trim(),
+              ...(deliverySnapshot
+                ? {
+                  deliveryDistanceMeters: Math.round(deliverySnapshot.distanceMeters),
+                  deliveryDistanceSource: deliverySnapshot.deliveryDistanceSource,
+                  shippingLatitude: deliverySnapshot.shippingLatitude,
+                  shippingLongitude: deliverySnapshot.shippingLongitude,
+                  ...(deliverySnapshot.deliveryAddressId
+                    ? { deliveryAddressId: deliverySnapshot.deliveryAddressId }
+                    : {}),
+                }
+                : {}),
               orderNote: orderNote?.trim() || 'Đơn hàng mua trực tiếp từ cửa hàng trực tuyến (Storefront Web)',
               ...(cleanActorScope && cleanIdempKey
                 ? {

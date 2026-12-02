@@ -573,6 +573,86 @@ export class DeliveryEligibilityService {
   }
 
   /**
+   * Used by POST /api/v1/storefront/orders
+   * Enforces <= 5km radius using addressId (logged-in customer) or explicit latitude/longitude.
+   */
+  async verifyForStorefrontOrder(params: {
+    store: { storeId: bigint; latitude?: any; longitude?: any; address?: string | null };
+    customerId?: bigint | null;
+    addressIdRaw?: string | number | null;
+    latitude?: number;
+    longitude?: number;
+    deliveryAddress: string;
+    requestId?: string;
+  }): Promise<{
+    distanceMeters: number;
+    deliveryDistanceSource: string;
+    shippingLatitude: number;
+    shippingLongitude: number;
+    deliveryAddressId?: bigint;
+  }> {
+    if (params.customerId && params.addressIdRaw) {
+      const snap = await this.verifyAndResolveForMobileOrder({
+        customerId: params.customerId,
+        store: params.store,
+        addressIdRaw: String(params.addressIdRaw),
+        requestId: params.requestId,
+      });
+      return {
+        distanceMeters: snap.deliveryDistanceMeters,
+        deliveryDistanceSource: snap.deliveryDistanceSource,
+        shippingLatitude: snap.shippingLatitude,
+        shippingLongitude: snap.shippingLongitude,
+        deliveryAddressId: snap.deliveryAddressId,
+      };
+    }
+
+    const storeCoords = this.validateCoordinatePair(
+      params.store?.latitude,
+      params.store?.longitude,
+      'STORE_COORDINATES_MISSING',
+      'Cửa hàng chưa cập nhật tọa độ GPS nên chưa thể xác định phạm vi giao hàng 5 km.',
+    );
+
+    const addressCoords = this.validateCoordinatePair(
+      params.latitude,
+      params.longitude,
+      'ADDRESS_COORDINATES_MISSING',
+      'Vui lòng chọn địa chỉ có tọa độ GPS hợp lệ để kiểm tra bán kính giao hàng 5 km.',
+    );
+
+    const distanceMeters = await this.fetchGoongDistanceMeters({
+      storeId: BigInt(params.store.storeId),
+      addressId: BigInt(0),
+      storeLat: storeCoords.latitude,
+      storeLng: storeCoords.longitude,
+      addressLat: addressCoords.latitude,
+      addressLng: addressCoords.longitude,
+      requestId: params.requestId,
+    });
+
+    if (distanceMeters > MAX_FREE_DELIVERY_DISTANCE_METERS) {
+      throw new ConflictException({
+        success: false,
+        errorCode: 'ADDRESS_OUTSIDE_DELIVERY_AREA',
+        code: 'ADDRESS_OUTSIDE_DELIVERY_AREA',
+        message: 'Địa chỉ giao hàng nằm ngoài phạm vi 5 km của cửa hàng.',
+        data: {
+          distanceMeters,
+          maxDistanceMeters: MAX_FREE_DELIVERY_DISTANCE_METERS,
+        },
+      });
+    }
+
+    return {
+      distanceMeters,
+      deliveryDistanceSource: DELIVERY_DISTANCE_SOURCE,
+      shippingLatitude: addressCoords.latitude,
+      shippingLongitude: addressCoords.longitude,
+    };
+  }
+
+  /**
    * Used by physical IoT button event flow.
    * Resolves the customer's current default address (or button-bound address if no default) and checks 5km rule.
    */

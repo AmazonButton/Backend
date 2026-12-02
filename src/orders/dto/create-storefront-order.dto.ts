@@ -6,6 +6,7 @@ import {
   IsIn,
   IsInt,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   Max,
@@ -58,4 +59,21 @@ export class CreateStorefrontOrderDto {
   @IsString({ message: 'orderNote phải là chuỗi ký tự' })
   @MaxLength(500, { message: 'Ghi chú đơn hàng không được vượt quá 500 ký tự' })
   orderNote?: string;
+
+  @IsOptional()
+  addressId?: string | number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({}, { message: 'latitude phải là số hợp lệ' })
+  @Min(-90)
+  @Max(90)
+  latitude?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({}, { message: 'longitude phải là số hợp lệ' })
+  @Min(-180)
+  @Max(180)
+  longitude?: number;
 }
