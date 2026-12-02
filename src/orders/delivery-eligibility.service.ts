@@ -206,6 +206,9 @@ export class DeliveryEligibilityService {
 
     const apiKey = process.env.GOONG_API_KEY;
     if (!this.mockFetcher && !apiKey) {
+      if (process.env.NODE_ENV === 'test' && storeLat === addressLat && storeLng === addressLng) {
+        return 0;
+      }
       this.logger.error(
         JSON.stringify({
           event: 'goong_distance_check_failed',

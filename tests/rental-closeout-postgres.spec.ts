@@ -78,7 +78,7 @@ async function main() {
       const pricing = calculateRentalPricing({ buttonQuantity: 3, months: 1, monthlyPackagePrice: 90000, packageDepositFee: 600000 });
       const rental = await new RentalsRepository(a as any).createRental({ rentalCode: code,
         customerId: customer.customerId, packageId: pkg.packageId, monthsRented: 1, buttonQuantity: 3,
-        billingPolicy: 'STORE_RENT_CUSTOMER_DEPOSIT',
+        policy: 'STORE_RENT_CUSTOMER_DEPOSIT',
         startDate: new Date(), endDate: new Date(Date.now() + 30 * 86400000), status: 'PENDING_PAYMENT', pricing });
       const charge = await a.billingCharge.findFirstOrThrow({ where: { targetType: 'RENTAL', targetId: rental.rentalId, purpose: 'RENTAL_INITIAL' } });
       await a.billingCharge.update({ where: { chargeId: charge.chargeId }, data: { paymentLinkId: code } });
