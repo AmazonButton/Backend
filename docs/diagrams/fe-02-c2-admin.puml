@@ -41,4 +41,11 @@ page_fe_c2_admin_pl2 --> page_fe_c2_admin_pl3
 page_fe_c2_admin_pl3 --> page_fe_c2_admin_pl4
 
 caption [FE 2] Cụm 2 - Quản trị Admin
+
+' note-20261202-p2-fe02
+note as N_note_20261202_p2_fe02
+2026-12-02 PM Sync: Paginated Audit Logs
+• GET /api/v1/admin/audit-logs supports ?page=1&pageSize=20 (max 100).
+• Returns { data: { orderLogs, priceLogs }, pagination: { page, pageSize, total, totalPages } }.
+end note
 @enduml

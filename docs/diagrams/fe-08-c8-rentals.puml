@@ -41,4 +41,11 @@ page_fe_c8_rentals_t3 --> page_fe_c8_rentals_t4
 page_fe_c8_rentals_t4 --> page_fe_c8_rentals_t5
 
 caption [FE 8] Cụm 8 - Thuê & Trả nút
+
+' note-20261202-p2-fe08
+note as N_note_20261202_p2_fe08
+2026-12-02 PM Sync: Staff Return Condition Dropdown
+• ReturnInspectionPanel.tsx includes condition dropdown (GOOD 0%, MINOR_DAMAGE 30%,
+  SEVERE_DAMAGE 70-100%) and sends autoPayout: true to confirm-receipt.
+end note
 @enduml

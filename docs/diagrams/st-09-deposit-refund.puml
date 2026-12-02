@@ -16,4 +16,12 @@ dr_pend_pay --> dr_refd : "Node-3 OutboxConsumer | payoutWebhook() | | /confirm-
 dr_refd --> [*]
 
 caption [ST09] DepositRefund State
+
+' note-20261202-p2-st09
+note as N_note_20261202_p2_st09
+2026-12-02 PM Sync: Auto-Transition on Staff Inspection
+• confirm-receipt (autoPayout: true) transitions PENDING_APPROVAL -> PENDING_PAYOUT
+  (or REFUNDED immediately when deductionPercent = 100%, amount = 0).
+• Graceful fallback to PENDING_APPROVAL if customer lacks VERIFIED bank account.
+end note
 @enduml

@@ -42,4 +42,14 @@ page_act06_pairing_and_config_save_cfg --> page_act06_pairing_and_config_ready
 page_act06_pairing_and_config_ready --> [*]
 
 caption [ACT06] Button Pairing & Configuration
+
+' note-20261202-p2-act06
+note as N_note_20261202_p2_act06
+2026-12-02 PM Sync: Per-Button Store, Product & Address Constraints
+• PUT /devices/:id/customer-config validates 8 pre-mutation invariants:
+  1) CUSTOMER ownership, 2) button.status === ACTIVE (DEVICE_NOT_ACTIVE),
+  3) storeId change requires productId (PRODUCT_REQUIRED_ON_STORE_CHANGE),
+  4) target Store ACTIVE & customer not blocked, 5) product ACTIVE in target store,
+  6) addressId ownership + GPS + <= 5km radius (ADDRESS_OUTSIDE_DELIVERY_AREA).
+end note
 @enduml

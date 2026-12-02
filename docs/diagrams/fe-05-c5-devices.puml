@@ -35,4 +35,12 @@ page_fe_c5_devices_s2 --> page_fe_c5_devices_s3
 page_fe_c5_devices_s3 --> page_fe_c5_devices_s4
 
 caption [FE 5] Cụm 5 - Nút bấm IoT
+
+' note-20261202-p2-fe05
+note as N_note_20261202_p2_fe05
+2026-12-02 PM Sync: Customer Button Config & Clean Card UI
+• CustomerHomePage config modal: Store selector + Product selector + Address selector + Qty (1-99).
+• Header displays real default address from /customer-addresses; card shows static price.
+• Removed customer unclaim/transfer/simulate-web buttons; kept detail Simulate Order.
+end note
 @enduml

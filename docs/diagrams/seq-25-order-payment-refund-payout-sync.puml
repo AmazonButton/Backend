@@ -59,4 +59,11 @@ P4 --> P2 : reconcileDto
 P2 --> P1 : 201 Synced
 
 caption [SEQ 25] Order Refund Payout & Reconciliation (9 lifelines, 41 messages)
+
+' note-20261202-p2-seq25
+note as N_note_20261202_p2_seq25
+2026-12-02 PM Sync: Embedded Order Detail & ORDER_REFUND_REQUIRED WS
+• GET /store/payment-refunds/obligations/:id embeds createdAt, customer, shipping*, store, items.
+• OrdersService.notifyStoreOwnerRefundRequired emits ORDER_REFUND_REQUIRED to store room.
+end note
 @enduml

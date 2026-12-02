@@ -66,4 +66,11 @@ note as N_SEQ09_COD_20261202
   Cập nhật 02/12/2026: assertCodCreditLimitInTx chặn COD mới khi wallet.balance <= -100.000đ (STORE_COD_CREDIT_LIMIT_EXCEEDED).
 end note
 
+
+' note-20261202-p2-seq09
+note as N_note_20261202_p2_seq09
+2026-12-02 PM Sync: Button Address Precedence
+• verifyAndResolveForPhysicalButton prioritizes buttonAddress || defaultAddress || null.
+• quickReorder falls back to button.addressId when dto.addressId is omitted.
+end note
 @enduml

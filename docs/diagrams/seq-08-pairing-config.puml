@@ -63,4 +63,12 @@ P7 --> P6 : 35. updatedButtonDto
 P6 --> P1 : 36. 200 Config Updated
 
 caption [SEQ 08] Button Pairing & Configuration (10 lifelines, 43 messages)
+
+' note-20261202-p2-seq08
+note as N_note_20261202_p2_seq08
+2026-12-02 PM Sync: customerUpdateConfig Pre-Mutation Checks
+• Validates ACTIVE button, required productId on storeId switch, assertCustomerNotBlockedByStore,
+  findActiveProductInStore, address ownership/GPS, and DeliveryEligibilityService (<= 5km)
+  BEFORE calling remapStore / setButtonProducts; emits device:configured.
+end note
 @enduml

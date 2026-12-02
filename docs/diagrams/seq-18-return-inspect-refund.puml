@@ -67,4 +67,12 @@ else SuperAdmin Manual Confirm: POST /api/v1/admin/rentals/refunds/:refundId/con
 end
 
 caption [SEQ 18] Button Return, Inspection & Deposit Refund (11 lifelines, 47 messages)
+
+' note-20261202-p2-seq18
+note as N_note_20261202_p2_seq18
+2026-12-02 PM Sync: 2-Step Return + Condition + Auto-Payout
+• POST /rentals/returns/:returnId/confirm-receipt accepts condition & deductionPercent,
+  calculates refundAmount vs deductionAmount, and auto-runs approveDepositRefundTx
+  (PENDING_PAYOUT -> Outbox PayOS Payout, or REFUNDED when 100% deducted).
+end note
 @enduml

@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-02] Diagram Suite & Draw.io Master Sync (12 PUMLs + 12 Draw.io Tabs)
+- **Status**: VERIFIED LOCALLY (`BRD/ERD_Level_3_Editable.drawio`: `12` target tabs updated, `154` non-target tabs SHA-256 unchanged, total `166` tabs, `0` duplicate IDs; `12` `.puml` files updated)
+- **Changes**:
+  - Updated `comp-01`, `act-06`, `act-13`, `st-09`, `fe-02`, `fe-05`, `fe-08`, `fe-11`, `seq-08`, `seq-09`, `seq-18`, `seq-25` in `docs/diagrams/*.puml` and corresponding tabs (`#005`, `#029`, `#038`, `#061`, `#082`, `#085`, `#088`, `#091`, `#137`, `#138`, `#147`, `#154`) in [`BRD/ERD_Level_3_Editable.drawio`](file:///f:/Learning/SEM9-FPTu/backend/BRD/ERD_Level_3_Editable.drawio) covering HTTP `compression()`, `audit-logs` pagination, `obligations/:id` embedded order details, missing WS events (`ORDER_REFUND_REQUIRED`, `WALLET_UPDATED`, `BANK_VERIFICATION_UPDATED`), per-button Store/Product/Address switching & 8 constraints, `buttonAddress || defaultAddress` precedence, and 2-step rental return (`condition`, `deductionPercent`, `autoPayout`).
+
 ### [2026-12-02] 2-Step Rental Button Return Flow (Staff Collect + Inspect + Auto-Payout)
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/rental-two-step-return-and-inspection.spec.ts`: `2/2`; `tests/platform-button-rental-task4-return-and-deposit-refund.spec.ts`: `5/5`)
 - **Changes**:

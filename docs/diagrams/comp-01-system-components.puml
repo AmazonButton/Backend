@@ -87,4 +87,11 @@ API ..> IMedia : HTTPS, presigned upload (sync)
 Workers ..> ISmtp : HTTPS / SMTP over TLS (async)
 
 caption Runtime components of Smart Order Button, the provided lollipop interfaces each exposes, and the synchronous/asynchronous protocols connecting them across the system boundary.
+
+' note-20261202-p2-comp
+note as N_note_20261202_p2_comp
+2026-12-02 PM Sync: Global HTTP Compression
+• Express compression() middleware enabled globally in main.ts (gzip/deflate for JSON APIs).
+• Pairs with DashboardCacheService (Redis Cache-Aside) for low-latency responses.
+end note
 @enduml

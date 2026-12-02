@@ -29543,6 +29543,9 @@
             </Array>
           </mxGeometry>
         </mxCell>
+        <mxCell id="note-20261202-p2-comp" value="&lt;b&gt;2026-12-02 PM Sync: Global HTTP Compression&lt;/b&gt;&lt;br/&gt;• Express compression() middleware enabled globally in main.ts (gzip/deflate for JSON APIs).&lt;br/&gt;• Pairs with DashboardCacheService (Redis Cache-Aside) for low-latency responses." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1430" width="560" height="68" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -35870,6 +35873,9 @@
         <mxCell id="page_act06_pairing_and_config_e16" edge="1" parent="1" source="page_act06_pairing_and_config_ready" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_end" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="note-20261202-p2-act06" value="&lt;b&gt;2026-12-02 PM Sync: Per-Button Store, Product &amp; Address Constraints&lt;/b&gt;&lt;br/&gt;• PUT /devices/:id/customer-config validates 8 pre-mutation invariants:&lt;br/&gt;  1) CUSTOMER ownership, 2) button.status === ACTIVE (DEVICE_NOT_ACTIVE),&lt;br/&gt;  3) storeId change requires productId (PRODUCT_REQUIRED_ON_STORE_CHANGE),&lt;br/&gt;  4) target Store ACTIVE &amp; customer not blocked, 5) product ACTIVE in target store,&lt;br/&gt;  6) addressId ownership + GPS + &lt;= 5km radius (ADDRESS_OUTSIDE_DELIVERY_AREA)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1660" width="560" height="116" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -37533,6 +37539,9 @@
         </mxCell>
         <mxCell id="page_act13_return_and_deposit_refund_e21" edge="1" parent="1" source="a_cus_done" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="n_end" value="">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note-20261202-p2-act13" value="&lt;b&gt;2026-12-02 PM Sync: 2-Step Staff Return &amp; Auto-Payout&lt;/b&gt;&lt;br/&gt;• Step 1: Customer creates return request (PENDING_RECEIPT).&lt;br/&gt;• Step 2: SYSTEM_STAFF collects directly, inspects condition (GOOD 0%, MINOR_DAMAGE 30%,&lt;br/&gt;  SEVERE_DAMAGE 70-100%), detaches button, creates DepositRefund &amp; auto-dispatches&lt;br/&gt;  approveDepositRefundTx -&gt; PENDING_PAYOUT (or REFUNDED if 100% deducted)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1728" width="560" height="100" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -40840,6 +40849,9 @@
         <mxCell id="page_st09_deposit_refund_t6" edge="1" parent="1" source="dr_refd" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;" target="dr_end" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="note-20261202-p2-st09" value="&lt;b&gt;2026-12-02 PM Sync: Auto-Transition on Staff Inspection&lt;/b&gt;&lt;br/&gt;• confirm-receipt (autoPayout: true) transitions PENDING_APPROVAL -&gt; PENDING_PAYOUT&lt;br/&gt;  (or REFUNDED immediately when deductionPercent = 100%, amount = 0).&lt;br/&gt;• Graceful fallback to PENDING_APPROVAL if customer lacks VERIFIED bank account." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="608" width="560" height="84" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -43432,6 +43444,9 @@
         <mxCell id="page_fe_c2_admin_e_13" edge="1" parent="1" source="page_fe_c2_admin_pl3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_fe_c2_admin_pl4" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="note-20261202-p2-fe02" value="&lt;b&gt;2026-12-02 PM Sync: Paginated Audit Logs&lt;/b&gt;&lt;br/&gt;• GET /api/v1/admin/audit-logs supports ?page=1&amp;pageSize=20 (max 100).&lt;br/&gt;• Returns { data: { orderLogs, priceLogs }, pagination: { page, pageSize, total, totalPages } }." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1115" width="560" height="68" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -43717,6 +43732,9 @@
         <mxCell id="page_fe_c5_devices_e_9" edge="1" parent="1" source="page_fe_c5_devices_s3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_fe_c5_devices_s4" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="note-20261202-p2-fe05" value="&lt;b&gt;2026-12-02 PM Sync: Customer Button Config &amp; Clean Card UI&lt;/b&gt;&lt;br/&gt;• CustomerHomePage config modal: Store selector + Product selector + Address selector + Qty (1-99).&lt;br/&gt;• Header displays real default address from /customer-addresses; card shows static price.&lt;br/&gt;• Removed customer unclaim/transfer/simulate-web buttons; kept detail Simulate Order." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1125" width="560" height="84" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -43993,6 +44011,9 @@
         <mxCell id="page_fe_c8_rentals_e_13" edge="1" parent="1" source="page_fe_c8_rentals_t4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_fe_c8_rentals_t5" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="note-20261202-p2-fe08" value="&lt;b&gt;2026-12-02 PM Sync: Staff Return Condition Dropdown&lt;/b&gt;&lt;br/&gt;• ReturnInspectionPanel.tsx includes condition dropdown (GOOD 0%, MINOR_DAMAGE 30%,&lt;br/&gt;  SEVERE_DAMAGE 70-100%) and sends autoPayout: true to confirm-receipt." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1120" width="560" height="68" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -44244,6 +44265,9 @@
         </mxCell>
         <mxCell id="note_fe11_topup_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — UI Ví Store &amp; Nạp tiền PayOS&lt;/b&gt;&lt;br/&gt;• Hỗ trợ hiển thị balance âm khi nợ hoa hồng COD (cảnh báo -80k, khóa COD mới tại -100.000đ; khóa nút Rút tiền khi &lt;= 0).&lt;br/&gt;• Thêm nút &quot;Nạp tiền vào ví&quot; -&gt; POST /api/v1/store/wallet/topup (x-idempotency-key) mở PayOS checkoutUrl/QR.&lt;br/&gt;• Luồng StoreCash (409 STORE_WALLET_INSUFFICIENT_BALANCE): dẫn nhanh sang modal Nạp tiền vào ví." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="1115" width="520" height="82" as="geometry"/>
+        </mxCell>
+        <mxCell id="note-20261202-p2-fe11" value="&lt;b&gt;2026-12-02 PM Sync: Real-Time Wallet &amp; Bank Verification WS&lt;/b&gt;&lt;br/&gt;• WALLET_UPDATED emitted to store room on WALLET_TOPUP &amp; WITHDRAWAL_DEBIT.&lt;br/&gt;• BANK_VERIFICATION_UPDATED emitted to customer room on VERIFIED &amp; REFUNDED." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1115" width="560" height="68" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -55092,6 +55116,9 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="note-20261202-p2-seq08" value="&lt;b&gt;2026-12-02 PM Sync: customerUpdateConfig Pre-Mutation Checks&lt;/b&gt;&lt;br/&gt;• Validates ACTIVE button, required productId on storeId switch, assertCustomerNotBlockedByStore,&lt;br/&gt;  findActiveProductInStore, address ownership/GPS, and DeliveryEligibilityService (&lt;= 5km)&lt;br/&gt;  BEFORE calling remapStore / setButtonProducts; emits device:configured." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="560" height="84" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -55581,6 +55608,9 @@
         </mxCell>
         <mxCell id="note_seq09_cod_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Hạn mức nợ COD (-100.000đ)&lt;/b&gt;&lt;br/&gt;• assertCodCreditLimitInTx(tx, storeId, paymentMethod): nếu COD và store_wallets.balance &lt;= -100.000đ&lt;br/&gt;  -&gt; chặn tạo đơn COD mới (400 STORE_COD_CREDIT_LIMIT_EXCEEDED), vẫn cho phép đặt đơn PAYOS." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="90" width="520" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="note-20261202-p2-seq09" value="&lt;b&gt;2026-12-02 PM Sync: Button Address Precedence&lt;/b&gt;&lt;br/&gt;• verifyAndResolveForPhysicalButton prioritizes buttonAddress || defaultAddress || null.&lt;br/&gt;• quickReorder falls back to button.addressId when dto.addressId is omitted." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="560" height="68" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -59733,6 +59763,9 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="note-20261202-p2-seq18" value="&lt;b&gt;2026-12-02 PM Sync: 2-Step Return + Condition + Auto-Payout&lt;/b&gt;&lt;br/&gt;• POST /rentals/returns/:returnId/confirm-receipt accepts condition &amp; deductionPercent,&lt;br/&gt;  calculates refundAmount vs deductionAmount, and auto-runs approveDepositRefundTx&lt;br/&gt;  (PENDING_PAYOUT -&gt; Outbox PayOS Payout, or REFUNDED when 100% deducted)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="560" height="84" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -63236,6 +63269,9 @@
             <mxPoint x="414" y="2330" as="sourcePoint" />
             <mxPoint x="156" y="2330" as="targetPoint" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="note-20261202-p2-seq25" value="&lt;b&gt;2026-12-02 PM Sync: Embedded Order Detail &amp; ORDER_REFUND_REQUIRED WS&lt;/b&gt;&lt;br/&gt;• GET /store/payment-refunds/obligations/:id embeds createdAt, customer, shipping*, store, items.&lt;br/&gt;• OrdersService.notifyStoreOwnerRefundRequired emits ORDER_REFUND_REQUIRED to store room." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2390" width="560" height="68" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
