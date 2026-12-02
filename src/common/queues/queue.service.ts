@@ -290,6 +290,7 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
       this.redisClient = new Redis(rawRedisUrl, {
         maxRetriesPerRequest: null, // Required by BullMQ
         enableReadyCheck: false,
+        connectTimeout: 5000,
         retryStrategy: (times) => {
           if (times > 5) return null; // Fall back to in-memory if Redis is unreachable
           return Math.min(times * 200, 1000);
@@ -303,10 +304,10 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
         }
       });
 
-      // Verify connection with 2s timeout
+      // Verify connection with 5s timeout (cold TLS Redis handshake can exceed 2s)
       const pingPromise = this.redisClient.ping();
       const timeoutPromise = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('Redis ping timeout')), 2000),
+        setTimeout(() => reject(new Error('Redis ping timeout')), 5000),
       );
       await Promise.race([pingPromise, timeoutPromise]);
 

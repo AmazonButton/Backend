@@ -56,7 +56,10 @@ export class DashboardCacheService implements OnModuleInit, OnModuleDestroy {
           retryStrategy: (times) => (times > 3 ? null : Math.min(times * 100, 1000)),
         });
         this.subClient.on('error', () => {});
-        await this.subClient.subscribe(CACHE_INVALIDATE_CHANNEL);
+        await Promise.race([
+          this.subClient.subscribe(CACHE_INVALIDATE_CHANNEL),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Redis sub timeout')), 2000)),
+        ]);
         this.subClient.on('message', (channel, raw) => {
           if (channel !== CACHE_INVALIDATE_CHANNEL) return;
           try {
