@@ -9,9 +9,13 @@ import {
   Request,
   Header,
   UseInterceptors,
+  Optional,
+  Inject,
+  forwardRef,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { StoreCashService } from './store-cash.service';
+import { RentalsService } from '../rentals/rentals.service';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -55,7 +59,36 @@ export class CustomerRentalsCashVoucherController {
 @Controller('stores/:storeId')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class StoreCashReceiptsController {
-  constructor(private readonly storeCashService: StoreCashService) {}
+  constructor(
+    private readonly storeCashService: StoreCashService,
+    @Optional() @Inject(forwardRef(() => RentalsService)) private readonly rentalsService?: RentalsService,
+  ) {}
+
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Danh sách hợp đồng thuê nút bấm gắn với cửa hàng (phân trang)' })
+  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON', 'ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
+  @Get('rentals')
+  async listStoreRentals(
+    @Param('storeId') storeId: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+    @Query('status') status?: string,
+    @Query('paymentMethod') paymentMethod?: string,
+    @Request() req?: any,
+  ) {
+    validatePathId(storeId, 'storeId');
+    const result = await this.rentalsService!.listStoreRentals(storeId, req.user, {
+      page: page ? Number(page) : undefined,
+      pageSize: pageSize ? Number(pageSize) : undefined,
+      status: status || undefined,
+      paymentMethod: paymentMethod || undefined,
+    });
+    return {
+      success: true,
+      data: result.items,
+      pagination: result.pagination,
+    };
+  }
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cửa hàng xác nhận thu tiền mặt và cấn trừ ví nội bộ' })

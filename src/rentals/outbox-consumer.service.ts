@@ -578,12 +578,22 @@ export class OutboxConsumerService implements OnModuleInit, OnModuleDestroy {
         if (payload.purpose === 'RENTAL_INITIAL' || payload.purpose === 'RENTAL_EXTENSION') {
           const rental = await this.prisma.buttonRental.findUnique({
             where: { rentalId: BigInt(payload.targetId) },
-            include: { customer: true },
+            include: { customer: true, fulfillmentStore: true },
           });
           if (rental?.customer?.userId) {
             await this.notificationsService.dispatchRentalEventNotification({
               eventType: 'PAYMENT_RECEIVED',
               userId: rental.customer.userId,
+              rentalCode: rental.rentalCode,
+              amount: payload.totalAmount,
+              eventId: event.id,
+              channel: 'IN_APP',
+            });
+          }
+          if (rental?.fulfillmentStore?.ownerUserId && payload.purpose === 'RENTAL_INITIAL') {
+            await this.notificationsService.dispatchRentalEventNotification({
+              eventType: 'RENTAL_PAYMENT_CONFIRMED',
+              userId: rental.fulfillmentStore.ownerUserId,
               rentalCode: rental.rentalCode,
               amount: payload.totalAmount,
               eventId: event.id,

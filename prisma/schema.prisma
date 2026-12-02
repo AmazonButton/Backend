@@ -633,6 +633,11 @@ model ButtonRental {
   package             RentalPackage   @relation(fields: [packageId], references: [packageId], onDelete: Restrict)
   fulfillmentStoreId  BigInt?         @map("fulfillment_store_id")
   fulfillmentStore    Store?          @relation("StoreFulfillmentRentals", fields: [fulfillmentStoreId], references: [storeId], onDelete: SetNull)
+  paymentMethod       String          @default("PAYOS") @map("payment_method") @db.VarChar(30)
+  recipientName       String?         @map("recipient_name") @db.VarChar(150)
+  recipientPhone      String?         @map("recipient_phone") @db.VarChar(30)
+  deliveryAddress     String?         @map("delivery_address") @db.Text
+  note                String?         @db.Text
   buttonQuantity      Int             @default(1) @map("button_quantity")
   depositPerButton    Decimal         @default(0) @map("deposit_per_button") @db.Decimal(15, 2)
   rentPerButton       Decimal         @default(0) @map("rent_per_button") @db.Decimal(15, 2)

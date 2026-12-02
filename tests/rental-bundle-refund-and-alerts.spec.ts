@@ -71,6 +71,7 @@ async function runTests() {
       emitToCustomer: (customerId: string, event: string, payload: any) => {
         wsEvents.push({ customerId, event, payload });
       },
+      emitToStore: () => {},
     };
     const mockNotif: any = {
       dispatchRentalEventNotification: async (args: any) => {
@@ -122,6 +123,7 @@ async function runTests() {
       emitToCustomer: (customerId: string, event: string, payload: any) => {
         wsEvents.push({ customerId, event, payload });
       },
+      emitToStore: () => {},
     };
     const mockNotif: any = {
       dispatchRentalEventNotification: async (args: any) => {
@@ -141,11 +143,11 @@ async function runTests() {
 
     await rentalsSvc.handoverRental('12', { userId: '9', role: 'SYSTEM_STAFF' });
     assert.equal(wsEvents.length, 1);
-    assert.equal(wsEvents[0].event, 'RENTAL_ACTIVATED');
+    assert.equal(wsEvents[0].event, 'RENTAL_HANDOVER_COMPLETED');
     assert.equal(wsEvents[0].payload.rentalCode, 'RNT-ACT-01');
     assert.equal(notifCalls.length, 1);
     assert.equal(notifCalls[0].eventType, 'RENTAL_ACTIVATED');
-    console.log('✓ handoverRental emits RENTAL_ACTIVATED WS + notification');
+    console.log('✓ handoverRental emits RENTAL_HANDOVER_COMPLETED WS + RENTAL_ACTIVATED notification');
   }
 
   // 4. RentalExpiryCronService emits RENTAL_EXPIRING_SOON and RENTAL_OVERDUE with overdueDays
@@ -191,6 +193,7 @@ async function runTests() {
       emitToCustomer: (customerId: string, event: string, payload: any) => {
         wsEvents.push({ customerId, event, payload });
       },
+      emitToStore: () => {},
     };
     const mockNotif: any = {
       dispatchRentalEventNotification: async (args: any) => {

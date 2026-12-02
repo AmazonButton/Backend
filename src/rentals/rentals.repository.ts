@@ -99,20 +99,30 @@ export class RentalsRepository {
         data: rentalData,
         include: {
           package: true,
-          customer: {
+          fulfillmentStore: {
             select: {
-              customerId: true,
-              userId: true,
+              storeId: true,
+              name: true,
+              code: true,
+              phone: true,
+              address: true,
+              ownerUserId: true,
+            },
+          },
+          customer: {
+            include: {
+              user: true,
             },
           },
         },
       });
 
       const chargeCode = `CHG-RENTAL_INITIAL-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      let createdInitialCharge: any = null;
 
       if (isLegacyPolicy) {
-        // Hợp đồng cũ theo mô hình thu gộp: Khách đóng cả RENT + DEPOSIT
-        await tx.billingCharge.create({
+        // Hợp đồng thu gộp kỳ đầu: Khách đóng cả RENT + DEPOSIT
+        createdInitialCharge = await tx.billingCharge.create({
           data: {
             chargeCode,
             purpose: 'RENTAL_INITIAL',
@@ -121,7 +131,7 @@ export class RentalsRepository {
             currency: 'VND',
             totalAmount: computedPricing.totalAmount,
             status: 'PENDING',
-            paymentMethod: 'PAYOS',
+            paymentMethod: rentalData.paymentMethod || 'PAYOS',
             lines: {
               create: [
                 {
@@ -146,7 +156,7 @@ export class RentalsRepository {
         });
       } else {
         // Hợp đồng mới: CUSTOMER chỉ đóng cọc DEPOSIT; phí thuê RENT thuộc Store/Hệ thống
-        await tx.billingCharge.create({
+        createdInitialCharge = await tx.billingCharge.create({
           data: {
             chargeCode,
             purpose: 'RENTAL_INITIAL',
@@ -155,7 +165,7 @@ export class RentalsRepository {
             currency: 'VND',
             totalAmount: computedPricing.depositTotal,
             status: 'PENDING',
-            paymentMethod: 'PAYOS',
+            paymentMethod: rentalData.paymentMethod || 'PAYOS',
             lines: {
               create: [
                 {
@@ -171,15 +181,50 @@ export class RentalsRepository {
         });
       }
 
-      return created;
+      return {
+        ...created,
+        initialCharge: createdInitialCharge,
+      };
     });
   }
 
+  private async attachInitialCharges(rentals: any[]) {
+    if (!rentals.length) return rentals;
+    const rentalIds = rentals.map((r) => r.rentalId);
+    const charges = await this.prisma.billingCharge.findMany({
+      where: {
+        targetType: 'RENTAL',
+        targetId: { in: rentalIds },
+        purpose: 'RENTAL_INITIAL',
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    const chargeByRental = new Map<string, any>();
+    for (const c of charges) {
+      const k = c.targetId.toString();
+      if (!chargeByRental.has(k)) chargeByRental.set(k, c);
+    }
+    return rentals.map((r) => ({
+      ...r,
+      initialCharge: chargeByRental.get(r.rentalId.toString()) || null,
+    }));
+  }
+
   async listCustomerRentals(customerId: bigint) {
-    return this.prisma.buttonRental.findMany({
+    const items = await this.prisma.buttonRental.findMany({
       where: { customerId },
       include: {
         package: true,
+        fulfillmentStore: {
+          select: {
+            storeId: true,
+            name: true,
+            code: true,
+            phone: true,
+            address: true,
+            ownerUserId: true,
+          },
+        },
         buttons: true,
         customer: {
           include: { user: true },
@@ -194,13 +239,86 @@ export class RentalsRepository {
       },
       orderBy: { createdAt: 'desc' },
     });
+    return this.attachInitialCharges(items);
+  }
+
+  async listStoreRentals(
+    storeId: bigint,
+    opts: { page?: number; pageSize?: number; status?: string; paymentMethod?: string } = {},
+  ) {
+    const page = Math.max(1, Number(opts.page || 1));
+    const pageSize = Math.max(1, Math.min(100, Number(opts.pageSize || 20)));
+    const where: any = {
+      fulfillmentStoreId: storeId,
+    };
+    if (opts.status) {
+      where.status = opts.status;
+    }
+    if (opts.paymentMethod) {
+      where.paymentMethod = opts.paymentMethod;
+    }
+
+    const [total, rawItems] = await Promise.all([
+      this.prisma.buttonRental.count({ where }),
+      this.prisma.buttonRental.findMany({
+        where,
+        include: {
+          package: true,
+          fulfillmentStore: {
+            select: {
+              storeId: true,
+              name: true,
+              code: true,
+              phone: true,
+              address: true,
+              ownerUserId: true,
+            },
+          },
+          buttons: true,
+          customer: {
+            include: { user: true },
+          },
+          payments: { orderBy: { createdAt: 'desc' } },
+          deposit: true,
+          returns: { orderBy: { createdAt: 'desc' } },
+          refunds: {
+            include: { bankAccount: true },
+            orderBy: { createdAt: 'desc' },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+    ]);
+
+    const items = await this.attachInitialCharges(rawItems);
+    return {
+      items,
+      pagination: {
+        page,
+        pageSize,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / pageSize)),
+      },
+    };
   }
 
   async findRentalById(rentalId: bigint) {
-    return this.prisma.buttonRental.findUnique({
+    const rental = await this.prisma.buttonRental.findUnique({
       where: { rentalId },
       include: {
         package: true,
+        fulfillmentStore: {
+          select: {
+            storeId: true,
+            name: true,
+            code: true,
+            phone: true,
+            address: true,
+            ownerUserId: true,
+          },
+        },
         buttons: true,
         customer: {
           include: { user: true },
@@ -214,6 +332,9 @@ export class RentalsRepository {
         },
       },
     });
+    if (!rental) return null;
+    const [withCharge] = await this.attachInitialCharges([rental]);
+    return withCharge;
   }
 
   async updateRentalStatus(rentalId: bigint, status: string) {

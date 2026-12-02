@@ -67,8 +67,28 @@ export class RentalResponseDto {
     buttonQuantity: number;
   } | null;
   monthsRented: number;
+  buttonQuantity: number;
   totalRentAmount: number;
   depositAmount: number;
+  totalPayableAmount: number;
+  rentFeeAmount: number;
+  paymentMethod: string;
+  paymentStatus: string;
+  chargeId: string | null;
+  chargeStatus: string | null;
+  pickupStoreId: string | null;
+  collectingStoreId: string | null;
+  pickupStore: {
+    storeId: string;
+    name: string;
+    code: string | null;
+    phone: string | null;
+    address: string | null;
+  } | null;
+  recipientName: string | null;
+  recipientPhone: string | null;
+  deliveryAddress: string | null;
+  note: string | null;
   startDate: Date;
   endDate: Date;
   status: string;
@@ -181,6 +201,22 @@ export class RentalResponseDto {
       },
     };
 
+    const initialCharge = r.initialCharge || null;
+    const totalPayableAmount = initialCharge?.totalAmount != null
+      ? Number(initialCharge.totalAmount)
+      : Number(r.totalRentAmount || 0);
+    const depositAmount = Number(r.depositAmount || 0);
+    const rentFeeAmount = Math.max(0, totalPayableAmount - depositAmount);
+    const paymentMethod = r.paymentMethod || 'PAYOS';
+    const paymentStatus =
+      r.status === 'CANCELLED'
+        ? 'CANCELLED'
+        : initialCharge?.status === 'PAID' || ['PENDING_HANDOVER', 'PAID_PENDING_HANDOVER', 'ACTIVE', 'EXPIRED', 'RETURN_REQUESTED', 'COMPLETED'].includes(r.status)
+          ? 'PAID'
+          : paymentMethod === 'CASH_STORE'
+            ? 'PENDING_CASH'
+            : 'PENDING_PAYOS';
+
     return {
       rentalId: r.rentalId ? r.rentalId.toString() : '',
       rentalCode: r.rentalCode || '',
@@ -204,8 +240,30 @@ export class RentalResponseDto {
           }
         : null,
       monthsRented: r.monthsRented,
+      buttonQuantity: Number(r.buttonQuantity || r.package?.buttonQuantity || 1),
       totalRentAmount: Number(r.totalRentAmount || 0),
-      depositAmount: Number(r.depositAmount || 0),
+      depositAmount,
+      totalPayableAmount,
+      rentFeeAmount,
+      paymentMethod,
+      paymentStatus,
+      chargeId: initialCharge?.chargeId ? initialCharge.chargeId.toString() : null,
+      chargeStatus: initialCharge?.status || null,
+      pickupStoreId: r.fulfillmentStoreId ? r.fulfillmentStoreId.toString() : null,
+      collectingStoreId: r.fulfillmentStoreId ? r.fulfillmentStoreId.toString() : null,
+      pickupStore: r.fulfillmentStore
+        ? {
+            storeId: r.fulfillmentStore.storeId.toString(),
+            name: r.fulfillmentStore.name || '',
+            code: r.fulfillmentStore.code || null,
+            phone: r.fulfillmentStore.phone || null,
+            address: r.fulfillmentStore.address || null,
+          }
+        : null,
+      recipientName: r.recipientName || r.customer?.user?.fullName || null,
+      recipientPhone: r.recipientPhone || r.customer?.phone || r.customer?.user?.phone || null,
+      deliveryAddress: r.deliveryAddress || null,
+      note: r.note || null,
       startDate: r.startDate,
       endDate: r.endDate,
       effectiveExpiresAt: effectiveExpiry || null,

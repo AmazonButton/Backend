@@ -288,26 +288,38 @@ export class BillingChargesService {
         if (this.cacheService) {
           await invalidateRentalMutationCaches(this.cacheService, rental?.customer?.userId, [rental?.fulfillmentStoreId]);
         }
+        const settlementAny = result as any;
+        const occurredAt = new Date().toISOString();
+        const eventId = `charge-${charge.chargeId.toString()}-${occurredAt}`;
+        const statusNow = settlementAny?.updatedStatus || rental.status;
         if (rental?.customerId) {
           const eventName =
             charge.purpose === 'RENTAL_EXTENSION' ? 'RENTAL_EXTENDED' : 'RENTAL_PAYMENT_CONFIRMED';
-          const settlementAny = result as any;
           this.eventsGateway?.emitToCustomer(rental.customerId.toString(), eventName, {
+            eventId,
             rentalId: rental.rentalId?.toString(),
             rentalCode: rental.rentalCode,
+            storeId: rental.fulfillmentStoreId ? rental.fulfillmentStoreId.toString() : null,
+            paymentMethod: (rental as any).paymentMethod || charge.paymentMethod || 'PAYOS',
             purpose: charge.purpose,
-            status: settlementAny?.updatedStatus || rental.status,
+            status: statusNow,
             paidThrough: settlementAny?.updatedPaidThrough ?? rental.paidThrough ?? null,
+            totalAmount: Number(charge.totalAmount || 0),
             amount: Number(charge.totalAmount || 0),
+            occurredAt,
           });
         }
         if (rental?.fulfillmentStoreId) {
-          const settlementAny = result as any;
           this.eventsGateway?.emitToStore(rental.fulfillmentStoreId.toString(), 'RENTAL_PAYMENT_CONFIRMED', {
+            eventId,
             rentalId: rental.rentalId?.toString(),
             rentalCode: rental.rentalCode,
+            storeId: rental.fulfillmentStoreId.toString(),
+            paymentMethod: (rental as any).paymentMethod || charge.paymentMethod || 'PAYOS',
             purpose: charge.purpose,
-            status: settlementAny?.updatedStatus || rental.status,
+            status: statusNow,
+            totalAmount: Number(charge.totalAmount || 0),
+            occurredAt,
           });
         }
       } catch { /* Financial transaction already committed; never report a failed payment due to cache/socket. */ }

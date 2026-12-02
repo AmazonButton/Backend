@@ -408,7 +408,11 @@ export class NotificationsService {
       | 'RENTAL_RETURN_REQUESTED'
       | 'DEPOSIT_REFUND_APPROVED'
       | 'PAYMENT_RECEIVED'
-      | 'DEPOSIT_REFUND_COMPLETED';
+      | 'DEPOSIT_REFUND_COMPLETED'
+      | 'RENTAL_CASH_VISIT_CREATED'
+      | 'RENTAL_PAYMENT_CONFIRMED'
+      | 'RENTAL_CASH_COLLECTED'
+      | 'RENTAL_HANDOVER_COMPLETED';
     userId: bigint | number;
     rentalCode?: string;
     buttonCode?: string;
@@ -470,6 +474,22 @@ export class NotificationsService {
       case 'PAYMENT_RECEIVED':
         title = 'Thanh toán thành công';
         body = `Khoản thanh toán ${params.amount ? params.amount.toLocaleString('vi-VN') + 'đ' : ''} đã được xác nhận thành công.`;
+        break;
+      case 'RENTAL_CASH_VISIT_CREATED':
+        title = 'Khách đăng ký thuê nút (trả tiền mặt tại quầy)';
+        body = `Hợp đồng ${params.rentalCode || ''}: Khách sẽ đến cửa hàng thanh toán tiền mặt${params.amount ? ' ' + params.amount.toLocaleString('vi-VN') + 'đ' : ''} và nhận nút.`;
+        break;
+      case 'RENTAL_PAYMENT_CONFIRMED':
+        title = 'Khách đã thanh toán chuyển khoản, chờ nhận nút';
+        body = `Hợp đồng ${params.rentalCode || ''} đã thanh toán${params.amount ? ' ' + params.amount.toLocaleString('vi-VN') + 'đ' : ''} qua PayOS và đang chờ cửa hàng bàn giao nút.`;
+        break;
+      case 'RENTAL_CASH_COLLECTED':
+        title = 'Đã ghi nhận thu tiền mặt';
+        body = `Đã ghi nhận thu tiền mặt${params.amount ? ' ' + params.amount.toLocaleString('vi-VN') + 'đ' : ''} cho hợp đồng ${params.rentalCode || ''}.`;
+        break;
+      case 'RENTAL_HANDOVER_COMPLETED':
+        title = 'Đã bàn giao nút cho khách';
+        body = `Hợp đồng thuê nút ${params.rentalCode || ''} đã bàn giao thiết bị thành công.`;
         break;
     }
 
