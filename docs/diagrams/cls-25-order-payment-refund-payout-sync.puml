@@ -85,4 +85,10 @@ note left of PaymentRefundsService
 end note
 
 caption PaymentRefundsService và PaymentRefundWorkerService đảm bảo hoàn tiền đơn hàng có xác thực tài khoản đích và idempotency theo từng PaymentRefundPayoutAttempt.
+
+' CLS25_STORE_REFUND_20261202
+note as N_CLS25_STORE_REFUND_20261202
+  Cập nhật 02/12/2026: StorePaymentRefundsController, StoreInitiatePaymentRefundPayoutDto, PLATFORM_ESCROW vs STORE_WALLET hold/release/debit.
+end note
+
 @enduml

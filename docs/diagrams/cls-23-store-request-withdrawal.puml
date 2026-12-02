@@ -80,4 +80,10 @@ note left of StoreWalletService
 end note
 
 caption StoreWalletService thực thi khóa bi quan SELECT FOR UPDATE trên StoreWallet để trừ số dư khả dụng ngay tại Phase-1 trước khi xếp hàng rút tiền.
+
+' CLS23_TOPUP_20261202
+note as N_CLS23_TOPUP_20261202
+  Cập nhật 02/12/2026: TopupWalletDto, StoreWalletController.createTopupPaymentLink, WALLET_TOPUP.
+end note
+
 @enduml

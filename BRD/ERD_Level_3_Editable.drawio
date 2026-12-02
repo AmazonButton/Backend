@@ -29042,7 +29042,7 @@
         <mxCell id="arch_vercel" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;align=center;spacingLeft=6;spacingRight=6;fontFamily=Helvetica;" value="&lt;b&gt;Vercel Edge Proxy&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;SPA Static Assets &amp;amp; Cache-Control&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Rewrite /api/v1/* → Worker&lt;/font&gt;" vertex="1">
           <mxGeometry height="78" width="230" x="436" y="330" as="geometry" />
         </mxCell>
-        <mxCell id="arch_cf_worker" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;align=left;spacingLeft=8;spacingRight=6;fontFamily=Helvetica;" value="&lt;b&gt;Cloudflare Worker&lt;/b&gt; &lt;font style=&quot;font-size:9.5px&quot;&gt;(fragrant-mode-3a41)&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• Edge CORS (OPTIONS) &amp;amp; Cache (60s)&lt;br&gt;• Core APIs: 50% N1 · 35% N2 · 15% N3&lt;br&gt;• 3rd-Party &amp;amp; Webhooks: 100% Node 1&lt;br&gt;• Failover: 12s, 5xx, 429 cf-mitigated&lt;br&gt;• Cron */5m + waitUntil: keep N1 &amp;amp; N2 warm&lt;/font&gt;" vertex="1">
+        <mxCell id="arch_cf_worker" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;align=left;spacingLeft=8;spacingRight=6;fontFamily=Helvetica;" value="&lt;b&gt;Cloudflare Worker&lt;/b&gt; &lt;font style=&quot;font-size:9.5px&quot;&gt;(fragrant-mode-3a41)&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• Edge CORS (OPTIONS) &amp;amp; Cache (60s)&lt;br&gt;• Core APIs: 70% N3 · 15% N1 · 15% N2&lt;br&gt;• 3rd-Party &amp;amp; Webhooks: 100% Node 1&lt;br&gt;• Failover: 12s, 5xx, 429 cf-mitigated&lt;br&gt;• Cron */5m + waitUntil: keep N1 &amp;amp; N2 warm&lt;/font&gt;" vertex="1">
           <mxGeometry height="222" width="230" x="436" y="434" as="geometry" />
         </mxCell>
         <mxCell id="arch_edge_forward" edge="1" parent="1" source="arch_vercel" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333333;strokeWidth=1.1;endArrow=classic;endFill=1;fontSize=9;fontColor=#222222;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;" target="arch_cf_worker" value="/api/v1/*">
@@ -29174,7 +29174,7 @@
             <mxPoint y="-18" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="arch_edge_to_be" edge="1" parent="1" source="arch_edge_box" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333333;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=9;fontColor=#222222;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0000;exitY=0.3930;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.6970;entryDx=0;entryDy=0;" target="rcd1IPY-jgWbkGFl-C_z-2" value="HTTPS Routed&lt;br&gt;(50/35/15% · Failover)">
+        <mxCell id="arch_edge_to_be" edge="1" parent="1" source="arch_edge_box" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333333;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=9;fontColor=#222222;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0000;exitY=0.3930;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.6970;entryDx=0;entryDy=0;" target="rcd1IPY-jgWbkGFl-C_z-2" value="HTTPS Routed&lt;br&gt;(70% N3 / 15% N1 / 15% N2 · Failover)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-18" as="offset" />
           </mxGeometry>
@@ -29259,7 +29259,7 @@
         <mxCell id="comp_mobile" parent="1" style="shape=component;align=left;spacingLeft=14;spacingRight=26;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;fontSize=11;" value="&lt;b&gt;Mobile app&lt;/b&gt;&lt;br&gt;(Flutter 3, Dart)&lt;br&gt;4-role mobile workspaces, BLE &amp;amp; push" vertex="1">
           <mxGeometry height="96" width="330" x="1240" y="245" as="geometry" />
         </mxCell>
-        <mxCell id="comp_edge" parent="1" style="shape=component;align=left;spacingLeft=14;spacingRight=26;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;fontSize=11;" value="&lt;b&gt;Edge API gateway&lt;/b&gt;&lt;br&gt;(Cloudflare Worker)&lt;br&gt;CORS, 60s cache, 50/35/15% routing &amp;amp; failover" vertex="1">
+        <mxCell id="comp_edge" parent="1" style="shape=component;align=left;spacingLeft=14;spacingRight=26;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;fontSize=11;" value="&lt;b&gt;Edge API gateway&lt;/b&gt;&lt;br&gt;(Cloudflare Worker)&lt;br&gt;CORS, 60s cache, 70/15/15% (N3/N1/N2) routing &amp;amp; failover" vertex="1">
           <mxGeometry height="96" width="400" x="714" y="450" as="geometry" />
         </mxCell>
         <mxCell id="comp_api" parent="1" style="shape=component;align=left;spacingLeft=14;spacingRight=26;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;fontSize=11;" value="&lt;b&gt;API &amp;amp; WebSocket service&lt;/b&gt;&lt;br&gt;(NestJS 10, Socket.IO 4.8)&lt;br&gt;REST /api/v1/*, RBAC/HMAC guards &amp;amp; live events" vertex="1">
@@ -29593,7 +29593,7 @@
         <mxCell id="page_dep_01_production_env_cf" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.04;darkOpacity2=0.08;size=10;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.3;verticalAlign=top;align=center;spacingTop=5;fontColor=#0F172A;fontSize=10.2;" value="&lt;i&gt;&amp;laquo;executionEnvironment&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Cloudflare V8 Isolate Runtime&lt;/b&gt;" vertex="1">
           <mxGeometry height="220" width="312" x="552" y="490" as="geometry" />
         </mxCell>
-        <mxCell id="page_dep_01_production_art_worker" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=13;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;worker: worker.js (wrangler.toml)&lt;/b&gt;&lt;br/&gt;• Edge CORS &amp;amp; 60s public cache&lt;br/&gt;• 50% N1 / 35% N2 / 15% N3 + Failover&lt;br/&gt;• Cron */5m keep-alive" vertex="1">
+        <mxCell id="page_dep_01_production_art_worker" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=13;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;worker: worker.js (wrangler.toml)&lt;/b&gt;&lt;br/&gt;• Edge CORS &amp;amp; 60s public cache&lt;br/&gt;• 70% N3 / 15% N1 / 15% N2 + Failover&lt;br/&gt;• Cron */5m keep-alive" vertex="1">
           <mxGeometry height="142" width="274" x="570" y="548" as="geometry" />
         </mxCell>
         <mxCell id="page_dep_01_production_dev_n1" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Render Node-1 Primary (backend-fae8.onrender.com)&lt;/b&gt;" vertex="1">
@@ -29602,7 +29602,7 @@
         <mxCell id="page_dep_01_production_env_n1" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.04;darkOpacity2=0.08;size=10;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.3;verticalAlign=top;align=center;spacingTop=5;fontColor=#0F172A;fontSize=10.2;" value="&lt;i&gt;&amp;laquo;executionEnvironment&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Render Web Service (Node.js 20 · PORT 5000)&lt;/b&gt;" vertex="1">
           <mxGeometry height="270" width="442" x="1052" y="160" as="geometry" />
         </mxCell>
-        <mxCell id="page_dep_01_production_art_n1_api" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=13;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;api: scripts/start-prod.js &amp;rarr; dist/src/main.js&lt;/b&gt;&lt;br/&gt;NestJS 10.4 (50% Core + 100% Webhooks/Payments)&lt;br/&gt;Socket.IO 4.8 Room Gateway" vertex="1">
+        <mxCell id="page_dep_01_production_art_n1_api" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=13;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;api: scripts/start-prod.js &amp;rarr; dist/src/main.js&lt;/b&gt;&lt;br/&gt;NestJS 10.4 (15% Core + 100% Webhooks/Payments)&lt;br/&gt;Socket.IO 4.8 Room Gateway" vertex="1">
           <mxGeometry height="94" width="400" x="1072" y="218" as="geometry" />
         </mxCell>
         <mxCell id="page_dep_01_production_art_n1_cron" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=13;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;workers: @nestjs/schedule &amp;amp; BullMQ Consumers&lt;/b&gt;&lt;br/&gt;OrdersLifecycle · RentalExpiry · BankRefund · Outbox" vertex="1">
@@ -29614,10 +29614,10 @@
         <mxCell id="page_dep_01_production_env_n2" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.04;darkOpacity2=0.08;size=10;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.3;verticalAlign=top;align=center;spacingTop=5;fontColor=#0F172A;fontSize=10.2;" value="&lt;i&gt;&amp;laquo;executionEnvironment&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Render Web Service (Node.js 20 · PORT 5000)&lt;/b&gt;" vertex="1">
           <mxGeometry height="170" width="442" x="1052" y="550" as="geometry" />
         </mxCell>
-        <mxCell id="page_dep_01_production_art_n2_api" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=13;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;replica: scripts/start-prod.js &amp;rarr; dist/src/main.js&lt;/b&gt;&lt;br/&gt;Stateless NestJS 10.4 API (35% Core + Failover)" vertex="1">
+        <mxCell id="page_dep_01_production_art_n2_api" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=13;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;replica: scripts/start-prod.js &amp;rarr; dist/src/main.js&lt;/b&gt;&lt;br/&gt;Stateless NestJS 10.4 API (15% Core + Failover)" vertex="1">
           <mxGeometry height="92" width="400" x="1072" y="608" as="geometry" />
         </mxCell>
-        <mxCell id="page_dep_01_production_dev_n3" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AWS EC2 Node-3 Ubuntu (3.25.136.6 · ap-southeast-2)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_dep_01_production_dev_n3" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AWS EC2 Node-3 Ubuntu (54.253.62.160 · ap-southeast-2)&lt;/b&gt;" vertex="1">
           <mxGeometry height="330" width="490" x="1030" y="780" as="geometry" />
         </mxCell>
         <mxCell id="page_dep_01_production_env_n3" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.04;darkOpacity2=0.08;size=10;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.3;verticalAlign=top;align=center;spacingTop=5;fontColor=#0F172A;fontSize=10.2;" value="&lt;i&gt;&amp;laquo;executionEnvironment&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Nginx Reverse Proxy + PM2 (Node.js 20 · PORT 5000)&lt;/b&gt;" vertex="1">
@@ -29695,21 +29695,21 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_dep_01_production_e_7" edge="1" parent="1" source="page_dep_01_production_env_cf" style="curved=1;html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_dep_01_production_art_n1_api" value="HTTPS 443 -&gt; PORT 5000 (50% API + 100% Webhooks)">
+        <mxCell id="page_dep_01_production_e_7" edge="1" parent="1" source="page_dep_01_production_env_cf" style="curved=1;html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_dep_01_production_art_n1_api" value="HTTPS 443 -&gt; PORT 5000 (15% API + 100% Webhooks)">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="990" y="403" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_dep_01_production_e_8" edge="1" parent="1" source="page_dep_01_production_env_cf" style="curved=1;html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_dep_01_production_art_n2_api" value="HTTPS 443 -&gt; PORT 5000 (35% API + Failover)">
+        <mxCell id="page_dep_01_production_e_8" edge="1" parent="1" source="page_dep_01_production_env_cf" style="curved=1;html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_dep_01_production_art_n2_api" value="HTTPS 443 -&gt; PORT 5000 (15% API + Failover)">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="990" y="637" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_dep_01_production_e_9" edge="1" parent="1" source="page_dep_01_production_env_cf" style="curved=1;html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_dep_01_production_art_n3_nginx" value="HTTP 80 -&gt; TCP 5000 (15% API + Static-IP Payout)">
+        <mxCell id="page_dep_01_production_e_9" edge="1" parent="1" source="page_dep_01_production_env_cf" style="curved=1;html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_dep_01_production_art_n3_nginx" value="HTTP 80 -&gt; TCP 5000 (70% API + Static-IP Payout)">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="990" y="797" />
@@ -32784,6 +32784,9 @@
             </Array>
           </mxGeometry>
         </mxCell>
+        <mxCell id="note_sf02_refund_topup_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Store Owner Refunds &amp; Wallet Top-up&lt;/b&gt;&lt;br/&gt;• /store/refunds (chỉ STORE_OWNER): GET/POST /store/payment-refunds/obligations (lọc ?status=READY_FOR_PAYOUT)&lt;br/&gt;• /store/wallet: Modal Nạp tiền ví PayOS (POST /store/wallet/topup) + cảnh báo hạn mức COD -100.000đ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1528" width="520" height="66" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -34051,7 +34054,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="page_alg_03_edge_weighted_failover_title" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=#FFFFFF;strokeColor=none;fontColor=#0F172A;" value="&lt;b&gt;Flowchart – Algorithm 3 DirectorWeightedFailoverDispatch (ALG-03)&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;For Developers (R4 Section 3.3 · Cloudflare Worker): Weighted origin routing (50/35/15%), unhealthy cooldown, and 3-way cascading failover loop.&lt;/font&gt;" vertex="1">
+        <mxCell id="page_alg_03_edge_weighted_failover_title" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=#FFFFFF;strokeColor=none;fontColor=#0F172A;" value="&lt;b&gt;Flowchart – Algorithm 3 DirectorWeightedFailoverDispatch (ALG-03)&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;For Developers (R4 Section 3.3 · Cloudflare Worker): Weighted origin routing (70/15/15% (N3/N1/N2)), unhealthy cooldown, and 3-way cascading failover loop.&lt;/font&gt;" vertex="1">
           <mxGeometry x="40" y="16" width="1520" height="48" as="geometry" />
         </mxCell>
         <mxCell id="page_alg_03_edge_weighted_failover_start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#1E293B;strokeColor=#1E293B;fontColor=#FFFFFF;" value="" vertex="1">
@@ -34069,7 +34072,7 @@
         <mxCell id="page_alg_03_edge_weighted_failover_stop_opt" parent="1" style="ellipse;shape=endState;fillColor=#1E293B;strokeColor=#1E293B;fontColor=#FFFFFF;" value="" vertex="1">
           <mxGeometry x="18" y="175" width="28" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="page_alg_03_edge_weighted_failover_s1" parent="1" style="rounded=1;arcSize=34;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.3;fontColor=#0F172A;fontSize=10.2;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;1&lt;/b&gt;&amp;nbsp; Pick candidateOrigins: PayoutStaticIP &amp;rarr; [N3,N1,N2]; 3rdParty &amp;rarr; [N1,N3,N2]; else 50/35/15%" vertex="1">
+        <mxCell id="page_alg_03_edge_weighted_failover_s1" parent="1" style="rounded=1;arcSize=34;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.3;fontColor=#0F172A;fontSize=10.2;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;1&lt;/b&gt;&amp;nbsp; Pick candidateOrigins: PayoutStaticIP &amp;rarr; [N3,N1,N2]; 3rdParty &amp;rarr; [N1,N3,N2]; else 70/15/15% (N3/N1/N2)" vertex="1">
           <mxGeometry x="450" y="256" width="340" height="58" as="geometry" />
         </mxCell>
         <mxCell id="page_alg_03_edge_weighted_failover_s2" parent="1" style="rounded=1;arcSize=34;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.3;fontColor=#0F172A;fontSize=10.2;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;2&lt;/b&gt;&amp;nbsp; ordered = prioritizeHealthyOrigins(candidateOrigins, now); clone bodyBuffer; attempt = 0" vertex="1">
@@ -34484,13 +34487,13 @@
         <mxCell id="b_alt1" value="&lt;b&gt;Equal Round-Robin Dual-Node Proxy&lt;/b&gt;&lt;br/&gt;(50% Render N1 / 50% Render N2):&lt;br/&gt;tune upstream timeout on 5,000 calibration reqs" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.3;fontColor=#0F172A;fontSize=10.2;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
           <mxGeometry x="540" y="376" width="320" height="104" as="geometry" />
         </mxCell>
-        <mxCell id="b_alt2" value="&lt;b&gt;Weighted Multi-Cloud Edge Director (ALG-03)&lt;/b&gt;&lt;br/&gt;(Cloudflare Worker + N3 AWS EC2): tune weights&lt;br/&gt;(50/35/15%) &amp; 30s cooldown on 5,000 calibration reqs" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=10.2;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+        <mxCell id="b_alt2" value="&lt;b&gt;Weighted Multi-Cloud Edge Director (ALG-03)&lt;/b&gt;&lt;br/&gt;(Cloudflare Worker + N3 AWS EC2): tune weights&lt;br/&gt;(70/15/15% (N3/N1/N2)) &amp; 30s cooldown on 5,000 calibration reqs" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.5;fontColor=#0F172A;fontSize=10.2;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
           <mxGeometry x="910" y="376" width="320" height="104" as="geometry" />
         </mxCell>
         <mxCell id="join_bar" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#334155;strokeColor=#334155;fontColor=#334155;" vertex="1" parent="1">
           <mxGeometry x="170" y="522" width="1060" height="8" as="geometry" />
         </mxCell>
-        <mxCell id="s_freeze" value="Freeze routing weights (50% / 35% / 15%), 30s cooldown, and 15s request timeout" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.3;fontColor=#0F172A;fontSize=10.5;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
+        <mxCell id="s_freeze" value="Freeze routing weights (70% N3 / 15% N1 / 15% N2), 30s cooldown, and 15s request timeout" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.3;fontColor=#0F172A;fontSize=10.5;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
           <mxGeometry x="450" y="566" width="500" height="52" as="geometry" />
         </mxCell>
         <mxCell id="s_run" value="Run each architecture 5 times on the same 25,000 held-out evaluation requests&lt;br/&gt;(after 50-request warm-up barrier per origin node)" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.3;fontColor=#0F172A;fontSize=10.5;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;" vertex="1" parent="1">
@@ -36830,6 +36833,9 @@
         <mxCell id="page_act09_order_process_deliver_pod_e15" edge="1" parent="1" source="a_db_comp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="n_end" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="note_act09_cod_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Khấu trừ hoa hồng COD&lt;/b&gt;&lt;br/&gt;• Đơn COD khi DELIVERED/COMPLETED: debitCodCommissionInTx() trừ commissionAmount vào store_wallets.balance&lt;br/&gt;  (cho phép âm trong DB floor -1.000.000đ, ghi WalletTransaction type=COD_COMMISSION_DEBIT, idempotent)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1238" width="520" height="66" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -37058,6 +37064,9 @@
         </mxCell>
         <mxCell id="page_act10_store_withdrawal_payout_e29" edge="1" parent="1" source="a_view" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="n_end" value="">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note_act10_topup_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Luồng Nạp Ví &amp; Rút Tiền Store&lt;/b&gt;&lt;br/&gt;1. Nạp tiền ví: STORE_OWNER/MANAGER gọi POST /api/v1/store/wallet/topup (10k–50M VND) -&gt; PayOS PAID -&gt; WALLET_TOPUP.&lt;br/&gt;2. Chủ shop thấy availableBalance (tự bù âm COD nếu có) -&gt; tạo lệnh rút (vd 50k) -&gt; WITHDRAWAL_DEBIT (PENDING).&lt;br/&gt;3. SUPER_ADMIN duyệt chi hộ POST /admin/withdrawals/:id/payout -&gt; PayOS Webhook SUCCEEDED -&gt; Thông báo nhận tiền thành công." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1768" width="520" height="82" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -37941,6 +37950,9 @@
             </Array>
           </mxGeometry>
         </mxCell>
+        <mxCell id="note_act14_notif_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Thông báo hoàn tiền đúng chủ shop&lt;/b&gt;&lt;br/&gt;• Khi đơn chuyển CANCELLED &amp; paymentStatus=REFUND_PENDING: gửi Notification ORDER_REFUND_REQUIRED&lt;br/&gt;  duy nhất tới order.store.ownerUserId (không phát chéo sang shop khác hoặc Admin)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2318" width="520" height="66" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -38510,6 +38522,9 @@
             <mxPoint x="200" y="1450" as="targetPoint" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="note_act16_store_refund_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Ủy quyền STORE_OWNER hoàn tiền đơn hủy&lt;/b&gt;&lt;br/&gt;• Nhóm ORDER_REFUND (đơn có customerId &amp; storeId): chuyển cho STORE_OWNER (/api/v1/store/payment-refunds/obligations).&lt;br/&gt;• Chặn nút chi trả Admin cũ (403 REFUND_DELEGATED_TO_STORE_OWNER); Admin giữ EXCESS_DUPLICATE, LEGACY, guest &amp; verify 2k.&lt;br/&gt;• Phân tách nguồn chi: PLATFORM_ESCROW (chưa cộng ORDER_REVENUE -&gt; không trừ ví) vs STORE_WALLET (HOLD -&gt; DEBIT/RELEASE)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1616" width="520" height="82" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -38948,6 +38963,9 @@
         </mxCell>
         <mxCell id="page_act_sup4_forgot_reset_password_e18" edge="1" parent="1" source="page_act_sup4_forgot_reset_password_done_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act_sup4_forgot_reset_password_end" value="">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note_actsup4_direct_otp_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Gửi OTP Quên mật khẩu tức thì&lt;/b&gt;&lt;br/&gt;• AuthService.forgotPassword await MailService.sendPasswordResetOtp -&gt; gọi trực tiếp sendMail (SMTP pool: true, 15s timeout).&lt;br/&gt;• Chỉ fallback sang mail-queue nếu gửi trực tiếp thất bại; giữ nguyên anti-enumeration response." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1466" width="520" height="66" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -44224,6 +44242,9 @@
         <mxCell id="page_fe_c11_banking_wallet_e_9" edge="1" parent="1" source="page_fe_c11_banking_wallet_w4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;dashed=1;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_fe_c11_banking_wallet_w5" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="note_fe11_topup_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — UI Ví Store &amp; Nạp tiền PayOS&lt;/b&gt;&lt;br/&gt;• Hỗ trợ hiển thị balance âm khi nợ hoa hồng COD (cảnh báo -80k, khóa COD mới tại -100.000đ; khóa nút Rút tiền khi &lt;= 0).&lt;br/&gt;• Thêm nút &quot;Nạp tiền vào ví&quot; -&gt; POST /api/v1/store/wallet/topup (x-idempotency-key) mở PayOS checkoutUrl/QR.&lt;br/&gt;• Luồng StoreCash (409 STORE_WALLET_INSUFFICIENT_BALANCE): dẫn nhanh sang modal Nạp tiền vào ví." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1115" width="520" height="82" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -44306,6 +44327,9 @@
         </mxCell>
         <mxCell id="page_fe_c12_notif_analytics_e_9" edge="1" parent="1" source="page_fe_c12_notif_analytics_d3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_fe_c12_notif_analytics_d4" value="">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note_fe12_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Notification &amp; Dashboard APIs&lt;/b&gt;&lt;br/&gt;• Notification mới: ORDER_REFUND_REQUIRED (chỉ chủ shop bị hủy đơn) -&gt; điều hướng /store/refunds.&lt;br/&gt;• Dashboard Cashflow 3 role &amp; Admin batch GET /admin/store-subscriptions/overview." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1110" width="520" height="66" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -48651,6 +48675,9 @@
         <mxCell id="caption" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontSize=11;" value="&lt;i&gt;StoreWalletService thực thi khóa bi quan SELECT FOR UPDATE trên StoreWallet để trừ số dư khả dụng ngay tại Phase-1 trước khi xếp hàng rút tiền.&lt;/i&gt;" vertex="1">
           <mxGeometry height="38" width="1600" x="60" y="1270" as="geometry" />
         </mxCell>
+        <mxCell id="note_cls23_topup_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — TopupWalletDto &amp; WALLET_TOPUP&lt;/b&gt;&lt;br/&gt;• StoreWalletController.createTopupPaymentLink(TopupWalletDto) -&gt; BillingChargesService.createStoreWalletTopupCharge()&lt;br/&gt;• WalletTransaction.type bổ sung: WALLET_TOPUP, COD_COMMISSION_DEBIT, ORDER_REFUND_HOLD/RELEASE/DEBIT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1338" width="520" height="66" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -49035,6 +49062,9 @@
         </mxCell>
         <mxCell id="caption" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontSize=11;" value="&lt;i&gt;PaymentRefundsService và PaymentRefundWorkerService đảm bảo hoàn tiền đơn hàng có xác thực tài khoản đích và idempotency theo từng PaymentRefundPayoutAttempt.&lt;/i&gt;" vertex="1">
           <mxGeometry height="38" width="1600" x="60" y="1270" as="geometry" />
+        </mxCell>
+        <mxCell id="note_cls25_store_refund_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — StorePaymentRefundsController &amp; Wallet Hold&lt;/b&gt;&lt;br/&gt;• StorePaymentRefundsController (@Roles(STORE_OWNER)): listObligations, getObligation, initiatePayout, syncObligation&lt;br/&gt;• PaymentRefundsRepository: listStoreOwnerObligations, holdStoreWalletForRefundInTx, releaseStoreWalletHoldOnFailureInTx, finalizeStoreWalletHoldOnSuccessInTx" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1338" width="520" height="66" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -50229,7 +50259,7 @@
         <mxCell id="cls_PrismaSvc_meth" parent="cls_PrismaSvc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ onModuleInit() : void&lt;br/&gt;+ onModuleDestroy() : void" vertex="1">
           <mxGeometry height="40" width="350" y="74" as="geometry" />
         </mxCell>
-        <mxCell id="note_br_cls32" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-EDG-01 (EdgeTrafficDirector): Routes 50/35/15% (N1/N2/N3), 100% Node-3 for static-IP payout, 30s cooldown on 502/503/504&lt;br/&gt;BR-EDG-02 (AuthRateLimitGuard): Enforces dual bucket 40/60s per IP + 10/60s per IP:identifier returning 429 Retry-After" vertex="1">
+        <mxCell id="note_br_cls32" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-EDG-01 (EdgeTrafficDirector): Routes 70/15/15% (N3/N1/N2), 100% Node-3 for static-IP payout, 30s cooldown on 502/503/504&lt;br/&gt;BR-EDG-02 (AuthRateLimitGuard): Enforces dual bucket 40/60s per IP + 10/60s per IP:identifier returning 429 Retry-After" vertex="1">
           <mxGeometry height="114" width="350" x="40" y="956" as="geometry" />
         </mxCell>
         <mxCell id="rel_1_RateGuard_CanActivate" edge="1" parent="1" source="cls_RateGuard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=6 4;startArrow=none;endArrow=block;endFill=0;endSize=10;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="cls_CanActivate" value="">
@@ -51408,7 +51438,7 @@
             <mxPoint x="3309" y="3343" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="OHIffkkLzQQ85dwugQGH-83" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="enqueueJob(&#39;mail-queue&#39;,&lt;br/&gt;&#39;send-email&#39;, attempts=3)">
+        <mxCell id="OHIffkkLzQQ85dwugQGH-83" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="enqueueMail (BullMQ; direct SMTP fallback on QUEUE_UNAVAILABLE, returns boolean)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="3315" y="3417" as="sourcePoint" />
@@ -52609,7 +52639,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_03_forgot_reset_password_msg_66" value="9g. enqueueJob(&#39;mail-queue&#39;,&lt;br/&gt;&#39;send-email&#39;, attempts=3)" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_03_forgot_reset_password_msg_66" value="9g. Direct SMTP sendMail (pool=true, timeout=15s; queue fallback only on error)" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="2040" y="1250" as="sourcePoint" />
             <mxPoint x="2304" y="1250" as="targetPoint" />
@@ -55549,6 +55579,9 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="note_seq09_cod_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Hạn mức nợ COD (-100.000đ)&lt;/b&gt;&lt;br/&gt;• assertCodCreditLimitInTx(tx, storeId, paymentMethod): nếu COD và store_wallets.balance &lt;= -100.000đ&lt;br/&gt;  -&gt; chặn tạo đơn COD mới (400 STORE_COD_CREDIT_LIMIT_EXCEEDED), vẫn cho phép đặt đơn PAYOS." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="520" height="66" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -55880,6 +55913,9 @@
             <mxPoint x="156" y="1927" as="targetPoint" />
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="note_seq10_cod_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Hạn mức nợ COD (-100.000đ)&lt;/b&gt;&lt;br/&gt;• assertCodCreditLimitInTx(tx, storeId, COD): nếu balance &lt;= -100.000đ -&gt; 400 STORE_COD_CREDIT_LIMIT_EXCEEDED.&lt;br/&gt;• Đơn PAYOS vẫn cho phép đặt bình thường để doanh thu online tự bù phần âm ví." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="520" height="66" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -56733,6 +56769,9 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="note_seq12_notif_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — notifyStoreOwnerRefundRequired&lt;/b&gt;&lt;br/&gt;• OrdersService.notifyStoreOwnerRefundRequired() -&gt; createAndDispatchNotification(type=ORDER_REFUND_REQUIRED) tới đúng store.ownerUserId." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="520" height="50" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -57286,6 +57325,9 @@
             <mxPoint x="156" y="3160" as="targetPoint" />
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="note_seq13_cod_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Khấu trừ hoa hồng COD&lt;/b&gt;&lt;br/&gt;• DELIVERED/COMPLETED (COD): OrdersRepository.debitCodCommissionInTx() khóa ví &amp; trừ commissionAmount&lt;br/&gt;  (WalletTransaction COD_COMMISSION_DEBIT, ref=ORDER:&lt;orderId&gt;)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="520" height="66" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -60729,6 +60771,9 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="note_seq20_overview_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Admin Batch Overview&lt;/b&gt;&lt;br/&gt;• GET /api/v1/admin/store-subscriptions/overview (page, pageSize, filter=ALL|SUBSCRIBED|UNSUBSCRIBED, 30s Redis cache)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="520" height="50" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -62069,6 +62114,9 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="note_seq23_topup_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Store Wallet PayOS Top-up&lt;/b&gt;&lt;br/&gt;• POST /api/v1/store/wallet/topup (x-idempotency-key, TopupWalletDto: 10.000đ–50.000.000đ)&lt;br/&gt;• Tạo BillingCharge (purpose=STORE_WALLET_TOPUP) -&gt; PayOS Link -&gt; Webhook settleChargeAtomicTx -&gt; WALLET_TOPUP.&lt;br/&gt;• Sau khi balance tăng -&gt; Store thấy số dư khả dụng, tạo lệnh rút 50k -&gt; Admin payout -&gt; thông báo thành công." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="520" height="82" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -62902,7 +62950,7 @@
         <mxCell id="page_seq_25_order_payment_refund_payout_sync_act_26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
           <mxGeometry height="60" width="12" x="2304" y="2130" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_1" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/admin/payment-refunds/obligations/:id/payout (@Roles(SUPER_ADMIN))">
+        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_1" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/store/payment-refunds/obligations/:id/payout (@Roles(STORE_OWNER) · Escrow/Wallet)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="156" y="260" as="sourcePoint" />
@@ -63105,7 +63153,7 @@
             <mxPoint x="1764" y="1790" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_30" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/admin/payment-refunds/obligations/:id/sync">
+        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_30" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/store/payment-refunds/obligations/:id/sync (Admin blocked on delegated ORDER_REFUND)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="156" y="1890" as="sourcePoint" />
@@ -63957,6 +64005,9 @@
             <mxPoint x="156" y="1960" as="targetPoint" />
           </mxGeometry>
         </mxCell>
+        <mxCell id="note_seq27_discounts_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Embedded Discounts &amp; Cache Invalidation&lt;/b&gt;&lt;br/&gt;• GET /api/v1/products &amp; GET /api/v1/products/storefront/catalog trả kèm discounts[] trực tiếp (bỏ N+1 /products/:id/discounts).&lt;br/&gt;• ProductDiscountsService CRUD invalidate đồng thời prefix catalog: và products:list:." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2030" width="520" height="66" as="geometry"/>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -64601,6 +64652,9 @@
             <mxPoint x="1224" y="1380" as="sourcePoint" />
             <mxPoint x="156" y="1380" as="targetPoint" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="note_seq29_cache_cashflow_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — L1 Auth Cache, List Caches &amp; 3-Role Cashflow&lt;/b&gt;&lt;br/&gt;• JwtStrategy: 15s L1 user/authority cache + parallel revokedToken check (giảm RTT Sydney-&gt;Tokyo).&lt;br/&gt;• Read-through cache: products:list: (20s), orders:list: (10s), devices:list: (15s) tự invalidate theo mutation.&lt;br/&gt;• Cashflow 3 role: /analytics/cashflow, /admin/analytics/cashflow &amp; /reconciliation, /customers/me/analytics/cashflow." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1450" width="520" height="82" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -65505,7 +65559,7 @@
             <mxPoint x="426" y="300" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_32_worker_failover_ratelimit_msg_3" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="selectOrigins: PAYOUT-&gt;N3 100%, 3RD-&gt;N1 100%, Core 50/35/15%">
+        <mxCell id="page_seq_32_worker_failover_ratelimit_msg_3" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="selectOrigins: PAYOUT-&gt;N3 100%, 3RD-&gt;N1 100%, Core 70% N3 / 15% N1 / 15% N2">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="8" as="offset" />
             <Array as="points">
@@ -67405,7 +67459,7 @@
         <mxCell id="hw_cfg" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;include / config.h&lt;/b&gt;&lt;br/&gt;KiCad Pin Net Mapping (IO2, IO4-8, IO39-41) · NVS Namespace · Low-Battery 3.55V (20%) Threshold · Firmware Endpoints" vertex="1">
           <mxGeometry height="115" width="1460" x="2380" y="1025" as="geometry" />
         </mxCell>
-        <mxCell id="ext_origins" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=11;align=center;verticalAlign=middle;" value="«external system»&lt;br/&gt;&lt;b&gt;Multi-Cloud Backend Origins&lt;/b&gt;&lt;br/&gt;Render Node-1 (50%) · Render Node-2 (35%) · AWS EC2 Node-3 (15% + Static-IP Payout)" vertex="1">
+        <mxCell id="ext_origins" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=11;align=center;verticalAlign=middle;" value="«external system»&lt;br/&gt;&lt;b&gt;Multi-Cloud Backend Origins&lt;/b&gt;&lt;br/&gt;AWS EC2 Node-3 (70% + Static-IP Payout) · Render Node-1 (15%) · Render Node-2 (15% · Static-IP Payout)" vertex="1">
           <mxGeometry height="60" width="700" x="2760" y="1240" as="geometry" />
         </mxCell>
         <mxCell id="pkg_edge" parent="1" style="shape=folder;tabWidth=260;tabHeight=24;tabPosition=left;html=1;whiteSpace=wrap;fontSize=12.5;align=left;verticalAlign=top;spacingLeft=12;spacingTop=28;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;" value="&lt;b&gt;Edge Traffic Gateway: backend/cloudflare-worker&lt;/b&gt;" vertex="1">
@@ -67417,7 +67471,7 @@
         <mxCell id="edge_cors" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;cors &amp;amp; edge_cache&lt;/b&gt;&lt;br/&gt;OPTIONS Preflight (under 10ms)&lt;br/&gt;60s Cache: /healthz, /stores,&lt;br/&gt;/categories, /subscription-plans" vertex="1">
           <mxGeometry height="145" width="450" x="2380" y="1595" as="geometry" />
         </mxCell>
-        <mxCell id="edge_router" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;weighted_router (ALG-03)&lt;/b&gt;&lt;br/&gt;50% Render N1 · 35% N2 · 15% AWS N3&lt;br/&gt;100% N1 for Webhooks/PayOS&lt;br/&gt;100% N3 Static-IP for Payouts" vertex="1">
+        <mxCell id="edge_router" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;weighted_router (ALG-03)&lt;/b&gt;&lt;br/&gt;70% AWS N3 · 15% N1 · 15% N2&lt;br/&gt;100% N1 for Webhooks/PayOS&lt;br/&gt;100% N3 Static-IP for Payouts" vertex="1">
           <mxGeometry height="145" width="450" x="2885" y="1595" as="geometry" />
         </mxCell>
         <mxCell id="edge_failover" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;failover &amp;amp; keep_alive&lt;/b&gt;&lt;br/&gt;30s unhealthyOriginUntil Cooldown&lt;br/&gt;3-Way Retry (502/503/504/429)&lt;br/&gt;*/5m Cron Keep-Alive" vertex="1">

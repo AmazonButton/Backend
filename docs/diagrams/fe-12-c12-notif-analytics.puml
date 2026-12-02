@@ -34,4 +34,10 @@ page_fe_c12_notif_analytics_d2 --> page_fe_c12_notif_analytics_d3
 page_fe_c12_notif_analytics_d3 --> page_fe_c12_notif_analytics_d4
 
 caption [FE 12] Cụm 12 - Thông báo & Dashboard
+
+' FE12_20261202
+note as N_FE12_20261202
+  Cập nhật 02/12/2026: ORDER_REFUND_REQUIRED notification, Cashflow 3 role, /admin/store-subscriptions/overview.
+end note
+
 @enduml

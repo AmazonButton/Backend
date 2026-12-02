@@ -48,4 +48,10 @@ P4 --> P2 : 26. 200 OK
 P2 --> P1 : 27. 200 Payment Method Updated
 
 caption [SEQ 12] Order Cancel & Payment Switch (11 lifelines, 28 messages)
+
+' SEQ12_NOTIF_20261202
+note as N_SEQ12_NOTIF_20261202
+  Cập nhật 02/12/2026: notifyStoreOwnerRefundRequired gửi ORDER_REFUND_REQUIRED duy nhất tới store.ownerUserId.
+end note
+
 @enduml

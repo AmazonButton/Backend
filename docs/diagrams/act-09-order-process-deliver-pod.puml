@@ -40,4 +40,10 @@ a_own_comp --> a_db_comp
 a_db_comp --> [*]
 
 caption [ACT09] Order Processing & Delivery POD
+
+' ACT09_COD_20261202
+note as N_ACT09_COD_20261202
+  Cập nhật 02/12/2026: Đơn COD DELIVERED/COMPLETED -> debitCodCommissionInTx (COD_COMMISSION_DEBIT).
+end note
+
 @enduml

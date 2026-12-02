@@ -9,7 +9,7 @@ component "System Staff (SYSTEM_STAFF) | Hardware Fleet & Warranty Web" as rcd1I
 component "Admin | System & Payout Web" as rcd1IPY_jgWbkGFl_C_z_10
 component "IoT Smart Order Button | ESP32 Firmware (BLE 5 · Wi-Fi · HMAC)" as rcd1IPY_jgWbkGFl_C_z_51
 component "Vercel Edge Proxy | SPA Static Assets & Cache-Control | Rewrite /api/v1/* → Worker" as arch_vercel
-component "Cloudflare Worker (fragrant-mode-3a41) | • Edge CORS (OPTIONS) & Cache (60s) | • Core APIs: 50% N1 · 35% N2 · 15% N3 | • 3rd-Party & Webhooks: 100% Node 1 | • Failover: 12s, 5xx, 429 cf-mitigated | • Cron */5m + waitUntil: keep N1 & N2 warm" as arch_cf_worker
+component "Cloudflare Worker (fragrant-mode-3a41) | • Edge CORS (OPTIONS) & Cache (60s) | • Core APIs: 70% N3 · 15% N1 · 15% N2 | • 3rd-Party & Webhooks: 100% Node 1 | • Failover: 12s, 5xx, 429 cf-mitigated | • Cron */5m + waitUntil: keep N1 & N2 warm" as arch_cf_worker
 component "API / Controllers & Gateways | REST API (/api/v1/*), Socket.IO Gateway (Node 1 direct) | Helmet, CORS, JWT / RBAC / HMAC Guards, Zod & DTO" as rcd1IPY_jgWbkGFl_C_z_12
 component "Services, Business Logic & @Cron Workers | Orders, IoT, Rentals, Subscriptions, Payments, Warranty, | DeliveryEligibility (Goong 5 km), Outbox Refund Crons" as rcd1IPY_jgWbkGFl_C_z_13
 component "Repositories & Cache / Queue / PubSub Access | Prisma ORM, Raw SQL (SELECT FOR UPDATE), | ioredis Cache-Aside / PubSub & BullMQ Producers" as rcd1IPY_jgWbkGFl_C_z_14

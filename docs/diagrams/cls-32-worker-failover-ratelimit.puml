@@ -60,7 +60,7 @@ AuthController --> "1" AuthService
 AppController --> "1" PrismaService
 
 note bottom of EdgeTrafficDirector
-  BR-EDG-01 (EdgeTrafficDirector): Routes 50/35/15% (N1/N2/N3), 100% Node-3 for static-IP payout, 30s cooldown on 502/503/504
+  BR-EDG-01 (EdgeTrafficDirector): Routes 70/15/15% (N3/N1/N2), 100% Node-3 for static-IP payout, 30s cooldown on 502/503/504
   BR-EDG-02 (AuthRateLimitGuard): Enforces dual bucket 40/60s per IP + 10/60s per IP:identifier returning 429 Retry-After
 end note
 

@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-02] Full 166-Diagram Audit & Sync (Draw.io + PlantUML)
+- **Status**: VERIFIED (`BRD/ERD_Level_3_Editable.drawio`: `29` target tabs updated, `137` non-target tabs SHA-256 unchanged, total `166` tabs, `0` XML/duplicate-ID errors; `29` `.puml` files updated)
+- **Changes**:
+  - Updated multi-cloud routing (`70% Node-3 AWS t3.small / 15% Node-1 / 15% Node-2`) and Elastic IP (`54.253.62.160`, PM2 `cluster` 2 workers) across `#004 [ARCH]`, `#005 [COMP]`, `#006 [DEP 01]`, `#017 [ALG 03]`, `#020 [EVAL 01]`, `#125 [CLS 32]`, `#161 [SEQ 32]`, `#166 [PKG]` and matching `.puml` files.
+  - Updated Store Wallet PayOS Top-up (`POST /api/v1/store/wallet/topup`, `WALLET_TOPUP`) + 50k Withdrawal + COD `-100.000đ` credit limit (`COD_COMMISSION_DEBIT`) across `#034`, `#035`, `#091`, `#116`, `#138`, `#139`, `#142`, `#152` and matching `.puml` files.
+  - Updated Store Owner cancelled-order refund delegation (`STORE_OWNER`, `PLATFORM_ESCROW` vs `STORE_WALLET`, `ORDER_REFUND_REQUIRED` notification, top-level `storeId`) across `#012`, `#039`, `#043`, `#118`, `#141`, `#154` and matching `.puml` files.
+  - Updated embedded product `discounts[]`, L1/List caches, 3-role Cashflow, `/admin/store-subscriptions/overview`, and direct Forgot-Password OTP / registration email dispatch across `#046`, `#092`, `#130`, `#132`, `#149`, `#156`, `#158` and matching `.puml` files.
+
 ### [2026-12-02] Store Refund Top-Level `storeId` & Store-Scoped Cancel Notification
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/store-owner-order-refund.spec.ts`: `4/4`)
 - **Changes**:

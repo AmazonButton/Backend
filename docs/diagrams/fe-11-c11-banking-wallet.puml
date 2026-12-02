@@ -34,4 +34,10 @@ page_fe_c11_banking_wallet_w3 --> page_fe_c11_banking_wallet_w5
 page_fe_c11_banking_wallet_w4 --> page_fe_c11_banking_wallet_w5
 
 caption [FE 11] Cụm 11 - Ngân hàng & Ví
+
+' FE11_TOPUP_20261202
+note as N_FE11_TOPUP_20261202
+  Cập nhật 02/12/2026: Nút Nạp ví POST /store/wallet/topup, hiển thị balance âm COD (-100k limit), nhãn WALLET_TOPUP & COD_COMMISSION_DEBIT.
+end note
+
 @enduml

@@ -69,4 +69,10 @@ else else: POST /api/v1/orders/:id/fail (evidenceImageUrl)
 end
 
 caption [SEQ 13] Order Fulfillment, Delivery & POD (9 lifelines, 48 messages)
+
+' SEQ13_COD_20261202
+note as N_SEQ13_COD_20261202
+  Cập nhật 02/12/2026: debitCodCommissionInTx trừ hoa hồng COD idempotent lúc DELIVERED/COMPLETED.
+end note
+
 @enduml

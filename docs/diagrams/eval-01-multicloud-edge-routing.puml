@@ -11,10 +11,10 @@ fork
 fork again
   :Equal Round-Robin Dual-Node Proxy\n(50% Render N1 / 50% Render N2):\ntune upstream timeout on the 5,000 tuning requests;
 fork again
-  :Weighted Multi-Cloud Edge Director (ALG-03)\n(Cloudflare Worker + AWS EC2 N3):\ntune weights (50/35/15%) & 30s cooldown on tuning requests;
+  :Weighted Multi-Cloud Edge Director (ALG-03)\n(Cloudflare Worker + AWS EC2 N3):\ntune weights (70% N3 / 15% N1 / 15% N2) & 30s cooldown on tuning requests;
 end fork
 
-:Freeze routing weights (50/35/15%), 30s cooldown, and 15s timeout;
+:Freeze routing weights (70% N3 / 15% N1 / 15% N2), 30s cooldown, and 15s timeout;
 :Run each architecture 5 times on the same 25,000 evaluation requests (post 50-req warm-up);
 :Compute Success Rate (%), Throughput (RPS), Latency (p50/p95/p99 ms),\nand Failover Recovery Hits (mean and standard deviation);
 

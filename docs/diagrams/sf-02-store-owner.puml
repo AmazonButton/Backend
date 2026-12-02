@@ -116,4 +116,10 @@ UI29w --> UI29a : Request withdrawal ≥50k
 UI29a --> UI29w : Submit / Cancel
 UI20 --> UI08 : Store Profile & Logo
 UI20 --> UI07 : open /admin/* or /system-staff/* [STORE_OWNER]
+
+' SF02_REFUND_TOPUP_20261202
+note as N_SF02_REFUND_TOPUP_20261202
+  Cập nhật 02/12/2026: /store/refunds (STORE_OWNER only) & Modal Nạp ví POST /store/wallet/topup.
+end note
+
 @enduml

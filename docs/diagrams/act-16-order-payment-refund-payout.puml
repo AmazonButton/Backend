@@ -45,4 +45,10 @@ page_act16_order_payment_refund_payout_settle --> page_act16_order_payment_refun
 page_act16_order_payment_refund_payout_cust_view --> [*]
 
 caption [ACT16] Order Payment Refund & Node-3 Sync
+
+' ACT16_STORE_REFUND_20261202
+note as N_ACT16_STORE_REFUND_20261202
+  Cập nhật 02/12/2026: Ủy quyền STORE_OWNER hoàn tiền ORDER_REFUND qua /store/payment-refunds/obligations; tách PLATFORM_ESCROW vs STORE_WALLET.
+end note
+
 @enduml

@@ -104,4 +104,10 @@ sys_settle --> m_end14
 m_end14 --> [*]
 
 caption [ACT14] Order Cancellation, Payment Switch & Late Receipt
+
+' ACT14_NOTIF_20261202
+note as N_ACT14_NOTIF_20261202
+  Cập nhật 02/12/2026: CANCELLED + REFUND_PENDING -> gửi ORDER_REFUND_REQUIRED tới đúng store.ownerUserId.
+end note
+
 @enduml

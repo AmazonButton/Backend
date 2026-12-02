@@ -64,4 +64,10 @@ else Flow B: Subscribe / Renew via PayOS — POST /api/v1/store/subscriptions/re
 end
 
 caption [SEQ 20] Store Subscription Purchase & Renewal (9 lifelines, 46 messages)
+
+' SEQ20_OVERVIEW_20261202
+note as N_SEQ20_OVERVIEW_20261202
+  Cập nhật 02/12/2026: GET /api/v1/admin/store-subscriptions/overview (thay thế N+1 requests).
+end note
+
 @enduml

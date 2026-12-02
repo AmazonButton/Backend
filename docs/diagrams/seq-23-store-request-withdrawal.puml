@@ -40,4 +40,11 @@ P3 --> P2 : 24. 201 OK
 P2 --> P1 : 25. 201 Withdrawal PENDING
 
 caption [SEQ 23] Store Wallet Withdrawal Request (8 lifelines, 26 messages)
+
+' SEQ23_TOPUP_20261202
+note as N_SEQ23_TOPUP_20261202
+  Cập nhật 02/12/2026 — Nạp ví PayOS:
+  POST /api/v1/store/wallet/topup -> BillingChargesService.createStoreWalletTopupCharge -> PayOS PAID -> WALLET_TOPUP.
+end note
+
 @enduml

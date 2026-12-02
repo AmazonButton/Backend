@@ -64,4 +64,12 @@ m_before_view --> a_view
 a_view --> [*]
 
 caption [ACT10] Store Withdrawal & PayOS Payout
+
+' ACT10_TOPUP_20261202
+note as N_ACT10_TOPUP_20261202
+  Cập nhật 02/12/2026 — Nạp tiền vào ví Store & Rút tiền:
+  - Top-up: POST /store/wallet/topup (BillingCharge STORE_WALLET_TOPUP) -> PayOS PAID -> WALLET_TOPUP.
+  - Chủ shop xem availableBalance -> rút 50k -> Admin chi trả qua PayOS Payout -> SUCCEEDED -> Thông báo nhận tiền.
+end note
+
 @enduml

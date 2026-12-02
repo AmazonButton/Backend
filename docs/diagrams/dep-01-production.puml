@@ -29,7 +29,7 @@ node "Vercel Edge Network\n(buttontdash.vercel.app)" <<device>> as Vercel {
 
 node "Cloudflare Edge\n(fragrant-mode-3a41.workers.dev)" <<device>> as Cf {
   node "Cloudflare V8 Isolate" <<executionEnvironment>> as CfEnv {
-    artifact "worker: worker.js (wrangler.toml)\n50% N1 / 35% N2 / 15% N3 + Failover\nCron */5m keep-alive" as CfWorker
+    artifact "worker: worker.js (wrangler.toml)\n70% N3 / 15% N1 / 15% N2 + Failover\nCron */5m keep-alive" as CfWorker
   }
 }
 
@@ -42,11 +42,11 @@ node "Render Node-1 Primary\n(backend-fae8.onrender.com)" <<device>> as N1 {
 
 node "Render Node-2 Secondary\n(backend-node2-ukib.onrender.com)" <<device>> as N2 {
   node "Render Web Service (Node.js 20, PORT 5000)" <<executionEnvironment>> as N2Env {
-    artifact "replica: scripts/start-prod.js -> dist/src/main.js\nStateless NestJS 10.4 (35% Core + Failover)" as N2Api
+    artifact "replica: scripts/start-prod.js -> dist/src/main.js\nStateless NestJS 10.4 (70% Core (t3.small · PM2 Cluster x2) + Failover)" as N2Api
   }
 }
 
-node "AWS EC2 Node-3 Ubuntu\n(3.25.136.6, ap-southeast-2)" <<device>> as N3 {
+node "AWS EC2 Node-3 Ubuntu\n(54.253.62.160, ap-southeast-2)" <<device>> as N3 {
   node "Nginx + PM2 (Node.js 20, PORT 5000)" <<executionEnvironment>> as N3Env {
     artifact "proxy: nginx reverse proxy" as N3Nginx
     artifact "pm2: backend-node3 -> dist/src/main.js\nStatic-IP PayOS Payouts + 15% API" as N3Pm2

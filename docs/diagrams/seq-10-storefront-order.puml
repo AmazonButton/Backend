@@ -43,4 +43,10 @@ else else: NEW CHECKOUT
 end
 
 caption [SEQ 10] Website Storefront Checkout (9 lifelines, 25 messages)
+
+' SEQ10_COD_20261202
+note as N_SEQ10_COD_20261202
+  Cập nhật 02/12/2026: assertCodCreditLimitInTx chặn COD mới khi balance <= -100.000đ.
+end note
+
 @enduml

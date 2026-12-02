@@ -13,7 +13,7 @@ participant "payos:PayOSPayoutAPI" as P7
 participant ":EventsGateway" as P8
 participant "db:PostgreSQL" as P9
 
-P1 -> P2 : POST /api/v1/admin/payment-refunds/obligations/:id/payout (@Roles(SUPER_ADMIN))
+P1 -> P2 : POST /api/v1/store/payment-refunds/obligations/:id/payout (@Roles(STORE_OWNER (or SUPER_ADMIN for EXCESS/LEGACY)))
 P2 -> P4 : initiateObligationPayout(id, body, req.user)
 P4 -> P6 : claimObligationAndCreateAttemptTx(id, actorId)
 P6 -> P9 : LOCK obligation FOR UPDATE; INSERT attempt(PREPARING) & outbox_events(PAYMENT_REFUND_PAYOUT)
@@ -45,7 +45,7 @@ P6 --> P4 : settled { handled: true }
 P4 -> P8 : emit ORDER_REFUNDED via Redis PubSub (ws:events:broadcast)
 P4 --> P3 : { success: true, settled: true }
 P3 --> P7 : 200 OK
-P1 -> P2 : POST /api/v1/admin/payment-refunds/obligations/:id/sync
+P1 -> P2 : POST /api/v1/store/payment-refunds/obligations/:id/sync
 P2 -> P4 : syncObligationStatus(id, req.user)
 P4 -> P5 : wake Node-3 reconcileAttempt(obligationId, attemptId)
 P5 -> P7 : GET /v1/payouts?referenceId=... (1-call inline txns, anti-429)

@@ -12,7 +12,7 @@ package "Smart Order Button" {
   component "Web client\n(React 18, Vite 6)\nstorefront, 4-role portals & Web BLE setup" as Web
   component "Mobile app\n(Flutter 3, Dart)\n4-role mobile workspaces, BLE & push" as Mobile
   component "IoT button firmware\n(ESP32-S3, C++ / FreeRTOS)\n1-touch order, BLE GATT & HMAC events" as Firmware
-  component "Edge API gateway\n(Cloudflare Worker)\nCORS, 60s cache, 50/35/15% routing & failover" as Edge
+  component "Edge API gateway\n(Cloudflare Worker)\nCORS, 60s cache, 70/15/15% (N3/N1/N2) routing & failover" as Edge
   component "API & WebSocket service\n(NestJS 10, Socket.IO 4.8)\nREST /api/v1/*, RBAC/HMAC guards & live events" as API
   component "Background & cron workers\n(NestJS Schedule, BullMQ)\norder timeouts, rental expiry, outbox & payout sync" as Workers
 

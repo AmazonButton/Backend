@@ -60,4 +60,10 @@ P3 --> P2 : 36. 200 Order Processed
 P2 --> P1 : 37. LED Blue/Green Feedback
 
 caption [SEQ 09] IoT Button Order Placement (11 lifelines, 39 messages)
+
+' SEQ09_COD_20261202
+note as N_SEQ09_COD_20261202
+  Cập nhật 02/12/2026: assertCodCreditLimitInTx chặn COD mới khi wallet.balance <= -100.000đ (STORE_COD_CREDIT_LIMIT_EXCEEDED).
+end note
+
 @enduml

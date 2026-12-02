@@ -14,7 +14,7 @@ participant ":AuthService" as P8
 
 P1 -> P2 : OPTIONS preflight / POST /api/v1/auth/login
 P2 -> P2 : resolveAllowedCorsOrigin() -> 204 OPTIONS (under 10ms)
-P2 -> P2 : selectOrigins: PAYOUT->N3 100%, 3RD->N1 100%, Core 50/35/15%
+P2 -> P2 : selectOrigins: PAYOUT->N3 100%, 3RD->N1 100%, Core 70% N3 / 15% N1 / 15% N2
 P2 -> P2 : extractOriginatingClientIp() -> set X-Edge-Client-IP & clone bodyBuffer
 alt 5xx | 12s timeout | 429 cf-mitigated | 429 non-JSON hibernate
   P2 -> P3 : Attempt #1: fetch(Node-2, 12s timeout)

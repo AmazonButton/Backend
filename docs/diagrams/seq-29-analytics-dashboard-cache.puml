@@ -44,4 +44,10 @@ P6 --> P5 : analyticsDto
 P5 --> P1 : 200 Store Analytics
 
 caption [SEQ 29] Multi-Role Analytics & Redis Cache (9 lifelines, 26 messages)
+
+' SEQ29_CACHE_CASHFLOW_20261202
+note as N_SEQ29_CACHE_CASHFLOW_20261202
+  Cập nhật 02/12/2026: JwtStrategy L1 cache (15s), list caches (products/orders/devices), và Cashflow 3 role.
+end note
+
 @enduml
