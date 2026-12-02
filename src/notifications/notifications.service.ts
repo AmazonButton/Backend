@@ -397,12 +397,25 @@ export class NotificationsService {
    * 12. Phát thông báo sự kiện cho hệ thống thuê nút & hạn gói 60k (Pillar 5)
    */
   async dispatchRentalEventNotification(params: {
-    eventType: 'RENTAL_EXPIRED' | 'STORE_SUBSCRIPTION_EXPIRED' | 'RENTAL_RETURN_REQUESTED' | 'DEPOSIT_REFUND_APPROVED' | 'PAYMENT_RECEIVED' | 'DEPOSIT_REFUND_COMPLETED';
+    eventType:
+      | 'RENTAL_EXPIRED'
+      | 'RENTAL_EXPIRING_SOON'
+      | 'RENTAL_OVERDUE'
+      | 'RENTAL_ACTIVATED'
+      | 'RENTAL_EXTENDED'
+      | 'RENTAL_CANCELLED'
+      | 'STORE_SUBSCRIPTION_EXPIRED'
+      | 'RENTAL_RETURN_REQUESTED'
+      | 'DEPOSIT_REFUND_APPROVED'
+      | 'PAYMENT_RECEIVED'
+      | 'DEPOSIT_REFUND_COMPLETED';
     userId: bigint | number;
     rentalCode?: string;
     buttonCode?: string;
     storeName?: string;
     amount?: number;
+    overdueDays?: number;
+    expiresAt?: Date | string;
     recipientRole?: 'CUSTOMER' | 'STORE_OWNER' | 'ADMIN';
     eventId?: string | bigint;
     channel?: string;
@@ -412,9 +425,31 @@ export class NotificationsService {
     let body = 'Có cập nhật mới từ hệ thống Smart Order';
 
     switch (params.eventType) {
+      case 'RENTAL_ACTIVATED':
+        title = 'Gói thuê nút đã được kích hoạt';
+        body = `Hợp đồng thuê nút ${params.rentalCode || ''} đã chính thức kích hoạt sau khi bàn giao thiết bị${params.expiresAt ? ` (hạn đến ${new Date(params.expiresAt).toLocaleDateString('vi-VN')})` : ''}.`;
+        break;
+      case 'RENTAL_EXTENDED':
+        title = 'Gia hạn gói thuê nút thành công';
+        body = `Hợp đồng thuê nút ${params.rentalCode || ''} đã được gia hạn thành công${params.expiresAt ? ` (hạn mới đến ${new Date(params.expiresAt).toLocaleDateString('vi-VN')})` : ''}.`;
+        break;
+      case 'RENTAL_EXPIRING_SOON':
+        title = 'Nhắc nhở: Gói thuê nút sắp hết hạn';
+        body = `Hợp đồng thuê nút ${params.rentalCode || ''} sắp hết hạn${params.expiresAt ? ` vào ${new Date(params.expiresAt).toLocaleDateString('vi-VN')}` : ''}. Vui lòng gia hạn gói tiếp theo hoặc gửi yêu cầu trả nút để nhận hoàn tiền cọc.`;
+        break;
       case 'RENTAL_EXPIRED':
         title = 'Cảnh báo: Nút bấm thông minh đã hết hạn thuê';
-        body = `Hợp đồng thuê nút ${params.rentalCode || ''} (Mã nút: ${params.buttonCode || ''}) đã hết hạn. Nút bấm đã tạm dừng quyền đặt hàng. Vui lòng gia hạn 30.000đ/tháng để tiếp tục sử dụng.`;
+        body = `Hợp đồng thuê nút ${params.rentalCode || ''} ${params.buttonCode ? `(Mã nút: ${params.buttonCode}) ` : ''}đã hết hạn và tạm khóa đặt hàng. Vui lòng gia hạn gói hoặc gửi yêu cầu trả nút để nhận hoàn tiền cọc.`;
+        break;
+      case 'RENTAL_OVERDUE': {
+        const days = Math.max(1, Number(params.overdueDays || 1));
+        title = `Quá hạn ${days} ngày: Vui lòng gia hạn hoặc trả nút`;
+        body = `Hợp đồng thuê nút ${params.rentalCode || ''} đã quá hạn ${days} ngày. Vui lòng gia hạn gói ngay để mở lại nút hoặc gửi yêu cầu trả nút bấm để thu hồi và hoàn tiền cọc.`;
+        break;
+      }
+      case 'RENTAL_CANCELLED':
+        title = 'Đã hủy hợp đồng thuê & tạo hoàn tiền 100%';
+        body = `Hợp đồng thuê ${params.rentalCode || ''} đã được hủy trước khi bàn giao. Yêu cầu hoàn lại toàn bộ ${params.amount ? params.amount.toLocaleString('vi-VN') + 'đ (tiền thuê + tiền cọc)' : 'tiền thuê và tiền cọc'} đã được khởi tạo.`;
         break;
       case 'STORE_SUBSCRIPTION_EXPIRED':
         title = 'Cảnh báo: Gian hàng hết hạn gói duy trì kệ (60.000đ/tháng)';

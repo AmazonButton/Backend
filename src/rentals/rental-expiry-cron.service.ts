@@ -3,21 +3,29 @@ import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
 import { invalidateRentalMutationCaches } from './rental-cache-invalidation';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { EventsGateway } from '../websocket/events.gateway';
 
 @Injectable()
 export class RentalExpiryCronService {
   private readonly logger = new Logger(RentalExpiryCronService.name);
 
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService,
-    @Optional() @Inject(DashboardCacheService) private readonly cacheService?: DashboardCacheService) {}
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Optional() @Inject(DashboardCacheService) private readonly cacheService?: DashboardCacheService,
+    @Optional() @Inject(NotificationsService) private readonly notificationsService?: NotificationsService,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
+  ) {}
 
   @Cron('*/10 * * * *')
   async handleCron() {
     this.logger.log('Starting automated rental and store subscription expiration check...');
     const rentalResult = await this.processExpiredRentals(50);
+    const expiringSoonResult = await this.processExpiringSoonRentals(50);
+    const overdueResult = await this.processOverdueRentals(50);
     const subResult = await this.processExpiredStoreSubscriptions(50);
     this.logger.log(
-      `Completed expiration check: ${rentalResult.processedCount} rentals expired, ${subResult.processedCount} store subscriptions expired.`,
+      `Completed expiration check: ${rentalResult.processedCount} rentals expired, ${expiringSoonResult.notifiedCount} expiring soon, ${overdueResult.notifiedCount} overdue, ${subResult.processedCount} store subscriptions expired.`,
     );
   }
 
@@ -111,15 +119,123 @@ export class RentalExpiryCronService {
         expiredRentalIds,
       };
     });
-    if (this.cacheService) {
-      for (const id of result.expiredRentalIds) {
-        try {
-          const rental = await this.prisma.buttonRental.findUnique({ where: { rentalId: BigInt(id) }, include: { customer: true } });
+    for (const id of result.expiredRentalIds) {
+      try {
+        const rental = await this.prisma.buttonRental.findUnique({
+          where: { rentalId: BigInt(id) },
+          include: { customer: true },
+        });
+        if (rental?.customerId) {
+          this.eventsGateway?.emitToCustomer(rental.customerId.toString(), 'RENTAL_EXPIRED', {
+            rentalId: rental.rentalId.toString(),
+            rentalCode: rental.rentalCode,
+            status: 'EXPIRED',
+            effectiveExpiresAt: rental.effectiveExpiresAt?.toISOString?.() ?? null,
+          });
+        }
+        if (this.cacheService) {
           await invalidateRentalMutationCaches(this.cacheService, rental?.customer?.userId, [rental?.fulfillmentStoreId]);
-        } catch { /* Expiry was committed; the next read must not depend on Redis availability. */ }
-      }
+        }
+      } catch { /* Expiry was committed; the next read/WS emit must not fail cron. */ }
     }
     return result;
+  }
+
+  async processExpiringSoonRentals(batchSize: number = 50) {
+    const now = new Date();
+    const threeDaysFromNow = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+    const periodRef = now.toISOString().slice(0, 10);
+
+    const rentals = await this.prisma.buttonRental.findMany({
+      where: {
+        status: 'ACTIVE',
+        effectiveExpiresAt: {
+          gt: now,
+          lte: threeDaysFromNow,
+        },
+      },
+      include: { customer: true },
+      take: batchSize,
+    });
+
+    let notifiedCount = 0;
+    for (const rental of rentals) {
+      if (!rental.customerId || !rental.effectiveExpiresAt) continue;
+      const daysLeft = Math.max(
+        1,
+        Math.ceil((rental.effectiveExpiresAt.getTime() - now.getTime()) / (24 * 60 * 60 * 1000)),
+      );
+      if (rental.customer?.userId && this.notificationsService) {
+        await this.notificationsService
+          .dispatchRentalEventNotification({
+            eventType: 'RENTAL_EXPIRING_SOON',
+            userId: rental.customer.userId,
+            rentalCode: rental.rentalCode,
+            expiresAt: rental.effectiveExpiresAt,
+            periodRef,
+            channel: 'IN_APP',
+          })
+          .catch(() => {});
+      }
+      this.eventsGateway?.emitToCustomer(rental.customerId.toString(), 'RENTAL_EXPIRING_SOON', {
+        rentalId: rental.rentalId.toString(),
+        rentalCode: rental.rentalCode,
+        status: rental.status,
+        daysLeft,
+        effectiveExpiresAt: rental.effectiveExpiresAt.toISOString(),
+      });
+      notifiedCount += 1;
+    }
+
+    return { notifiedCount };
+  }
+
+  async processOverdueRentals(batchSize: number = 50) {
+    const now = new Date();
+    const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const periodRef = now.toISOString().slice(0, 10);
+
+    const rentals = await this.prisma.buttonRental.findMany({
+      where: {
+        status: 'EXPIRED',
+        effectiveExpiresAt: {
+          lte: oneDayAgo,
+        },
+      },
+      include: { customer: true },
+      take: batchSize,
+    });
+
+    let notifiedCount = 0;
+    for (const rental of rentals) {
+      if (!rental.customerId || !rental.effectiveExpiresAt) continue;
+      const overdueDays = Math.max(
+        1,
+        Math.floor((now.getTime() - rental.effectiveExpiresAt.getTime()) / (24 * 60 * 60 * 1000)),
+      );
+      if (rental.customer?.userId && this.notificationsService) {
+        await this.notificationsService
+          .dispatchRentalEventNotification({
+            eventType: 'RENTAL_OVERDUE',
+            userId: rental.customer.userId,
+            rentalCode: rental.rentalCode,
+            overdueDays,
+            periodRef,
+            channel: 'IN_APP',
+          })
+          .catch(() => {});
+      }
+      this.eventsGateway?.emitToCustomer(rental.customerId.toString(), 'RENTAL_OVERDUE', {
+        rentalId: rental.rentalId.toString(),
+        rentalCode: rental.rentalCode,
+        status: rental.status,
+        overdueDays,
+        effectiveExpiresAt: rental.effectiveExpiresAt.toISOString(),
+      });
+      notifiedCount += 1;
+    }
+
+    return { notifiedCount };
   }
 
   async processExpiredStoreSubscriptions(batchSize: number = 50) {

@@ -1,5 +1,17 @@
 # Project Handoff & Session Context
 
+### [2026-12-02] Upfront Rental + Deposit Bundle, Full Pre-Handover Refund & Lifecycle Alerts
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/rental-bundle-refund-and-alerts.spec.ts`: `4/4`; `tests/rental-two-step-return-and-inspection.spec.ts`: `2/2`; `tests/platform-button-rental-task4-return-and-deposit-refund.spec.ts`: `5/5`)
+- **Changes**:
+  - Updated [`src/rentals/rentals.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/rentals/rentals.repository.ts):
+    - Changed default `billingPolicy` to `'LEGACY_CUSTOMER_RENT'` (unless `'STORE_RENT_CUSTOMER_DEPOSIT'` is explicitly specified) so `RENTAL_INITIAL` bundles first-period rent + button deposit into a single upfront PayOS payment.
+    - Updated `cancelRentalBeforeHandoverTx` so cancelling before handover (`PAID_PENDING_HANDOVER`) refunds 100% of both `DEPOSIT` (`heldAmount`) and paid `RENT` (`RENTAL_INITIAL`), while `approveDepositRefundTx` caps `rental_deposits` ledger deduction at `heldAmount` to preserve collateral ledger conservation.
+  - Updated [`src/billing-charges/billing-charges.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/billing-charges/billing-charges.service.ts): bundled both `RENT` and `DEPOSIT` lines in `createInitialRentalCharge`, and emitted `RENTAL_PAYMENT_CONFIRMED` / `RENTAL_EXTENDED` WebSocket events to `customer` + `store` upon `RENTAL` settlement.
+  - Updated [`src/notifications/notifications.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/notifications/notifications.service.ts): extended `dispatchRentalEventNotification` for `RENTAL_ACTIVATED`, `RENTAL_EXTENDED`, `RENTAL_EXPIRING_SOON`, `RENTAL_EXPIRED`, `RENTAL_OVERDUE` (`overdueDays`), and `RENTAL_CANCELLED` with daily `periodRef` deduplication.
+  - Updated [`src/rentals/rentals.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/rentals/rentals.service.ts): `cancelRentalBeforeHandover` auto-approves full refund (`PENDING_PAYOUT`) and emits `RENTAL_CANCELLED` WS + notification; `handoverRental` emits `RENTAL_ACTIVATED` WS + notification.
+  - Updated [`src/rentals/rental-expiry-cron.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/rentals/rental-expiry-cron.service.ts): added `RENTAL_EXPIRED` WS emission and `processExpiringSoonRentals` (`<= 3 days`, `RENTAL_EXPIRING_SOON`) + `processOverdueRentals` (`>= 1 day`, `RENTAL_OVERDUE` with `overdueDays`) to `handleCron`.
+  - Added [`tests/rental-bundle-refund-and-alerts.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/rental-bundle-refund-and-alerts.spec.ts).
+
 ### [2026-12-02] Enforce 5 km Delivery Radius on `POST /api/v1/storefront/orders`
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/storefront-order-5km-limit.spec.ts`: `3/3`; `tests/audit-44-fixes-verification.spec.ts` unit cases `1-12`: PASS)
 - **Changes**:

@@ -33,9 +33,18 @@ export class BillingChargesService {
     });
     return this.repository.createChargeWithLines({
       rentalId: params.rentalId, customerId: params.customerId, purpose: 'RENTAL_INITIAL',
-      targetType: 'RENTAL', targetId: params.rentalId, totalAmount: pricing.depositTotal.toNumber(),
+      targetType: 'RENTAL', targetId: params.rentalId, totalAmount: pricing.totalAmount.toNumber(),
       paymentMethod: params.paymentMethod || 'PAYOS',
       lines: [
+        {
+          lineType: pricing.lines.rent.lineType,
+          amount: pricing.lines.rent.amount.toNumber(),
+          description: pricing.lines.rent.description,
+          quantity: pricing.lines.rent.quantity,
+          unitPrice: pricing.lines.rent.unitPrice.toNumber(),
+          durationUnit: pricing.lines.rent.durationUnit,
+          durationCount: pricing.lines.rent.durationCount,
+        },
         {
           lineType: pricing.lines.deposit.lineType,
           amount: pricing.lines.deposit.amount.toNumber(),
@@ -273,11 +282,35 @@ export class BillingChargesService {
 
   private async settleAndInvalidate(chargeId: bigint, receipt: any, actor: any, charge: any) {
     const result = await this.repository.settleChargeAtomicTx(chargeId, receipt, actor);
-    if (this.cacheService && charge.targetType === 'RENTAL') {
+    if (charge.targetType === 'RENTAL') {
       try {
         const rental = await this.repository.findRentalWithCustomer(charge.targetId);
-        await invalidateRentalMutationCaches(this.cacheService, rental?.customer?.userId, [rental?.fulfillmentStoreId]);
-      } catch { /* Financial transaction already committed; never report a failed payment due to cache. */ }
+        if (this.cacheService) {
+          await invalidateRentalMutationCaches(this.cacheService, rental?.customer?.userId, [rental?.fulfillmentStoreId]);
+        }
+        if (rental?.customerId) {
+          const eventName =
+            charge.purpose === 'RENTAL_EXTENSION' ? 'RENTAL_EXTENDED' : 'RENTAL_PAYMENT_CONFIRMED';
+          const settlementAny = result as any;
+          this.eventsGateway?.emitToCustomer(rental.customerId.toString(), eventName, {
+            rentalId: rental.rentalId?.toString(),
+            rentalCode: rental.rentalCode,
+            purpose: charge.purpose,
+            status: settlementAny?.updatedStatus || rental.status,
+            paidThrough: settlementAny?.updatedPaidThrough ?? rental.paidThrough ?? null,
+            amount: Number(charge.totalAmount || 0),
+          });
+        }
+        if (rental?.fulfillmentStoreId) {
+          const settlementAny = result as any;
+          this.eventsGateway?.emitToStore(rental.fulfillmentStoreId.toString(), 'RENTAL_PAYMENT_CONFIRMED', {
+            rentalId: rental.rentalId?.toString(),
+            rentalCode: rental.rentalCode,
+            purpose: charge.purpose,
+            status: settlementAny?.updatedStatus || rental.status,
+          });
+        }
+      } catch { /* Financial transaction already committed; never report a failed payment due to cache/socket. */ }
     } else if (charge.purpose === 'STORE_WALLET_TOPUP' && charge.targetId) {
       if (this.cacheService) {
         try {

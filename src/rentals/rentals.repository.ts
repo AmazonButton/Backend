@@ -59,9 +59,9 @@ export class RentalsRepository {
     rentalData.depositPerButton = computedPricing.depositPerButton;
     rentalData.rentPerButton = computedPricing.rentPerButton;
 
-    const isLegacyPolicy = policy === 'LEGACY_CUSTOMER_RENT';
     const billingPolicy: 'LEGACY_CUSTOMER_RENT' | 'STORE_RENT_CUSTOMER_DEPOSIT' =
-      policy === 'LEGACY_CUSTOMER_RENT' ? 'LEGACY_CUSTOMER_RENT' : 'STORE_RENT_CUSTOMER_DEPOSIT';
+      policy === 'STORE_RENT_CUSTOMER_DEPOSIT' ? 'STORE_RENT_CUSTOMER_DEPOSIT' : 'LEGACY_CUSTOMER_RENT';
+    const isLegacyPolicy = billingPolicy === 'LEGACY_CUSTOMER_RENT';
     if (policy && policy !== 'LEGACY_CUSTOMER_RENT' && policy !== 'STORE_RENT_CUSTOMER_DEPOSIT') {
       throw new BadRequestException('Chính sách hợp đồng thuê không hợp lệ');
     }
@@ -879,26 +879,36 @@ export class RentalsRepository {
       const refundAmount = Number(refund.amount || 0);
       const deductionAmount = Number(refund.deduction_amount || 0);
       const totalCollateralToSettle = refundAmount + deductionAmount;
+      const isPreHandoverCancelRefund = !refund.return_id && !refund.warranty_ticket_id;
+      const heldLedgerAmount = Number(ledger.held_amount || 0);
+      const ledgerCollateralToSettle = isPreHandoverCancelRefund
+        ? Math.min(heldLedgerAmount, totalCollateralToSettle)
+        : totalCollateralToSettle;
+      const ledgerRefundReserved = isPreHandoverCancelRefund
+        ? Math.min(heldLedgerAmount, refundAmount)
+        : refundAmount;
 
-      if (Number(ledger.held_amount) < totalCollateralToSettle) {
+      if (!isPreHandoverCancelRefund && heldLedgerAmount < totalCollateralToSettle) {
         throw new BadRequestException('Số dư tiền cọc đang giữ không đủ để thực hiện yêu cầu hoàn/khấu trừ cọc');
       }
 
       // 3. Atomic CAS update duy nhất: trừ tổng cọc tất toán khỏi held_amount và đưa phần hoàn vào refund_reserved_amount + deducted_amount
-      const ledgerRowsUpdated = await tx.$executeRawUnsafe(
-        `UPDATE rental_deposits
-         SET held_amount = held_amount - $1,
-             refund_reserved_amount = refund_reserved_amount + $2,
-             deducted_amount = deducted_amount + $4,
-             updated_at = NOW()
-         WHERE rental_id = $3 AND held_amount >= $1`,
-        totalCollateralToSettle,
-        refundAmount,
-        refund.rental_id,
-        deductionAmount,
-      );
-      if (ledgerRowsUpdated === 0) {
-        throw new BadRequestException('Không thể khóa số dư hoàn cọc do tranh chấp hoặc số dư không đủ');
+      if (ledgerCollateralToSettle > 0) {
+        const ledgerRowsUpdated = await tx.$executeRawUnsafe(
+          `UPDATE rental_deposits
+           SET held_amount = held_amount - $1,
+               refund_reserved_amount = refund_reserved_amount + $2,
+               deducted_amount = deducted_amount + $4,
+               updated_at = NOW()
+           WHERE rental_id = $3 AND held_amount >= $1`,
+          ledgerCollateralToSettle,
+          ledgerRefundReserved,
+          refund.rental_id,
+          deductionAmount,
+        );
+        if (ledgerRowsUpdated === 0) {
+          throw new BadRequestException('Không thể khóa số dư hoàn cọc do tranh chấp hoặc số dư không đủ');
+        }
       }
 
       const refundIdStr = (refund.refund_id ?? refund.refundId ?? refundId).toString();
@@ -1781,7 +1791,27 @@ export class RentalsRepository {
 
         let depositRefund: any = null;
         const heldAmount = Number(depositLedger?.held_amount || 0);
-        if (heldAmount > 0) {
+        let paidRentAmount = 0;
+        if ((tx as any).billingCharge?.findMany) {
+          const paidInitialCharges = await (tx as any).billingCharge.findMany({
+            where: {
+              targetType: 'RENTAL',
+              targetId: rentalId,
+              purpose: 'RENTAL_INITIAL',
+              status: 'PAID',
+            },
+            include: { lines: true },
+          });
+          for (const ch of paidInitialCharges || []) {
+            for (const line of ch.lines || []) {
+              if (line.lineType === 'RENT') {
+                paidRentAmount += Number(line.amount || 0);
+              }
+            }
+          }
+        }
+        const totalRefundAmount = heldAmount + paidRentAmount;
+        if (totalRefundAmount > 0) {
           const existingRefund = await tx.depositRefund.findFirst({
             where: {
               rentalId,
@@ -1795,7 +1825,7 @@ export class RentalsRepository {
                 refundCode: `DRF-CANCEL-${rentalId.toString()}-${Date.now()}`,
                 rentalId,
                 customerId: BigInt(rental.customer_id),
-                amount: heldAmount,
+                amount: totalRefundAmount,
                 deductionAmount: 0,
                 status: 'PENDING_APPROVAL',
               },

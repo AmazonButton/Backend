@@ -24,6 +24,8 @@ import {
 import { calculateRentalPricing } from './rental-pricing';
 import { invalidateRentalMutationCaches } from './rental-cache-invalidation';
 import { toRentalRefundDto, toRentalRefundOperationDto } from './dto/rental-refund-response.dto';
+import { EventsGateway } from '../websocket/events.gateway';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class RentalsService {
@@ -36,6 +38,8 @@ export class RentalsService {
     @Optional() @Inject(PayOSPayoutService) private readonly payosPayoutService?: PayOSPayoutService,
     @Optional() @Inject(forwardRef(() => BillingChargesService)) private readonly billingChargesService?: any,
     @Optional() @Inject(PaymentsService) private readonly paymentsService?: PaymentsService,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
+    @Optional() @Inject(NotificationsService) private readonly notificationsService?: NotificationsService,
   ) {
     if (repoOrPrisma && ('listAvailablePackages' in repoOrPrisma || 'findRentalById' in repoOrPrisma || 'findDepositRefundById' in repoOrPrisma)) {
       this.rentalsRepo = repoOrPrisma as RentalsRepository;
@@ -411,11 +415,51 @@ export class RentalsService {
       );
     }
 
+    let finalDepositRefund = res.depositRefund;
+    if (
+      !res.alreadyCancelled &&
+      res.depositRefund?.refundId &&
+      typeof this.rentalsRepo.approveDepositRefundTx === 'function'
+    ) {
+      try {
+        const payoutRes = await this.rentalsRepo.approveDepositRefundTx(
+          res.depositRefund.refundId,
+          user,
+        );
+        if (payoutRes?.status) {
+          finalDepositRefund = { ...res.depositRefund, status: payoutRes.status };
+        }
+      } catch {
+        // Keep PENDING_APPROVAL if customer bank account is not yet VERIFIED
+      }
+    }
+
     await this.invalidateRentalCaches(res.rental?.customer?.userId, res.rental?.fulfillmentStoreId);
+
+    if (!res.alreadyCancelled && res.rental?.customerId) {
+      this.eventsGateway?.emitToCustomer(res.rental.customerId.toString(), 'RENTAL_CANCELLED', {
+        rentalId: res.rental.rentalId?.toString(),
+        rentalCode: res.rental.rentalCode,
+        status: 'CANCELLED',
+        refundAmount: finalDepositRefund ? Number(finalDepositRefund.amount || 0) : 0,
+        refundStatus: finalDepositRefund?.status ?? null,
+      });
+      if (res.rental?.customer?.userId && this.notificationsService && finalDepositRefund) {
+        await this.notificationsService
+          .dispatchRentalEventNotification({
+            eventType: 'RENTAL_CANCELLED',
+            userId: res.rental.customer.userId,
+            rentalCode: res.rental.rentalCode,
+            amount: Number(finalDepositRefund.amount || 0),
+            channel: 'IN_APP',
+          })
+          .catch(() => {});
+      }
+    }
 
     return {
       rental: RentalResponseDto.fromEntity(res.rental),
-      depositRefund: res.depositRefund ? toRentalRefundDto(res.depositRefund) : null,
+      depositRefund: finalDepositRefund ? toRentalRefundDto(finalDepositRefund) : null,
       alreadyCancelled: res.alreadyCancelled,
     };
   }
@@ -856,6 +900,25 @@ export class RentalsService {
     const result = await this.rentalsRepo.handoverRentalButtonsTx(rentalId, user, handoverDate);
     const rental = await this.rentalsRepo.findRentalById(rentalId);
     await this.invalidateRentalCaches(rental?.customer?.userId);
+    if (rental?.customerId) {
+      this.eventsGateway?.emitToCustomer(rental.customerId.toString(), 'RENTAL_ACTIVATED', {
+        rentalId: rental.rentalId?.toString(),
+        rentalCode: rental.rentalCode,
+        status: rental.status,
+        effectiveExpiresAt: rental.effectiveExpiresAt ?? null,
+      });
+      if (rental.customer?.userId && this.notificationsService) {
+        await this.notificationsService
+          .dispatchRentalEventNotification({
+            eventType: 'RENTAL_ACTIVATED',
+            userId: rental.customer.userId,
+            rentalCode: rental.rentalCode,
+            expiresAt: rental.effectiveExpiresAt ?? undefined,
+            channel: 'IN_APP',
+          })
+          .catch(() => {});
+      }
+    }
     return result;
   }
 }
