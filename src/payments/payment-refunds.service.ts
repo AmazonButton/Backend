@@ -29,6 +29,7 @@ export function toPaymentRefundObligationDto(obligation: any) {
   return {
     obligationId: obligation.obligationId?.toString(),
     orderId: obligation.orderId?.toString(),
+    storeId: obligation.order?.storeId ? obligation.order.storeId.toString() : null,
     sourcePaymentTransactionId: obligation.sourcePaymentTransactionId
       ? obligation.sourcePaymentTransactionId.toString()
       : null,

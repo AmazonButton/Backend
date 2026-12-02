@@ -74,6 +74,7 @@ async function runTests() {
       role: 'STORE_OWNER',
       storeId: '12',
     });
+    assert.equal(detail?.storeId, '12');
     assert.equal(detail?.fundingSource, 'PLATFORM_ESCROW');
     assert.equal(detail?.canPayout, true);
     assert.equal(detail?.requiredWalletFundingAmount, 0);

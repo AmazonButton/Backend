@@ -911,8 +911,36 @@ export class OrdersService {
     }
     const customerUserId = order.customer?.userId || (order.customer as any)?.user?.userId;
     await this.invalidateDashboardCaches(order.storeId, customerUserId);
+    await this.notifyStoreOwnerRefundRequired(order, updated, formattedOrder);
 
     return formattedOrder;
+  }
+
+  private async notifyStoreOwnerRefundRequired(order: any, updated: any, formattedOrder: any) {
+    const storeOwnerUserId = updated?.store?.ownerUserId || order?.store?.ownerUserId;
+    if (
+      formattedOrder?.orderStatus === 'CANCELLED' &&
+      formattedOrder?.paymentStatus === 'REFUND_PENDING' &&
+      storeOwnerUserId &&
+      this.notificationsService
+    ) {
+      await this.notificationsService
+        .createAndDispatchNotification({
+          userId: BigInt(storeOwnerUserId),
+          type: 'ORDER_REFUND_REQUIRED',
+          title: 'Đơn hàng đã thanh toán bị hủy — cần hoàn tiền',
+          body: `Đơn hàng #${formattedOrder.orderCode || order.orderId} (${Number(formattedOrder.totalAmount || 0).toLocaleString('vi-VN')}đ) đã bị hủy và cần chủ cửa hàng xác nhận hoàn tiền cho khách.`,
+          data: {
+            orderId: order.orderId.toString(),
+            orderCode: formattedOrder.orderCode,
+            storeId: order.storeId.toString(),
+            refundAmount: Number(formattedOrder.totalAmount || 0),
+            paymentStatus: 'REFUND_PENDING',
+          },
+          idempotencyKey: `order_refund_required:${order.orderId.toString()}`,
+        })
+        .catch(() => {});
+    }
   }
 
   /**
@@ -1146,6 +1174,7 @@ export class OrdersService {
 
     const customerUserId = order.customer?.userId || (order.customer as any)?.user?.userId;
     await this.invalidateDashboardCaches(order.storeId, customerUserId);
+    await this.notifyStoreOwnerRefundRequired(order, updated, formattedOrder);
 
     return formattedOrder;
   }

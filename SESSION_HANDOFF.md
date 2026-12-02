@@ -1,5 +1,12 @@
 # Project Handoff & Session Context
 
+### [2026-12-02] Store Refund Top-Level `storeId` & Store-Scoped Cancel Notification
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/store-owner-order-refund.spec.ts`: `4/4`)
+- **Changes**:
+  - Updated `toPaymentRefundObligationDto` in [`src/payments/payment-refunds.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/payments/payment-refunds.service.ts) to include top-level `storeId` (`obligation.order?.storeId`).
+  - Updated [`src/orders/orders.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.service.ts) (`notifyStoreOwnerRefundRequired`) so when an order transitions to `CANCELLED` with `paymentStatus === 'REFUND_PENDING'`, an `ORDER_REFUND_REQUIRED` notification is dispatched strictly to that store's `ownerUserId`.
+  - Updated [`tests/store-owner-order-refund.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/store-owner-order-refund.spec.ts) to assert top-level `storeId`.
+
 ### [2026-12-02] Store Owner Cancelled-Order Refund Delegation (Escrow vs Store Wallet)
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/store-owner-order-refund.spec.ts`: `4/4`)
 - **Changes**:
