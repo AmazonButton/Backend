@@ -1121,7 +1121,7 @@ export class RentalsRepository {
       }
 
       if (!bankAcc || bankAcc.verification_status !== 'VERIFIED') {
-        throw new BadRequestException('Khách hàng chưa có tài khoản ngân hàng đã xác thực (VERIFIED) để nhận hoàn cọc');
+        throw new BadRequestException('Khách hàng chưa có tài khoản ngân hàng đã xác thực chính chủ để nhận hoàn cọc');
       }
 
       // Update DepositRefund status -> PENDING_PAYOUT with immutable recipient snapshot

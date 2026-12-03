@@ -584,7 +584,7 @@ export class PaymentRefundsRepository {
     const selected = matchedAccounts[0];
     if (preferredBankAccountId != null && BigInt(selected.id) !== BigInt(preferredBankAccountId)) {
       throw new BadRequestException(
-        'Không được chọn tài khoản nhận khác với tài khoản VERIFIED đã khớp nguồn thanh toán của đơn hàng.',
+        'Không được chọn tài khoản nhận khác với tài khoản đã xác minh chính chủ khớp nguồn thanh toán của đơn hàng.',
       );
     }
 
@@ -596,7 +596,7 @@ export class PaymentRefundsRepository {
     return {
       eligibleStatus: 'READY_FOR_PAYOUT',
       recipientVerificationStatus: 'VERIFIED_MATCHED_SOURCE',
-      verificationNote: 'Đã xác minh khách hàng sở hữu đơn và tài khoản VERIFIED khớp tài khoản nguồn.',
+      verificationNote: 'Đã xác minh khách hàng sở hữu đơn và tài khoản đã xác minh chính chủ khớp tài khoản nguồn.',
       matchedBankAccount: selected,
       targetBankBin: sourceBin,
       targetAccountEncrypted,
