@@ -758,10 +758,17 @@ export class AuthService {
     }
 
     if (!user.passwordHash) {
+      const hasGoogle = user.authProvider === 'GOOGLE' || Boolean(user.providerSubject);
+      const hasPhone = Boolean(user.phone || user.firebaseUid);
+      const message = hasGoogle
+        ? 'Tài khoản này chưa thiết lập mật khẩu (đang liên kết Google). Vui lòng đăng nhập bằng Google hoặc sử dụng Quên mật khẩu để tạo mật khẩu mới.'
+        : hasPhone
+          ? 'Tài khoản này chưa thiết lập mật khẩu. Vui lòng đăng nhập bằng số điện thoại.'
+          : 'Tài khoản này chưa thiết lập mật khẩu. Vui lòng sử dụng Quên mật khẩu để tạo mật khẩu mới.';
       throw new UnauthorizedException({
         success: false,
         code: 'INVALID_CREDENTIALS',
-        message: 'Tài khoản này chưa thiết lập mật khẩu. Vui lòng đăng nhập bằng số điện thoại.',
+        message,
       });
     }
 
