@@ -361,19 +361,32 @@ export class ProvisioningService {
 
   async factoryReset(id: string, user: any) {
     const button = await this.assertDeviceAccess(id, user);
+    const role = String(user?.role || user?.roleCode || '').toUpperCase();
+    const isPlatformOps = ['ADMIN', 'SUPER_ADMIN', 'SYSTEM_ADMIN', 'SYSTEM_STAFF'].includes(role);
 
     try {
-      await this.provRepo.factoryResetAtomicTx(button.buttonId);
+      await this.provRepo.factoryResetAtomicTx(button.buttonId, {
+        returnToWarehouse: isPlatformOps,
+      });
     } catch (err: any) {
       this.rethrowProvisioningTxError(err, 'Lỗi hệ thống khi khôi phục cài đặt gốc thiết bị');
     }
 
     return {
       success: true,
-      message: 'Đã khôi phục cài đặt gốc thiết bị thành công',
+      message: isPlatformOps
+        ? 'Đã khôi phục cài đặt gốc và đưa thiết bị về kho hệ thống thành công'
+        : 'Đã khôi phục cài đặt gốc thiết bị thành công',
       data: {
         deviceId: button.deviceId,
-        status: 'INACTIVE',
+        status: isPlatformOps ? 'UNASSIGNED' : 'INACTIVE',
+        ...(isPlatformOps
+          ? {
+              inventoryState: 'IN_PLATFORM_WAREHOUSE',
+              custodyStoreId: null,
+              storeId: null,
+            }
+          : {}),
       },
     };
   }

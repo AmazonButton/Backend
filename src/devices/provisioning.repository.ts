@@ -661,7 +661,11 @@ export class ProvisioningRepository {
     );
   }
 
-  async factoryResetAtomicTx(buttonId: bigint): Promise<any> {
+  async factoryResetAtomicTx(
+    buttonId: bigint,
+    options?: { returnToWarehouse?: boolean },
+  ): Promise<any> {
+    const returnToWarehouse = options?.returnToWarehouse === true;
     return runWithTransactionRetry(
       () => this.prisma.$transaction(async (tx: any) => {
       const deviceRows: any[] = await tx.$queryRawUnsafe(
@@ -680,8 +684,17 @@ export class ProvisioningRepository {
         data: {
           customerId: null,
           addressId: null,
-          status: 'INACTIVE',
           installedAt: null,
+          ...(returnToWarehouse
+            ? {
+                storeId: null,
+                custodyStoreId: null,
+                inventoryState: 'IN_PLATFORM_WAREHOUSE',
+                status: 'UNASSIGNED',
+              }
+            : {
+                status: 'INACTIVE',
+              }),
         },
       });
 
