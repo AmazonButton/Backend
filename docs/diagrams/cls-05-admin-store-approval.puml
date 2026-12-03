@@ -14,60 +14,49 @@ class RolesGuard <<guard>> {
 }
 class AdminController <<controller>> {
   - adminService : AdminService
-  + listPendingStores(query) : PageDto
-  + approveStore(storeId, req) : StoreDto
-  + rejectStore(storeId, dto, req) : Ack
+  + listPendingStores(query : PaginationQueryDto) : Promise<any>
+  + approveStore(id : string, req) : Promise<any>
+  + rejectStore(id : string, reason : string, req) : Promise<any>
 }
 class AdminService <<service>> {
   - adminRepo : AdminRepository
-  - cache : DashboardCacheService
-  + approveStore(storeId, admin) : StoreDto
-  + rejectStore(storeId, reason, admin)
-  - invalidateAdminAndStoreCaches(storeId)
+  - cacheService : DashboardCacheService?
+  + listPendingStores(query : PaginationQueryDto) : Promise<any>
+  + approveStore(storeId : string, adminUser) : Promise<any>
+  + rejectStore(storeId : string, reason : string, adminUser) : Promise<any>
+  - invalidateAdminAndStoreCaches(storeId? : bigint) : Promise<void>
 }
 class DashboardCacheService <<service>> {
-  - redis : RedisClient
-  + invalidatePrefix(prefix : string) : void
+  - redisClient : Redis?
+  - memoryCache : Map<string, CacheEntry>
+  + invalidatePrefix(prefix : string) : Promise<void>
+  + invalidateKey(key : string) : Promise<void>
 }
 class AdminRepository <<repository>> {
   - prisma : PrismaService
-  + findStoreById(storeId : bigint) : Store
-  + approveStore(storeId, ownerId) : Store
-  + rejectStore(storeId : bigint) : Store
+  + findPendingStores(page : number, pageSize : number) : Promise<any>
+  + findStoreById(storeId : bigint) : Promise<Store | null>
+  + approveStore(storeId : bigint) : Promise<Store>
+  + rejectStore(storeId : bigint) : Promise<Store>
 }
 class Store <<entity>> {
   - storeId : bigint
-  - ownerId : bigint
-  - status : StoreStatus
-  + approve(adminId : bigint) : void
-  + reject(reason : string) : void
-  + suspend(reason : string) : void
-}
-class StoreWallet <<entity>> {
-  - walletId : bigint
-  - availableBalance : Decimal
-  + initializeZeroBalance() : void
-}
-enum StoreStatus <<enumeration>> {
-  PENDING
-  APPROVED
-  ACTIVE
-  REJECTED
-  SUSPENDED
+  - ownerUserId : bigint
+  - name : string
+  - code : string
+  - status : string
 }
 
 RolesGuard ..|> CanActivate
 AdminController --> "1" AdminService
 AdminService --> "1" AdminRepository
-AdminService --> "1" DashboardCacheService
+AdminService --> "0..1" DashboardCacheService
 AdminService ..> Store
-Store "1" *-- "1" StoreWallet : wallet
-Store --> "1" StoreStatus : status
 
 note left of AdminService
-  BR-ADM-01 (AdminController): Class-level @Roles(SUPER_ADMIN) strictly guards mutations
-  BR-ADM-02 (AdminService): Owner must pass Didit eKYC before store APPROVED; invalidate analytics cache
+  BR-ADM-01 (AdminController): Class-level @Roles('SUPER_ADMIN'), overridden on listPendingStores/approveStore/rejectStore with @Roles('SUPER_ADMIN','SYSTEM_ADMIN','ADMIN')
+  BR-ADM-02 (AdminService): approveStore sets status='ACTIVE' (no eKYC gate, no StoreWallet init); rejectStore checks non-empty reason + PENDING -> sets 'INACTIVE'; both invalidate admin/store caches
 end note
 
-caption AdminController chặn truy cập bằng RolesGuard và AdminService thực thi điều kiện tiên quyết eKYC trước khi kích hoạt Store và StoreWallet.
+caption [CLS 05 Proposed] Admin Store Approval & Rejection (verified against src/admin/admin.controller.ts & admin.service.ts)
 @enduml

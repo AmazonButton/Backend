@@ -9,75 +9,87 @@ participant ":AuthController" as P3
 participant ":AuthService" as P4
 participant ":AuthRepository" as P5
 participant "db:PostgreSQL" as P6
-participant ":MailService" as P7
-participant ":QueueService" as P8
-participant "mailer:ResendBrevoSMTP" as P9
+participant ":EventsGateway" as P7
+participant ":MailService" as P8
+participant ":QueueService" as P9
+participant "mailer:ResendBrevoSMTP" as P10
 
-P1 -> P2 : POST /api/v1/auth/register( | RegisterDto)
-P2 -> P2 : extractTrustedClientIp(): | limit 10 req / 60s + Retry-After
+P1 -> P2 : POST /api/v1/auth/register(RegisterDto)
+P2 -> P2 : extractTrustedClientIp(): limit 10 req / 60s + Retry-After
 P2 -> P3 : register(body)
 P3 -> P4 : register(body)
-P4 -> P4 : normalize email/username & | reject reserved roles/ | usernames
-P4 -> P5 : findByEmail(email) & | findByUsername(username)
-P5 -> P6 : Find user by email or username
-P6 --> P5 : null (email & username | available)
+P4 -> P4 : normalize email/username; reject reserved roles, usernames & SUPER_ADMIN_EMAILS
+P4 -> P5 : findByEmail(email) & findByUsername(username)
+P5 -> P6 : SELECT user by email / username
+P6 --> P5 : null (available)
 P5 --> P4 : available
 P4 -> P4 : bcrypt password (cost 12); HMAC-SHA256 email OTP (15 min)
 alt role == 'STORE_OWNER'
-  P4 -> P5 : registerStoreOwnerTx( | userCreateData, storeCode)
-  P5 -> P6 : Create store owner, active store and membership atomically
+  P4 -> P5 : registerStoreOwnerTx(userCreateData [status='ACTIVE'], storeData, roleData)
+  P5 -> P6 : BEGIN; INSERT users(ACTIVE), store(ACTIVE), store_staff(STORE_OWNER); COMMIT
   P6 --> P5 : { newUser, newStore }
   P5 --> P4 : { newUser, newStore }
-else else
-  P4 -> P5 : registerCustomerTx( | userCreateData, optionalAddress)
-  P5 -> P6 : Create customer and profile, with optional default address
-  P6 --> P5 : { newUser, profile }
-  P5 --> P4 : { newUser, profile }
+else role == 'CUSTOMER'
+  P4 -> P5 : registerCustomerTx(userCreateData [status='ACTIVE'], optionalAddress)
+  P5 -> P6 : BEGIN; INSERT users(ACTIVE), customer_profile[, customer_address]; COMMIT
+  P6 --> P5 : { newUser, customerProfile }
+  P5 --> P4 : { newUser, customerProfile }
 end
-P4 -> P5 : Issue email verification OTP
-P5 -> P6 : Store email OTP with five attempts
+P4 -> P5 : createAuthOtp({ userId, email, purpose: 'EMAIL_VERIFICATION', tokenHash, expiresAt })
+P5 -> P6 : INSERT INTO auth_otps
 P6 --> P5 : createdOtp
 P5 --> P4 : createdOtp
-P4 -> P7 : sendRegistrationOtp(email, registrationOtp) & sendWelcomeEmail(email)
-P7 -> P8 : enqueueMail (direct SMTP fallback on QUEUE_UNAVAILABLE, checks boolean, | 'send-email', attempts=3)
-P8 -> P9 : worker sendMail → POST Resend | / Brevo / SMTP
-P4 --> P3 : { user, store? } (email OTP required; STORE_REGISTERED emitted)
+P4 ->> P8 : sendRegistrationConfirmationEmail({ email, fullName, username, role, storeName? }) [fire-and-forget; OTP not emailed on register]
+P8 ->> P9 : enqueueMail('mail-queue', 'send-email', attempts=3) [fallback direct sendMail on queue error]
+P9 ->> P10 : async worker -> sendMail() (Resend / Brevo / SMTP)
+opt role == 'STORE_OWNER'
+  P4 ->> P7 : emitToAdmin('STORE_REGISTERED', { storeId, name, code, ownerUserId })
+end
+P4 --> P3 : { success: true, data: { user, store? } }
 P3 --> P2 : 201 Created
 P2 --> P1 : 201 Registered
+
 P1 -> P2 : POST /api/v1/auth/verify-email(VerifyEmailDto)
-P2 -> P2 : extractTrustedClientIp(): | limit 30 req / 60s + Retry-After
+P2 -> P2 : extractTrustedClientIp(): limit 30 req / 60s + Retry-After
 P2 -> P3 : verifyEmail(body)
 P3 -> P4 : verifyEmail(body)
-P4 -> P4 : tokenHash = HMAC-SHA256 | hashOtp(token, | 'EMAIL_VERIFICATION')
-P4 -> P5 : Verify email atomically using OTP
-P5 -> P6 : Consume matching unexpired email OTP within attempt limit
-P6 --> P5 : consumedOtp | empty (invalid/ | expired)
-P5 -> P6 : Activate user, mark email verified and clear token
-P6 --> P5 : committed (email_verified_at | set)
-P5 --> P4 : { success: true }
-P4 --> P3 : { success: true }
-P3 --> P2 : 200 OK
-P2 --> P1 : 200 Email Verified
-P1 -> P2 : POST /api/v1/auth/resend-verification(email) [30 req / 60s]
+P4 -> P4 : tokenHash = hashOtp(token, 'EMAIL_VERIFICATION')
+P4 -> P5 : verifyEmailAtomicTx({ tokenHash, email })
+P5 -> P6 : BEGIN; SELECT auth_otps FOR UPDATE; SELECT users FOR UPDATE; UPDATE users SET status='ACTIVE', email_verified_at=NOW(); COMMIT
+alt verification succeeded
+  P6 --> P5 : { success: true, user }
+  P5 --> P4 : { success: true, user }
+  P4 --> P3 : { success: true, message }
+  P3 --> P2 : 200 OK
+  P2 --> P1 : 200 Email Verified
+else invalid / expired / max attempts
+  P6 --> P5 : { success: false, reason }
+  P5 --> P4 : { success: false, reason }
+  P4 --> P3 : throw 400 BadRequestException
+  P3 --> P2 : 400 Bad Request
+  P2 --> P1 : 400 Verification Failed
+end
+
+P1 -> P2 : POST /api/v1/auth/resend-verification(ResendVerificationDto) [30 req / 60s]
 P2 -> P3 : resendVerification(body)
 P3 -> P4 : resendVerification(body)
 P4 -> P5 : findByEmail(email)
-P5 -> P6 : Find user by email
+P5 -> P6 : SELECT user by email
 P6 --> P5 : user | NULL
 P5 --> P4 : user | null
-alt user exists and unverified
-  P4 -> P5 : Invalidate unused OTPs, issue a new OTP and update verification token
-  P5 -> P6 : Replace unused OTPs and update verification token
+alt user exists and (!emailVerifiedAt || PENDING_VERIFICATION)
+  P4 -> P5 : invalidateUnconsumedOtps(userId, 'EMAIL_VERIFICATION')
+  P4 -> P5 : createAuthOtp(...) & setEmailVerificationToken(...)
+  P5 -> P6 : UPDATE auth_otps; INSERT auth_otps; UPDATE users
   P6 --> P5 : saved
-  P5 --> P4 : otp saved
-  P4 -> P7 : sendRegistrationOtp(email, otpCode)
-  P7 -> P8 : enqueueMail (direct SMTP fallback on QUEUE_UNAVAILABLE, checks boolean)
+  P5 --> P4 : saved
+  P4 ->> P8 : sendRegistrationOtp(user.email, otpCode) [fire-and-forget]
 else else
-  P4 -> P4 : dummy bcrypt.hash( | 'dummy_resend_verification_ | salt', 12) [anti-timing]
+  P4 -> P4 : dummy bcrypt.hash('dummy_resend_verification_salt', 12) [anti-timing]
 end
-P4 --> P3 : { success: true }
+P4 --> P3 : { success: true, message }
 P3 --> P2 : 200 OK
-P2 --> P1 : 200 OK (generic response)
+P2 --> P1 : 200 OK (anti-enumeration)
 
-caption [SEQ 01] Register & Email Verification (9 lifelines, 59 messages)
+caption [SEQ 01 Proposed] Register & Email Verification (verified against src/auth/auth.service.ts & src/mail/mail.service.ts)
 @enduml

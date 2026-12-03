@@ -3,88 +3,102 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title UML Class Diagram – Core Domain of Smart Order Button (R4 Section 3.1)
+title UML Class Diagram – Core Domain of Smart Order Button
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean
 }
 class HmacAuthGuard <<guard>> {
-  - MAX_DRIFT_SEC : number = 300
-  + canActivate(ctx : ExecutionContext) : boolean
-  - verifyHmacSignature(sig : string) : boolean
+  - devicesRepo : DevicesRepository
+  - crypto : CryptoService
+  + canActivate(ctx : ExecutionContext) : Promise<boolean>
+}
+class CryptoService <<service>> {
+  + calculateDeviceSignature(secret, deviceId, ts, nonce, body) : string
+  + safeCompare(sig1, sig2) : boolean
 }
 class OrdersController <<controller>> {
   - ordersService : OrdersService
-  + simulateButtonPress(req, dto) : OrderDto
-  + claimOrder(id : bigint, req) : OrderDto
-  + getDeliveryQuote(id, req) : QuoteDto
+  - deliveryEligibilityService : DeliveryEligibilityService
+  + simulateButtonPress(req, body) : Promise<any>
+  + claimOrder(id : string, req) : Promise<any>
+  + getDeliveryQuote(body : DeliveryQuoteDto, req) : Promise<any>
 }
 interface BankVerificationProvider <<interface>> {
-  + createVerificationLink(input) : LinkResult
-  + initiateRefund(params) : BankRefundResult
+  + lookupAccount(bankBin : string, accountNumber : string) : Promise<any>
+  + createRefund(params : BankRefundParams) : Promise<BankRefundResult>
+  + getTransaction(transactionId : string) : Promise<any>
+  + verifyWebhook(rawBody : Buffer, signature : string, headers : any) : Promise<boolean>
+}
+class PayOSBankVerificationProvider <<service>> {
+  - payosPayoutService : PayOSPayoutService
+  + lookupAccount(bankBin : string, accountNumber : string) : Promise<any>
+  + createRefund(params : BankRefundParams) : Promise<BankRefundResult>
+  + getTransaction(transactionId : string) : Promise<any>
+  + verifyWebhook(rawBody : Buffer, signature : string, headers : any) : Promise<boolean>
 }
 class IotService <<service>> {
-  - DEBOUNCE_MS : number = 2500
-  + handleEvent(button, dto) : EventAck
-  + handleTelemetry(button, dto) : TelemetryAck
+  - debounceCooldownMs : number = 2500
+  - ordersService : OrdersService
+  - prisma : PrismaService
+  + handleEvent(device, body) : Promise<any>
+  + handleTelemetry(device, body) : Promise<any>
 }
 class OrdersService <<service>> {
   - ordersRepo : OrdersRepository
-  + handleButtonEvent(btn, dto) : OrderDto
-  + updateOrderStatus(id, dto, user) : OrderDto
-  - assertButtonStoreAndCustomerEligible()
+  - deliveryEligibilityService : DeliveryEligibilityService
+  + handleButtonEvent(button, dto, options?) : Promise<any>
+  + updateOrderStatus(orderId, newStatus, user?, reason?) : Promise<any>
+  - assertButtonStoreAndCustomerEligible(button, eventType) : Promise<void>
 }
 class DeliveryEligibilityService <<service>> {
-  - MAX_DISTANCE_M : number = 5000
-  + fetchGoongDistanceMeters(a, b) : number
-  + resolveAndCheckAddressDistance() : boolean
-  + checkBatchEligibility(dto) : BatchResult
-}
-class PayOSBankVerificationProvider <<service>> {
-  - clientId : string
-  + createVerificationLink(input) : LinkResult
-  + initiateRefund(params) : BankRefundResult
-}
-class IoTButton <<entity>> {
-  - deviceId : string
-  - inventoryState : IoTInventoryState
-  - custodyStoreId : bigint
-  - ipAddress : string
-  - firmwareVersion : string
-  + canAcceptButtonOrder() : boolean
-  + assignToCustomer(custId : bigint)
-  + lockDefective()
-}
-class Order <<entity>> {
-  - orderStatus : OrderStatus
-  - paymentStatus : PaymentStatus
-  - totalAmount : Decimal
-  + confirm() : void
-  + markShipping() : void
-  + markDelivered(podUrl : string)
-  + cancelByWindow(now : Date)
+  - MAX_FREE_DELIVERY_DISTANCE_METERS : number = 5000
+  + fetchGoongDistanceMeters(params) : Promise<number>
+  - resolveAndCheckAddressDistance(params) : Promise<any>
+  + checkBatchEligibility(dto) : Promise<any>
 }
 class OrdersRepository <<repository>> {
   - prisma : PrismaService
-  + createOrderFallbackTx(dto) : Order
-  + findOrderById(id : bigint) : Order
-  + assertCustomerNotBlockedByStore()
+  + createOrderFallbackTx(params) : Promise<bigint>
+  + findOrderById(orderId : bigint) : Promise<Order | null>
+  + assertCustomerNotBlockedByStore(storeId : bigint, customerId : bigint) : Promise<void>
 }
 class OrdersLifecycleWorker <<worker>> {
-  - intervalMs : number
+  - ordersService : OrdersService
+  - prisma : PrismaService
   + onModuleInit() : void
-  + autoConfirmPendingOrders() : void
-  + processPendingOrdersLifecycle() : void
+  + processPendingOrdersLifecycle() : Promise<void>
+}
+class IoTButton <<entity>> {
+  - buttonId : bigint
+  - deviceId : string
+  - inventoryState : string
+  - custodyStoreId : bigint?
+  - canOrder : boolean
+  - customerChildLock : boolean
+  - ipAddress : string?
+  - firmwareVersion : string?
 }
 class ButtonProduct <<entity>> {
+  - buttonProductId : bigint
+  - buttonId : bigint
   - productId : bigint
-  - defaultQuantity : int
-  + syncStoreMenu(storeId : bigint)
+  - quantity : int
+}
+class Order <<entity>> {
+  - orderId : bigint
+  - orderCode : string
+  - orderStatus : OrderStatus
+  - paymentStatus : string
+  - totalAmount : Decimal
 }
 class OrderItem <<entity>> {
+  - orderItemId : bigint
+  - productId : bigint
+  - unitPriceSnapshot : Decimal
+  - finalUnitPrice : Decimal
   - quantity : int
-  - unitPrice : Decimal
-  + subtotal() : Decimal
+  - itemSubtotal : Decimal
 }
 enum OrderStatus <<enumeration>> {
   PENDING
@@ -94,29 +108,32 @@ enum OrderStatus <<enumeration>> {
   SHIPPING
   DELIVERED
   COMPLETED
+  DELIVERY_FAILED
   CANCELLED
   REJECTED
 }
 
 HmacAuthGuard ..|> CanActivate
+HmacAuthGuard --> "1" CryptoService
 PayOSBankVerificationProvider ..|> BankVerificationProvider
 OrdersController --> "1" OrdersService
+OrdersController --> "1" DeliveryEligibilityService
 IotService --> "1" OrdersService
 OrdersService --> "1" DeliveryEligibilityService
 OrdersService --> "1" OrdersRepository
 OrdersService ..> Order
 IotService ..> IoTButton
-OrdersLifecycleWorker --> "1" OrdersRepository
+OrdersLifecycleWorker --> "1" OrdersService
 Order "1" *-- "1..*" OrderItem : items
 Order --> "1" OrderStatus : orderStatus
-IoTButton "1" *-- "0..*" ButtonProduct : configs
+IoTButton "1" *-- "0..*" ButtonProduct : buttonProducts
 
 note right of OrdersService
-  BR-01 (HmacAuthGuard): ±300s clock drift & HMAC-SHA256 + nonce replay block
+  BR-01 (HmacAuthGuard): +/-300s clock drift, HMAC-SHA256 via CryptoService, then DeviceNonce anti-replay
   BR-02 (OrdersRepository): Canonical ascending productId FOR UPDATE stock lock
-  BR-03 (DeliveryEligibilityService): Goong road distance ≤ 5.0 km
-  BR-04 (OrdersLifecycleWorker): Auto-confirm/expire stale orders on schedule
+  BR-03 (DeliveryEligibilityService): Goong road distance <= 5,000 m
+  BR-04 (OrdersLifecycleWorker): @Interval(5000) auto-confirm & stale order cleanup
 end note
 
-caption Sơ đồ lớp miền nghiệp vụ lõi tách rõ Controller, Guard/Interface, Service/Worker, Repository và Entity chứa quy tắc nghiệp vụ trọng yếu.
+caption [CLS 00 Proposed] Core Domain Class Diagram (verified against src/common, src/orders, src/iot, prisma/schema.prisma)
 @enduml

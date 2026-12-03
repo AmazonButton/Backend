@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-03] Full Diagram Sync (27 Proposed CLS/SEQ + Arch/Deployment + Activity/State Audit & Draw.io 169 Tabs)
+- **Status**: VERIFIED LOCALLY (`check_and_fix_drawio_xml.js`: `0` unescaped `<` attributes; `verify_drawio_169.js`: `Total diagrams: 169, dupTabs: 0, dupCells: 0`; `audit_act_st.js`: `0` orphan/deadend errors in updated `act-*` files)
+- **Changes**:
+  - Normalized and synced all 27 proposed `.puml` files from `F:\Learning\SEM9-FPTu\update-required\proposed\` into `docs/diagrams/` (`cls-00,01,02,05,11,13,18,19,20,24,25,35`, `seq-01,08,14,18,19,24,25,29,31,32,33,35`, plus new Priority-1 flows `seq-37-rental-prehandover-cancel-refund.puml`, `seq-38-store-wallet-topup-cod-credit.puml`, `seq-39-store-order-refund-escrow.puml`).
+  - Updated [`docs/diagrams/arch-01-system-architecture.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/arch-01-system-architecture.puml) (`18` nodes, `22` end-to-end links, Redis `≤30 conns` & Node-1 `BullMQ` degraded fallback) and [`docs/diagrams/dep-01-production.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/dep-01-production.puml) (`Node.js 24`, `70%` AWS EC2 Node-3 `t3.small` PM2 Cluster x2 + `100%` Static-IP PayOS Payouts, `15%` Node-1 + `100%` Webhooks, `15%` Node-2 + Failover).
+  - Audited and fixed structural & flow issues across State (`st-03`, `st-08`, `st-09`) and Activity (`act-02`, `act-03`, `act-04`, `act-05`, `act-07a`, `act-07b`, `act-08a`, `act-11`, `act-12`, `act-20`, `act-sup-01`, `act-sup-02`) diagrams (broken/missing arrows, `cancelRentalBeforeHandover()`, `[Group A/B | 1-1]`, `autoPayout`, Goong 5 km check, `pickupStoreId`, `CASH_STORE`, `RENTAL_CASH_*`).
+  - Synchronized all updates into [`BRD/ERD_Level_3_Editable.drawio`](file:///f:/Learning/SEM9-FPTu/backend/BRD/ERD_Level_3_Editable.drawio) (now `169` tabs including `[SEQ 37]`, `[SEQ 38]`, `[SEQ 39]`, updated `[ARCH]`, `[DEP 01]`, `[ST*]`, `[ACT*]`, and `2026-12-03` code-verified sync notes on the 24 updated `CLS`/`SEQ` tabs).
+
 ### [2026-12-03] Remove 5 km Radius Limit on Regular Storefront Orders (`POST /api/v1/storefront/orders`)
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/storefront-order-5km-limit.spec.ts`: `4/4` passed)
 - **Changes**:

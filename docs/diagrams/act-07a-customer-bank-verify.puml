@@ -32,6 +32,9 @@ d_ref_mask --> a_compare : "[ref & unmasked]"
 a_compare --> d_outcome
 d_outcome --> a_mismatch : "[mismatch / insufficient]"
 a_mismatch --> [*]
+d_outcome --> a_cas_ver : "[matched]"
+a_cas_ver --> a_mk_obl
+a_mk_obl --> a_ver_done
 a_ver_done --> [*]
 
 caption [ACT07A] Customer Bank Verification

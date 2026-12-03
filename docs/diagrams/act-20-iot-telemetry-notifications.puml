@@ -22,7 +22,7 @@ state "EventsGateway (PubSub) & Firebase FCM" as page_act20_iot_telemetry_notifi
 }
 state "Store Owner / Customer / Admin" as page_act20_iot_telemetry_notifications_lane_3 {
   state "View Alert & Mark Read (PATCH /notifications/:id/read)" as page_act20_iot_telemetry_notifications_read_notif
-  state "?" as page_act20_iot_telemetry_notifications_m_end <<choice>>
+  state "Telemetry Flow Complete" as page_act20_iot_telemetry_notifications_m_end <<choice>>
 }
 
 [*] --> page_act20_iot_telemetry_notifications_send_tel
@@ -35,6 +35,9 @@ page_act20_iot_telemetry_notifications_upd_bat --> page_act20_iot_telemetry_noti
 page_act20_iot_telemetry_notifications_dec_alert --> page_act20_iot_telemetry_notifications_ack_ok : "[false]"
 page_act20_iot_telemetry_notifications_ack_ok --> [*]
 page_act20_iot_telemetry_notifications_dec_alert --> page_act20_iot_telemetry_notifications_save_notif : "[true]"
+page_act20_iot_telemetry_notifications_save_notif --> page_act20_iot_telemetry_notifications_ws_emit
+page_act20_iot_telemetry_notifications_ws_emit --> page_act20_iot_telemetry_notifications_fcm_push
+page_act20_iot_telemetry_notifications_fcm_push --> page_act20_iot_telemetry_notifications_read_notif
 page_act20_iot_telemetry_notifications_read_notif --> page_act20_iot_telemetry_notifications_m_end
 page_act20_iot_telemetry_notifications_m_end --> [*]
 

@@ -8,65 +8,74 @@ title UML Class Diagram – Register & Email Verification ([SEQ 01])
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean
 }
+interface OnModuleInit <<interface>> {
+  + onModuleInit() : void
+}
 class AuthRateLimitGuard <<guard>> {
-  - ipBuckets : Map[string, Bucket]
+  - {static} limits : Map<string, RateLimitRecord>
   + canActivate(ctx : ExecutionContext) : boolean
-  - extractTrustedClientIp(req) : string
 }
 class AuthController <<controller>> {
   - authService : AuthService
-  + register(dto : RegisterDto) : AuthResp
-  + verifyEmail(dto : VerifyEmailDto) : Ack
-  + resendVerification(dto) : Ack
-}
-interface OnModuleInit <<interface>> {
-  + onModuleInit() : void
+  + register(body : RegisterDto) : Promise<any>
+  + verifyEmail(body : VerifyEmailDto) : Promise<any>
+  + resendVerification(body : ResendVerificationDto) : Promise<any>
 }
 class AuthService <<service>> {
   - authRepo : AuthRepository
   - mailService : MailService
-  + register(body : RegisterDto) : AuthResp
-  + verifyEmail(body : VerifyDto) : Ack
-  - hashOtp(otp : string, purpose) : string
+  - eventsGateway : EventsGateway?
+  + register(body : RegisterDto) : Promise<any>
+  + verifyEmail(body : VerifyEmailDto) : Promise<any>
+  + resendVerification(body : ResendVerificationDto) : Promise<any>
+  - hashOtp(otpCode : string, purpose) : string
   - getOtpPepper() : string
 }
 class MailService <<service>> {
-  - queueService : QueueService
-  + sendVerificationOtp(email, otp) : void
+  - queueService : QueueService?
+  + sendRegistrationConfirmationEmail(params) : Promise<boolean>
+  + sendRegistrationOtp(email : string, otp : string) : Promise<boolean>
+  + enqueueMail(options) : Promise<string>
 }
 class QueueService <<service>> {
-  - deadLetters : DeadLetterJob[]
-  + onModuleInit() : void
-  + enqueue(name, payload, opts) : string
+  - waitingQueues : Map<string, QueueJob[]>
+  - deadLetterStore : Map<string, DeadLetterJob>
+  + onModuleInit() : Promise<void>
+  + enqueueJob(queueName, jobName, data, opts?) : Promise<string>
+}
+class EventsGateway <<service>> {
+  + emitToAdmin(event : string, payload : any) : void
 }
 class AuthRepository <<repository>> {
   - prisma : PrismaService
-  + findByEmail(email : string) : User
-  + countByUsername(username : string) : int
-  + createUserTx(data) : User
-  + markEmailVerified(userId : bigint)
+  + findByEmail(email : string) : Promise<User | null>
+  + findByUsername(username : string) : Promise<User | null>
+  + registerCustomerTx(userData, addressData?) : Promise<any>
+  + registerStoreOwnerTx(userData, storeData, roleData) : Promise<any>
+  + createAuthOtp(data) : Promise<AuthOtp>
+  + invalidateUnconsumedOtps(userId : bigint, purpose : string) : Promise<any>
+  + verifyEmailAtomicTx(params) : Promise<any>
 }
 class User <<entity>> {
   - userId : bigint
+  - email : string?
+  - username : string
+  - passwordHash : string?
+  - emailVerifiedAt : Date?
+  - emailVerificationToken : string?
+  - emailVerificationExpiresAt : Date?
+  - status : string
+}
+class AuthOtp <<entity>> {
+  - id : bigint
+  - userId : bigint?
   - email : string
-  - passwordHash : string
-  - isVerified : boolean
-  - status : UserStatus
-  + verifyEmail() : void
-  + canAuthenticate() : boolean
-}
-class EmailVerificationToken <<entity>> {
+  - purpose : string
   - tokenHash : string
+  - attempts : int
+  - maxAttempts : int
   - expiresAt : Date
-  - usedAt : Date
-  + isExpired(now : Date) : boolean
-  + consume(now : Date) : void
-}
-enum UserStatus <<enumeration>> {
-  ACTIVE
-  PENDING_VERIFICATION
-  LOCKED
-  SUSPENDED
+  - consumedAt : Date?
 }
 
 AuthRateLimitGuard ..|> CanActivate
@@ -74,16 +83,16 @@ QueueService ..|> OnModuleInit
 AuthController --> "1" AuthService
 AuthService --> "1" AuthRepository
 AuthService --> "1" MailService
-MailService --> "1" QueueService
+AuthService --> "0..1" EventsGateway
+MailService --> "0..1" QueueService
 AuthService ..> User
-User "1" *-- "0..*" EmailVerificationToken : otpTokens
-User --> "1" UserStatus : status
+User "1" *-- "0..*" AuthOtp : authOtps
 
 note left of AuthService
-  BR-AUTH-01 (AuthService): Argon2/bcrypt ≥12 rounds; OTP hashed SHA-256 + pepper
-  BR-AUTH-02 (AuthRateLimitGuard): Dual-bucket 40/60s IP + 10/60s IP:email
-  BR-AUTH-03 (AuthRepository): Reject duplicate normalized email/username
+  BR-AUTH-01 (AuthService): bcryptjs (12 rounds); OTP hashed via HMAC-SHA256(OTP_PEPPER, otp:purpose); register() sends confirmation email async (OTP mailed via resendVerification)
+  BR-AUTH-02 (AuthRateLimitGuard): Register 10 req/60s per IP; verify-email & resend-verification 30 req/60s per IP
+  BR-AUTH-03 (AuthRepository): Reject duplicate normalized email/username and reserved admin usernames/emails
 end note
 
-caption Quy trình đăng ký và xác thực OTP email tách biệt giới hạn tần suất tại AuthRateLimitGuard và băm mật khẩu/OTP tại AuthService.
+caption [CLS 01 Proposed] Register & Email Verification (verified against src/auth & prisma/schema.prisma)
 @enduml

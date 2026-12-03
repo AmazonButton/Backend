@@ -1,78 +1,93 @@
 @startuml seq-18-return-inspect-refund
 !include style.iuml
 autonumber
-title Sequence Diagram [SEQ 18]: Trả nút (Customer) → Kiểm tra (SystemStaff) → Duyệt & Chi Hoàn cọc (Admin/Outbox/SuperAdmin)
+title SEQ 18 — 2-Step Button Return, Condition Inspection & Auto/Fallback Deposit Payout
 
 actor "Customer" as P1
-actor "SystemStaff" as P2
-actor "Admin" as P3
-actor "SuperAdmin" as P4
-participant ":RentalsController" as P5
-participant ":AdminRentalsController" as P6
+actor "Staff / StoreOwner / Admin" as P2
+actor "SuperAdmin" as P3
+participant ":RentalsController" as P4
+participant ":AdminRentalsController" as P5
+participant ":PayoutWebhookController" as P6
 participant ":RentalsService" as P7
 participant ":RentalsRepository" as P8
 participant ":OutboxConsumerService" as P9
 participant "payos:PayOSPayoutAPI" as P10
 participant "db:PostgreSQL" as P11
+participant ":EventsGateway" as P12
 
-P1 -> P5 : 1. POST /api/v1/rentals/:id/return-requests(buttonId)
-P5 -> P7 : 2. createReturnRequest(id, buttonId, req.user)
-P7 -> P8 : 3. createReturnRequestTx( | rentalId, buttonId)
-P8 -> P11 : 4. SQL: BEGIN; SELECT * FROM iot_button WHERE button_id=$1 FOR UPDATE; | UPDATE iot_button SET inventory_state='RETURN_IN_TRANSIT', can_order=false; | INSERT INTO rental_returns(PENDING_RECEIPT); INSERT outbox_events('RENTAL_RETURN_REQUESTED'); COMMIT
-P11 --> P8 : 5. createdReturn
-P8 --> P7 : 6. createdReturn
-P7 --> P5 : 7. returnDto
-P5 --> P1 : 8. 201 Return Requested
-P2 -> P5 : 9. POST /api/v1/rentals/returns/:returnId/confirm-receipt(@Roles('SYSTEM_STAFF',...))
-P5 -> P7 : 10. confirmReturnReceipt(returnId, req.user, inspectionNote)
-P7 -> P8 : 11. confirmReturnReceiptTx( | returnId, user, note)
-P8 -> P11 : 12. SQL: BEGIN; SELECT * FROM rental_returns/iot_button/rental_deposits FOR UPDATE; | UPDATE rental_returns SET status='RECEIVED'; UPDATE iot_button SET inventory_state='ALLOCATED_TO_STORE', | status='INACTIVE'; | INSERT INTO device_movements(CUSTOMER→STORE); INSERT INTO deposit_refunds(PENDING_APPROVAL); | opt (remaining=0) UPDATE button_rentals SET status='RETURNED'; COMMIT
-P11 --> P8 : 13. { button, depositRefund (PENDING_APPROVAL) }
-P8 --> P7 : 14. result
-P7 --> P5 : 15. receiptDto
-P5 --> P2 : 16. 201 Return Confirmed
-P3 -> P5 : 17. POST /api/v1/rentals/refunds/:refundId/approve(@Roles('ADMIN', | 'SYSTEM_ADMIN','SUPER_ADMIN'))
-P5 -> P7 : 18. approveDepositRefund(refundId, req.user)
-P7 -> P8 : 19. approveDepositRefundTx( | refundId, adminUser)
-P8 -> P11 : 20. SQL: BEGIN; SELECT * FROM deposit_refunds WHERE refund_id=$1 FOR UPDATE; | SELECT * FROM rental_deposits WHERE rental_id=$1 FOR UPDATE; | UPDATE rental_deposits SET held_amount -= settle, refund_reserved_amount += refund WHERE held_amount ≥ settle; | SELECT * FROM customer_bank_accounts FOR UPDATE; UPDATE deposit_refunds SET status='PENDING_PAYOUT' + 5-field | snapshot; | INSERT outbox_events('DEPOSIT_REFUND_APPROVED'); COMMIT
-P11 --> P8 : 21. committed (PENDING_PAYOUT, storeWalletDebited=false)
-P8 --> P7 : 22. result
-P7 --> P5 : 23. refundDto
-P5 --> P3 : 24. 201 Approved (PENDING_PAYOUT)
-alt Async Node-3 OutboxConsumer OR PayoutWebhook (/webhooks/payos/payout)
-  P9 -> P11 : 25a. SQL: SELECT * FROM outbox_events FOR UPDATE SKIP LOCKED; SELECT | deposit_refunds FOR UPDATE
-  P11 --> P9 : 25b. pending refund & 5-field encrypted bank snapshot
-  P9 -> P9 : 25c. decrypt AES-256-GCM & | verify SHA-256 hash
-  P9 -> P10 : 25d. GET payouts pre-check & POST | https://api-merchant.payos.vn/v1/ | payouts(x-idempotency-key)
-  P10 --> P9 : 25e. { id: providerPayoutId, | approvalState }
-  P9 -> P8 : 25f. opt ( | verifyDepositRefundPayout | Evidence) | confirmDepositRefundPayoutTx( | refundId, providerRef)
-  P8 -> P11 : 25g. SQL: BEGIN; UPDATE rental_deposits SET refund_reserved_amount -= amt, refunded_amount += amt; | UPDATE deposit_refunds SET status='REFUNDED'; COMMIT
-  P11 --> P8 : 25h. REFUNDED
-  P8 --> P9 : 25i. done
-else SuperAdmin Manual Confirm: POST /api/v1/admin/rentals/refunds/:refundId/confirm-payout
-  P4 -> P6 : 26a. POST /api/v1/admin/rentals/refunds/:refundId/confirm-payout(@Roles( | 'SUPER_ADMIN'))
-  P6 -> P7 : 26b. confirmDepositRefundPayout( | refundId, req.user, | manualProviderRefId)
-  P7 -> P8 : 26c. findDepositRefundById( | refundId)
-  P8 -> P11 : 26d. SQL: SELECT * FROM deposit_refunds WHERE refund_id = $1
-  P11 --> P8 : 26e. refund (PENDING_PAYOUT)
-  P8 --> P7 : 26f. refund
-  P7 -> P10 : 26g. GET https://api-merchant.payos.vn/v1/payouts/{providerRef}
-  P10 --> P7 : 26h. payoutInfo (verifyDepositRefundPayoutEvidence)
-  P7 -> P8 : 26i. confirmDepositRefundPayout | Tx(refundId, verifiedRef, actor)
-  P8 -> P11 : 26j. SQL: BEGIN; SELECT deposit_refunds FOR UPDATE; SELECT rental_deposits FOR UPDATE; | UPDATE rental_deposits SET refund_reserved_amount -= amt, refunded_amount += amt; | UPDATE deposit_refunds SET status='REFUNDED'; INSERT outbox_events, rental_audit_logs; COMMIT
-  P11 --> P8 : 26k. REFUNDED
-  P8 --> P7 : 26l. result
-  P7 --> P6 : 26m. refundDto
-  P6 --> P4 : 26n. 201 REFUNDED
+P1 -> P4 : POST /api/v1/rentals/:id/return-requests(buttonId)
+P4 -> P7 : createReturnRequest(id, buttonId, req.user)
+P7 -> P8 : createReturnRequestTx(rentalId, buttonId)
+P8 -> P11 : BEGIN; SELECT iot_button FOR UPDATE; UPDATE iot_button(RETURN_IN_TRANSIT, can_order=false);\nINSERT INTO rental_returns(PENDING_RECEIPT); INSERT outbox_events('RENTAL_RETURN_REQUESTED'); COMMIT
+P11 --> P8 : createdReturn
+P8 --> P7 : createdReturn
+P7 --> P4 : returnDto
+P4 --> P1 : 201 Return Requested
+
+P2 -> P4 : POST /api/v1/rentals/returns/:returnId/confirm-receipt\n(@Roles('STORE_OWNER','SYSTEM_STAFF','ADMIN','SYSTEM_ADMIN','SUPER_ADMIN'), { inspectionNote?, condition?, deductionPercent?, autoPayout? })
+P4 -> P7 : confirmReturnReceipt(returnId, req.user, inspectionNote, { condition, deductionPercent, autoPayout })
+P7 -> P7 : compute deductionPercent (GOOD=0%, MINOR_DAMAGE=30%, SEVERE_DAMAGE=70..100%)
+P7 -> P8 : confirmReturnReceiptTx(returnId, user, note, options)
+P8 -> P11 : BEGIN; lock rental_returns / iot_button / rental_deposits FOR UPDATE;\nUPDATE rental_returns(RECEIVED); UPDATE iot_button(ALLOCATED_TO_STORE, INACTIVE);\nINSERT device_movements; INSERT deposit_refunds(PENDING_APPROVAL, amount, deduction_amount);\nopt (remaining=0) UPDATE button_rentals(RETURNED); COMMIT
+P11 --> P8 : { button, depositRefund }
+P8 --> P7 : receiptResult
+
+opt autoPayout !== false
+  P7 -> P8 : approveDepositRefundTx(depositRefund.refundId, req.user)
+  alt customer has VERIFIED bank account OR refundAmount == 0
+    P8 -> P11 : BEGIN; lock deposit_refunds & rental_deposits FOR UPDATE;\nUPDATE rental_deposits(held -= settle, refund_reserved += refund, deducted += deduction);\nUPDATE deposit_refunds(PENDING_PAYOUT + bank snapshot, or REFUNDED if amount==0);\nINSERT outbox_events('DEPOSIT_REFUND_APPROVED'); COMMIT
+    P11 --> P8 : autoApproved (PENDING_PAYOUT / REFUNDED)
+  else no VERIFIED bank account
+    P7 --> P7 : graceful fallback: keep depositRefund in PENDING_APPROVAL
+  end
+end
+P7 ->> P12 : emitToCustomer / emitToStore / emitToAdmin('RENTAL_RETURN_CONFIRMED')
+P7 --> P4 : receiptDto
+P4 --> P2 : 201 Return Confirmed (Auto-Payout Queued or Fallback PENDING_APPROVAL)
+
+opt Manual Fallback: POST /api/v1/rentals/refunds/:refundId/approve (@Roles('ADMIN','SYSTEM_ADMIN','SUPER_ADMIN'))
+  P2 -> P4 : approveDepositRefund(refundId, req.user)
+  P4 -> P7 : approveDepositRefund(refundId, req.user)
+  P7 -> P8 : approveDepositRefundTx(refundId, req.user)
+  P8 -> P11 : UPDATE rental_deposits & deposit_refunds(PENDING_PAYOUT); INSERT outbox_events('DEPOSIT_REFUND_APPROVED')
+  P11 --> P8 : PENDING_PAYOUT
+  P8 --> P7 : result
+  P7 --> P4 : refundDto
+  P4 --> P2 : 201 Approved
 end
 
-caption [SEQ 18] Button Return, Inspection & Deposit Refund (11 lifelines, 47 messages)
+alt Async OutboxConsumer (DEPOSIT_REFUND_APPROVED)
+  P9 -> P11 : SELECT outbox_events FOR UPDATE SKIP LOCKED; SELECT deposit_refunds FOR UPDATE
+  P11 --> P9 : pending refund & 5-field encrypted bank snapshot
+  P9 -> P9 : CryptoVaultUtil.decryptAccountNumber() & verify hashAccountNumber()
+  P9 -> P10 : GET /v1/payouts (pre-check) & POST /v1/payouts(x-idempotency-key)
+  P10 --> P9 : { id: providerPayoutId, approvalState }
+  alt verifyDepositRefundPayoutEvidence == true
+    P9 -> P8 : confirmDepositRefundPayoutTx(refundId, providerRef)
+    P8 -> P11 : BEGIN; UPDATE rental_deposits(refund_reserved -= amt, refunded += amt);\nUPDATE deposit_refunds(REFUNDED); INSERT outbox_events('DEPOSIT_REFUND_COMPLETED'), rental_audit_logs; COMMIT
+  else verifyDepositRefundPayoutRejectionEvidence == true
+    P9 -> P8 : failDepositRefundPayoutTx(refundId, reason)
+    P8 -> P11 : BEGIN; rollback refund_reserved -> held; UPDATE deposit_refunds(FAILED); COMMIT
+  end
+else PayOS Webhook: POST /api/v1/webhooks/payos/payout
+  P10 -> P6 : POST /api/v1/webhooks/payos/payout(data, signature)
+  P6 -> P6 : verifyPayoutSignature() / timingSafeEqual(rawBody)
+  P6 -> P7 : processPayoutWebhook(body.data) [for RNT-DEP-* refs]
+  P7 -> P8 : confirmDepositRefundPayoutTx / failDepositRefundPayoutTx
+  P8 -> P11 : UPDATE rental_deposits & deposit_refunds(REFUNDED | FAILED)
+  P7 --> P6 : { handled: true }
+  P6 --> P10 : 200 OK
+else SuperAdmin Manual Reconcile: POST /api/v1/admin/rentals/refunds/:refundId/confirm-payout
+  P3 -> P5 : confirmPayout(refundId, body, req) (@Roles('SUPER_ADMIN'))
+  P5 -> P7 : confirmDepositRefundPayout(refundId, req.user, providerRef)
+  P7 -> P10 : GET https://api-merchant.payos.vn/v1/payouts/{providerRef}
+  P10 --> P7 : payoutInfo
+  P7 -> P8 : confirmDepositRefundPayoutTx(refundId, verifiedRef, actor)
+  P8 -> P11 : UPDATE rental_deposits & deposit_refunds(REFUNDED); INSERT outbox_events, rental_audit_logs
+  P7 --> P5 : refundDto
+  P5 --> P3 : 201 REFUNDED
+end
 
-' note-20261202-p2-seq18
-note as N_note_20261202_p2_seq18
-2026-12-02 PM Sync: 2-Step Return + Condition + Auto-Payout
-• POST /rentals/returns/:returnId/confirm-receipt accepts condition & deductionPercent,
-  calculates refundAmount vs deductionAmount, and auto-runs approveDepositRefundTx
-  (PENDING_PAYOUT -> Outbox PayOS Payout, or REFUNDED when 100% deducted).
-end note
+caption [SEQ 18 Proposed] 2-Step Button Return, Condition Inspection & Deposit Refund (verified against src/rentals & payout-webhook.controller.ts)
 @enduml

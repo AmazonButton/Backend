@@ -25,6 +25,9 @@ a_submit --> a_ver_sig
 a_ver_sig --> d_dec
 d_dec --> a_non_app : "[Duplicate CCCD / Mismatch / IN_REVIEW / DECLINED]"
 a_non_app --> [*]
+d_dec --> a_sess_ok : "[APPROVED]"
+a_sess_ok --> a_usr_ok
+a_usr_ok --> a_done_ui
 a_done_ui --> [*]
 
 caption [ACT-SUP1] Didit eKYC Verification

@@ -30,6 +30,9 @@ d_pending --> a_view_q : "[status == 'PENDING']"
 a_view_q --> d_adm_dec
 d_adm_dec --> a_rej_db : "[reject]"
 a_rej_db --> [*]
+d_adm_dec --> a_app_db : "[approve]"
+a_app_db --> a_app_noti
+a_app_noti --> a_enter_ws
 a_enter_ws --> [*]
 
 caption [ACT02] Store Registration & Approval

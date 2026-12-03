@@ -1,0 +1,47 @@
+@startuml seq-37-rental-prehandover-cancel-refund
+!include style.iuml
+autonumber
+title SEQ 37 — Pre-Handover Rental Cancellation & 100% Bundle Refund (RENT + DEPOSIT)
+
+actor "Customer / Admin" as P1
+participant ":JwtAuthGuard" as P2
+participant ":RentalsController" as P3
+participant ":RentalsService" as P4
+participant ":RentalsRepository" as P5
+participant ":PaymentsService" as P6
+participant "payos:PayOSGateway" as P7
+participant ":EventsGateway" as P8
+participant ":NotificationsService" as P9
+participant "db:PostgreSQL" as P10
+
+P1 -> P2 : POST /api/v1/rentals/:id/cancel({ reason? }) (JWT)
+P2 -> P3 : cancelRentalBeforeHandover(id, body, req)
+P3 -> P4 : cancelRentalBeforeHandover(id, req.user, body?.reason)
+P4 -> P5 : cancelRentalBeforeHandoverTx(rentalId, req.user, reason)
+P5 -> P10 : BEGIN;\n1) LOCK button_rentals WHERE rental_id=$1 FOR UPDATE;\n2) Verify status IN ('PENDING_PAYMENT', 'PENDING_HANDOVER') (else 409);\n3) Release any assigned iot_buttons (custody_store_id / ALLOCATED_TO_STORE or IN_PLATFORM_WAREHOUSE);\n4) Cancel PENDING billing_charges; collect paymentLinkIds;\n5) If paid (RENTAL_INITIAL settled): sum held_amount + paidRentAmount (100% RENT + DEPOSIT),\n   INSERT deposit_refunds(PENDING_APPROVAL, amount = totalRefund);\n6) UPDATE button_rentals SET status='CANCELLED'; INSERT rental_audit_logs; COMMIT
+P10 --> P5 : { rental, cancelledLinkIds, depositRefund }
+P5 --> P4 : txResult
+
+opt cancelledLinkIds.length > 0
+  P4 ->> P6 : cancelRemotePayosLinksBestEffort(cancelledLinkIds, reason)
+  P6 ->> P7 : POST /v2/payment-requests/{id}/cancel
+end
+
+opt depositRefund != null
+  P4 -> P5 : approveDepositRefundTx(depositRefund.refundId, req.user)
+  alt Customer has VERIFIED default bank account
+    P5 -> P10 : Lock deposit_refunds & rental_deposits -> cap rental_deposits deduction at held_amount,\nattach 5-field encrypted bank snapshot, SET status='PENDING_PAYOUT',\nINSERT outbox_events('DEPOSIT_REFUND_APPROVED')
+    P10 --> P5 : PENDING_PAYOUT
+  else No VERIFIED bank account
+    P4 --> P4 : graceful fallback: keep depositRefund in PENDING_APPROVAL
+  end
+end
+
+P4 -> P4 : invalidateRentalCaches(customerUserId, fulfillmentStoreId)
+P4 ->> P8 : emitToCustomer & emitToStore('RENTAL_CANCELLED', payload)
+P4 ->> P9 : dispatchRentalEventNotification('RENTAL_CANCELLED', customerUserId & storeOwnerUserId)
+P4 --> P3 : { rental, depositRefund }
+P3 --> P1 : 201 Cancelled & Full Refund Queued
+
+caption [SEQ 37 Missing] Pre-Handover Rental Cancellation & Full Bundle Refund (verified against src/rentals/rentals.service.ts:470-577)
+@enduml

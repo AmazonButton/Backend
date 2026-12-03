@@ -3,51 +3,65 @@
 autonumber
 title SEQ 29 — Multi-Role Analytics Dashboard & Redis Cache-Aside
 
-actor "Actor (Admin / Owner)" as P1
+actor "Actor (Admin / StoreOwner)" as P1
 participant ":JwtAuthGuard" as P2
 participant ":RolesGuard" as P3
 participant ":AdminController" as P4
 participant ":AnalyticsController" as P5
-participant ":AdminService / AnalyticsService" as P6
-participant ":DashboardCacheService" as P7
-participant "redis:RedisCache" as P8
-participant "db:PostgreSQL" as P9
+participant ":AdminService" as P6
+participant ":AnalyticsService" as P7
+participant ":AdminRepository" as P8
+participant ":AnalyticsRepository" as P9
+participant ":DashboardCacheService" as P10
+participant "redis:RedisCache" as P11
+participant "db:PostgreSQL" as P12
 
-P1 -> P2 : GET /api/v1/admin/dashboard?range=30d (JWT)
-P2 -> P3 : verify @Roles(SUPER_ADMIN, SYSTEM_ADMIN, ADMIN)
+P1 -> P2 : GET /api/v1/admin/dashboard?fromDate=...&toDate=...&compareWith=... (JWT)
+P2 -> P3 : verify @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
 P3 -> P4 : getDashboard(query)
 P4 -> P6 : getDashboard(query)
-alt Cache Hit (10s L1 Memory + 30s Redis TTL + cache:invalidate:v1 Pub/Sub)
-  P6 -> P7 : getOrSet(admin:dashboard:..., 30s TTL)
-  P7 -> P8 : Check L1 memory (10s) -> GET Redis cacheKey (fallback memory Map if Redis down)
-  P8 --> P7 : cachedDto
-  P7 --> P6 : cachedDto
-else else: Cache Miss → Aggregate Realized Revenue
-  P6 -> P9 : SELECT realized revenue STRICTLY from DELIVERED/COMPLETED (exclude CANCELLED/REJECTED); return timezone='+07:00' & periodBoundary { from, toExclusive }
-  P9 --> P6 : aggregatedMetrics
-  P6 -> P7 : set(cacheKey, aggregatedMetrics, 30s)
-  P7 -> P8 : SETEX 30s
-  P8 --> P7 : OK
-  P7 --> P6 : done
+P6 -> P10 : getOrSet(admin:dashboard:..., 30s TTL, fetcher)
+P10 -> P11 : Check L1 memory (10s) -> GET Redis cacheKey
+alt Cache Hit
+  P11 --> P10 : cachedDto
+  P10 --> P6 : cachedDto
+else Cache Miss (fetcher runs in AdminService)
+  P11 --> P10 : null
+  P10 -> P6 : invoke fetcher()
+  P6 -> P8 : getAdminDashboardData(query)
+  P8 -> P12 : Aggregate stores, users, orders (DELIVERED/COMPLETED realized revenue), financials, devices, rentals, alerts
+  P12 --> P8 : aggregatedData { stores, users, orders, financials, ... }
+  P8 --> P6 : aggregatedData (no timezone/periodBoundary on /admin/dashboard)
+  P6 --> P10 : dashboardResult
+  P10 -> P11 : SETEX 30s + setL1Memory(10s)
+  P10 --> P6 : dashboardResult
 end
-P6 --> P4 : dashboardDto
+P6 --> P4 : dashboardResult
 P4 --> P1 : 200 Admin Dashboard
-P1 -> P2 : GET /api/v1/analytics/dashboard (or /analytics/finance)
-P2 -> P3 : verify tenant storeId BOLA (staff blocked 403 on /finance)
-P3 -> P5 : getDashboardAnalytics(user.storeId, user, query)
-P5 -> P6 : getDashboardAnalytics(storeId, user, query)
-P6 -> P7 : getOrSet(dash:store:{storeId}:..., 30s TTL)
-P7 -> P9 : Query tenant-scoped orders (DELIVERED/COMPLETED), inventory & store_wallets
-P9 --> P7 : storeAnalytics
-P7 --> P6 : storeAnalyticsDto
-P6 --> P5 : analyticsDto
+
+P1 -> P2 : GET /api/v1/analytics/dashboard?preset=... (JWT)
+P2 -> P3 : verify @Roles('STORE_OWNER','STORE_MANAGER','SUPER_ADMIN','SYSTEM_ADMIN','ADMIN')
+P3 -> P5 : getDashboardAnalytics(req, query)
+P5 -> P7 : getDashboardAnalytics(storeId, user, query)
+P7 -> P10 : get(dash:store:{storeId}:...)
+alt Cache Hit
+  P10 --> P7 : cachedResult
+else Cache Miss
+  P7 -> P9 : getDashboardData(storeId, range) & getStoreExtendedData(storeId, range)
+  P9 -> P12 : Query tenant-scoped orders (DELIVERED/COMPLETED), inventory & store_wallets
+  P12 --> P9 : storeAnalytics
+  P9 --> P7 : storeAnalytics (returns timezone='+07:00' & periodBoundary)
+  P7 -> P10 : set(cacheKey, result, 30)
+  P10 -> P11 : SETEX 30s
+end
+P7 --> P5 : analyticsDto
 P5 --> P1 : 200 Store Analytics
 
-caption [SEQ 29] Multi-Role Analytics & Redis Cache (9 lifelines, 26 messages)
-
-' SEQ29_CACHE_CASHFLOW_20261202
-note as N_SEQ29_CACHE_CASHFLOW_20261202
-  Cập nhật 02/12/2026: JwtStrategy L1 cache (15s), list caches (products/orders/devices), và Cashflow 3 role.
+note over P7, P9
+  Note: GET /api/v1/analytics/finance is NOT cached (calls AnalyticsRepository directly).
+  Other dashboards: GET /api/v1/staff/me/dashboard (StaffService, 30s TTL) &
+  GET /api/v1/customers/me/dashboard (CustomersService, 30s TTL).
 end note
 
+caption [SEQ 29 Proposed] Multi-Role Analytics & Redis Cache-Aside (verified against src/admin & src/analytics)
 @enduml

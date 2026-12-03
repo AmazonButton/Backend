@@ -9,72 +9,75 @@ interface NestInterceptor <<interface>> {
   + intercept(ctx, next : CallHandler)
 }
 class IdempotencyInterceptor <<interceptor>> {
-  - idempService : IdempotencyService
-  + intercept(ctx, next) : Observable
+  - idempotencyService : IdempotencyService
+  + intercept(ctx, next) : Promise<Observable>
 }
 class PaymentsController <<controller>> {
   - paymentsService : PaymentsService
-  + createLink(dto, req) : PaymentLinkDto
-  + handleWebhook(body, headers) : Ack
+  + createLink(body : CreatePaymentLinkDto, req) : Promise<any>
+  + handleWebhook(body : PayosWebhookDto) : Promise<any>
 }
 class PaymentsService <<service>> {
-  - payRepo : PaymentsRepository
-  - walletService : StoreWalletService
-  + createPayosPaymentLink(dto, user)
-  + handlePayosWebhook(rawBody, sig) : void
-  + persistLinkOrCancelOnRace(link) : void
-}
-class StoreWalletService <<service>> {
-  - walletRepo : StoreWalletRepository
-  + creditOrderRevenue(orderId, netAmt) : void
+  - paymentsRepo : PaymentsRepository
+  - eventsGateway : EventsGateway?
+  - notificationsService : NotificationsService?
+  - billingChargesService : BillingChargesService?
+  - paymentRefundsService : PaymentRefundsService?
+  + createPayosPaymentLink(dto : CreatePaymentLinkDto, user) : Promise<any>
+  + handlePayosWebhook(body : PayosWebhookDto) : Promise<any>
+  - persistLinkOrCancelOnRace(params) : Promise<any>
 }
 class PaymentsRepository <<repository>> {
   - prisma : PrismaService
-  + createTransaction(data) : PaymentTx
-  + findTransactionByCode(code) : PaymentTx
-  + markTransactionPaidAtomicTx(code)
+  + createPendingTransactionCheckedTx(params) : Promise<any>
+  + findTransactionByCode(code : string) : Promise<PaymentTransaction | null>
+  + confirmPaymentAtomicTx(paymentTransactionId : bigint, inbound?, options?) : Promise<any>
+  + markTransactionFailedIfPendingAtomicTx(paymentTransactionId : bigint) : Promise<any>
 }
 class Order <<entity>> {
   - orderId : bigint
+  - orderCode : string
+  - orderStatus : string
+  - paymentStatus : string
   - totalAmount : Decimal
-  - commissionAmount : Decimal
-  + markPaid() : void
-  + computeNetAmount() : Decimal
-}
-class StoreWallet <<entity>> {
-  - walletId : bigint
-  - availableBalance : Decimal
-  + creditNetRevenue(amount : Decimal)
+  - commissionAmount : Decimal?
+  - netAmount : Decimal?
 }
 class PaymentTransaction <<entity>> {
-  - orderCode : bigint
-  - status : PaymentStatus
-  - payosSignature : string
-  + verifyHmac(key : string) : boolean
-  + markPaid() : void
+  - paymentTransactionId : bigint
+  - orderId : bigint?
+  - rentalId : bigint?
+  - provider : string
+  - transactionCode : string?
+  - paymentLinkId : string?
+  - checkoutUrl : string?
+  - qrCode : string?
+  - amount : Decimal
+  - status : string
+  - paidAt : Date?
 }
-enum PaymentStatus <<enumeration>> {
-  PENDING
-  PAID
-  CANCELLED
-  FAILED
-  EXPIRED
-  REFUNDED
+class PaymentOrderReceipt <<entity>> {
+  - receiptId : bigint
+  - orderId : bigint
+  - paymentTransactionId : bigint?
+  - providerTransactionRef : string
+  - amount : Decimal
+  - classification : string
 }
 
 IdempotencyInterceptor ..|> NestInterceptor
 PaymentsController --> "1" PaymentsService
 PaymentsService --> "1" PaymentsRepository
-PaymentsService --> "1" StoreWalletService
-StoreWalletService ..> StoreWallet
 PaymentsService ..> Order
-Order "1" *-- "0..*" PaymentTransaction : transactions
-PaymentTransaction --> "1" PaymentStatus : status
+Order "0..1" *-- "0..*" PaymentTransaction : paymentTransactions
+Order "1" *-- "0..*" PaymentOrderReceipt : paymentOrderReceipts
+PaymentTransaction "0..1" o-- "0..*" PaymentOrderReceipt : orderReceipts
 
 note left of PaymentsService
-  BR-PAY-01 (PaymentsService): Timing-safe HMAC verification on canonical PayOS payload; duplicate webhooks are idempotent no-ops
-  BR-PAY-02 (Order/StoreWallet): Net store credit = totalAmount - commissionAmount; never double-credits
+  BR-PAY-01 (PaymentsService): PayOS HMAC verification via payos.helper.verifyWebhookSignature();
+  confirmPaymentAtomicTx runs whenever signedDataCode=='00' (even on already-PAID tx) to record PaymentOrderReceipt & excess/late refund obligations.
+  BR-PAY-02: Order net revenue is credited to StoreWallet on delivery/completion in OrdersRepository, NOT in PaymentsService.
 end note
 
-caption PaymentsService xác thực chữ ký HMAC PayOS theo canonical query/buffer, đảm bảo idempotency và tách hoa hồng khi ghi có StoreWallet.
+caption [CLS 11 Proposed] PayOS Order Payment & Webhook Settlement (verified against src/payments/payments.service.ts & payments.repository.ts)
 @enduml

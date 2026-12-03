@@ -17,6 +17,9 @@ state "System (Stores & Products)" as page_act03_store_preparation_lane_1 {
   state "Persist Product & Inventory" as a_save_prod
 }
 
+[*] --> a_prof
+a_prof --> a_sub_call
+a_sub_call --> a_cat_prod
 a_cat_prod --> sys_chk_sub
 sys_chk_sub --> d_sub_valid
 d_sub_valid --> a_blk_403 : "[false / EXPIRED / Upcoming]"

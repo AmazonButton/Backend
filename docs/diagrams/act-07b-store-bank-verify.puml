@@ -28,6 +28,9 @@ d_act --> a_chk_in : "[transfer fee]"
 a_chk_in --> d_chk
 d_chk --> a_fail : "[expired / failed]"
 a_fail --> [*]
+d_chk --> a_own_ok : "[matched]"
+a_own_ok --> a_disp_ref
+a_disp_ref --> a_done_ui
 a_done_ui --> [*]
 
 caption [ACT07B] Store Bank Verification

@@ -1,84 +1,94 @@
 @startuml seq-24-admin-payout-reconcile
 !include style.iuml
 autonumber
-title SEQ 24 — Pay and Reconcile Store Withdrawals
+title SEQ 24 — Admin Store Payout (Sync / Outbox Worker), Webhook & Reconciliation
 
 actor "SuperAdmin" as P1
 participant ":AdminController" as P2
 participant ":PayoutWebhookController" as P3
 participant ":AdminService" as P4
-participant ":AdminRepository" as P5
-participant ":StoreWalletService" as P6
-participant ":StoreWalletRepository" as P7
-participant "db:PostgreSQL" as P8
+participant "worker:StoreWithdrawalPayoutWorkerService" as P5
+participant ":AdminRepository" as P6
+participant ":StoreWalletService" as P7
+participant ":StoreWalletRepository" as P8
 participant "payos:PayOSPayoutAPI" as P9
+participant "db:PostgreSQL" as P10
 
-P1 -> P2 : POST /api/v1/admin/withdrawals/:id/payout(@Roles( | 'SUPER_ADMIN'))
-P2 -> P4 : payoutViaPayOS(id, req.user) → executePayOSPayout()
-P4 -> P5 : claimPendingWithdrawal / | enqueue STORE_WITHDRAWAL_PAYOUT
-P5 -> P8 : Load withdrawal & protected bank snapshot [must be PENDING]
-P8 --> P5 : withdrawal { encrypted, hash, bankBin, netAmount }
-P5 --> P4 : pre-validated
-P4 -> P5 : findWithdrawalById( | withdrawalId)
-P5 -> P8 : CAS PENDING → PROCESSING & insert Outbox (Node-3)
-P8 --> P5 : updatedCount = 1 (CAS claimed + outbox queued)
-P5 --> P4 : true
-P4 -> P4 : CryptoVaultUtil.decryptAccountNumber() & | verify hashAccountNumber()
-P4 -> P9 : Submit PayOS payout to verified destination with idempotency key
-alt Timeout / uncertain provider error (PAY-01 anti-double-payout)
-  P9 --> P4 : timeout / provider error
-  P4 -> P5 : markWithdrawalPendingReconciliation( | id, err.message)
-  P5 -> P8 : Keep funds frozen and mark PENDING_RECONCILIATION
-  P8 --> P5 : saved
-  P5 --> P4 : saved
-  P4 --> P2 : throw 400 PENDING_RECONCILIATION
-  P2 --> P1 : 400 PENDING_RECONCILIATION
-else else
-  P9 --> P4 : Provider payout ID
-  P4 -> P5 : supplementPayoutIdIfAllowed( | id, refId, providerPayoutId, | adminUserId)
-  P5 -> P8 : Attach payout ID if missing and record approver
-  P8 --> P5 : updated
-  P5 --> P4 : true
-  P4 --> P2 : Updated withdrawal status
+P1 -> P2 : POST /api/v1/admin/withdrawals/:id/payout (@Roles('SUPER_ADMIN'))
+P2 -> P4 : payoutViaPayOS(id, req.user) -> executePayOSPayout(id, actorUserId)
+P4 -> P6 : findWithdrawalById(id) [pre-validate PENDING & bank snapshot/hash]
+P6 -> P10 : SELECT store_withdrawals + store_bank_account
+P10 --> P6 : withdrawal
+P6 --> P4 : withdrawal
+
+alt PAYOS_PAYOUT_DELEGATE_TO_WORKER == 'true' (Node-3 Outbox Delegation)
+  P4 -> P6 : enqueueWithdrawalPayoutOutbox(id, actorUserId, providerRef)
+  P6 -> P10 : BEGIN; CAS UPDATE store_withdrawals(PENDING -> PROCESSING); INSERT outbox_events('STORE_WITHDRAWAL_PAYOUT'); COMMIT
+  P10 --> P6 : claimed & enqueued
+  P5 -> P10 : [Worker Tick] SELECT outbox_events FOR UPDATE SKIP LOCKED
+  P5 -> P4 : dispatchClaimedWithdrawalPayout(withdrawalId, actorUserId)
+  P4 -> P4 : CryptoVaultUtil.decryptAccountNumber() & verify hashAccountNumber()
+  P4 -> P9 : POST /v1/payouts (x-idempotency-key)
+  alt PayOSPayoutPreDispatchException && !isRetry
+    P9 --> P4 : pre-dispatch failure (e.g. insufficient balance / invalid bin)
+    P4 -> P6 : revertClaimedWithdrawalToPending(id)
+    P6 -> P10 : UPDATE store_withdrawals SET status='PENDING'
+  else timeout / uncertain error
+    P9 --> P4 : indeterminate error
+    P4 -> P6 : markWithdrawalPendingReconciliation(id, err.message)
+    P6 -> P10 : keep frozen; UPDATE store_withdrawals SET status='PENDING_RECONCILIATION'
+  else provider payout created
+    P9 --> P4 : { id: providerPayoutId }
+    P4 -> P6 : supplementPayoutIdIfAllowed(id, refId, providerPayoutId, actorUserId)
+    P6 -> P10 : UPDATE store_withdrawals SET provider_payout_id
+  end
+  P4 --> P2 : poll DB (300ms) -> Updated withdrawal (or 400 PENDING_RECONCILIATION)
+  P2 --> P1 : 201 PROCESSING (or 400 PENDING_RECONCILIATION)
+else Direct In-Process Dispatch (PAYOS_PAYOUT_DELEGATE_TO_WORKER != 'true')
+  P4 -> P6 : claimPendingWithdrawal(id, actorUserId, providerRef)
+  P6 -> P10 : CAS UPDATE store_withdrawals SET status='PROCESSING' WHERE status='PENDING'
+  P4 -> P4 : dispatchClaimedWithdrawalPayout(id, actorUserId) -> PayOS POST /v1/payouts
+  P4 --> P2 : Updated withdrawal
   P2 --> P1 : 201 PROCESSING
 end
+
 P9 -> P3 : POST /api/v1/webhooks/payos/payout(data, signature)
-P3 -> P3 : verifyPayoutSignature() / | timingSafeEqual(rawBody HMAC)
-P3 -> P6 : [Store withdrawal ref] processPayoutWebhook(body.data, body.desc)
-P6 -> P7 : findWithdrawalByCodeOrRef( | referenceId)
-P7 -> P8 : Find withdrawal by code or provider reference
+P3 -> P3 : verifyPayoutSignature() / timingSafeEqual(rawBody)
+P3 -> P7 : processPayoutWebhook(body.data, body.desc) [if unhandled by Refunds/Rentals]
+P7 -> P9 : opt [!data.transactions] GET /v1/payouts/{data.id}
+P7 -> P8 : findWithdrawalByCodeOrRef(referenceId)
+P8 -> P10 : SELECT store_withdrawals
+P10 --> P8 : withdrawal
 P8 --> P7 : withdrawal
-P7 --> P6 : withdrawal
 alt verifyPayosPayoutEvidence == true
-  P6 -> P7 : finalizePayoutSuccessTx( | withdrawalId, providerPayoutId) | [retry]
-  P7 -> P8 : Release frozen funds and mark SUCCEEDED under lock
-  P8 --> P7 : SUCCEEDED
-  P7 --> P6 : done
+  P7 -> P8 : finalizePayoutSuccessTx(withdrawalId, providerPayoutId)
+  P8 -> P10 : Release frozen funds & mark SUCCEEDED
 else verifyPayosPayoutRejectionEvidence == true
-  P6 -> P6 : refundFailedWithdrawal( | withdrawalId, failReason)
-  P6 -> P8 : Restore wallet funds, record refund and mark FAILED under lock
-  P8 --> P6 : FAILED & balance refunded
+  P7 -> P7 : refundFailedWithdrawal(withdrawalId, failReason)
+  P7 -> P10 : Restore wallet balance & mark FAILED
 end
-P6 --> P3 : { success: true }
+P7 --> P3 : { success: true }
 P3 --> P9 : 200 OK
-P1 -> P2 : POST /api/v1/admin/withdrawals/:id/sync-payout( | @Roles('SUPER_ADMIN'))
+
+P1 -> P2 : POST /api/v1/admin/withdrawals/:id/sync-payout (@Roles('SUPER_ADMIN'))
 P2 -> P4 : syncPayoutStatus(id)
-P4 -> P9 : GET /v1/payouts?referenceId=... (inline txns, anti-429; >5m empty → auto-refund)
-P9 --> P4 : payoutDetail
-P4 -> P4 : Verify bank snapshot hash and check payout success or rejection evidence
-alt verified SUCCEEDED
-  P4 -> P5 : finalizeSucceededWithdrawalTransaction( | id, providerPayoutId)
-  P5 -> P8 : Release frozen funds and mark SUCCEEDED under lock
-  P8 --> P5 : SUCCEEDED
-  P5 --> P4 : updated
+alt withdrawal.providerPayoutId != null
+  P4 -> P9 : GET /v1/payouts/{providerPayoutId}
+else no providerPayoutId
+  P4 -> P9 : GET /v1/payouts?referenceId={providerReferenceId}
+end
+P9 --> P4 : payoutInfo / list
+alt matched.length == 0
+  P4 --> P2 : { outcome: 'PENDING', reasonCode: 'NO_MATCHED_PAYOUT' } [Note: >5m auto-refund lives in StoreWalletService.syncWithdrawalPayoutStatus]
+else verified SUCCEEDED
+  P4 -> P6 : finalizeSucceededWithdrawalTransaction(id, providerPayoutId)
+  P6 -> P10 : Release frozen funds & mark SUCCEEDED
 else verified REJECTED / FAILED
-  P4 -> P5 : refundFailedWithdrawalTransaction( | id, reason)
-  P5 -> P8 : Return frozen funds to wallet and record withdrawal refund
-  P8 --> P5 : FAILED (refunded)
-  P5 --> P4 : updated
+  P4 -> P6 : refundFailedWithdrawalTransaction(id, reason)
+  P6 -> P10 : Restore frozen funds to wallet & mark FAILED
 end
 P4 --> P2 : { withdrawal, reconciliation }
 P2 --> P1 : 201 Payout Reconciled
 
-caption [SEQ 24] Admin Store Payout & Reconciliation (9 lifelines, 57 messages)
+caption [SEQ 24 Proposed] Admin Store Payout (Outbox vs Direct), Webhook & Reconciliation (verified against src/admin/admin.service.ts)
 @enduml

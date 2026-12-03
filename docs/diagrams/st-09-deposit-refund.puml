@@ -8,8 +8,9 @@ state "PENDING_APPROVAL" as dr_pend_app
 state "PENDING_PAYOUT" as dr_pend_pay
 state "REFUNDED" as dr_refd
 
-[*] --> dr_pend_app : "confirmReturnReceiptTx() | | cancelRentalBeforeHandoverTx() | | lockDeviceAtomicTx()"
-dr_pend_app --> dr_pend_pay : "approve() [refundAmount > 0 && | VERIFIED bank]"
+[*] --> dr_pend_app : "confirmReturnReceiptTx() [fallback] | | cancelRentalBeforeHandoverTx() [no bank] | | lockDeviceAtomicTx()"
+[*] --> dr_pend_pay : "confirmReturnReceiptTx(autoPayout) | | cancelRentalBeforeHandoverTx() [VERIFIED bank]"
+dr_pend_app --> dr_pend_pay : "approve() / autoPayout [refundAmount > 0 && | VERIFIED bank]"
 dr_pend_app --> dr_refd : "approve() [refundAmount == 0 / | WARRANTY_DEDUCTION]"
 dr_pend_pay --> dr_pend_pay : "payoutError() / keep | PENDING_PAYOUT & retry | Outbox/DeadLetterJob"
 dr_pend_pay --> dr_refd : "Node-3 OutboxConsumer | payoutWebhook() | | /confirm-payout [verified]"

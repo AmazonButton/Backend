@@ -34,22 +34,22 @@ node "Cloudflare Edge\n(fragrant-mode-3a41.workers.dev)" <<device>> as Cf {
 }
 
 node "Render Node-1 Primary\n(backend-fae8.onrender.com)" <<device>> as N1 {
-  node "Render Web Service (Node.js 20, PORT 5000)" <<executionEnvironment>> as N1Env {
-    artifact "api: scripts/start-prod.js -> dist/src/main.js\nNestJS 10.4 + Socket.IO 4.8" as N1Api
-    artifact "workers: @nestjs/schedule & BullMQ\nOrdersLifecycle, RentalExpiry, BankRefund, Outbox" as N1Worker
+  node "Render Web Service (Node.js 24, PORT 5000)" <<executionEnvironment>> as N1Env {
+    artifact "api: scripts/start-prod.js -> dist/src/main.js\nNestJS 10.4 + Socket.IO 4.8 (15% Core + 100% Webhooks)" as N1Api
+    artifact "workers: @nestjs/schedule & BullMQ (degraded fallback)\nOrdersLifecycle, RentalExpiry, BankRefund, Outbox" as N1Worker
   }
 }
 
 node "Render Node-2 Secondary\n(backend-node2-ukib.onrender.com)" <<device>> as N2 {
-  node "Render Web Service (Node.js 20, PORT 5000)" <<executionEnvironment>> as N2Env {
-    artifact "replica: scripts/start-prod.js -> dist/src/main.js\nStateless NestJS 10.4 (70% Core (t3.small · PM2 Cluster x2) + Failover)" as N2Api
+  node "Render Web Service (Node.js 24, PORT 5000)" <<executionEnvironment>> as N2Env {
+    artifact "replica: scripts/start-prod.js -> dist/src/main.js\nStateless NestJS 10.4 (15% Core + Failover)" as N2Api
   }
 }
 
 node "AWS EC2 Node-3 Ubuntu\n(54.253.62.160, ap-southeast-2)" <<device>> as N3 {
   node "Nginx + PM2 (Node.js 20, PORT 5000)" <<executionEnvironment>> as N3Env {
     artifact "proxy: nginx reverse proxy" as N3Nginx
-    artifact "pm2: backend-node3 -> dist/src/main.js\nStatic-IP PayOS Payouts + 15% API" as N3Pm2
+    artifact "pm2: backend-node3 (t3.small · PM2 Cluster x2)\n70% Core APIs + 100% Static-IP PayOS Payouts" as N3Pm2
   }
 }
 
@@ -78,9 +78,9 @@ VercelArt -- CfWorker : HTTPS 443 (/api/v1/*)
 Apk -- CfWorker : HTTPS 443 (REST JSON)
 Firmware -- CfWorker : HTTPS 443 (HMAC-SHA256)
 Browser -- N1Api : WSS 443 (Socket.IO direct)
-CfWorker -- N1Api : HTTPS 443 -> PORT 5000 (50% + Webhooks)
-CfWorker -- N2Api : HTTPS 443 -> PORT 5000 (35% + Failover)
-CfWorker -- N3Nginx : HTTP 80
+CfWorker -- N1Api : HTTPS 443 -> PORT 5000 (15% Core + 100% Webhooks)
+CfWorker -- N2Api : HTTPS 443 -> PORT 5000 (15% Core + Failover)
+CfWorker -- N3Nginx : HTTP 80 (70% Core + 100% PayOS Payouts)
 N3Nginx -- N3Pm2 : HTTP 127.0.0.1:5000
 N1Api -- PgDb : TCP 5432 / 6543 (TLS)
 N2Api -- PgDb : TCP 5432 / 6543 (TLS)

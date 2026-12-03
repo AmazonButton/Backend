@@ -5,15 +5,15 @@ hide empty description
 title ACT05 — Rent IoT Button & Handover
 
 state "Customer" as page_act05_rental_and_handover_lane_0 {
-  state "Choose Rental Plan, Qty & Store" as a_pick_pkg
+  state "Choose Rental Plan, Qty & Store (pickupStoreId)" as a_pick_pkg
   state "Pay Online or | In-Store Cash?" as d_pay_mode <<choice>>
   state "Complete Online PayOS Payment" as a_cus_pay
   state "Receive Button Ready for Pairing | (ACT06)" as a_take_btn
 }
 state "ADMIN / Store Owner" as page_act05_rental_and_handover_lane_1 {
   state "Assign Fulfillment Devices" as a_adm_assign
-  state "Collect Counter Cash (ACT-SUP2)" as a_cash_col
-  state "?" as m_handover <<choice>>
+  state "Collect Counter Cash (CASH_STORE / ACT-SUP2)" as a_cash_col
+  state "Ready for Handover" as m_handover <<choice>>
   state "Hand Over Physical Button to | Customer" as a_handover
 }
 state "System" as page_act05_rental_and_handover_lane_2 {
@@ -38,6 +38,9 @@ d_pay_mode --> a_cash_col : "[In-Store Cash]"
 a_cash_col --> a_cash_db
 a_cash_db --> m_handover
 m_handover --> a_handover
+a_handover --> a_db_active
+a_db_active --> a_rec_cust
+a_rec_cust --> o_rental
 o_rental --> a_take_btn
 a_take_btn --> [*]
 
@@ -45,8 +48,9 @@ caption [ACT05] Rent IoT Button & Handover
 
 ' note-20261202-p3-act05
 note as N_note_20261202_p3_act05
-  Cập nhật 02/12/2026 (Cuối ngày):
-  • Thanh toán 1 lần gồm Tiền thuê kỳ đầu + Tiền cọc (RENTAL_INITIAL).
+  Cập nhật 03/12/2026:
+  • Thanh toán 1 lần gồm Tiền thuê kỳ đầu + Tiền cọc (RENTAL_INITIAL) qua PAYOS hoặc CASH_STORE.
+  • Chọn cửa hàng nhận nút (pickupStoreId) & nhận thông báo RENTAL_CASH_VISIT_CREATED / RENTAL_CASH_COLLECTED.
   • Hủy trước khi nhận nút (PAID_PENDING_HANDOVER) -> hoàn 100% Tiền cọc + Tiền thuê.
   • Khi bàn giao nút (handoverRental): kích hoạt gói ACTIVE & gửi WS + Notif RENTAL_ACTIVATED.
 end note

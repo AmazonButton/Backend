@@ -12,71 +12,106 @@ class RolesGuard <<guard>> {
   + canActivate(ctx : ExecutionContext) : boolean
 }
 class DeviceTemplatesController <<controller>> {
-  - tplService : DeviceTemplatesService
-  + create(dto, req)
-  + deploy(id, dto, req)
+  - templatesService : DeviceTemplatesService
+  + list(req, query) : Promise<any>
+  + create(body : CreateDeviceTemplateDto, req) : Promise<any>
+  + getById(id : string, req) : Promise<any>
+  + update(id : string, body, req) : Promise<any>
+  + delete(id : string, req) : Promise<any>
+  + deploy(id : string, body, req) : Promise<any>
 }
 class ProvisioningController <<controller>> {
-  - provService : ProvisioningService
-  + transferDevice(id, dto, req)
-  + factoryReset(id, req)
+  - provisioningService : ProvisioningService
+  + transfer(id : string, req) : Promise<any>
+  + factoryReset(id : string, req) : Promise<any>
+  + unclaim(id : string, req) : Promise<any>
+}
+class IotController <<controller>> {
+  - iotService : IotService
+  + handleEvent(req, body : IotEventDto) : Promise<any>
 }
 class DeviceTemplatesService <<service>> {
   - prisma : PrismaService
-  + deploy(templateId, dto, user)
+  - devicesRepo : DevicesRepository
+  - eventsGateway : EventsGateway?
+  + deploy(templateId, body, user) : Promise<any>
   + isPlatformOperator(user) : boolean
 }
 class ProvisioningService <<service>> {
-  - repo : ProvisioningRepository
-  - gateway : EventsGateway
-  + transferOwnership(btnId, targetUid)
-  + factoryResetDevice(btnId, actor)
+  - provRepo : ProvisioningRepository
+  - cryptoService : CryptoService
+  - eventsGateway : EventsGateway?
+  + transfer(id : string, user) : Promise<any>
+  + factoryReset(id : string, user) : Promise<any>
+  + unclaim(id : string, user) : Promise<any>
+}
+class IotService <<service>> {
+  - prisma : PrismaService
+  - ordersService : OrdersService
+  + handleEvent(device, body : IotEventDto) : Promise<any>
+}
+class DevicesRepository <<repository>> {
+  - prisma : PrismaService
+  + deployTemplateAtomicTx(templateId, deviceIds, storeId) : Promise<any>
 }
 class ProvisioningRepository <<repository>> {
   - prisma : PrismaService
-  + clearButtonConfigAndRevokeTokensTx(id)
+  + initiateTransferAtomicTx(buttonId, tokenHash, expiresAt) : Promise<any>
+  + factoryResetAtomicTx(buttonId) : Promise<any>
+  + unclaimDeviceAtomicTx(buttonId) : Promise<any>
 }
 class DeviceTemplate <<entity>> {
   - templateId : bigint
-  - storeId : bigint
-  + validateStoreSkuOwnership()
-}
-class DeviceTemplateItem <<entity>> {
-  - productId : bigint
-  - defaultQty : int
-  + toButtonProduct() : ButtonProduct
+  - code : string
+  - storeId : bigint?
+  - defaultProductId : bigint?
+  - defaultQuantity : int?
 }
 class IoTButton <<entity>> {
-  - customerId : bigint
+  - buttonId : bigint
+  - deviceId : string
+  - customerId : bigint?
+  - addressId : bigint?
+  - deployedTemplateId : bigint?
+  - customerChildLock : boolean
   - inventoryState : IoTInventoryState
-  + transferCustody(newCustomerId)
-  + wipeFactoryState() : void
+  - status : string
 }
 class ButtonProduct <<entity>> {
+  - buttonProductId : bigint
+  - buttonId : bigint
   - productId : bigint
-  + purgeMappings() : void
+  - quantity : int
 }
 enum IoTInventoryState <<enumeration>> {
-  UNASSIGNED
-  IN_WAREHOUSE
+  IN_PLATFORM_WAREHOUSE
   ALLOCATED_TO_STORE
+  ASSIGNED_TO_RENTAL
   IN_CUSTOMER_CUSTODY
+  RETURN_IN_TRANSIT
+  DEFECTIVE_RETURN
+  LOCKED
+  MAINTENANCE
+  WRITTEN_OFF
 }
 
 RolesGuard ..|> CanActivate
 DeviceTemplatesController --> "1" DeviceTemplatesService
 ProvisioningController --> "1" ProvisioningService
+IotController --> "1" IotService
+DeviceTemplatesService --> "1" DevicesRepository
 ProvisioningService --> "1" ProvisioningRepository
 DeviceTemplatesService ..> DeviceTemplate
 ProvisioningService ..> IoTButton
-DeviceTemplate "1" *-- "1..*" DeviceTemplateItem : templateItems
-IoTButton "1" *-- "0..*" ButtonProduct : products
+IotService ..> IoTButton
+DeviceTemplate "0..1" o-- "0..*" IoTButton : deployedButtons
+IoTButton "1" *-- "0..*" ButtonProduct : buttonProducts
 IoTButton --> "1" IoTInventoryState : inventoryState
 
 note left of ProvisioningService
-  BR-TPL-01 (DeviceTemplatesService): Batch deploy enforces SKU store ownership & target device custody rights
-  BR-TPL-02 (Provisioning/IotService): Web factoryReset or 10s hardware FACTORY_RESET clears customerId/addressId/deployedTemplateId/childLock, purges ButtonProducts, resets inventoryState & emits DEVICE_FACTORY_RESET
+  BR-TPL-01 (DeviceTemplatesService): Batch deploy enforces SKU store ownership & target device custody rights (does NOT emit WS).
+  BR-TPL-02 (ProvisioningService vs IotService): Web factoryReset sets status='INACTIVE' and preserves deployedTemplateId/inventoryState; Hardware 10s FACTORY_RESET (/iot/events) keeps ACTIVE, clears deployedTemplateId/childLock, resets inventoryState & emits DEVICE_FACTORY_RESET.
 end note
 
-caption DeviceTemplatesService triển khai hàng loạt cấu hình sản phẩm vào nhiều nút trong khi ProvisioningService thu hồi token & xóa quyền sở hữu khi Factory Reset.
+caption [CLS 35 Proposed] Device Templates, Transfer & Factory Reset (verified against src/devices, src/iot & prisma/schema.prisma)
 @enduml

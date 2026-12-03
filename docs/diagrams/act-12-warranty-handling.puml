@@ -28,6 +28,9 @@ d_dec --> a_rej : "[reject / non-swap resolve]"
 a_rej --> [*]
 d_dec --> a_lock_tx : "[lock-device + refund]"
 a_lock_tx --> [*]
+d_dec --> a_swap_old : "[approve-swap (1-1)]"
+a_swap_old --> a_swap_new
+a_swap_new --> a_swap_ui
 a_swap_ui --> [*]
 
 caption [ACT12] Warranty Intake & Handling

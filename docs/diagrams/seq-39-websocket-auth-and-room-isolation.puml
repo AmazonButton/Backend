@@ -1,0 +1,52 @@
+@startuml seq-39-websocket-auth-and-room-isolation
+!include style.iuml
+autonumber
+title SEQ 39 — WebSocket Auth Handshake, Room Isolation & Cross-Node Revocation
+
+actor "Client (Web / Mobile)" as P1
+participant ":EventsGateway" as P2
+participant ":JwtService" as P3
+participant ":TokenBlacklist" as P4
+participant ":PrismaService" as P5
+participant "redis:PubSub" as P6
+participant "db:PostgreSQL" as P7
+
+P1 -> P2 : Socket.IO Connect (Authorization Bearer / handshake.auth.token; query token rejected)
+P2 -> P3 : verify(token, secret)
+alt Invalid or missing JWT
+  P3 --> P2 : error
+  P2 --> P1 : disconnect(true)
+else Valid JWT
+  P2 -> P5 : prisma.revokedToken.findUnique({ tokenHash: sha256(token) })
+  P5 -> P7 : SELECT revoked_tokens WHERE token_hash = $1
+  P7 --> P5 : row | null
+  P2 -> P4 : TokenBlacklist.isRevoked(userId, iat, token)
+  P2 -> P5 : prisma.user.findUnique({ userId, include: customerProfile, ownedStores, storeStaffs, platformMemberships })
+  P5 -> P7 : SELECT user & authority relations
+  P7 --> P5 : dbUser
+  P2 -> P2 : check dbUser.status == 'ACTIVE' &\n!isTokenInvalidatedByTimestamps(iat, passwordChangedAt, tokensInvalidBefore)
+  P2 -> P2 : resolveAuthority(dbUser) -> join rooms:\nuser:{id}, user_{id}, [admin], [system_staff, devices:ops], [store:{id}, store_{id}], [customer:{id}, customer_{id}]
+  P2 -> P2 : schedule disconnectTimer at token exp
+  P2 --> P1 : Connected & Rooms Joined
+end
+
+opt Explicit Room Subscription: @SubscribeMessage('subscribe:store' | 'subscribe:customer')
+  P1 -> P2 : emit('subscribe:store', { storeId })
+  P2 -> P2 : verifySocketNotRevoked(client) -> check store ownership / admin role
+  P2 --> P1 : joined room store:{storeId}
+end
+
+loop Every 30s (watermarkTimer)
+  P2 -> P5 : enforceActiveSocketsWatermark() -> batch query users.status, password_changed_at, tokens_invalid_before
+  P5 -> P7 : SELECT users WHERE user_id IN (...)
+  P2 -> P2 : disconnect local sockets whose iat <= cutoff or status != ACTIVE
+end
+
+opt Cross-Node Revocation (Admin RBAC / Lock / Logout)
+  P2 -> P2 : disconnectLocalUserSockets(userId, reason) [emit 'auth:revoked' + disconnect]
+  P2 ->> P6 : PUBLISH ws:auth:revoke { userId, reason, originInstanceId }
+  P6 ->> P2 : [Remote Nodes] handleRemoteRevocationMessage -> disconnectLocalUserSockets(userId)
+end
+
+caption [SEQ 39 Missing] WebSocket Auth, Room Isolation & Cross-Node Revocation (verified against src/websocket/events.gateway.ts)
+@enduml

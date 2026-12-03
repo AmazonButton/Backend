@@ -3,83 +3,106 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title UML Class Diagram – Button Return Inspection & Deposit Refund ([SEQ 18])
+title UML Class Diagram – 2-Step Button Return Inspection & Deposit Refund ([SEQ 18])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean
+}
+interface OnModuleInit <<interface>> {
+  + onModuleInit() : void
 }
 class RolesGuard <<guard>> {
   + canActivate(ctx : ExecutionContext) : boolean
 }
 class RentalsController <<controller>> {
-  - service : RentalsService
-  + requestReturn(id, dto, req)
-  + inspectReturn(id, dto, staffReq)
+  - rentalsService : RentalsService
+  + requestReturn(id : string, body : CreateReturnRequestDto, req) : Promise<any>
+  + confirmReturnReceipt(returnId : string, body : ConfirmReturnReceiptDto, req) : Promise<any>
+  + approveDepositRefund(refundId : string, req) : Promise<any>
 }
 class AdminRentalsController <<controller>> {
-  - service : RentalsService
-  + approveDepositRefund(id, req)
+  - rentalsService : RentalsService
+  - outboxConsumer : OutboxConsumerService?
+  + confirmPayout(refundId : string, body : AdminConfirmPayoutDto, req) : Promise<any>
+  + processOutbox() : Promise<any>
+}
+class PayoutWebhookController <<controller>> {
+  - rentalsService : RentalsService?
+  + handlePayoutWebhook(body, req) : Promise<any>
 }
 class RentalsService <<service>> {
-  - repo : RentalsRepository
-  + requestReturn(id, dto, user)
-  + inspectReturn(id, dto, staff)
-  + approveDepositRefundTx(id, superAdmin)
+  - rentalsRepo : RentalsRepository
+  - payosPayoutService : PayOSPayoutService?
+  + createReturnRequest(rentalId, buttonId, user) : Promise<any>
+  + confirmReturnReceipt(returnId, user, inspectionNote?, options?) : Promise<any>
+  + approveDepositRefund(refundId, user) : Promise<any>
+  + confirmDepositRefundPayout(refundId, user, providerRef?) : Promise<any>
+  + processPayoutWebhook(data) : Promise<any>
 }
 class OutboxConsumerService <<worker>> {
-  - payosPayout : PayOSPayoutService
+  - prisma : PrismaService
+  - rentalsRepo : RentalsRepository
+  - payosPayoutService : PayOSPayoutService
   + onModuleInit() : void
-  + processPendingEvents() : void
-  + reconcilePendingDepositRefunds()
-}
-interface OnModuleInit <<interface>> {
-  + onModuleInit() : void
+  + processBatch() : Promise<void>
+  + reconcilePendingDepositRefundPayouts() : Promise<void>
 }
 class RentalsRepository <<repository>> {
   - prisma : PrismaService
-  + recordInspectionDraftTx(returnId, fee)
-  + enqueueRefundOutboxTx(refundId)
+  + createReturnRequestTx(rentalId, buttonId, user) : Promise<any>
+  + confirmReturnReceiptTx(returnId, user, note?, options?) : Promise<any>
+  + approveDepositRefundTx(refundId, user) : Promise<any>
+  + confirmDepositRefundPayoutTx(refundId, ref, actor?) : Promise<any>
+  + failDepositRefundPayoutTx(refundId, reason) : Promise<any>
 }
 class ButtonRental <<entity>> {
   - rentalId : bigint
   - depositAmount : Decimal
-  + markReturnRequested() : void
-  + finalizeReturned() : void
+  - status : string
 }
 class RentalReturn <<entity>> {
-  - conditionGrade : string
-  - deductionAmount : Decimal
-  + calculateNetRefund(deposit : Decimal) : Decimal
+  - returnId : bigint
+  - returnCode : string
+  - rentalId : bigint
+  - buttonId : bigint
+  - status : string
+  - inspectionNote : string?
 }
 class DepositRefund <<entity>> {
-  - refundAmount : Decimal
+  - refundId : bigint
+  - refundCode : string
+  - returnId : bigint?
+  - rentalId : bigint
+  - amount : Decimal
+  - deductionAmount : Decimal
   - status : DepositRefundStatus
-  + approveBySuperAdmin(adminId)
-  + markPayoutCompleted()
 }
 enum DepositRefundStatus <<enumeration>> {
   PENDING_APPROVAL
-  PROCESSING
-  COMPLETED
+  PENDING_PAYOUT
+  REFUNDED
   FAILED
-  REJECTED
 }
 
 RolesGuard ..|> CanActivate
 OutboxConsumerService ..|> OnModuleInit
 RentalsController --> "1" RentalsService
 AdminRentalsController --> "1" RentalsService
+AdminRentalsController --> "0..1" OutboxConsumerService
+PayoutWebhookController --> "0..1" RentalsService
 RentalsService --> "1" RentalsRepository
+OutboxConsumerService --> "1" RentalsRepository
 RentalsService ..> ButtonRental
 OutboxConsumerService ..> DepositRefund
-ButtonRental "1" *-- "0..1" RentalReturn : rentalReturn
-RentalReturn "1" *-- "0..1" DepositRefund : depositRefund
+ButtonRental "1" *-- "0..*" RentalReturn : returns
+ButtonRental "1" *-- "0..*" DepositRefund : refunds
+RentalReturn "0..1" o-- "0..1" DepositRefund : depositRefund
 DepositRefund --> "1" DepositRefundStatus : status
 
 note left of RentalsService
-  BR-DEP-01 (RentalsService): Separation of duties — SYSTEM_STAFF inspects & calculates deduction; cannot approve payout
-  BR-DEP-02 (OutboxConsumerService): SUPER_ADMIN approval enqueues idempotent PayOS DepositRefund payout
+  BR-DEP-01 (RentalsService): 2-step return — confirmReturnReceipt (STORE_OWNER/SYSTEM_STAFF/ADMIN+) calculates condition/deductionPercent and auto-runs approveDepositRefundTx (autoPayout !== false), with fallback to PENDING_APPROVAL if no verified bank account.
+  BR-DEP-02 (OutboxConsumerService / RentalsService): Outbox & PayoutWebhook confirm PayOS payout idempotently.
 end note
 
-caption RentalsService tách bạch nhiệm vụ kiểm định phần cứng của SYSTEM_STAFF với bước duyệt chi hoàn cọc PayOS của SUPER_ADMIN qua OutboxConsumerService.
+caption [CLS 18 Proposed] 2-Step Button Return Inspection & Deposit Refund (verified against src/rentals & prisma/schema.prisma)
 @enduml

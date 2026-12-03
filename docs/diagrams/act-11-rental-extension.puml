@@ -16,7 +16,7 @@ state "System" as page_act11_rental_extension_lane_1 {
   state "Reject Extension (409)" as a_err
   state "Create Renewal Billing Charge" as a_prep
   state "Apply Store / Policy Offset | Settlement" as a_pol_off
-  state "?" as m_paid <<choice>>
+  state "Settlement Confirmed" as m_paid <<choice>>
   state "Extend Rental & Activate" as a_ext_db
   state "Emit Outbox & Enable Ordering" as a_ext_out
 }
@@ -32,6 +32,9 @@ d_payer --> a_pay_link : "[PayOS Online]"
 a_pay_link --> m_paid
 d_payer --> a_pol_off : "[Policy Offset]"
 a_pol_off --> m_paid
+m_paid --> a_ext_db
+a_ext_db --> a_ext_out
+a_ext_out --> a_done_ui
 a_done_ui --> [*]
 
 caption [ACT11] Rental Contract Extension

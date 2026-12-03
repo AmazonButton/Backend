@@ -18,7 +18,7 @@ state "System" as page_act_sup2_store_cash_collection_lane_2 {
   state "Voucher Valid & | Active?" as d_v_ok <<choice>>
   state "Reject Invalid / Expired Voucher" as a_v_err
   state "Consume Voucher & Settle Charge" as a_tx_v
-  state "Assign Button & Activate Rental" as a_tx_r
+  state "Assign Button & Emit RENTAL_CASH_COLLECTED" as a_tx_r
 }
 
 [*] --> a_req_v
@@ -29,6 +29,9 @@ a_collect --> a_chk_v
 a_chk_v --> d_v_ok
 d_v_ok --> a_v_err : "[invalid / expired]"
 a_v_err --> [*]
+d_v_ok --> a_tx_v : "[valid & active]"
+a_tx_v --> a_tx_r
+a_tx_r --> a_done
 a_done --> [*]
 
 caption [ACT-SUP2] Store Cash Voucher Collection

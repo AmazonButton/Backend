@@ -13,54 +13,69 @@ class RolesGuard <<guard>> {
 }
 class MediaController <<controller>> {
   - mediaService : MediaService
-  + uploadPodEvidence(file, req) : AssetDto
+  - objectStorageService : ObjectStorageService
+  - prisma : PrismaService
+  + uploadPodImage(req, file, body) : Promise<any>
+  + getPodPresignedUpload(req, body) : Promise<any>
 }
 class OrdersController <<controller>> {
   - ordersService : OrdersService
-  + claimOrder(id, req) : OrderDto
-  + takeoverDelivery(id, req) : OrderDto
-  + updateOrderStatus(id, dto, req)
+  + claimOrder(id : string, req) : Promise<any>
+  + takeoverDelivery(id : string, req) : Promise<any>
+  + deliverOrder(id : string, body : DeliverOrderDto, req) : Promise<any>
+  + failDelivery(id : string, body : DeliveryFailureDto, req) : Promise<any>
+  + updateStatus(id : string, body : UpdateOrderStatusDto, req) : Promise<any>
 }
 class MediaService <<service>> {
-  - storage : ObjectStorageService
-  + validateImageMagicBytes(buf) : string
-  + uploadImageBuffer(buf, folder) : AssetDto
+  + validateImageMagicBytes(buffer : Buffer) : MagicResult
+  + uploadImageBuffer(file, options?) : Promise<any>
+}
+class ObjectStorageService <<service>> {
+  + generatePresignedUploadUrl(objectKey : string, contentType?, expiresIn?) : Promise<any>
 }
 class OrdersService <<service>> {
   - ordersRepo : OrdersRepository
-  - gateway : EventsGateway
-  + updateOrderStatus(id, dto, user) : OrderDto
-  - commitInventoryOnConfirm(orderId)
-  - assertStoreOwnership(order, storeId)
+  - eventsGateway : EventsGateway?
+  - notificationsService : NotificationsService?
+  - paymentsService : PaymentsService?
+  + claimOrder(orderId, user) : Promise<any>
+  + deliverOrder(orderId, user, dto : DeliverOrderDto) : Promise<any>
+  + failDelivery(orderId, user, dto : DeliveryFailureDto) : Promise<any>
+  + updateOrderStatus(orderId, newStatus, user?, reason?) : Promise<any>
 }
 class EventsGateway <<service>> {
-  + emitOrderStatusChanged(order) : void
+  + emitToStore(storeId, event, payload) : void
+  + emitToCustomer(customerId, event, payload) : void
 }
 class OrdersRepository <<repository>> {
   - prisma : PrismaService
-  + transitionOrderStatusTx(id, next, pod)
-  + deductReservedOnConfirmTx(orderId)
+  + claimOrderAtomicTx(orderId, user) : Promise<any>
+  + completeDeliveryAtomicTx(orderId, user, dto) : Promise<any>
+  + failDeliveryAtomicTx(orderId, user, dto) : Promise<any>
+  + completeOrderAtomicTx(orderId, userId, reason?) : Promise<any>
+  + debitCodCommissionInTx(tx, order) : Promise<void>
 }
 class Order <<entity>> {
   - orderId : bigint
   - storeId : bigint
   - orderStatus : OrderStatus
-  - podImageUrl : string
-  + confirm() : void
-  + startPreparing() : void
-  + markReady() : void
-  + deliverWithPod(url : string) : void
-  + complete() : void
+  - paymentStatus : string
+  - paymentMethod : string
+  - podImageUrl : string?
+  - failureReasonCode : string?
+  - failureNote : string?
 }
 class OrderStatusHistory <<entity>> {
-  - oldStatus : string
+  - historyId : bigint
+  - oldStatus : string?
   - newStatus : string
-  + buildAuditRow() : OrderStatusHistory
+  - reason : string?
 }
-class StoreWalletTransaction <<entity>> {
+class WalletTransaction <<entity>> {
+  - transactionId : bigint
+  - walletId : bigint
   - type : string
   - amount : Decimal
-  + creditCompletedOrder(netAmt) : void
 }
 enum OrderStatus <<enumeration>> {
   PENDING
@@ -70,22 +85,26 @@ enum OrderStatus <<enumeration>> {
   SHIPPING
   DELIVERED
   COMPLETED
+  DELIVERY_FAILED
+  CANCELLED
+  REJECTED
 }
 
 RolesGuard ..|> CanActivate
 MediaController --> "1" MediaService
+MediaController --> "1" ObjectStorageService
 OrdersController --> "1" OrdersService
 OrdersService --> "1" OrdersRepository
-OrdersService --> "1" EventsGateway
+OrdersService --> "0..1" EventsGateway
 OrdersService ..> Order
-Order "1" *-- "0..*" OrderStatusHistory : histories
-Order "1" *-- "0..*" StoreWalletTransaction : ledgerCredits
+Order "1" *-- "0..*" OrderStatusHistory : statusHistories
 Order --> "1" OrderStatus : orderStatus
+OrdersRepository ..> WalletTransaction
 
 note left of OrdersService
-  BR-ORD-04 (OrdersService): BOLA check order.storeId === user.storeId; SYSTEM_STAFF receives 403
-  BR-ORD-05 (Order/MediaService): POD requires verified image magic bytes; only DELIVERED/COMPLETED enters GMV
+  BR-ORD-04 (OrdersService): BOLA check order.storeId === user.storeId; SYSTEM_STAFF receives 403.
+  BR-ORD-05 (OrdersRepository): 2-phase inventory — reserve on PENDING creation, deduct reservedQuantity & quantityOnHand on DELIVERED / COMPLETED ([INV_SETTLED]); credits ORDER_REVENUE or debits COD_COMMISSION_DEBIT.
 end note
 
-caption OrdersService kiểm tra quyền sở hữu Store BOLA và thứ tự chuyển trạng thái hợp lệ cho tới DELIVERED/COMPLETED kèm bằng chứng ảnh POD.
+caption [CLS 13 Proposed] Order Fulfillment, Delivery POD & 2-Phase Inventory Settlement (verified against src/orders & src/media)
 @enduml

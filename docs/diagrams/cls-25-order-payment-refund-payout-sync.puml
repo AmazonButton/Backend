@@ -8,87 +8,119 @@ title UML Class Diagram – Order Payment Refund Payout & Reconciliation ([SEQ 2
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean
 }
-class RolesGuard <<guard>> {
-  + canActivate(ctx : ExecutionContext) : boolean
-}
-class AdminController <<controller>> {
-  - refundsService : PaymentRefundsService
-  + listOrderRefunds(query)
-  + initiateOrderRefundPayout(id, req)
-}
-class PayoutWebhookController <<controller>> {
-  - refundsService : PaymentRefundsService
-  + handlePayoutWebhook(body, hdrs)
-}
-class PaymentRefundsService <<service>> {
-  - repo : PaymentRefundsRepository
-  - payosPayout : PayOSPayoutService
-  + initiateObligationPayout(id, actor)
-  + dispatchClaimedAttempt(attemptId)
-  + assertSuperAdmin(user) : void
-}
-class PaymentRefundWorkerService <<worker>> {
-  - refundsService : PaymentRefundsService
-  + onModuleInit() : void
-  + processOutboxDispatchBatch()
-  + reconcilePendingAttemptsBatch()
-}
 interface OnModuleInit <<interface>> {
   + onModuleInit() : void
 }
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+class StorePaymentRefundsController <<controller>> {
+  - paymentRefundsService : PaymentRefundsService
+  + listObligations(query, req) : Promise<any>
+  + getObligation(id : string, req) : Promise<any>
+  + initiatePayout(id : string, body : StoreInitiatePaymentRefundPayoutDto, req) : Promise<any>
+  + syncObligation(id : string, req) : Promise<any>
+}
+class AdminController <<controller>> {
+  - paymentRefundsService : PaymentRefundsService?
+  + listPaymentRefundObligations(query) : Promise<any>
+  + getPaymentRefundObligation(id : string) : Promise<any>
+  + initiatePaymentRefundPayout(id : string, body, req) : Promise<any>
+  + syncPaymentRefundObligation(id : string) : Promise<any>
+}
+class PayoutWebhookController <<controller>> {
+  - paymentRefundsService : PaymentRefundsService?
+  + handlePayoutWebhook(body, req) : Promise<any>
+}
+class PaymentRefundsService <<service>> {
+  - repo : PaymentRefundsRepository
+  - payosPayoutService : PayOSPayoutService?
+  - notificationsService : NotificationsService?
+  - eventsGateway : EventsGateway?
+  + initiateStoreOwnerObligationPayout(id, body, user) : Promise<any>
+  + initiateObligationPayout(id, body, user) : Promise<any>
+  + syncStoreOwnerObligationStatus(id, user) : Promise<any>
+  + syncObligationStatus(id) : Promise<any>
+  + dispatchClaimedAttempt(attemptId, actorUserId?) : Promise<any>
+  + processSignedPayoutWebhook(data, desc?) : Promise<any>
+}
+class PaymentRefundWorkerService <<worker>> {
+  - prisma : PrismaService
+  - repo : PaymentRefundsRepository
+  - refundsService : PaymentRefundsService
+  + onModuleInit() : void
+  + processOutboxDispatchBatch() : Promise<void>
+  + reconcilePendingAttemptsBatch() : Promise<void>
+}
 class PaymentRefundsRepository <<repository>> {
   - prisma : PrismaService
-  + claimObligationForAttemptTx(id)
-  + finalizePayoutAttemptTx(ref, status)
-}
-class PaymentRefundObligation <<entity>> {
-  - obligationId : bigint
-  - refundAmount : Decimal
-  - recipientVerificationStatus : string
-  - status : RefundObligationStatus
-  + assertRecipientVerified() : void
-  + markCompleted() : void
+  + claimObligationForPayoutTx(obligationId, actorUserId, options?) : Promise<any>
+  + authorizeAttemptPreflightTx(attemptId) : Promise<any>
+  + commitAttemptDispatchingTx(attemptId, ref) : Promise<any>
+  + settleRefundSuccessAtomicTx(obligationId, attemptId, voucher) : Promise<any>
+  + markAttemptPendingReconciliationTx(attemptId, err) : Promise<any>
+  + markAttemptFailedAndReleaseTx(attemptId, reason) : Promise<any>
+  + getObligationFundingSummary(obligation) : Promise<any>
 }
 class PaymentOrderReceipt <<entity>> {
   - receiptId : bigint
+  - orderId : bigint
+  - paymentTransactionId : bigint?
+  - providerTransactionRef : string
+  - amount : Decimal
+  - classification : string
   - sourceEvidenceStatus : string
-  + bindRefundObligation(id : bigint)
+}
+class PaymentRefundObligation <<entity>> {
+  - obligationId : bigint
+  - orderId : bigint
+  - obligationType : string
+  - refundAmount : Decimal
+  - recipientVerificationStatus : string
+  - status : RefundObligationStatus
 }
 class PaymentRefundPayoutAttempt <<entity>> {
-  - referenceId : string
+  - attemptId : bigint
+  - obligationId : bigint
+  - payoutReference : string
+  - providerPayoutId : string?
   - status : string
-  + markDispatched() : void
-  + markFailed(err : string)
+}
+class PaymentRefundVerifiedVoucher <<entity>> {
+  - voucherId : bigint
+  - obligationId : bigint
+  - attemptId : bigint
+  - verifiedAmount : Decimal
+  - providerTransactionId : string
 }
 enum RefundObligationStatus <<enumeration>> {
-  PENDING
-  AWAITING_BANK_VERIFY
-  PROCESSING
-  COMPLETED
-  FAILED
+  PENDING_RECIPIENT_VERIFICATION
+  READY_FOR_PAYOUT
+  PROCESSING_PAYOUT
+  PENDING_RECONCILIATION
+  REFUNDED
+  CANCELLED
 }
 
 RolesGuard ..|> CanActivate
 PaymentRefundWorkerService ..|> OnModuleInit
-AdminController --> "1" PaymentRefundsService
-PayoutWebhookController --> "1" PaymentRefundsService
+StorePaymentRefundsController --> "1" PaymentRefundsService
+AdminController --> "0..1" PaymentRefundsService
+PayoutWebhookController --> "0..1" PaymentRefundsService
 PaymentRefundWorkerService --> "1" PaymentRefundsService
+PaymentRefundWorkerService --> "1" PaymentRefundsRepository
 PaymentRefundsService --> "1" PaymentRefundsRepository
 PaymentRefundsService ..> PaymentRefundObligation
-PaymentOrderReceipt --> "0..1" PaymentRefundObligation : generates
-PaymentRefundObligation "1" *-- "0..*" PaymentRefundPayoutAttempt : attempts
+PaymentOrderReceipt "1" o-- "0..1" PaymentRefundObligation : refundObligation
+PaymentRefundObligation "1" *-- "0..*" PaymentRefundPayoutAttempt : payoutAttempts
+PaymentRefundObligation "1" o-- "0..1" PaymentRefundVerifiedVoucher : verifiedVoucher
+PaymentRefundPayoutAttempt "1" o-- "0..1" PaymentRefundVerifiedVoucher : verifiedVoucher
 PaymentRefundObligation --> "1" RefundObligationStatus : status
 
 note left of PaymentRefundsService
-  BR-REF-01 (PaymentRefundsService): Blocks payout unless recipientVerificationStatus == VERIFIED
-  BR-REF-02 (PaymentRefundWorkerService): Reconciles unresolved attempts via PayOS query before retry
+  BR-REF-01 (PaymentRefundsService): StoreOwner owns delegated ORDER_REFUND (PLATFORM_ESCROW vs STORE_WALLET hold/release/debit); SuperAdmin handles EXCESS_DUPLICATE / LEGACY_UNCLASSIFIED.
+  BR-REF-02 (PaymentRefundWorkerService): Reconciles unresolved attempts via PayOS query and records immutable PaymentRefundVerifiedVoucher on REFUNDED settlement.
 end note
 
-caption PaymentRefundsService và PaymentRefundWorkerService đảm bảo hoàn tiền đơn hàng có xác thực tài khoản đích và idempotency theo từng PaymentRefundPayoutAttempt.
-
-' CLS25_STORE_REFUND_20261202
-note as N_CLS25_STORE_REFUND_20261202
-  Cập nhật 02/12/2026: StorePaymentRefundsController, StoreInitiatePaymentRefundPayoutDto, PLATFORM_ESCROW vs STORE_WALLET hold/release/debit.
-end note
-
+caption [CLS 25 Proposed] Order Payment Refund Payout & Reconciliation (verified against src/payments & prisma/schema.prisma)
 @enduml

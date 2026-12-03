@@ -1,0 +1,61 @@
+@startuml seq-38-store-wallet-topup-and-cod-commission
+!include style.iuml
+autonumber
+title SEQ 38 — Store Wallet PayOS Top-up (WALLET_TOPUP) & COD -100k Credit Limit
+
+actor "StoreOwner" as P1
+participant ":JwtAuthGuard" as P2
+participant ":RolesGuard" as P3
+participant ":IdempotencyInterceptor" as P4
+participant ":StoreWalletController" as P5
+participant ":PaymentsController" as P6
+participant ":BillingChargesService" as P7
+participant ":PaymentsService" as P8
+participant ":BillingChargesRepository" as P9
+participant ":OrdersRepository" as P10
+participant "payos:PayOSGateway" as P11
+participant ":EventsGateway" as P12
+participant "db:PostgreSQL" as P13
+
+group Part A: Store Wallet PayOS Top-up (10,000đ - 50,000,000đ)
+  P1 -> P2 : POST /api/v1/store/wallet/topup({ amount }, X-Idempotency-Key)
+  P2 -> P3 : verify @Roles('STORE_OWNER', 'STORE_MANAGER')
+  P3 -> P4 : acquire idempotency
+  P4 -> P5 : createTopupPaymentLink(req, body)
+  P5 -> P7 : createStoreWalletTopupCharge(storeId, amount)
+  P7 -> P9 : INSERT billing_charges(purpose='STORE_WALLET_TOPUP', targetType='STORE_WALLET', payerStoreId=storeId, PENDING)
+  P9 -> P13 : INSERT INTO billing_charges + billing_charge_lines
+  P13 --> P9 : charge
+  P5 -> P7 : createPayosPaymentRequestForCharge(charge.chargeId, req.user)
+  P7 -> P11 : POST https://api-merchant.payos.vn/v2/payment-requests
+  P11 --> P7 : { paymentLinkId, checkoutUrl, qrCode }
+  P7 --> P5 : paymentLink
+  P5 --> P4 : finalizeSuccess(201)
+  P4 --> P1 : 201 Checkout URL & QR
+
+  P11 -> P6 : POST /api/v1/payments/payos/webhook(code, data, signature)
+  P6 -> P8 : handlePayosWebhook(body) -> verifyWebhookSignature()
+  P8 -> P7 : findChargeByOrderCode -> settleCharge(chargeId, verifiedReceipt, SYSTEM)
+  P7 -> P9 : settleChargeAtomicTx(chargeId)
+  P9 -> P13 : BEGIN; LOCK billing_charges & store_wallets FOR UPDATE;\nUPDATE billing_charges SET status='PAID';\nUPDATE store_wallets SET balance = balance + amount;\nINSERT wallet_transactions(type='WALLET_TOPUP');\nINSERT billing_payment_receipts(SETTLEMENT_RECEIPT); COMMIT
+  P13 --> P9 : settled
+  P7 -> P7 : invalidate store & dashboard caches
+  P7 ->> P12 : emitToStore(storeId, 'WALLET_UPDATED', { reason: 'WALLET_TOPUP', amount, balanceAfter })
+  P7 --> P8 : settled
+  P8 --> P6 : { success: true }
+  P6 --> P11 : 200 OK
+end
+
+group Part B: COD Order Credit Limit (-100,000đ) & Commission Debit
+  note over P10, P13
+    1) Order Creation (createStorefrontOrderTx / createOrderFallbackTx):
+       OrdersRepository.assertCodCreditLimitInTx(tx, storeId) checks store_wallets.balance;
+       if balance <= -100,000 VND -> throw 400/409 STORE_COD_CREDIT_LIMIT_EXCEEDED.
+    2) Delivery/Completion (completeDeliveryAtomicTx / completeOrderAtomicTx for COD):
+       OrdersRepository.debitCodCommissionInTx(tx, order) debits commissionAmount
+       (type='COD_COMMISSION_DEBIT') respecting DB floor CHECK (balance >= -1000000).
+  end note
+end
+
+caption [SEQ 38 Missing] Store Wallet PayOS Top-up & COD Commission Debit (verified against src/store-wallet, src/billing-charges & src/orders)
+@enduml

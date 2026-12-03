@@ -13,50 +13,66 @@ class RolesGuard <<guard>> {
 }
 class WarrantyController <<controller>> {
   - warrantyService : WarrantyService
-  + createTicket(dto, req)
-  + approveSwap(id, dto, staffReq)
-  + lockDevice(id, staffReq)
+  + getTickets(query, req) : Promise<any>
+  + getTicketById(id : string, req) : Promise<any>
+  + createTicket(body : CreateWarrantyTicketDto, req) : Promise<any>
+  + approveSwap(id : string, body : ApproveSwapTicketDto, req) : Promise<any>
+  + lockDevice(id : string, body : ResolveRejectTicketDto, req) : Promise<any>
+  + resolveTicket(id : string, body : ResolveRejectTicketDto, req) : Promise<any>
+  + rejectTicket(id : string, body : ResolveRejectTicketDto, req) : Promise<any>
 }
 class WarrantyService <<service>> {
   - warrantyRepo : WarrantyRepository
-  - gateway : EventsGateway
-  + approveSwap(ticketId, dto, staff)
-  + lockDevice(ticketId, staff, note)
-  + calculateWarrantyDeduction(dep, grp)
+  - eventsGateway : EventsGateway?
+  - notificationsService : NotificationsService?
+  + createTicket(dto, user) : Promise<any>
+  + approveSwap(ticketId, dto, user) : Promise<any>
+  + lockDevice(ticketId, user, adminNote?) : Promise<any>
+  + calculateWarrantyDeduction(depositAmount, faultGroup, customPercent?) : any
 }
 class EventsGateway <<service>> {
-  + emitWarrantyResolved(ticket) : void
+  + emitToAdmin(event, payload) : void
+  + emitToSystemStaff(event, payload) : void
+  + emitToStore(storeId, event, payload) : void
+}
+class NotificationsService <<service>> {
+  + createAndDispatchNotification(params) : Promise<any>
 }
 class WarrantyRepository <<repository>> {
   - prisma : PrismaService
-  + findAvailableReplacementButton(id)
-  + executeSwapUnderRentalLockTx(tId, newBtn)
-  + lockDefectiveAndQueueRefundTx(tId)
+  + findAvailableReplacementButton(requestedDeviceId?, excludeButtonId?) : Promise<IoTButton | null>
+  + approveSwapAtomicTx(ticketId, replacementButtonId, adminUserId, adminNote?) : Promise<any>
+  + lockDeviceAtomicTx(ticketId, adminUserId, adminNote?) : Promise<any>
 }
 class WarrantyTicket <<entity>> {
   - ticketId : bigint
-  - rentalId : bigint
+  - ticketCode : string
+  - buttonId : bigint
+  - replacementButtonId : bigint?
+  - rentalId : bigint?
   - faultGroup : string
+  - depositAmount : Decimal
+  - deductionPercent : int
+  - deductionAmount : Decimal
+  - refundAmount : Decimal
   - status : WarrantyStatus
-  + approveOneToOneSwap(newBtnId)
-  + resolveWithDeviceLock()
 }
 class IoTButton <<entity>> {
   - buttonId : bigint
+  - deviceId : string
   - inventoryState : string
-  + cloneProductConfigTo(target : IoTButton)
-  + lockDefective() : void
+  - status : string
 }
 class DepositRefund <<entity>> {
-  - refundAmount : Decimal
+  - refundId : bigint
+  - warrantyTicketId : bigint?
+  - amount : Decimal
+  - deductionAmount : Decimal
   - status : string
-  + queuePendingSuperAdminApproval()
 }
 enum WarrantyStatus <<enumeration>> {
-  OPEN
-  INSPECTING
-  SWAPPED
-  LOCKED_REFUND_QUEUED
+  PENDING
+  APPROVED_SWAP
   RESOLVED
   REJECTED
 }
@@ -64,16 +80,17 @@ enum WarrantyStatus <<enumeration>> {
 RolesGuard ..|> CanActivate
 WarrantyController --> "1" WarrantyService
 WarrantyService --> "1" WarrantyRepository
-WarrantyService --> "1" EventsGateway
+WarrantyService --> "0..1" EventsGateway
+WarrantyService --> "0..1" NotificationsService
 WarrantyService ..> WarrantyTicket
-WarrantyTicket --> "1..2" IoTButton : old/replacement
-WarrantyTicket "1" *-- "0..1" DepositRefund : depositClaim
+WarrantyTicket --> "1..2" IoTButton : button / replacementButton
+WarrantyTicket "1" o-- "0..1" DepositRefund : depositRefund
 WarrantyTicket --> "1" WarrantyStatus : status
 
 note left of WarrantyService
-  BR-WAR-01 (WarrantyRepository): Locks rentalId FOR UPDATE to reject 409 Drift; transfers ButtonProduct configs to replacement
-  BR-WAR-02 (WarrantyService): Defective lock queues DepositRefund PENDING_APPROVAL for SUPER_ADMIN only
+  BR-WAR-01 (WarrantyRepository): Pre-reads ticket, then locks iot_button ASC FIRST and warranty_tickets SECOND (deadlock-free); transfers ButtonProduct configs & auto-rejects duplicate PENDING tickets.
+  BR-WAR-02 (WarrantyService): lockDeviceAtomicTx queues DepositRefund(PENDING_APPROVAL) & sets button_rentals=RETURNED if 0 buttons remain.
 end note
 
-caption WarrantyService xử lý đổi thiết bị 1-1 dưới khóa dòng rentalId bảo vệ cấu hình ButtonProduct hoặc khóa nút lỗi kèm phiếu hoàn cọc chờ duyệt.
+caption [CLS 19 Proposed] Hardware Warranty Intake, 1-to-1 Swap & Lock (verified against src/warranty & prisma/schema.prisma)
 @enduml

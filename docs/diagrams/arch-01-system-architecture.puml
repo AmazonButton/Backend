@@ -14,7 +14,7 @@ component "API / Controllers & Gateways | REST API (/api/v1/*), Socket.IO Gatewa
 component "Services, Business Logic & @Cron Workers | Orders, IoT, Rentals, Subscriptions, Payments, Warranty, | DeliveryEligibility (Goong 5 km), Outbox Refund Crons" as rcd1IPY_jgWbkGFl_C_z_13
 component "Repositories & Cache / Queue / PubSub Access | Prisma ORM, Raw SQL (SELECT FOR UPDATE), | ioredis Cache-Aside / PubSub & BullMQ Producers" as rcd1IPY_jgWbkGFl_C_z_14
 component "PostgreSQL | Supabase Cloud (Prod) | Neon DB (Test) · 73 Models | Outbox & Audit Ledger" as rcd1IPY_jgWbkGFl_C_z_15
-component "Redis Cloud (TLS · 30 MB) | ioredis Cache & Rate Limit | BullMQ (mail-queue) · noeviction | Pub/Sub (ws:auth:revoke)" as rcd1IPY_jgWbkGFl_C_z_16
+component "Redis Cloud (TLS · 30 MB · ≤30 conns) | ioredis Cache & Rate Limit | BullMQ (mail-queue · Node 1 degraded fallback) | Pub/Sub (ws:auth:revoke · ws:events:broadcast)" as rcd1IPY_jgWbkGFl_C_z_16
 component "PayOS & VietQR | Payment gateway, webhooks & payouts" as rcd1IPY_jgWbkGFl_C_z_17
 component "Firebase & Google OAuth | Phone OTP, Google sign-in & FCM push" as rcd1IPY_jgWbkGFl_C_z_18
 component "Didit eKYC | Identity verification & webhooks" as rcd1IPY_jgWbkGFl_C_z_19
@@ -23,11 +23,27 @@ component "Email Delivery (HTTPS & SMTP) | Resend / Brevo API & Nodemailer OTP" 
 component "Cloudflare R2 / S3 & Cloudinary | Presigned POD & media storage" as rcd1IPY_jgWbkGFl_C_z_22
 
 rcd1IPY_jgWbkGFl_C_z_4 --> rcd1IPY_jgWbkGFl_C_z_51 : "BLE 5"
+rcd1IPY_jgWbkGFl_C_z_4 --> arch_vercel : "HTTPS"
+rcd1IPY_jgWbkGFl_C_z_6 --> arch_vercel : "HTTPS"
+rcd1IPY_jgWbkGFl_C_z_8 --> arch_vercel : "HTTPS"
+rcd1IPY_jgWbkGFl_C_z_10 --> arch_vercel : "HTTPS"
+rcd1IPY_jgWbkGFl_C_z_51 --> arch_cf_worker : "HMAC Wi-Fi /iot/*"
 arch_vercel --> arch_cf_worker : "/api/v1/*"
+arch_cf_worker --> rcd1IPY_jgWbkGFl_C_z_12 : "70% N3 / 15% N1 / 15% N2"
+rcd1IPY_jgWbkGFl_C_z_4 --> rcd1IPY_jgWbkGFl_C_z_12 : "Socket.IO (Node 1 direct)"
+rcd1IPY_jgWbkGFl_C_z_6 --> rcd1IPY_jgWbkGFl_C_z_12 : "Socket.IO (Node 1 direct)"
 rcd1IPY_jgWbkGFl_C_z_12 --> rcd1IPY_jgWbkGFl_C_z_13 : "request"
 rcd1IPY_jgWbkGFl_C_z_13 --> rcd1IPY_jgWbkGFl_C_z_12 : "response"
 rcd1IPY_jgWbkGFl_C_z_13 --> rcd1IPY_jgWbkGFl_C_z_14 : "service call"
 rcd1IPY_jgWbkGFl_C_z_14 --> rcd1IPY_jgWbkGFl_C_z_13 : "result"
+rcd1IPY_jgWbkGFl_C_z_14 --> rcd1IPY_jgWbkGFl_C_z_15 : "Prisma / SQL"
+rcd1IPY_jgWbkGFl_C_z_14 --> rcd1IPY_jgWbkGFl_C_z_16 : "Cache / BullMQ / PubSub"
+rcd1IPY_jgWbkGFl_C_z_13 --> rcd1IPY_jgWbkGFl_C_z_17 : "PayOS API / Payouts"
+rcd1IPY_jgWbkGFl_C_z_13 --> rcd1IPY_jgWbkGFl_C_z_18 : "Auth / FCM"
+rcd1IPY_jgWbkGFl_C_z_13 --> rcd1IPY_jgWbkGFl_C_z_19 : "eKYC Session"
+rcd1IPY_jgWbkGFl_C_z_13 --> rcd1IPY_jgWbkGFl_C_z_20 : "5km Geocode"
+rcd1IPY_jgWbkGFl_C_z_13 --> rcd1IPY_jgWbkGFl_C_z_21 : "OTP / Mail"
+rcd1IPY_jgWbkGFl_C_z_13 --> rcd1IPY_jgWbkGFl_C_z_22 : "Presigned Upload"
 
-caption [ARCH] System Architecture (18 nodes, 6 links).
+caption [ARCH] System Architecture (18 nodes, 22 links).
 @enduml

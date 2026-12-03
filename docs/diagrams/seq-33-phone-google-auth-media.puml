@@ -1,64 +1,89 @@
 @startuml seq-33-phone-google-auth-media
 !include style.iuml
 autonumber
-title SEQ 33 — Firebase Phone OTP, Google OAuth & Avatar/Store Logo Media Upload
+title SEQ 33 — Firebase Phone OTP, Google OAuth & Avatar/Store Logo Upload
 
 actor "User / StoreOwner" as P1
 participant ":AuthRateLimitGuard" as P2
-participant ":AuthController" as P3
-participant ":StoresController" as P4
-participant ":AuthService" as P5
-participant ":FirebasePhoneService" as P6
-participant "ext:Firebase_Google_API" as P7
-participant ":MediaService" as P8
-participant "cloud:Cloudinary" as P9
-participant "db:PostgreSQL" as P10
+participant ":JwtAuthGuard" as P3
+participant ":RolesGuard" as P4
+participant ":AuthController" as P5
+participant ":StoresController" as P6
+participant ":AuthService" as P7
+participant ":StoresService" as P8
+participant ":FirebasePhoneService" as P9
+participant ":AuthRepository" as P10
+participant ":StoresRepository" as P11
+participant "ext:Firebase_Google_Supabase" as P12
+participant ":MediaService" as P13
+participant "cloud:Cloudinary" as P14
+participant "db:PostgreSQL" as P15
 
-P1 -> P2 : POST /api/v1/auth/register-by-phone(firebaseIdToken, fullName)
-P2 -> P3 : registerByPhone(dto)
-P3 -> P5 : registerByPhone(dto)
-P5 -> P6 : verifyFirebasePhoneToken(firebaseIdToken)
-P6 -> P7 : firebaseAdmin.auth().verifyIdToken()
-P7 --> P6 : { firebaseUid, phoneNumber }
-P6 --> P5 : verifiedPhone
-P5 -> P10 : registerByPhoneTx() -> INSERT users, customer_profile, refresh_tokens
-P10 --> P5 : { newUser, customerProfile }
-P5 --> P3 : { accessToken, refreshToken, user }
-P3 --> P1 : 201 Phone Registered
-P1 -> P2 : POST /api/v1/auth/login-by-phone(firebaseIdToken)
-P2 -> P3 : loginByPhone(dto)
-P3 -> P5 : loginByPhone(dto, ip, userAgent)
-P5 -> P6 : verifyFirebasePhoneToken(firebaseIdToken)
-P6 -> P7 : verifyIdToken()
-P7 --> P6 : { firebaseUid, phoneNumber }
-P6 --> P5 : verified
-P5 -> P10 : Find by firebaseUid OR phone [require phoneVerifiedAt != NULL]
-P10 --> P5 : user + newRefreshToken
-P5 --> P3 : AuthSession
-P3 --> P1 : 200 Login OK
-P1 -> P2 : POST /api/v1/auth/google-login({ token })
-P2 -> P3 : googleLogin(dto)
-P3 -> P5 : googleLogin(body)
-P5 -> P7 : googleOAuthClient.verifyIdToken() / oauth2 tokeninfo
-P7 --> P5 : verifiedEmailUser
-P5 -> P10 : find/create User + issue JWT & RefreshToken
-P10 --> P5 : session
-P5 --> P3 : AuthSession
-P3 --> P1 : 200 Google Login OK
-P1 -> P3 : POST /api/v1/auth/avatar (JPG/PNG/WEBP ≤ 3MB)
-P3 -> P5 : uploadAvatar(userId, file)
-P5 -> P8 : uploadImageBuffer(avatars)
-P8 -> P9 : Cloudinary upload_stream
-P9 --> P8 : { secureUrl, publicId }
-P8 --> P5 : uploaded
-P5 --> P3 : { avatarUrl }
-P3 --> P1 : 200 Avatar Updated
-P1 -> P4 : POST /api/v1/stores/me/logo (≤ 3MB)
-P4 -> P8 : uploadStoreLogo -> uploadImageBuffer(stores/{id}/logo)
-P8 -> P9 : Cloudinary upload_stream & delete old publicId
-P9 --> P8 : { secureUrl }
-P8 --> P4 : StoreMeResponseDto
-P4 --> P1 : 200 Store Logo Updated
+P1 -> P2 : POST /api/v1/auth/register-by-phone(RegisterByPhoneDto)
+P2 -> P5 : registerByPhone(dto)
+P5 -> P7 : registerByPhone(dto)
+P7 -> P9 : verifyPhoneToken(firebaseIdToken)
+P9 -> P12 : firebaseAdmin.auth().verifyIdToken()
+P12 --> P9 : { firebaseUid, phoneNumber }
+P9 --> P7 : verifiedPhone
+P7 -> P10 : registerByPhoneTx(...) -> INSERT users, customer_profile, refresh_tokens
+P10 -> P15 : BEGIN ... COMMIT
+P15 --> P10 : { newUser, customerProfile }
+P10 --> P7 : saved
+P7 --> P5 : { accessToken, refreshToken, user }
+P5 --> P1 : 201 Phone Registered
 
-caption [SEQ 33] Phone OTP, Google & Avatar/Logo (10 lifelines, 45 messages)
+P1 -> P2 : POST /api/v1/auth/login-by-phone(LoginByPhoneDto) [10 req / 60s]
+P2 -> P5 : loginByPhone(dto, req)
+P5 -> P7 : loginByPhone(dto, ip, userAgent)
+P7 -> P9 : verifyPhoneToken(firebaseIdToken)
+P9 -> P12 : verifyIdToken()
+P12 --> P9 : { firebaseUid, phoneNumber }
+P7 -> P10 : findUserByFirebaseUidWithRelations / findByPhone [require phoneVerifiedAt != NULL]
+P10 -> P15 : SELECT users + createRefreshToken
+P15 --> P10 : user
+P7 --> P5 : AuthSession
+P5 --> P1 : 200 Login OK
+
+P1 -> P2 : POST /api/v1/auth/google-login(GoogleLoginDto)
+P2 -> P5 : googleLogin(dto)
+P5 -> P7 : googleLogin(body)
+P7 -> P12 : googleOAuthClient.verifyIdToken() / tokeninfo / Supabase /auth/v1/user
+P12 --> P7 : verifiedEmailUser { email, sub, hd }
+P7 -> P10 : check providerSubject, Gmail/Workspace hd domain authority & anti-pre-account-takeover
+P10 -> P15 : find/link/create User + createRefreshToken (7d JWT in googleLogin)
+P15 --> P10 : session
+P7 --> P5 : AuthSession
+P5 --> P1 : 200 Google Login OK
+
+P1 -> P3 : POST /api/v1/auth/avatar (JWT + FileInterceptor <= 3MB)
+P3 -> P5 : uploadAvatar(req, file)
+P5 -> P7 : uploadAvatar(userId, file)
+P7 -> P13 : uploadImageBuffer(file, { folder: 'avatars', maxBytes: 3MB })
+P13 -> P14 : validateImageMagicBytes -> Cloudinary upload_stream
+P14 --> P13 : { url, publicId }
+P13 --> P7 : uploaded
+P7 -> P10 : updateProfile(userId, { avatarUrl, avatarPublicId })
+P10 -> P15 : UPDATE users SET avatar_url, avatar_public_id
+P7 ->> P13 : deleteAssetBestEffort(previousPublicId)
+P7 --> P5 : { avatarUrl }
+P5 --> P1 : 200 Avatar Updated
+
+P1 -> P3 : POST /api/v1/stores/me/logo (JWT + FileInterceptor <= 3MB)
+P3 -> P4 : verify @Roles('STORE_OWNER','STORE_MANAGER','ADMIN','SYSTEM_ADMIN','SUPER_ADMIN')
+P4 -> P6 : uploadStoreLogo(req, file)
+P6 -> P8 : uploadStoreLogo(req.user, file)
+P8 -> P11 : findStoreForUser(user)
+P11 -> P15 : SELECT store
+P8 -> P13 : uploadImageBuffer(file, { folder: 'stores/{id}/logo', maxBytes: 3MB })
+P13 -> P14 : validateImageMagicBytes -> Cloudinary upload_stream
+P14 --> P13 : { url, publicId }
+P8 -> P11 : updateStore(storeId, { logoUrl, logoPublicId })
+P11 -> P15 : UPDATE store SET logo_url, logo_public_id
+P8 ->> P13 : deleteAssetBestEffort(previousLogoPublicId)
+P8 -> P8 : invalidateStoreCaches(storeId)
+P8 --> P6 : StoreMeResponseDto
+P6 --> P1 : 200 Store Logo Updated
+
+caption [SEQ 33 Proposed] Phone OTP, Google OAuth & Avatar/Store Logo Upload (verified against src/auth & src/stores)
 @enduml

@@ -9,61 +9,66 @@ interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean
 }
 class AuthRateLimitGuard <<guard>> {
-  - keyBuckets : Map
+  - {static} limits : Map<string, RateLimitRecord>
   + canActivate(ctx : ExecutionContext) : boolean
 }
 class LogoutJwtGuard <<guard>> {
-  + handleRequest(err, user, info) : AuthUser
+  + handleRequest(err, user, info) : any
 }
 class AuthController <<controller>> {
   - authService : AuthService
-  + login(dto, req) : TokenPair
-  + refresh(dto) : TokenPair
-  + logout(req) : Ack
+  + login(body : LoginDto, req) : Promise<any>
+  + refresh(body, req) : Promise<any>
+  + logout(req, body?) : Promise<any>
 }
 class AuthService <<service>> {
   - jwtService : JwtService
   - authRepo : AuthRepository
-  + login(body, ip, ua) : TokenPair
-  + refresh(token : string) : TokenPair
-  + logout(userId, jti, iat) : void
-  + resolveUserRole(user) : string
+  - cacheService : DashboardCacheService?
+  + login(body : LoginDto, ip?, ua?) : Promise<any>
+  + refresh(refreshToken : string, ip?, ua?) : Promise<any>
+  + logout(userContext?, refreshToken?, accessToken?, fcmToken?) : Promise<any>
+  + resolveUserRole(user) : RoleResolution
 }
 class JwtService <<service>> {
-  - secret : string
-  - accessTokenTtl : string = "2h"
-  + signAsync(payload) : string
-  + verifyAsync(token) : JwtPayload
+  + sign(payload, opts?) : string
+  + verifyAsync(token, opts?) : Promise<any>
+}
+class TokenBlacklist <<service>> {
+  - revokedTokenHashes : Map<string, number>
+  - userLastLogout : Map<string, number>
+  + {static} hashToken(token : string) : string
+  + revokeTokenAsync(token, expSec?, userId?) : Promise<void>
+  + revokeUser(userId) : void
+  + isRevoked(userId?, iat?, rawToken?) : boolean
 }
 class AuthRepository <<repository>> {
   - prisma : PrismaService
-  + findUserWithAuthRelations(id) : User
-  + rotateRefreshTokenTx(oldId, newTok)
-  + insertRevokedToken(jti, exp)
+  + findUserWithAuthRelations(identifier : string) : Promise<User | null>
+  + findById(userId : bigint) : Promise<User | null>
+  + rotateRefreshToken(oldTokenHash : string, newTokenData) : Promise<any>
+  + revokeAllUserRefreshTokens(userId : bigint) : Promise<any>
+  + updatePasswordChangedAt(userId : bigint) : Promise<any>
 }
 class User <<entity>> {
   - userId : bigint
-  - lastLogoutAt : Date
-  - status : UserStatus
-  + recordLogoutTimestamp(now : Date)
-  + assertNotLocked() : void
+  - passwordChangedAt : Date?
+  - tokensInvalidBefore : Date?
+  - authProvider : string?
+  - status : string
 }
 class RefreshToken <<entity>> {
+  - id : bigint
+  - userId : bigint
   - tokenHash : string
   - isRevoked : boolean
   - expiresAt : Date
-  + revoke() : void
-  + isReusable() : boolean
 }
 class RevokedToken <<entity>> {
-  - jti : string
+  - id : bigint
+  - tokenHash : string
+  - userId : bigint?
   - expiresAt : Date
-  + isActiveBlacklist(now : Date) : boolean
-}
-enum AuthProvider <<enumeration>> {
-  LOCAL
-  GOOGLE
-  PHONE_OTP
 }
 
 AuthRateLimitGuard ..|> CanActivate
@@ -71,15 +76,15 @@ LogoutJwtGuard ..|> CanActivate
 AuthController --> "1" AuthService
 AuthService --> "1" AuthRepository
 AuthService --> "1" JwtService
+AuthService ..> TokenBlacklist
+TokenBlacklist ..> RevokedToken
 AuthService ..> User
 User "1" *-- "0..*" RefreshToken : refreshTokens
-User "1" *-- "0..*" RevokedToken : revokedJtis
-User --> "1" AuthProvider : provider
 
 note left of AuthService
-  BR-AUTH-04 (AuthService): Reuse of revoked RefreshToken revokes entire token family
-  BR-AUTH-05 (AuthRepository): Multi-instance logout inserts revoked_tokens + updates lastLogoutAt (iat ≤ lastLogout)
+  BR-AUTH-04 (AuthService): Strict single-use SHA-256 RefreshToken rotation (reused/revoked token throws 401 UnauthorizedException)
+  BR-AUTH-05 (TokenBlacklist / AuthRepository): Logout blacklists tokenHash in revoked_tokens + memory, revokes refresh_tokens, and advances users.password_changed_at
 end note
 
-caption Cơ chế đăng nhập, xoay vòng Refresh Token và đăng xuất đa node được kiểm soát tập trung tại AuthService và bảng RevokedToken.
+caption [CLS 02 Proposed] Login, Refresh Rotation & Multi-Instance Logout (verified against src/auth/auth.service.ts & token-blacklist.ts)
 @enduml

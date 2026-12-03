@@ -13,76 +13,86 @@ class RolesGuard <<guard>> {
 }
 class StoreSubscriptionsController <<controller>> {
   - subService : StoreSubscriptionsService
-  + subscribe(dto, req)
-  + createRenewCharge(dto, req)
-  + getCurrent(req)
+  - billingChargesService : BillingChargesService?
+  + subscribe(body : SubscribePlanDto, req) : Promise<any>
+  + createRenewCharge(body : RenewSubscriptionChargeDto, req) : Promise<any>
+  + getCurrent(req) : Promise<any>
 }
 class PaymentsController <<controller>> {
-  - payService : PaymentsService
-  + handleWebhook(body, hdrs)
+  - paymentsService : PaymentsService
+  + handleWebhook(body : PayosWebhookDto) : Promise<any>
+}
+class PaymentsService <<service>> {
+  - billingChargesService : BillingChargesService?
+  + handlePayosWebhook(body : PayosWebhookDto) : Promise<any>
 }
 class StoreSubscriptionsService <<service>> {
   - repo : StoreSubscriptionsRepository
-  - wallet : StoreWalletService
-  + subscribeWithWallet(storeId, planId)
-  + hasUsedTrialSubscription(storeId) : boolean
-  + validateStoreCanListProducts(storeId)
+  - storeWalletService : StoreWalletService
+  - cacheService : DashboardCacheService?
+  + subscribeWithWallet(storeId : string, planId : string, idempotencyKey? : string) : Promise<any>
+  + hasUsedTrialSubscription(storeId : string) : Promise<boolean>
+  + validateStoreCanListProducts(storeId : string | bigint) : Promise<any>
 }
 class BillingChargesService <<service>> {
-  - repo : BillingChargesRepository
-  + createStoreSubscriptionCharge(input)
-  + settleAndInvalidate(chargeId)
+  - billingRepo : BillingChargesRepository
+  + createStoreSubscriptionCharge(params) : Promise<any>
+  + createPayosPaymentRequestForCharge(chargeId, user) : Promise<any>
+  + settleCharge(chargeId, receipt, actor?) : Promise<any>
+  - settleAndInvalidate(chargeId, receipt, actor, charge) : Promise<any>
 }
 class StoreSubscriptionsRepository <<repository>> {
   - prisma : PrismaService
-  + findPlanById(planId : bigint)
-  + countStoreProducts(storeId : bigint) : int
-  + activateSubscriptionTx(storeId, planId)
+  + findPlanById(planId : bigint) : Promise<SubscriptionPlan | null>
+  + hasOwnerUsedTrial(ownerUserId : bigint) : Promise<boolean>
+  + subscribeWithWalletAtomicTx(params) : Promise<any>
 }
 class Store <<entity>> {
   - storeId : bigint
+  - ownerUserId : bigint
   - status : string
-  + canAcceptOrders() : boolean
 }
 class StoreSubscription <<entity>> {
   - subscriptionId : bigint
+  - storeId : bigint
+  - planId : bigint
+  - startDate : Date
   - endDate : Date
-  - status : SubscriptionStatus
-  + activate(days : int) : void
-  + isActive(now : Date) : boolean
+  - status : string
+  - paymentMethod : string
 }
 class SubscriptionPlan <<entity>> {
+  - planId : bigint
+  - planCode : string
   - price : Decimal
+  - durationDays : int
   - maxProducts : int
-  - isTrial : boolean
-  + allowsProductCount(count : int) : boolean
+  - isActive : boolean
 }
 class SubscriptionIdempotencyKey <<entity>> {
+  - id : bigint
+  - storeId : bigint
   - idempotencyKey : string
+  - requestHash : string
+  - subscriptionId : bigint
   - status : string
-  + markCompleted() : void
-}
-enum SubscriptionStatus <<enumeration>> {
-  PENDING
-  ACTIVE
-  EXPIRED
-  CANCELLED
 }
 
 RolesGuard ..|> CanActivate
 StoreSubscriptionsController --> "1" StoreSubscriptionsService
-PaymentsController ..> BillingChargesService
+StoreSubscriptionsController --> "0..1" BillingChargesService
+PaymentsController --> "1" PaymentsService
+PaymentsService --> "0..1" BillingChargesService
 StoreSubscriptionsService --> "1" StoreSubscriptionsRepository
-StoreSubscriptionsService --> "1" BillingChargesService
+StoreSubscriptionsService --> "1" StoreWalletService
 Store "1" *-- "0..*" StoreSubscription : subscriptions
 StoreSubscription --> "1" SubscriptionPlan : plan
-StoreSubscription ..> SubscriptionIdempotencyKey
-StoreSubscription --> "1" SubscriptionStatus : status
+StoreSubscription "1" *-- "0..*" SubscriptionIdempotencyKey : idempotencyKeys
 
 note left of StoreSubscriptionsService
-  BR-SUB-01 (StoreSubscriptionsService): Free trial allowed once per store; active subscription & quota govern product listing
-  BR-SUB-02 (SubscriptionIdempotencyKey): Prevents double wallet debit on concurrent renewal clicks
+  BR-SUB-01 (StoreSubscriptionsService): Free trial allowed ONCE per ownerUserId across all owned stores (derived from price==0 || planCode includes TRIAL); validateStoreCanListProducts checks active subscription expiry only (maxProducts quota is not enforced).
+  BR-SUB-02 (SubscriptionIdempotencyKey): Prevents double wallet debit on concurrent renewal clicks.
 end note
 
-caption StoreSubscriptionsService thực thi kiểm tra điều kiện đăng bán sản phẩm, khóa SubscriptionIdempotencyKey và gia hạn qua Ví hoặc PayOS.
+caption [CLS 20 Proposed] Store Subscription Purchase & Renewal (verified against src/store-subscriptions & src/billing-charges)
 @enduml

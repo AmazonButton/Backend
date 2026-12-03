@@ -1,7 +1,7 @@
 @startuml seq-31-iot-telemetry-notifications
 !include style.iuml
 autonumber
-title SEQ 31 — IoT Telemetry Ingestion, Cross-Node WebSocket & FCM Push Notifications
+title SEQ 31 — IoT Telemetry Ingestion, WebSocket Alerts & Notifications CRUD
 
 participant "iot:ESP32_Device" as P1
 participant ":HmacAuthGuard" as P2
@@ -9,41 +9,55 @@ participant ":IotController" as P3
 participant ":IotService" as P4
 participant ":EventsGateway" as P5
 participant "redis:PubSub" as P6
-participant ":NotificationsController" as P7
-participant ":NotificationsService" as P8
-participant "fcm:FirebaseFCM" as P9
-participant "db:PostgreSQL" as P10
-actor "User (Owner/Customer)" as P11
+participant ":JwtAuthGuard" as P7
+participant ":NotificationsController" as P8
+participant ":NotificationsService" as P9
+participant ":NotificationsRepository" as P10
+participant "fcm:FirebaseFCM" as P11
+participant "db:PostgreSQL" as P12
+actor "User (Owner/Customer)" as P13
 
-P1 -> P2 : POST /api/v1/iot/telemetry({ battery, voltage, rssi, ipAddress?, firmwareVersion? })
-P2 -> P2 : verify timestamp ≤ 300s, timingSafeEqual & nonce
+P1 -> P2 : POST /api/v1/iot/telemetry({ battery, voltage, rssi, ipAddress?, firmwareVersion?, faultCode? })
+P2 -> P2 : check timestamp <= 300s -> load iot_button (404/403) -> safeCompare HMAC -> consumeDeviceNonce (409)
 P2 -> P3 : handleTelemetry(req.device, body)
 P3 -> P4 : handleTelemetry(device, body)
-P4 -> P10 : UPDATE iot_button SET battery_level=$1, ip_address=$2, firmware_version=$3 WHERE button_id=$4 (OTA via /devices/ota/releases)
-P10 --> P4 : ok
-opt battery below 20% OR faultCode
-  P4 -> P5 : emitToAdmin/Store/Customer(DEVICE_FAULT_ALERT)
-  P5 -> P6 : PUBLISH ws:events:broadcast (cross-node sync)
-  P5 --> P4 : emitted
-  P4 -> P10 : INSERT INTO notifications(idempotencyKey 5m window)
-  P10 --> P4 : saved
+P4 -> P12 : UPDATE iot_button SET [battery_level, ip_address, firmware_version] WHERE button_id=$1
+P12 --> P4 : ok
+opt (battery > 0 && battery < 20) OR faultCode
+  P4 ->> P5 : [via ordersService.eventsGateway] emitToAdmin / emitToStore / emitToCustomer('DEVICE_FAULT_ALERT')
+  P5 ->> P6 : PUBLISH ws:events:broadcast (cross-node sync)
+  P4 -> P12 : INSERT INTO notifications(userId = store.ownerUserId, idempotencyKey 5m window)
+  P12 --> P4 : saved
 end
-P4 --> P3 : telemetryDto
+P4 --> P3 : { success: true, data: { deviceId, batteryLevel, voltage, rssi, ... } }
 P3 --> P1 : 201 Telemetry Recorded
-P11 -> P7 : POST /api/v1/notifications/fcm-token({ token, deviceType })
-P7 -> P8 : registerFcmToken(userId, dto)
-P8 -> P10 : UPSERT user_fcm_tokens(user_id, is_active=true) [P2002 safe]
-P10 --> P8 : tokenId
-P8 --> P7 : { success: true, tokenId }
-P7 --> P11 : 201 Token Registered
-P11 -> P7 : GET /api/v1/notifications -> PATCH /:id/read -> DELETE /fcm-token
-P7 -> P8 : dispatchPush / list / markAsRead / unregisterFcmToken
-P8 -> P9 : sendPushToUser() -> Firebase Multicast
-P9 --> P8 : SendPushResult
-P8 -> P10 : SELECT notifications; UPDATE is_read=true; UPDATE user_fcm_tokens is_active=false
-P10 --> P8 : updated
-P8 --> P7 : notificationListDto
-P7 --> P11 : 200 OK
 
-caption [SEQ 31] Telemetry, WS & FCM Notifications (11 lifelines, 27 messages)
+P13 -> P7 : POST /api/v1/notifications/fcm-token({ token, deviceType }) (JWT)
+P7 -> P8 : registerFcmToken(req, body)
+P8 -> P9 : registerFcmToken(userId, dto)
+P9 -> P12 : UPSERT user_fcm_tokens(user_id, is_active=true) [P2002 safe]
+P12 --> P9 : fcmToken
+P9 --> P8 : { success: true, tokenId }
+P8 --> P7 : 200 OK (@HttpCode(200))
+P7 --> P13 : 200 Token Registered
+
+P13 -> P7 : GET /api/v1/notifications -> PATCH /:id/read -> DELETE /fcm-token (JWT)
+P7 -> P8 : getNotifications / markAsRead / unregisterFcmToken
+P8 -> P9 : getUserNotifications / markAsRead / unregisterFcmToken
+P9 -> P10 : findByUserId / markAsRead(id, userId)
+P10 -> P12 : SELECT notifications; UPDATE notifications SET read_at=NOW() WHERE notification_id=$1 AND user_id=$2
+P9 -> P12 : UPDATE user_fcm_tokens SET is_active=false
+P12 --> P10 : updated
+P10 --> P9 : result
+P9 --> P8 : dto
+P8 --> P7 : 200 OK
+P7 --> P13 : 200 OK
+
+opt Async Order / Rental Push Trigger (OrdersService / NotificationsService.createAndDispatchNotification)
+  P9 -> P12 : SELECT user_fcm_tokens WHERE user_id=$1 AND is_active=true
+  P9 ->> P11 : sendMulticast(tokens, title, body, data)
+  P11 --> P9 : SendPushResult (deactivate invalid tokens)
+end
+
+caption [SEQ 31 Proposed] IoT Telemetry, WS Alerts & Notifications/FCM (verified against src/iot & src/notifications)
 @enduml

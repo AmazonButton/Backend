@@ -28,6 +28,9 @@ a_qc --> d_qc
 d_qc --> a_hold : "[failed QC]"
 a_hold --> [*]
 d_qc --> a_sel_store : "[passed QC]"
+a_sel_store --> a_upd_alloc
+a_upd_alloc --> a_notify
+a_notify --> a_recv
 a_recv --> a_upd_recv
 a_upd_recv --> [*]
 
