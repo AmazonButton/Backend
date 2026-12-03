@@ -1,0 +1,31 @@
+@startuml flow-07-refunds-and-withdrawals
+!include style.iuml
+skinparam linetype ortho
+title FLOW 07 — Order Refunds & Store Wallet PayOS Withdrawals
+
+start
+if (Finance Flow?) then (Order Refund)
+  :Online Order Cancelled or Unhandled > 24h;
+  :Create payment_refund_obligations (ORDER_REFUND);
+  if (Store Wallet Already Credited?) then (yes)
+    :Hold Balance (ORDER_REFUND_HOLD);
+  endif
+  if (Customer Has Verified Bank?) then (no)
+    :Status = PENDING_RECIPIENT_VERIFICATION;
+    stop
+  else (yes)
+    :Admin Triggers PayOS Payout (AWS Node-3 Static IP);
+    :Debit Frozen Balance (ORDER_REFUND_DEBIT) -> REFUNDED;
+  endif
+else (Store Withdrawal)
+  :Store Requests Withdrawal (Verified Bank Required);
+  :Lock & Deduct store_wallets.balance -> frozen_balance;
+  if (Admin Decision?) then (Reject)
+    :Release frozen_balance back to store_wallets.balance;
+  else (Approve)
+    :Execute Automated PayOS Payout (AWS Node-3 Static IP);
+    :Finalize Payout -> COMPLETED;
+  endif
+endif
+stop
+@enduml

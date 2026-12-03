@@ -1,7 +1,7 @@
-@startuml flow-02-storefront-vs-iot-order
+@startuml flow-05-storefront-vs-iot-order
 !include style.iuml
 skinparam linetype ortho
-title FLOW 02 — Web Storefront Order vs IoT Physical Button Order
+title FLOW 05 — Web Storefront Order vs IoT Physical Button Order
 
 start
 :Customer Places Order;

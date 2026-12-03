@@ -1,0 +1,21 @@
+@startuml flow-03-iot-device-provisioning-mapping
+!include style.iuml
+skinparam linetype ortho
+title FLOW 03 — IoT Device Inventory, BLE/QR Provisioning & Button Mapping
+
+start
+:System Staff Imports / Generates IoT Buttons (IN_PLATFORM_WAREHOUSE);
+:Allocate Devices to Store (ALLOCATED_TO_STORE);
+:Generate Signed QR Token (SOBPAIR://device/{id}/token/{tok});
+if (Setup Mode?) then (BLE Wi-Fi + Claim)
+  :User Scans BLE & Sends Wi-Fi SSID/Pass + Claim Code;
+  :Device Connects Wi-Fi & Calls Backend Claim;
+else (QR Pair)
+  :User/Store Scans QR SOBPAIR://;
+  :Verify HMAC / Pairing Token;
+endif
+:Bind Device to Customer + Default Address;
+:Configure Product SKU & Press Actions (Single / Double / Long);
+:Device Status = ACTIVE (Ready for Ordering);
+stop
+@enduml

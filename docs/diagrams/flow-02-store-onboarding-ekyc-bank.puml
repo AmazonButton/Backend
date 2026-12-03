@@ -1,0 +1,31 @@
+@startuml flow-02-store-onboarding-ekyc-bank
+!include style.iuml
+skinparam linetype ortho
+title FLOW 02 — Store Onboarding, Didit eKYC, Subscription & Bank Verification
+
+start
+:Store Owner Registers Store;
+:Submit Identity Verification (Didit eKYC);
+if (Didit eKYC Approved?) then (no)
+  :Reject / Re-submit eKYC;
+  stop
+else (yes)
+  :Admin Reviews & Approves Store (ACTIVE);
+  :Store Selects Subscription Plan (PayOS);
+  if (Subscription Paid?) then (no)
+    :Pending Subscription Payment;
+    stop
+  else (yes)
+    :Subscription ACTIVE;
+    :Enter Bank BIN + Account Number;
+    :VietQR Lookup Resolves Account Holder Name;
+    :Transfer 2,000 VND Penny Verification via PayOS;
+    if (Sender Account Matches?) then (yes)
+      :Store Bank VERIFIED (AES-256-GCM Encrypted);
+    else (no)
+      :Create Refund Obligation for 2,000 VND;
+    endif
+  endif
+endif
+stop
+@enduml
