@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-03] Increase Interactive Transaction Timeout for Order Delivery & Checkout (`orders.repository.ts`)
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/order-lifecycle.spec.ts`: `7/7` passed)
+- **Changes**:
+  - Updated [`src/orders/orders.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.repository.ts#L16) (`INTERACTIVE_TX_OPTIONS = { maxWait: 10000, timeout: 20000 }`): applied `20s` interactive transaction timeout to `claimOrderTx`, `takeoverShippingOrderTx`, `completeDeliveryAtomicTx`, `failDeliveryAtomicTx`, and `createStorefrontOrderTx` so multi-query transactions across cross-region DB latency (`ap-southeast-2` -> `ap-northeast-1`) do not hit Prisma's default `5000 ms` expiration (`P2028`, observed on `POST /api/v1/orders/755/deliver` at `5117 ms`).
+
 ### [2026-12-03] Reliable First-Attempt Forgot-Password OTP Delivery & Worker Mail Routing
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/mail-delivery-improvements.spec.ts`: `4/4` passed)
 - **Changes**:

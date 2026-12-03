@@ -13,6 +13,7 @@ import { PaymentRefundsRepository } from '../payments/payment-refunds.repository
 import { hasStoreActiveSubscription } from '../common/utils/store-subscription-policy.util';
 
 export const COD_CREDIT_LIMIT_VND = -100_000;
+const INTERACTIVE_TX_OPTIONS = { maxWait: 10000, timeout: 20000 };
 
 @Injectable()
 export class OrdersRepository {
@@ -1348,7 +1349,7 @@ export class OrdersRepository {
       }
 
       return this.findOrderByIdTx(tx, orderId);
-    });
+    }, INTERACTIVE_TX_OPTIONS);
   }
 
   async takeoverShippingOrderTx(
@@ -1394,7 +1395,7 @@ export class OrdersRepository {
       );
 
       return this.findOrderByIdTx(tx, orderId);
-    });
+    }, INTERACTIVE_TX_OPTIONS);
   }
 
   async completeDeliveryAtomicTx(orderId: bigint, driverUser: any, dto: DeliverOrderDto) {
@@ -1719,7 +1720,7 @@ export class OrdersRepository {
             });
           }
           return deliveredOrder;
-        }),
+        }, INTERACTIVE_TX_OPTIONS),
       { operationName: 'CompleteDeliveryAtomicTx' },
     );
   }
@@ -1805,7 +1806,7 @@ export class OrdersRepository {
       }
 
       return this.findOrderByIdTx(tx, orderId);
-    });
+    }, INTERACTIVE_TX_OPTIONS);
   }
 
   async findDriverOrders(driverId: bigint, storeId: bigint, query: DriverOrdersQueryDto) {
@@ -2271,7 +2272,7 @@ export class OrdersRepository {
           });
 
           return created;
-        }),
+        }, INTERACTIVE_TX_OPTIONS),
       { operationName: 'CreateStorefrontOrderTx' },
     );
   }
