@@ -28,8 +28,6 @@ entity "USERS" as users {
   created_at : timestamptz
   updated_at : timestamptz
   password_changed_at : timestamptz
-  phone_verified_at : timestamptz
-  firebase_uid : varchar
   avatar_url : varchar
   kyc_status : varchar
   auth_provider : varchar

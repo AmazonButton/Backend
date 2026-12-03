@@ -22,8 +22,6 @@ entity "USERS" as users {
   phone
   status
   password_changed_at
-  phone_verified_at
-  firebase_uid
   avatar_url
   kyc_status
   auth_provider

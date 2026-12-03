@@ -222,7 +222,7 @@ async function main() {
   await test('TC06', 'Unauthenticated /auth/me rejected with 401', 'Auth', 'GET', '/auth/me', undefined, undefined, 401);
   await test('TC07', 'Authenticated /auth/me returns current user profile', 'Auth', 'GET', '/auth/me', customerToken, undefined, 200, (d) => d?.success === true && d?.data?.username === 'customer');
   await test('TC08', 'Forgot-password anti-enumeration returns 200', 'Auth', 'POST', '/auth/forgot-password', undefined, { email: 'non_existent_email@test.com' }, 200);
-  await test('TC09', 'Phone verify rejects invalid Firebase token with 401', 'Auth', 'POST', '/auth/phone/verify', undefined, { idToken: 'invalid.firebase.jwt.token' }, 401);
+  await test('TC09', 'Deprecated phone verify endpoint returns 404', 'Auth', 'POST', '/auth/phone/verify', undefined, { idToken: 'invalid.firebase.jwt.token' }, 404);
 
   // ============================================================================
   // 3. Products Catalog & Inventory

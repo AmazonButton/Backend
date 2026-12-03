@@ -13,17 +13,11 @@ state "Edge Worker & AuthRateLimitGuard" as page_act21_phone_google_auth_lane_1 
   state "IP & Account Buckets OK?" as page_act21_phone_google_auth_dec_rl <<choice>>
   state "Return 429 RATE_LIMITED + Retry-After" as page_act21_phone_google_auth_ret_429
 }
-state "Firebase Admin / Google OAuth" as page_act21_phone_google_auth_lane_2 {
-  state "Identity Provider?" as page_act21_phone_google_auth_dec_prov <<choice>>
-  state "Verify Firebase Phone ID Token" as page_act21_phone_google_auth_v_fb
+state "Google OAuth" as page_act21_phone_google_auth_lane_2 {
   state "Verify Google ID / OAuth2 Token" as page_act21_phone_google_auth_v_gg
 }
 state "System (AuthService & PostgreSQL)" as page_act21_phone_google_auth_lane_3 {
-  state "Phone Auth Action?" as page_act21_phone_google_auth_dec_fb <<choice>>
-  state "registerByPhoneTx (CUSTOMER, phoneVerifiedAt)" as page_act21_phone_google_auth_reg_ph
-  state "Check phoneVerifiedAt != NULL (Anti-Takeover)" as page_act21_phone_google_auth_lgn_ph
   state "Find or Provision Google User + Profile" as page_act21_phone_google_auth_gg_sync
-  state "?" as page_act21_phone_google_auth_m_id <<choice>>
   state "Account Verified & ACTIVE?" as page_act21_phone_google_auth_dec_act <<choice>>
   state "Reject 401 ACCOUNT_DISABLED / Unverified" as page_act21_phone_google_auth_ret_401
 }
@@ -33,21 +27,13 @@ page_act21_phone_google_auth_sub_req --> page_act21_phone_google_auth_edge_ip
 page_act21_phone_google_auth_edge_ip --> page_act21_phone_google_auth_dec_rl
 page_act21_phone_google_auth_dec_rl --> page_act21_phone_google_auth_ret_429 : "[exceeded]"
 page_act21_phone_google_auth_ret_429 --> [*]
-page_act21_phone_google_auth_dec_rl --> page_act21_phone_google_auth_dec_prov : "[allowed]"
-page_act21_phone_google_auth_dec_prov --> page_act21_phone_google_auth_v_fb : "[Firebase Phone]"
-page_act21_phone_google_auth_v_fb --> page_act21_phone_google_auth_dec_fb
-page_act21_phone_google_auth_dec_fb --> page_act21_phone_google_auth_reg_ph : "[register-by-phone]"
-page_act21_phone_google_auth_dec_fb --> page_act21_phone_google_auth_lgn_ph : "[login-by-phone | verify]"
-page_act21_phone_google_auth_reg_ph --> page_act21_phone_google_auth_m_id
-page_act21_phone_google_auth_lgn_ph --> page_act21_phone_google_auth_m_id
-page_act21_phone_google_auth_dec_prov --> page_act21_phone_google_auth_v_gg : "[Google Login]"
+page_act21_phone_google_auth_dec_rl --> page_act21_phone_google_auth_v_gg : "[allowed]"
 page_act21_phone_google_auth_v_gg --> page_act21_phone_google_auth_gg_sync
-page_act21_phone_google_auth_gg_sync --> page_act21_phone_google_auth_m_id
-page_act21_phone_google_auth_m_id --> page_act21_phone_google_auth_dec_act
+page_act21_phone_google_auth_gg_sync --> page_act21_phone_google_auth_dec_act
 page_act21_phone_google_auth_dec_act --> page_act21_phone_google_auth_ret_401 : "[false]"
 page_act21_phone_google_auth_ret_401 --> [*]
 page_act21_phone_google_auth_dec_act --> page_act21_phone_google_auth_issue_tok : "[true]"
 page_act21_phone_google_auth_issue_tok --> [*]
 
-caption [ACT21] Phone OTP, Google & Rate Limit
+caption [ACT21] Google Auth & Rate Limit
 @enduml

@@ -36,9 +36,6 @@ import {
   UpdateProfileDto,
   GoogleLoginDto,
 } from './dto/auth.dto';
-import { RegisterByPhoneDto } from './dto/register-by-phone.dto';
-import { LoginByPhoneDto } from './dto/login-by-phone.dto';
-import { FirebasePhoneService } from './firebase-phone.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { OAuth2Client } from 'google-auth-library';
 import { EventsGateway } from '../websocket/events.gateway';
@@ -83,7 +80,7 @@ export class AuthService {
     @Inject(MailService) private readonly mailService: MailService,
     @Inject(AuthRepository) private readonly authRepo: AuthRepository,
     @Inject(JwtService) private readonly jwtService: JwtService,
-    @Inject(FirebasePhoneService) private readonly firebasePhoneService: FirebasePhoneService,
+    @Optional() _legacyPhoneSlot?: any,
     @Optional() @Inject(MediaService) private readonly mediaService?: MediaService,
     @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
     @Optional() private readonly cacheService?: DashboardCacheService,
@@ -759,12 +756,9 @@ export class AuthService {
 
     if (!user.passwordHash) {
       const hasGoogle = user.authProvider === 'GOOGLE' || Boolean(user.providerSubject);
-      const hasPhone = Boolean(user.phone || user.firebaseUid);
       const message = hasGoogle
         ? 'Tài khoản này chưa thiết lập mật khẩu (đang liên kết Google). Vui lòng đăng nhập bằng Google hoặc sử dụng Quên mật khẩu để tạo mật khẩu mới.'
-        : hasPhone
-          ? 'Tài khoản này chưa thiết lập mật khẩu. Vui lòng đăng nhập bằng số điện thoại.'
-          : 'Tài khoản này chưa thiết lập mật khẩu. Vui lòng sử dụng Quên mật khẩu để tạo mật khẩu mới.';
+        : 'Tài khoản này chưa thiết lập mật khẩu. Vui lòng sử dụng Quên mật khẩu để tạo mật khẩu mới.';
       throw new UnauthorizedException({
         success: false,
         code: 'INVALID_CREDENTIALS',
@@ -1384,7 +1378,6 @@ export class AuthService {
 
     const previousPublicId = user.avatarPublicId || null;
     const newPhone = dto.phone !== undefined ? dto.phone.trim() : undefined;
-    const phoneChanged = newPhone !== undefined && newPhone !== user.phone;
 
     let nextAvatarUrl: string | null | undefined = undefined;
     let nextAvatarPublicId: string | null | undefined = undefined;
@@ -1408,10 +1401,6 @@ export class AuthService {
       avatarPublicId: nextAvatarPublicId,
       phone: newPhone,
     };
-    if (phoneChanged) {
-      profileUpdate.phoneVerifiedAt = null;
-      profileUpdate.firebaseUid = null;
-    }
 
     const updated = await this.authRepo.updateProfile(rawUserId, profileUpdate);
     if (nextAvatarPublicId === null && previousPublicId) {
@@ -1523,237 +1512,6 @@ export class AuthService {
         userId: updated.userId.toString(),
         avatarUrl: null,
       },
-    };
-  }
-
-  /**
-   * Register new customer by verified Firebase phone number
-   */
-  async registerByPhone(dto: RegisterByPhoneDto) {
-    const { firebaseIdToken, fullName, email } = dto;
-
-    if (!firebaseIdToken || typeof firebaseIdToken !== 'string' || !firebaseIdToken.trim()) {
-      throw new BadRequestException('Firebase ID token is required');
-    }
-
-    if (!fullName || typeof fullName !== 'string' || !fullName.trim()) {
-      throw new BadRequestException('Họ và tên không được để trống');
-    }
-
-    // Security Invariant: Only allow CUSTOMER registration
-    const role = 'CUSTOMER';
-
-    // Verify token with Firebase Admin
-    const verified = await this.firebasePhoneService.verifyFirebasePhoneToken(firebaseIdToken);
-    const { firebaseUid, phoneNumber, verifiedAt } = verified;
-
-    // Check if Firebase UID is already registered
-    const existingByUid = await this.authRepo.findByFirebaseUid(firebaseUid);
-    if (existingByUid) {
-      throw new ConflictException('Số điện thoại này đã được đăng ký tài khoản');
-    }
-
-    // Check if phone number is already registered
-    const existingByPhone = await this.authRepo.findByPhone(phoneNumber);
-    if (existingByPhone) {
-      throw new ConflictException('Số điện thoại này đã được đăng ký tài khoản');
-    }
-
-    // Check if email is provided and already taken
-    const cleanEmail = email ? email.trim().toLowerCase() : null;
-    if (cleanEmail) {
-      const existingByEmail = await this.authRepo.findByEmail(cleanEmail);
-      if (existingByEmail) {
-        throw new ConflictException('Email này đã được sử dụng bởi một tài khoản khác');
-      }
-    }
-
-    // Generate unique username
-    const cleanPhoneDigits = phoneNumber.replace(/[^0-9]/g, '');
-    const randomHex = crypto.randomBytes(3).toString('hex');
-    const username = `phone_${cleanPhoneDigits}_${randomHex}`.slice(0, 30);
-
-    // Refresh token generation
-    const rawRefreshToken = crypto.randomBytes(40).toString('hex');
-    const refreshTokenHash = crypto.createHash('sha256').update(rawRefreshToken).digest('hex');
-    const refreshExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-
-    let newUser: any;
-    let customerProfile: any;
-
-    try {
-      const result = await this.authRepo.registerByPhoneTx({
-        userData: {
-          username,
-          fullName: fullName.trim(),
-          email: cleanEmail,
-          phone: phoneNumber,
-          phoneVerifiedAt: verifiedAt,
-          firebaseUid,
-          status: 'ACTIVE',
-          passwordHash: null,
-        },
-        customerProfileData: {
-          phone: phoneNumber,
-        },
-        refreshTokenData: {
-          tokenHash: refreshTokenHash,
-          expiresAt: refreshExpiresAt,
-        },
-      });
-      newUser = result.newUser;
-      customerProfile = result.customerProfile;
-    } catch (error: any) {
-      if (
-        error?.code === 'P2002' ||
-        error?.message?.includes('uq_users_phone') ||
-        error?.message?.includes('uq_users_firebase_uid') ||
-        error?.message?.includes('users_email_key') ||
-        error?.message?.includes('users_username_key') ||
-        error?.message?.includes('Unique constraint failed')
-      ) {
-        throw new ConflictException('Số điện thoại hoặc thông tin tài khoản đã tồn tại trong hệ thống');
-      }
-      this.logger.error(`registerByPhoneTx error: ${error?.message}`);
-      throw new BadRequestException('Không thể hoàn tất đăng ký tài khoản');
-    }
-
-    const customerProfileId = customerProfile.customerId.toString();
-
-    // Sign JWT access token
-    const accessToken = this.jwtService.sign(
-      {
-        userId: newUser.userId.toString(),
-        email: newUser.email,
-        username: newUser.username,
-        role,
-        storeId: null,
-        customerProfileId,
-        tokenType: 'ACCESS',
-      },
-      { expiresIn: ACCESS_TOKEN_EXPIRES_IN },
-    );
-
-    const userPayload = {
-      userId: newUser.userId.toString(),
-      fullName: newUser.fullName,
-      phone: newUser.phone,
-      phoneVerified: true,
-      role: 'CUSTOMER',
-      ...(newUser.email ? { email: newUser.email } : {}),
-      customerProfileId,
-    };
-
-    return {
-      success: true,
-      message: 'Đăng ký bằng số điện thoại thành công',
-      accessToken,
-      token: accessToken,
-      refreshToken: rawRefreshToken,
-      data: {
-        accessToken,
-        refreshToken: rawRefreshToken,
-        user: userPayload,
-      },
-      user: userPayload,
-    };
-  }
-
-  /**
-   * Login with verified Firebase phone number
-   */
-  async loginByPhone(dto: LoginByPhoneDto, ip?: string, userAgent?: string) {
-    const { firebaseIdToken } = dto;
-    if (!firebaseIdToken || typeof firebaseIdToken !== 'string' || !firebaseIdToken.trim()) {
-      throw new BadRequestException('Firebase ID token is required');
-    }
-
-    const verified = await this.firebasePhoneService.verifyFirebasePhoneToken(firebaseIdToken);
-    const { firebaseUid, phoneNumber } = verified;
-
-    let user: any = await this.authRepo.findUserByFirebaseUidWithRelations(firebaseUid);
-    if (!user) {
-      user = await this.authRepo.findByPhone(phoneNumber);
-      if (user) {
-        // Strict Security Guard: Only link firebaseUid if the existing account had previously verified this phone!
-        // Prevents account takeover of an arbitrary account that entered an unverified phone number in profile.
-        if (!user.phoneVerifiedAt) {
-          throw new UnauthorizedException(
-            'Số điện thoại này chưa được xác minh trên tài khoản hiện có. Vui lòng đăng nhập bằng mật khẩu hoặc liên kết trong cài đặt tài khoản.',
-          );
-        }
-        if (!user.firebaseUid) {
-          await this.authRepo.updatePhoneVerification(user.userId, phoneNumber, firebaseUid, new Date());
-        }
-      }
-    }
-
-    if (!user) {
-      throw new UnauthorizedException('Tài khoản chưa được đăng ký trong hệ thống, vui lòng đăng ký trước.');
-    }
-
-    if (user.status !== 'ACTIVE') {
-      throw new UnauthorizedException({
-        success: false,
-        code: 'ACCOUNT_DISABLED',
-        message: 'Tài khoản của bạn hiện đang bị khóa. Vui lòng liên hệ quản trị viên.',
-      });
-    }
-
-    // Determine primary role & storeId
-    const { role, storeId, platformRole, capabilities } = this.resolveUserRole(user);
-    const customerProfileId = user.customerProfile?.customerId ? user.customerProfile.customerId.toString() : null;
-
-    // Sign JWT access token
-    const accessToken = this.jwtService.sign(
-      {
-        userId: user.userId.toString(),
-        email: user.email,
-        username: user.username,
-        role,
-        storeId,
-        customerProfileId,
-        tokenType: 'ACCESS',
-      },
-      { expiresIn: ACCESS_TOKEN_EXPIRES_IN },
-    );
-
-    // Rotated refresh token
-    const rawRefreshToken = crypto.randomBytes(40).toString('hex');
-    const refreshTokenHash = crypto.createHash('sha256').update(rawRefreshToken).digest('hex');
-    const refreshExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-    await this.authRepo.createRefreshToken(user.userId, refreshTokenHash, refreshExpiresAt);
-
-    const userPayload = {
-      id: user.userId.toString(),
-      userId: user.userId.toString(),
-      email: user.email,
-      username: user.username,
-      fullName: user.fullName,
-      avatarUrl: user.avatarUrl || null,
-      kycStatus: user.kycStatus || 'UNVERIFIED',
-      role,
-      storeId,
-      platformRole,
-      capabilities,
-      customerProfileId,
-      phone: user.phone,
-      phoneVerified: true,
-    };
-
-    return {
-      success: true,
-      message: 'Đăng nhập bằng số điện thoại thành công',
-      accessToken,
-      token: accessToken,
-      refreshToken: rawRefreshToken,
-      data: {
-        token: accessToken,
-        accessToken,
-        refreshToken: rawRefreshToken,
-        user: userPayload,
-      },
-      user: userPayload,
     };
   }
 }

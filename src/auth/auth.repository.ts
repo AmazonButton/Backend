@@ -864,28 +864,6 @@ export class AuthRepository {
     });
   }
 
-  async findByFirebaseUid(firebaseUid: string) {
-    return this.prisma.user.findUnique({
-      where: { firebaseUid },
-    });
-  }
-
-  async updatePhoneVerification(
-    userId: bigint,
-    phoneNumber: string,
-    firebaseUid: string,
-    verifiedAt: Date,
-  ) {
-    return this.prisma.user.update({
-      where: { userId },
-      data: {
-        phone: phoneNumber,
-        firebaseUid,
-        phoneVerifiedAt: verifiedAt,
-      },
-    });
-  }
-
   async updateProfile(
     userId: bigint,
     data: {
@@ -893,8 +871,6 @@ export class AuthRepository {
       avatarUrl?: string | null;
       avatarPublicId?: string | null;
       phone?: string;
-      phoneVerifiedAt?: Date | null;
-      firebaseUid?: string | null;
     },
   ) {
     return this.prisma.user.update({
@@ -904,8 +880,6 @@ export class AuthRepository {
         ...(data.avatarUrl !== undefined ? { avatarUrl: data.avatarUrl } : {}),
         ...(data.avatarPublicId !== undefined ? { avatarPublicId: data.avatarPublicId } : {}),
         ...(data.phone !== undefined ? { phone: data.phone } : {}),
-        ...(data.phoneVerifiedAt !== undefined ? { phoneVerifiedAt: data.phoneVerifiedAt } : {}),
-        ...(data.firebaseUid !== undefined ? { firebaseUid: data.firebaseUid } : {}),
       },
       include: {
         customerProfile: { include: { addresses: true } },
@@ -913,73 +887,6 @@ export class AuthRepository {
         storeStaffs: { where: { status: 'ACTIVE' }, include: { role: true, store: true } },
         platformMemberships: { where: { status: 'ACTIVE' }, include: { role: true } },
       },
-    });
-  }
-
-  async findByPhone(phone: string) {
-    return this.prisma.user.findFirst({
-      where: { phone },
-      include: {
-        customerProfile: { include: { addresses: true } },
-        ownedStores: true,
-        storeStaffs: { where: { status: 'ACTIVE' }, include: { role: true, store: true } },
-        platformMemberships: { where: { status: 'ACTIVE' }, include: { role: true } },
-      },
-    });
-  }
-
-  async findUserByFirebaseUidWithRelations(firebaseUid: string) {
-    return this.prisma.user.findUnique({
-      where: { firebaseUid },
-      include: {
-        customerProfile: { include: { addresses: true } },
-        ownedStores: true,
-        storeStaffs: { where: { status: 'ACTIVE' }, include: { role: true, store: true } },
-        platformMemberships: { where: { status: 'ACTIVE' }, include: { role: true } },
-      },
-    });
-  }
-
-  async registerByPhoneTx(params: {
-    userData: {
-      username: string;
-      fullName: string;
-      email?: string | null;
-      phone: string;
-      phoneVerifiedAt: Date;
-      firebaseUid: string;
-      status: string;
-      passwordHash?: string | null;
-    };
-    customerProfileData: {
-      phone: string;
-    };
-    refreshTokenData: {
-      tokenHash: string;
-      expiresAt: Date;
-    };
-  }) {
-    return this.prisma.$transaction(async (tx) => {
-      const newUser = await tx.user.create({
-        data: params.userData,
-      });
-
-      const customerProfile = await tx.customerProfile.create({
-        data: {
-          ...params.customerProfileData,
-          userId: newUser.userId,
-        },
-      });
-
-      const refreshTokenRecord = await tx.refreshToken.create({
-        data: {
-          userId: newUser.userId,
-          tokenHash: params.refreshTokenData.tokenHash,
-          expiresAt: params.refreshTokenData.expiresAt,
-        },
-      });
-
-      return { newUser, customerProfile, refreshTokenRecord };
     });
   }
 }

@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-03] Remove Deprecated Firebase Phone OTP Auth Endpoints, Columns & Diagrams
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/superpower-security-unit.spec.ts`: `44/44`; `tests/auth-refresh-grace-window.spec.ts`: `3/3`)
+- **Changes**:
+  - Removed `POST /api/v1/auth/phone/verify`, `POST /api/v1/auth/register-by-phone`, and `POST /api/v1/auth/login-by-phone` from [`src/auth/auth.controller.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/auth.controller.ts), [`src/auth/auth.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/auth.service.ts), [`src/auth/auth.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/auth.repository.ts), and [`src/auth/auth.module.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/auth.module.ts), and deleted `firebase-phone.service.ts`, `firebase-admin.provider.ts`, `firebase.module.ts`, and the 3 phone auth DTOs (FCM Push Notification `src/notifications/firebase.service.ts` remains independent and unaffected).
+  - Removed `phoneVerifiedAt` and `firebaseUid` from [`prisma/schema.prisma`](file:///f:/Learning/SEM9-FPTu/backend/prisma/schema.prisma) and added migration [`prisma/migrations/20261203150000_remove_firebase_phone_otp/migration.sql`](file:///f:/Learning/SEM9-FPTu/backend/prisma/migrations/20261203150000_remove_firebase_phone_otp/migration.sql).
+  - Deleted `tests/firebase-phone-auth.spec.ts`, updated [`tests/run_all_suites.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/run_all_suites.ts), [`tests/render_live_all_apis_suite.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/render_live_all_apis_suite.ts), and [`tests/user-avatar-profile.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/user-avatar-profile.spec.ts).
+  - Synced removal across 6 `.puml` diagrams (`erd-02`, `erd-03`, `cls-33`, `seq-33`, `act-21`, `fe-01`) and [`BRD/ERD_Level_3_Editable.drawio`](file:///f:/Learning/SEM9-FPTu/backend/BRD/ERD_Level_3_Editable.drawio).
+
 ### [2026-12-03] Increase Interactive Transaction Timeout for Order Delivery & Checkout (`orders.repository.ts`)
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/order-lifecycle.spec.ts`: `7/7` passed)
 - **Changes**:

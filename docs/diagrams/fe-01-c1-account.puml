@@ -5,8 +5,8 @@ hide empty description
 title [FE 1] Cụm 1: Tài khoản (Frontend main @ 9d102fa) — Nét liền: ĐÃ CÓ SCREEN | Nét đứt: THIẾU UI (BE ĐÃ CÓ) | Nền xám đứt: ĐỀ XUẤT
 
 state "1.1 Đăng nhập & Quay lại trang cũ (Mọi Role)" as page_fe_c1_account_lane_l1 {
-  state "[ĐÃ CÓ] ProtectedRoute (App.tsx) Lưu state.from → Chuyển về /login hoặc /phone-auth" as page_fe_c1_account_n1
-  state "[ĐÃ CÓ] AuthPage / PhoneAuthPage Email/Pass · Google · SĐT Firebase OTP + Tự gỡ cooldown auth khi gặp 429" as page_fe_c1_account_n2
+  state "[ĐÃ CÓ] ProtectedRoute (App.tsx) Lưu state.from → Chuyển về /login" as page_fe_c1_account_n1
+  state "[ĐÃ CÓ] AuthPage Email/Pass · Google OAuth + Tự gỡ cooldown auth khi gặp 429" as page_fe_c1_account_n2
   state "Trạng thái tài khoản?" as page_fe_c1_account_d1 <<choice>>
   state "[THIẾU UI] Đọc lại state.from sau login Hiện AuthPage chỉ nhảy trang chủ Role, chưa quay lại route cũ vừa mở" as page_fe_c1_account_n3
   state "[ĐÃ CÓ] Chưa xác minh Email → /verify-email Hiện thông báo + Nút gửi lại mã" as page_fe_c1_account_n4

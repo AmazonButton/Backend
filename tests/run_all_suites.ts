@@ -9,11 +9,6 @@ interface TestSuite {
 
 const suites: TestSuite[] = [
   {
-    name: '1. Firebase Phone Authentication Suite',
-    command: 'npx',
-    args: ['tsx', path.join(__dirname, 'firebase-phone-auth.spec.ts')],
-  },
-  {
     name: '2. Firebase Cloud Messaging (FCM) & Notifications Suite',
     command: 'npx',
     args: ['tsx', path.join(__dirname, 'notifications-fcm.spec.ts')],

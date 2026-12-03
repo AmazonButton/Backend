@@ -263,8 +263,7 @@ async function runUserAvatarTestSuite() {
     // -------------------------------------------------------------------------
     console.log('\n[Phase 5: Controller Endpoints (/auth/me & /auth/profile)]');
 
-    const mockFirebaseService: any = {};
-    const authController = new AuthController(authService, mockFirebaseService);
+    const authController = new AuthController(authService);
 
     // 5a. PATCH /auth/me
     const meNewAvatar = 'https://res.cloudinary.com/smart-order/image/upload/avatar-me.png';
@@ -324,7 +323,7 @@ async function runUserAvatarTestSuite() {
       {} as any,
       mockMediaService,
     );
-    const authCtrlWithMedia = new AuthController(authServiceWithMedia, mockFirebaseService);
+    const authCtrlWithMedia = new AuthController(authServiceWithMedia);
     const pngStub = {
       buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]),
       size: 12,

@@ -7,8 +7,6 @@ import { JwtStrategy } from './jwt.strategy';
 import { AuthRateLimitGuard } from './guards/auth-rate-limit.guard';
 import { AuthRepository } from './auth.repository';
 import { MailModule } from '../mail/mail.module';
-import { FirebaseModule } from './firebase.module';
-import { FirebasePhoneService } from './firebase-phone.service';
 import { MediaModule } from '../media/media.module';
 
 @Module({
@@ -19,7 +17,6 @@ import { MediaModule } from '../media/media.module';
       signOptions: { expiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '2h' },
     }),
     MailModule,
-    FirebaseModule,
     MediaModule,
   ],
   controllers: [AuthController],
@@ -28,13 +25,11 @@ import { MediaModule } from '../media/media.module';
     AuthRepository,
     JwtStrategy,
     AuthRateLimitGuard,
-    FirebasePhoneService,
   ],
   exports: [
     AuthService,
     AuthRepository,
     AuthRateLimitGuard,
-    FirebasePhoneService,
   ],
 })
 export class AuthModule {}
