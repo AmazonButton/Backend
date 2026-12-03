@@ -1,0 +1,37 @@
+@startuml flow-02-storefront-vs-iot-order
+!include style.iuml
+skinparam linetype ortho
+title FLOW 02 — Web Storefront Order vs IoT Physical Button Order
+
+start
+:Customer Places Order;
+if (Order Channel?) then (Web /shop)
+  :Validate Items, Stock & >= 2,000 VND;
+  if (addressId provided?) then (yes)
+    :Verify Customer BOLA Ownership (403 if not owned);
+  endif
+  :Record Distance/GPS Best-Effort (No 5km Block);
+  :Create Order (1% Platform Fee) + Reserve Inventory;
+  if (Payment Method?) then (COD)
+    :Status = PENDING (Store Decides Acceptance);
+  else (PAYOS)
+    :Generate PayOS Payment Link (15m Expiry);
+    if (Paid within 15m?) then (yes)
+      :Webhook -> PAID + CONFIRMED;
+    else (no)
+      :Auto-Cancel & Release Reserved Stock;
+    endif
+  endif
+else (IoT Physical Button)
+  :Verify Device & Active Rental;
+  :Check Goong Distance <= 5,000m;
+  if (Within 5km?) then (no)
+    :Reject 409 ADDRESS_OUTSIDE_DELIVERY_AREA;
+    stop
+  else (yes)
+    :Create Order (PENDING, 60s Cancel Window);
+    :Auto-Confirm after 60s if not cancelled;
+  endif
+endif
+stop
+@enduml

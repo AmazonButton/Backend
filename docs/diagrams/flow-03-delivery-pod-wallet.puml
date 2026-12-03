@@ -1,0 +1,35 @@
+@startuml flow-03-delivery-pod-wallet
+!include style.iuml
+skinparam linetype ortho
+title FLOW 03 — Order Delivery, POD Verification, Geofence & Wallet Settlement
+
+start
+:Store Marks Order SHIPPING;
+:Store/Driver Uploads POD Photo (stores/{storeId}/pod/...);
+:Call POST /api/v1/orders/:id/deliver;
+if (POD Path Valid & Unique NV-07?) then (no)
+  :Reject 400 (Invalid or Duplicate POD);
+  stop
+else (yes)
+  if (Driver GPS & Customer GPS present?) then (yes)
+    if (Haversine Distance <= 500m?) then (yes)
+      :Attach [GEOFENCE_OK] Note;
+    else (no)
+      :Attach [GEOFENCE_ALERT] Note;
+    endif
+  else (no)
+    :Proceed Without Geofence Block;
+  endif
+  :Begin Atomic DB TX (20s Timeout);
+  :Deduct Inventory (onHand & reserved);
+  if (Payment Method?) then (COD)
+    :Verify collectedAmount == totalAmount;
+    :Deduct 1% Commission from store_wallets;
+  else (PAYOS / VIETQR)
+    :Verify payment_status == PAID;
+    :Credit 99% Net Revenue to store_wallets;
+  endif
+  :Update Order = DELIVERED + Commit TX;
+endif
+stop
+@enduml

@@ -1,0 +1,44 @@
+@startuml flow-01-auth-google-forgot-pwd
+!include style.iuml
+skinparam linetype ortho
+title FLOW 01 — Authentication, Google OAuth & Forgot-Password OTP
+
+start
+:User opens Login / Register / Forgot Password;
+if (Rate Limit OK?) then (no)
+  :Return 429 RATE_LIMITED;
+  stop
+else (yes)
+  if (Auth Action?) then (Register)
+    :Create User (bcrypt 12) + Email OTP;
+    :Dispatch Welcome/OTP Mail via AWS Node-3;
+    :Verify Email Token -> ACTIVE;
+  elseif (Password Login) then (Password)
+    :Find User by email/username;
+    if (passwordHash exists?) then (no)
+      :Reject 401 (Direct to Google Login or Forgot Password);
+      stop
+    else (yes)
+      if (bcrypt.compare OK?) then (no)
+        :Reject 401 INVALID_CREDENTIALS;
+        stop
+      endif
+    endif
+  elseif (Google OAuth) then (Google)
+    :Verify ID Token or tokeninfo (aud === GOOGLE_CLIENT_ID);
+    if (Valid & email_verified?) then (no)
+      :Reject 401 Unauthorized;
+      stop
+    else (yes)
+      :Link or Provision Google User + Profile;
+    endif
+  else (Forgot Password)
+    :Generate 6-digit OTP (SHA-256 HMAC, 15m TTL);
+    :Dispatch via AWS Node-3 SMTP (Render delegates to mail-queue);
+    :Verify OTP -> Reset Password (bcrypt 12);
+    stop
+  endif
+  :Issue 2h Access JWT + 7d Refresh Token;
+endif
+stop
+@enduml

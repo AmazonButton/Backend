@@ -2,10 +2,10 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT01 — User Registration, Verification & Login (Email, Phone OTP & Google OAuth)
+title ACT01 — User Registration, Verification & Login (Email & Google OAuth)
 
 state "User (Web / Mobile)" as page_act01_auth_register_login_lane_0 {
-  state "Submit Auth Request (Email / Phone / Google)" as page_act01_auth_register_login_submit
+  state "Submit Auth Request (Email / Google)" as page_act01_auth_register_login_submit
   state "Enter Resolved Role Workspace" as page_act01_auth_register_login_enter_ws
 }
 state "Edge & AuthRateLimitGuard" as page_act01_auth_register_login_lane_1 {
@@ -19,12 +19,12 @@ state "System (AuthService & PostgreSQL)" as page_act01_auth_register_login_lane
   state "Register User, Issue OTP & Welcome Email" as page_act01_auth_register_login_reg_email
   state "Verify Password & Account ACTIVE" as page_act01_auth_register_login_login_pwd
   state "?" as page_act01_auth_register_login_m_auth <<choice>>
-  state "Credentials & Phone/Status Valid?" as page_act01_auth_register_login_dec_valid <<choice>>
+  state "Credentials & Account Status Valid?" as page_act01_auth_register_login_dec_valid <<choice>>
   state "Issue 2h JWT & 7d Refresh Token" as page_act01_auth_register_login_issue_jwt
 }
-state "Firebase / Google / BullMQ Mail" as page_act01_auth_register_login_lane_3 {
+state "Google OAuth / BullMQ Mail" as page_act01_auth_register_login_lane_3 {
   state "Enqueue Mail & Verify Email OTP" as page_act01_auth_register_login_mail_verify
-  state "Verify Firebase Phone / Google ID Token" as page_act01_auth_register_login_ext_verify
+  state "Verify Google ID / OAuth2 Token" as page_act01_auth_register_login_ext_verify
 }
 
 [*] --> page_act01_auth_register_login_submit
@@ -38,7 +38,7 @@ page_act01_auth_register_login_reg_email --> page_act01_auth_register_login_mail
 page_act01_auth_register_login_mail_verify --> page_act01_auth_register_login_m_auth
 page_act01_auth_register_login_dec_chan --> page_act01_auth_register_login_login_pwd : "[Password Login]"
 page_act01_auth_register_login_login_pwd --> page_act01_auth_register_login_m_auth
-page_act01_auth_register_login_dec_chan --> page_act01_auth_register_login_ext_verify : "[Phone OTP / Google]"
+page_act01_auth_register_login_dec_chan --> page_act01_auth_register_login_ext_verify : "[Google OAuth]"
 page_act01_auth_register_login_ext_verify --> page_act01_auth_register_login_m_auth
 page_act01_auth_register_login_m_auth --> page_act01_auth_register_login_dec_valid
 page_act01_auth_register_login_dec_valid --> page_act01_auth_register_login_ret_401 : "[invalid / blocked]"

@@ -1,0 +1,35 @@
+@startuml flow-04-rental-handover-return
+!include style.iuml
+skinparam linetype ortho
+title FLOW 04 — IoT Button Rental, Handover, Return Inspection & Deposit Refund
+
+start
+:Customer Requests Button Rental;
+if (Active Subscription & Distance <= 5km?) then (no)
+  :Reject 400 / 409;
+  stop
+else (yes)
+  :Select Payment (PAYOS | CASH_STORE);
+  if (Payment == PAYOS?) then (yes)
+    :Customer Pays Rent + Deposit Online;
+  else (CASH_STORE)
+    :Customer Visits Pickup Store & Pays Cash;
+  endif
+  :Staff Handover Device -> RENTAL_ACTIVATED;
+  :Customer Uses Button -> Requests Return;
+  :Staff Collects & Inspects Condition;
+  if (Condition?) then (GOOD)
+    :Deduction = 0% (100% Refund);
+  elseif (MINOR_DAMAGE) then (MINOR)
+    :Deduction = 30%;
+  else (SEVERE_DAMAGE)
+    :Deduction = 70-100%;
+  endif
+  if (Customer Has Verified Bank?) then (yes)
+    :Auto-Approve -> PayOS Payout to Customer;
+  else (no)
+    :Queue PENDING_RECIPIENT_VERIFICATION;
+  endif
+endif
+stop
+@enduml
