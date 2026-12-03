@@ -74,6 +74,10 @@ export class MailService implements OnModuleDestroy {
   }
 
   private initQueueProcessor() {
+    if (process.env.DISABLE_MAIL_WORKER === 'true') {
+      this.logger.log('Mail queue worker disabled on this node (DISABLE_MAIL_WORKER=true); mail-queue jobs will be processed by mail-capable nodes.');
+      return;
+    }
     if (this.queueService) {
       this.queueService.registerProcessor('mail-queue', async (job) => {
         // Enforce throwOnError: true so queue engines (BullMQ / In-Memory) can execute retry logic and route to DLQ on exhaustion
@@ -290,6 +294,7 @@ export class MailService implements OnModuleDestroy {
           : this.transporter!;
 
       let timeoutId: NodeJS.Timeout | undefined;
+      let smtpInfo: any;
       try {
         const sendPromise = activeTransporter.sendMail({
           from,
@@ -306,7 +311,7 @@ export class MailService implements OnModuleDestroy {
           );
         });
 
-        await Promise.race([sendPromise, timeoutPromise]);
+        smtpInfo = await Promise.race([sendPromise, timeoutPromise]);
       } finally {
         if (timeoutId) clearTimeout(timeoutId);
         if (activeTransporter !== this.transporter) {
@@ -316,7 +321,10 @@ export class MailService implements OnModuleDestroy {
         }
       }
 
-      this.logger.log(`Email dispatched successfully via SMTP to ${this.maskEmail(options.to)}`);
+      const nodeTag = process.env.RENDER_SERVICE_NAME || process.env.HOSTNAME || 'local';
+      this.logger.log(
+        `Email dispatched successfully via SMTP to ${this.maskEmail(options.to)} (node=${nodeTag}, messageId=${smtpInfo?.messageId || 'n/a'})`,
+      );
       return true;
     } catch (err: any) {
       this.logger.warn(`Failed to send email to ${this.maskEmail(options.to)}: ${err.message}`);
@@ -436,6 +444,14 @@ export class MailService implements OnModuleDestroy {
       text: `${title} - ${message} Mã OTP: ${otp} (Hiệu lực: 15 phút)`,
       html: this.buildOtpTemplate(title, message, otp, 15),
     };
+
+    // If this node cannot send outbound SMTP (DISABLE_MAIL_WORKER=true) and has no HTTPS mail API,
+    // enqueue immediately so a mail-capable node (AWS Node-3) dispatches without blocking 15s on SMTP timeout.
+    if (!this.getHttpsProvider() && process.env.DISABLE_MAIL_WORKER === 'true' && this.queueService) {
+      this.logger.log(`Delegating OTP email for ${this.maskEmail(email)} to mail-queue (SMTP worker disabled on this node)`);
+      const queued = await this.enqueueMail(payload);
+      return queued !== 'failed';
+    }
 
     // Bypass mail-queue for immediate OTP delivery; fall back to queue only if direct send fails
     const sent = await this.sendMail(payload, false);

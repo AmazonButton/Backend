@@ -77,6 +77,46 @@ async function runTests() {
     console.log('✓ enqueueMail & sendRegistrationConfirmationEmail surface failure instead of swallowing false');
   }
 
+  // 4. DISABLE_MAIL_WORKER=true skips worker registration and delegates sendPasswordResetOtp directly to queue
+  {
+    const prevFlag = process.env.DISABLE_MAIL_WORKER;
+    const prevResend = process.env.RESEND_API_KEY;
+    const prevBrevo = process.env.BREVO_API_KEY;
+    process.env.DISABLE_MAIL_WORKER = 'true';
+    delete process.env.RESEND_API_KEY;
+    delete process.env.BREVO_API_KEY;
+    try {
+      let registered = 0;
+      let enqueued = 0;
+      let directCalls = 0;
+      const mockQueue: any = {
+        registerProcessor: () => {
+          registered++;
+        },
+        enqueueJob: async () => {
+          enqueued++;
+          return 'job-delegated';
+        },
+      };
+      const svc = new MailService(mockQueue);
+      (svc as any).sendMail = async () => {
+        directCalls++;
+        return false;
+      };
+      const ok = await svc.sendPasswordResetOtp('user@gmail.com', '778899');
+      assert.equal(ok, true);
+      assert.equal(registered, 0);
+      assert.equal(directCalls, 0);
+      assert.equal(enqueued, 1);
+      console.log('✓ DISABLE_MAIL_WORKER=true skips worker and delegates OTP to mail-queue without SMTP hang');
+    } finally {
+      if (prevFlag !== undefined) process.env.DISABLE_MAIL_WORKER = prevFlag;
+      else delete process.env.DISABLE_MAIL_WORKER;
+      if (prevResend !== undefined) process.env.RESEND_API_KEY = prevResend;
+      if (prevBrevo !== undefined) process.env.BREVO_API_KEY = prevBrevo;
+    }
+  }
+
   console.log('All mail-delivery-improvements tests passed!');
 }
 

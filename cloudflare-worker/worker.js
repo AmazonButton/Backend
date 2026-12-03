@@ -36,6 +36,7 @@ function resolveAllowedCorsOrigin(requestOrigin, env) {
     ? rawAllowed.split(',').map((o) => o.trim()).filter(Boolean)
     : [
         'https://buttontdash.vercel.app',
+        'https://smart-order-button.vercel.app',
         'http://localhost:5173',
         'http://localhost:3000',
         'http://127.0.0.1:5173',
@@ -55,6 +56,13 @@ const THIRD_PARTY_ROUTES = [
   '/api/v1/stores/bank-accounts',
   '/api/v1/identity-verifications',
   '/api/v1/store/wallet',
+];
+
+// Mail-sending auth routes must hit AWS Node-3 (outbound SMTP enabled; Render drops SMTP)
+const MAIL_CAPABLE_ROUTES = [
+  '/api/v1/auth/forgot-password',
+  '/api/v1/auth/register',
+  '/api/v1/auth/resend-verification',
 ];
 
 // Public read-only endpoints suitable for Cloudflare Edge Caching (60s TTL)
@@ -150,14 +158,15 @@ export default {
     // 3. Intelligent Path-Based & Weighted Origin Selection
     const node3Origin = env?.NODE3_AWS || NODE3_AWS_DEFAULT;
     const isPayoutStaticIp = PAYOUT_STATIC_IP_ROUTES.some((p) => url.pathname.startsWith(p));
+    const isMailRoute = MAIL_CAPABLE_ROUTES.some((p) => url.pathname.startsWith(p));
     const isThirdParty = THIRD_PARTY_ROUTES.some((p) => url.pathname.startsWith(p));
     let candidateOrigins;
 
-    if (isPayoutStaticIp) {
-      // 100% PayOS Payout / Refund / Withdrawal admin traffic to Static-IP AWS Node-3 first,
-      // falling back to Render nodes (which delegate via outbox if needed)
+    if (isPayoutStaticIp || isMailRoute) {
+      // 100% PayOS Payout / Refund / Withdrawal and SMTP mail-dispatch routes to AWS Node-3 first,
+      // falling back to Render nodes (which delegate mail via shared Redis mail-queue)
       candidateOrigins = [
-        { url: node3Origin,   node: 'node-3', role: 'payout-static-ip-primary (100%)' },
+        { url: node3Origin,   node: 'node-3', role: isMailRoute ? 'mail-smtp-primary (100%)' : 'payout-static-ip-primary (100%)' },
         { url: NODE1_RENDER, node: 'node-1', role: 'payout-delegation-fallback' },
         { url: NODE2_RENDER, node: 'node-2', role: 'payout-delegation-standby' },
       ];

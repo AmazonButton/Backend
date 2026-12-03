@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-03] Reliable First-Attempt Forgot-Password OTP Delivery & Worker Mail Routing
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/mail-delivery-improvements.spec.ts`: `4/4` passed)
+- **Changes**:
+  - Updated [`src/mail/mail.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/mail/mail.service.ts#L76-L86) (`initQueueProcessor`, `sendMail`, `sendPasswordResetOtp`): added `DISABLE_MAIL_WORKER=true` support so Render nodes (which lack HTTPS mail keys and cannot reach outbound SMTP) do not consume `mail-queue` jobs into `dead_letter_jobs` and delegate OTP emails directly to shared Redis `mail-queue` without hanging 15s on SMTP timeout; added `node` and `messageId` traceability logs on SMTP dispatch (without logging OTPs or credentials).
+  - Updated [`cloudflare-worker/worker.js`](file:///f:/Learning/SEM9-FPTu/backend/cloudflare-worker/worker.js#L60-L66) (`MAIL_CAPABLE_ROUTES` for `/api/v1/auth/forgot-password`, `/api/v1/auth/register`, `/api/v1/auth/resend-verification` routed 100% primary to AWS Node-3, plus `https://smart-order-button.vercel.app` in default CORS allowlist).
+  - Set `DISABLE_MAIL_WORKER=true` on Render Node-1 and Render Node-2.
+  - Added regression test in [`tests/mail-delivery-improvements.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/mail-delivery-improvements.spec.ts) (`4/4`).
+
 ### [2026-12-03] Full Diagram Sync (27 Proposed CLS/SEQ + Arch/Deployment + Activity/State Audit & Draw.io 169 Tabs)
 - **Status**: VERIFIED LOCALLY (`check_and_fix_drawio_xml.js`: `0` unescaped `<` attributes; `verify_drawio_169.js`: `Total diagrams: 169, dupTabs: 0, dupCells: 0`; `audit_act_st.js`: `0` orphan/deadend errors in updated `act-*` files)
 - **Changes**:
