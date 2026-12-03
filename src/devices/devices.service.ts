@@ -163,13 +163,13 @@ export class DevicesService {
     if (b.rental) {
       if (b.rental.status !== 'ACTIVE') {
         isRentalActive = false;
-        rentalReason = `Há»£p Ä‘á»“ng thuÃª Ä‘ang á»Ÿ tráº¡ng thÃ¡i ${b.rental.status}`;
+        rentalReason = `Hợp đồng thuê đang ở trạng thái ${b.rental.status}`;
       } else if (b.rental.effectiveExpiresAt) {
         const expiryTime = new Date(b.rental.effectiveExpiresAt).getTime();
         remainingSeconds = Math.max(0, Math.floor((expiryTime - Date.now()) / 1000));
         if (remainingSeconds <= 0) {
           isRentalActive = false;
-          rentalReason = 'Há»£p Ä‘á»“ng thuÃª Ä‘Ã£ háº¿t háº¡n sá»­ dá»¥ng';
+          rentalReason = 'Hợp đồng thuê đã hết hạn sử dụng';
         }
       }
     }
@@ -178,11 +178,11 @@ export class DevicesService {
     let canOrderReason: string | null = null;
     if (!canOrder) {
       if (!isButtonActive) {
-        canOrderReason = `Thiáº¿t bá»‹ chÆ°a Ä‘Æ°á»£c kÃ­ch hoáº¡t (${b.status})`;
+        canOrderReason = `Thiết bị chưa được kích hoạt (${b.status})`;
       } else if (!isNotInTransit) {
-        canOrderReason = 'Thiáº¿t bá»‹ Ä‘ang trong quÃ¡ trÃ¬nh tráº£ hÃ ng';
+        canOrderReason = 'Thiết bị đang trong quá trình trả hàng';
       } else if (!flagCanOrder) {
-        canOrderReason = 'Quyá»n Ä‘áº·t hÃ ng qua thiáº¿t bá»‹ Ä‘ang bá»‹ táº¡m dá»«ng';
+        canOrderReason = 'Quyền đặt hàng qua thiết bị đang bị tạm dừng';
       } else if (rentalReason) {
         canOrderReason = rentalReason;
       }
@@ -224,7 +224,7 @@ export class DevicesService {
       addressId: b.addressId ? b.addressId.toString() : null,
       batteryLevel: b.batteryLevel !== null && b.batteryLevel !== undefined ? b.batteryLevel : 98,
       warrantyUntil: b.warrantyUntil ?? null,
-      location: DevicesService.deviceLocations.get(b.deviceId) || 'Kho trung tÃ¢m',
+      location: DevicesService.deviceLocations.get(b.deviceId) || 'Kho trung tâm',
       clickBehavior: b.clickBehavior ?? 'SINGLE',
       doubleClickWindowMs: b.doubleClickWindowMs ?? 300,
       holdDurationMs: b.holdDurationMs ?? 1500,
@@ -281,10 +281,10 @@ export class DevicesService {
 
   private async assertDeviceAccess(id: string | number | bigint, user: any) {
     if (!user) {
-      throw new ForbiddenException('Thiáº¿u thÃ´ng tin ngÆ°á»i thá»±c hiá»‡n');
+      throw new ForbiddenException('Thiếu thông tin người thực hiện');
     }
     const button = await this.devicesRepo.findByIdentifier(id.toString());
-    if (!button) throw new NotFoundException('KhÃ´ng tÃ¬m tháº¥y thiáº¿t bá»‹');
+    if (!button) throw new NotFoundException('Không tìm thấy thiết bị');
 
     if (['SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN', 'SYSTEM_STAFF'].includes(user.role)) {
       return button;
@@ -292,23 +292,23 @@ export class DevicesService {
     if (user.role === 'CUSTOMER') {
       const userCustId = user.customerProfileId ? user.customerProfileId.toString() : null;
       if (!userCustId || !button.customerId || button.customerId.toString() !== userCustId) {
-        throw new ForbiddenException('Báº¡n khÃ´ng cÃ³ quyá»n truy cáº­p nÃºt báº¥m nÃ y');
+        throw new ForbiddenException('Bạn không có quyền truy cập nút bấm này');
       }
       return button;
     }
     if (user.role === 'STORE_OWNER') {
       const userStoreId = user.storeId ? user.storeId.toString() : null;
       if (!userStoreId || !button.storeId || button.storeId.toString() !== userStoreId) {
-        throw new ForbiddenException('Thiáº¿t bá»‹ khÃ´ng thuá»™c pháº¡m vi cá»­a hÃ ng cá»§a báº¡n');
+        throw new ForbiddenException('Thiết bị không thuộc phạm vi cửa hàng của bạn');
       }
       return button;
     }
-    throw new ForbiddenException('Báº¡n khÃ´ng cÃ³ quyá»n thá»±c hiá»‡n thao tÃ¡c trÃªn thiáº¿t bá»‹ nÃ y');
+    throw new ForbiddenException('Bạn không có quyền thực hiện thao tác trên thiết bị này');
   }
 
   private buildDeviceScope(user: any, query?: any): any {
     if (!user) {
-      throw new ForbiddenException('Thiáº¿u thÃ´ng tin ngÆ°á»i dÃ¹ng');
+      throw new ForbiddenException('Thiếu thông tin người dùng');
     }
 
     const isPlatformOperator = ['SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN', 'SYSTEM_STAFF'].includes(user.role);
@@ -340,7 +340,7 @@ export class DevicesService {
 
     if (user.role === 'CUSTOMER') {
       if (!user.customerProfileId) {
-        throw new ForbiddenException('TÃ i khoáº£n khÃ¡ch hÃ ng chÆ°a cÃ³ há»“ sÆ¡ liÃªn káº¿t');
+        throw new ForbiddenException('Tài khoản khách hàng chưa có hồ sơ liên kết');
       }
       whereClause.customerId = BigInt(user.customerProfileId);
       return whereClause;
@@ -348,14 +348,14 @@ export class DevicesService {
 
     if (user.role === 'STORE_OWNER') {
       if (!user.storeId) {
-        throw new ForbiddenException('TÃ i khoáº£n cá»­a hÃ ng chÆ°a Ä‘Æ°á»£c liÃªn káº¿t vá»›i cá»­a hÃ ng nÃ o');
+        throw new ForbiddenException('Tài khoản cửa hàng chưa được liên kết với cửa hàng nào');
       }
       const ownerStoreId = BigInt(user.storeId);
       whereClause.OR = [{ custodyStoreId: ownerStoreId }, { storeId: ownerStoreId }];
       return whereClause;
     }
 
-    throw new ForbiddenException('Vai trÃ² khÃ´ng Ä‘Æ°á»£c phÃ©p truy cáº­p danh sÃ¡ch thiáº¿t bá»‹');
+    throw new ForbiddenException('Vai trò không được phép truy cập danh sách thiết bị');
   }
 
   async generateNextDeviceId(prefix = 'SOB'): Promise<string> {
@@ -446,7 +446,7 @@ export class DevicesService {
       const existingDev = await this.devicesRepo.findByDeviceId(deviceId);
       if (existingDev) {
         throw new BadRequestException(
-          `MÃ£ thiáº¿t bá»‹ ${deviceId} Ä‘Ã£ tá»“n táº¡i trong há»‡ thá»‘ng (tráº¡ng thÃ¡i: ${existingDev.inventoryState || existingDev.status || 'ACTIVE'}).`,
+          `Mã thiết bị ${deviceId} đã tồn tại trong hệ thống (trạng thái: ${existingDev.inventoryState || existingDev.status || 'ACTIVE'}).`,
         );
       }
     } else {
@@ -456,14 +456,14 @@ export class DevicesService {
     if (dto.macAddress) {
       const cleanMac = dto.macAddress.trim().toUpperCase();
       if (DevicesService.registeredMacAddresses.has(cleanMac)) {
-        throw new BadRequestException(`Äá»‹a chá»‰ MAC ${dto.macAddress} Ä‘Ã£ tá»“n táº¡i trong há»‡ thá»‘ng.`);
+        throw new BadRequestException(`Địa chỉ MAC ${dto.macAddress} đã tồn tại trong hệ thống.`);
       }
       DevicesService.registeredMacAddresses.add(cleanMac);
       DevicesService.deviceMacMap.set(deviceId, dto.macAddress.trim());
     }
 
     const buttonCode = dto.buttonCode?.trim()?.toUpperCase() || `BTN-${Math.floor(100000 + Math.random() * 900000)}`;
-    const buttonName = dto.buttonName?.trim() || dto.name?.trim() || `NÃºt Báº¥m ${buttonCode}`;
+    const buttonName = dto.buttonName?.trim() || dto.name?.trim() || `Nút Bấm ${buttonCode}`;
 
     // Resolve Store
     let storeId: bigint | null = null;
@@ -476,7 +476,7 @@ export class DevicesService {
     if (!storeId) {
       const firstStore = await this.devicesRepo.findFirstActiveStore();
       if (!firstStore) {
-        throw new BadRequestException('ChÆ°a cÃ³ cá»­a hÃ ng hoáº¡t Ä‘á»™ng trong há»‡ thá»‘ng');
+        throw new BadRequestException('Chưa có cửa hàng hoạt động trong hệ thống');
       }
       storeId = firstStore.storeId;
     }
@@ -491,9 +491,9 @@ export class DevicesService {
       if (!address) {
         address = await this.devicesRepo.createDefaultCustomerAddress({
           customerId,
-          recipientName: user.fullName || 'KhÃ¡ch hÃ ng',
+          recipientName: user.fullName || 'Khách hàng',
           phone: user.phone || '0900000000',
-          addressDetail: 'Äá»‹a chá»‰ máº·c Ä‘á»‹nh',
+          addressDetail: 'Địa chỉ mặc định',
           isDefault: true,
         });
       }
@@ -555,12 +555,12 @@ export class DevicesService {
   async getDeviceCredentials(id: string | number | bigint, user: any) {
     const role = user?.role || user?.roleCode;
     if (!user || !['ADMIN', 'SUPER_ADMIN', 'SYSTEM_ADMIN', 'SYSTEM_STAFF'].includes(role)) {
-      throw new ForbiddenException('Chá»‰ quáº£n trá»‹ viÃªn hoáº·c nhÃ¢n viÃªn váº­n hÃ nh há»‡ thá»‘ng má»›i Ä‘Æ°á»£c phÃ©p xem khÃ³a báº£o máº­t thiáº¿t bá»‹');
+      throw new ForbiddenException('Chỉ quản trị viên hoặc nhân viên vận hành hệ thống mới được phép xem khóa bảo mật thiết bị');
     }
 
     const button = await this.devicesRepo.findByIdentifier(id.toString());
     if (!button) {
-      throw new NotFoundException('KhÃ´ng tÃ¬m tháº¥y thiáº¿t bá»‹');
+      throw new NotFoundException('Không tìm thấy thiết bị');
     }
 
     const actorId = (user.userId || user.id || user.sub || 'UNKNOWN').toString();
@@ -568,7 +568,7 @@ export class DevicesService {
     existingLogs.unshift({
       action: 'CREDENTIALS_ACCESSED',
       timestamp: new Date(),
-      details: `Truy xuáº¥t thÃ´ng tin náº¡p máº¡ch bá»Ÿi ${role} (#${actorId})`,
+      details: `Truy xuất thông tin nạp mạch bởi ${role} (#${actorId})`,
       user: { fullName: user.fullName || role },
     });
     this.deviceAuditLogs.set(button.deviceId, existingLogs);
@@ -590,7 +590,7 @@ export class DevicesService {
 
     if (body.quantity !== undefined && !body.productId) {
       if (!existing.products || existing.products.length === 0) {
-        throw new BadRequestException('KhÃ´ng thá»ƒ thiáº¿t láº­p sá»‘ lÆ°á»£ng khi thiáº¿t bá»‹ chÆ°a cÃ³ sáº£n pháº©m Ä‘Æ°á»£c gÃ¡n');
+        throw new BadRequestException('Không thể thiết lập số lượng khi thiết bị chưa có sản phẩm được gán');
       }
     }
 
@@ -600,7 +600,7 @@ export class DevicesService {
         ? await this.devicesRepo.findActiveProductInStore(pId, BigInt(existing.storeId))
         : null;
       if (!prod) {
-        throw new BadRequestException('Sáº£n pháº©m khÃ´ng thuá»™c cá»­a hÃ ng sá»Ÿ há»¯u thiáº¿t bá»‹ nÃ y hoáº·c khÃ´ng tá»“n táº¡i');
+        throw new BadRequestException('Sản phẩm không thuộc cửa hàng sở hữu thiết bị này hoặc không tồn tại');
       }
       await this.devicesRepo.setButtonProducts(BigInt(existing.buttonId), [
         { productId: pId, quantity: body.quantity || 1 },
@@ -641,15 +641,15 @@ export class DevicesService {
       if (nextCanOrder) {
         const effectiveStatus = updateData.status || button.status;
         if (effectiveStatus !== 'ACTIVE') {
-          throw new BadRequestException('KhÃ´ng thá»ƒ báº­t tÃ­nh nÄƒng Ä‘áº·t hÃ ng khi thiáº¿t bá»‹ chÆ°a kÃ­ch hoáº¡t hoáº·c Ä‘ang bá»‹ khÃ³a');
+          throw new BadRequestException('Không thể bật tính năng đặt hàng khi thiết bị chưa kích hoạt hoặc đang bị khóa');
         }
         if (button.inventoryState === 'RETURN_IN_TRANSIT') {
-          throw new BadRequestException('KhÃ´ng thá»ƒ báº­t tÃ­nh nÄƒng Ä‘áº·t hÃ ng khi thiáº¿t bá»‹ Ä‘ang trong quÃ¡ trÃ¬nh tráº£ hÃ ng');
+          throw new BadRequestException('Không thể bật tính năng đặt hàng khi thiết bị đang trong quá trình trả hàng');
         }
         if (button.rental) {
           const expiry = button.rental.effectiveExpiresAt || button.rental.paidThrough || button.rental.endDate;
           if (button.rental.status !== 'ACTIVE' || (expiry && new Date(expiry) <= new Date())) {
-            throw new BadRequestException('KhÃ´ng thá»ƒ báº­t tÃ­nh nÄƒng Ä‘áº·t hÃ ng khi há»£p Ä‘á»“ng thuÃª Ä‘Ã£ háº¿t háº¡n hoáº·c khÃ´ng hoáº¡t Ä‘á»™ng');
+            throw new BadRequestException('Không thể bật tính năng đặt hàng khi hợp đồng thuê đã hết hạn hoặc không hoạt động');
           }
         }
       }
@@ -684,7 +684,7 @@ export class DevicesService {
         ['IN_CUSTOMER_CUSTODY', 'ASSIGNED_TO_RENTAL', 'RETURN_IN_TRANSIT'].includes(button.inventoryState))
     ) {
       throw new BadRequestException(
-        'KhÃ´ng thá»ƒ vÃ´ hiá»‡u hÃ³a thiáº¿t bá»‹ Ä‘ang thuá»™c há»£p Ä‘á»“ng thuÃª hoáº·c Ä‘ang trong tay khÃ¡ch hÃ ng',
+        'Không thể vô hiệu hóa thiết bị đang thuộc hợp đồng thuê hoặc đang trong tay khách hàng',
       );
     }
     await this.devicesRepo.update(BigInt(existing.buttonId), { status: 'INACTIVE', canOrder: false });
@@ -695,7 +695,7 @@ export class DevicesService {
       'device:deleted',
       { deviceId: existing.deviceId, buttonId: existing.buttonId },
     );
-    return { success: true, message: 'ÄÃ£ há»§y kÃ­ch hoáº¡t nÃºt báº¥m thÃ nh cÃ´ng' };
+    return { success: true, message: 'Đã hủy kích hoạt nút bấm thành công' };
   }
 
   async pair(id: string | number | bigint, body: any, user: any) {
@@ -735,7 +735,7 @@ export class DevicesService {
     if (button.storeId) {
       const activeProd = await this.devicesRepo.findActiveProductInStore(targetProductId, BigInt(button.storeId));
       if (!activeProd) {
-        throw new BadRequestException('Sáº£n pháº©m khÃ´ng thuá»™c cá»­a hÃ ng sá»Ÿ há»¯u nÃºt báº¥m nÃ y hoáº·c khÃ´ng á»Ÿ tráº¡ng thÃ¡i ACTIVE');
+        throw new BadRequestException('Sản phẩm không thuộc cửa hàng sở hữu nút bấm này hoặc không ở trạng thái ACTIVE');
       }
     }
 
@@ -751,7 +751,7 @@ export class DevicesService {
     logList.unshift({
       action: 'UPDATE_PRODUCT_MAPPING',
       timestamp: new Date(),
-      details: `GÃ¡n sáº£n pháº©m ${body.productId} cho nÃºt báº¥m`,
+      details: `Gán sản phẩm ${body.productId} cho nút bấm`,
       user: { fullName: user?.fullName || 'Store Owner' },
     });
     this.deviceAuditLogs.set(existing.deviceId, logList);
@@ -765,7 +765,7 @@ export class DevicesService {
 
     return {
       success: true,
-      message: 'GÃ¡n sáº£n pháº©m cho nÃºt báº¥m thÃ nh cÃ´ng!',
+      message: 'Gán sản phẩm cho nút bấm thành công!',
       data: await this.getById(existing.buttonId, user),
     };
   }
@@ -781,7 +781,7 @@ export class DevicesService {
       'device:product_changed',
       { deviceId: existing.deviceId, buttonId: existing.buttonId, productId: null },
     );
-    return { success: true, message: 'ÄÃ£ há»§y toÃ n bá»™ sáº£n pháº©m trÃªn nÃºt báº¥m' };
+    return { success: true, message: 'Đã hủy toàn bộ sản phẩm trên nút bấm' };
   }
 
   async disable(id: string | number | bigint, user: any) {
@@ -820,7 +820,7 @@ export class DevicesService {
       {
         action: 'CREATED',
         timestamp: existing.createdAt,
-        details: 'Khá»Ÿi táº¡o nÃºt báº¥m trong há»‡ thá»‘ng',
+        details: 'Khởi tạo nút bấm trong hệ thống',
         user: { fullName: user?.fullName || 'Store Owner' },
       },
     ];
@@ -849,13 +849,13 @@ export class DevicesService {
 
   async claimViaBle(id: string, body: any, user: any) {
     if (!user || user.role !== 'CUSTOMER') {
-      throw new ForbiddenException('Chá»‰ tÃ i khoáº£n khÃ¡ch hÃ ng má»›i cÃ³ thá»ƒ nháº­n liÃªn káº¿t nÃºt qua Bluetooth');
+      throw new ForbiddenException('Chỉ tài khoản khách hàng mới có thể nhận liên kết nút qua Bluetooth');
     }
     if (!user.customerProfileId) {
-      throw new ForbiddenException('TÃ i khoáº£n khÃ¡ch hÃ ng chÆ°a cÃ³ há»“ sÆ¡ liÃªn káº¿t');
+      throw new ForbiddenException('Tài khoản khách hàng chưa có hồ sơ liên kết');
     }
     if (body?.bleConnected === false) {
-      throw new BadRequestException('Cáº§n xÃ¡c nháº­n káº¿t ná»‘i Bluetooth trá»±c tiáº¿p vá»›i thiáº¿t bá»‹ trÆ°á»›c khi ghÃ©p ná»‘i');
+      throw new BadRequestException('Cần xác nhận kết nối Bluetooth trực tiếp với thiết bị trước khi ghép nối');
     }
 
     const addressId = body?.addressId ? BigInt(body.addressId) : null;
@@ -877,7 +877,7 @@ export class DevicesService {
     if (before.status !== 'ACTIVE') {
       throw new BadRequestException({
         errorCode: 'DEVICE_NOT_ACTIVE',
-        message: 'NÃºt báº¥m hiá»‡n khÃ´ng á»Ÿ tráº¡ng thÃ¡i ACTIVE nÃªn khÃ´ng thá»ƒ thay Ä‘á»•i cáº¥u hÃ¬nh',
+        message: 'Nút bấm hiện không ở trạng thái ACTIVE nên không thể thay đổi cấu hình',
       });
     }
 
@@ -896,13 +896,13 @@ export class DevicesService {
       if (!body.productId) {
         throw new BadRequestException({
           errorCode: 'PRODUCT_REQUIRED_ON_STORE_CHANGE',
-          message: 'Vui lÃ²ng chá»n sáº£n pháº©m cá»§a cá»­a hÃ ng má»›i khi Ä‘á»•i cá»­a hÃ ng cho nÃºt báº¥m',
+          message: 'Vui lòng chọn sản phẩm của cửa hàng mới khi đổi cửa hàng cho nút bấm',
         });
       }
 
       const store = await this.devicesRepo.findActiveStoreById(newStoreId);
       if (!store) {
-        throw new BadRequestException('Cá»­a hÃ ng Ä‘Æ°á»£c chá»n khÃ´ng tá»“n táº¡i hoáº·c Ä‘Ã£ ngá»«ng hoáº¡t Ä‘á»™ng');
+        throw new BadRequestException('Cửa hàng được chọn không tồn tại hoặc đã ngừng hoạt động');
       }
 
       if (existing.customerId && this.ordersRepo && typeof this.ordersRepo.assertCustomerNotBlockedByStore === 'function') {
@@ -911,7 +911,7 @@ export class DevicesService {
 
       const newProduct = await this.devicesRepo.findActiveProductInStore(BigInt(body.productId), newStoreId);
       if (!newProduct) {
-        throw new BadRequestException('Sáº£n pháº©m khÃ´ng tá»“n táº¡i hoáº·c khÃ´ng thuá»™c cá»­a hÃ ng má»›i nÃ y');
+        throw new BadRequestException('Sản phẩm không tồn tại hoặc không thuộc cửa hàng mới này');
       }
 
       targetStoreId = newStoreId;
@@ -932,10 +932,10 @@ export class DevicesService {
         BigInt(body.addressId),
       );
       if (!addr) {
-        throw new BadRequestException('Äá»‹a chá»‰ giao hÃ ng khÃ´ng thuá»™c vá» tÃ i khoáº£n sá»Ÿ há»¯u nÃºt báº¥m');
+        throw new BadRequestException('Địa chỉ giao hàng không thuộc về tài khoản sở hữu nút bấm');
       }
       if (addr.latitude == null || addr.longitude == null) {
-        throw new BadRequestException('Äá»‹a chá»‰ giao hÃ ng chÆ°a cÃ³ tá»a Ä‘á»™ GPS há»£p lá»‡ Ä‘á»ƒ Ä‘áº·t hÃ ng qua nÃºt báº¥m');
+        throw new BadRequestException('Địa chỉ giao hàng chưa có tọa độ GPS hợp lệ để đặt hàng qua nút bấm');
       }
     }
 
@@ -957,7 +957,7 @@ export class DevicesService {
       if (!quote.eligible) {
         throw new BadRequestException({
           errorCode: quote.reasonCode || 'ADDRESS_OUTSIDE_DELIVERY_AREA',
-          message: `Äá»‹a chá»‰ giao hÃ ng cá»§a nÃºt náº±m ngoÃ i pháº¡m vi giao hÃ ng (${Math.round(quote.distanceMeters)}m > ${quote.maxDistanceMeters}m) cá»§a cá»­a hÃ ng nÃ y`,
+          message: `Địa chỉ giao hàng của nút nằm ngoài phạm vi giao hàng (${Math.round(quote.distanceMeters)}m > ${quote.maxDistanceMeters}m) của cửa hàng này`,
           distanceMeters: quote.distanceMeters,
           maxDistanceMeters: quote.maxDistanceMeters,
         });
@@ -968,7 +968,7 @@ export class DevicesService {
     if (!isChangingStore && body.productId && targetStoreId) {
       const product = await this.devicesRepo.findActiveProductInStore(BigInt(body.productId), targetStoreId);
       if (!product) {
-        throw new BadRequestException('Sáº£n pháº©m khÃ´ng tá»“n táº¡i hoáº·c khÃ´ng thuá»™c cá»­a hÃ ng nÃ y');
+        throw new BadRequestException('Sản phẩm không tồn tại hoặc không thuộc cửa hàng này');
       }
     }
 
@@ -1058,7 +1058,7 @@ export class DevicesService {
     return {
       success: true,
       buttonId: existing.buttonId.toString(),
-      message: 'Cáº­p nháº­t hÃ nh vi nÃºt báº¥m thÃ nh cÃ´ng',
+      message: 'Cập nhật hành vi nút bấm thành công',
       data: this.formatButton(updated),
     };
   }
@@ -1081,7 +1081,7 @@ export class DevicesService {
         errors.push({
           rowIndex: idx + 1,
           deviceId: row?.deviceId,
-          message: err?.message || 'Lá»—i khÃ´ng xÃ¡c Ä‘á»‹nh khi nháº­p dÃ²ng thiáº¿t bá»‹',
+          message: err?.message || 'Lỗi không xác định khi nhập dòng thiết bị',
         });
       }
     }
@@ -1146,7 +1146,7 @@ export class DevicesService {
   async allocateDevicesToStore(body: { storeId?: string; targetStoreId?: string; deviceIds: string[]; productId?: string }, user: any) {
     const rawStoreId = body.targetStoreId || body.storeId;
     if (!rawStoreId) {
-      throw new BadRequestException('Vui lÃ²ng chá»‰ Ä‘á»‹nh storeId hoáº·c targetStoreId');
+      throw new BadRequestException('Vui lòng chỉ định storeId hoặc targetStoreId');
     }
     const targetStoreId = BigInt(rawStoreId);
     const allocResult = await this.devicesRepo.allocateDevicesToStoreTx(targetStoreId, body.deviceIds);
@@ -1166,7 +1166,7 @@ export class DevicesService {
 
     return {
       success: true,
-      message: 'PhÃ¢n bá»• nÃºt báº¥m cho cá»­a hÃ ng thÃ nh cÃ´ng',
+      message: 'Phân bổ nút bấm cho cửa hàng thành công',
       data: {
         succeeded: body.deviceIds.length,
         total: body.deviceIds.length,
@@ -1177,7 +1177,7 @@ export class DevicesService {
 
   async getStoreDeviceInventory(storeId: bigint | string | number, user: any) {
     if (!user) {
-      throw new UnauthorizedException('YÃªu cáº§u xÃ¡c thá»±c tÃ i khoáº£n Ä‘á»ƒ truy cáº­p kho nÃºt');
+      throw new UnauthorizedException('Yêu cầu xác thực tài khoản để truy cập kho nút');
     }
     const rawStoreId = BigInt(storeId);
     const role = user.role || user.roleCode;
@@ -1185,7 +1185,7 @@ export class DevicesService {
     if (!isPlatformOps) {
       const userStoreId = user.storeId?.toString();
       if (!userStoreId || rawStoreId.toString() !== userStoreId) {
-        throw new ForbiddenException('Báº¡n khÃ´ng cÃ³ quyá»n truy cáº­p vÃ o kho nÃºt cá»§a cá»­a hÃ ng khÃ¡c');
+        throw new ForbiddenException('Bạn không có quyền truy cập vào kho nút của cửa hàng khác');
       }
     }
     return this.devicesRepo.getStoreDeviceInventory(rawStoreId);
@@ -1193,7 +1193,7 @@ export class DevicesService {
 
   async lookupByCode(code: string) {
     const button = await this.devicesRepo.findByIdentifier(code.toUpperCase());
-    if (!button) throw new NotFoundException('KhÃ´ng tÃ¬m tháº¥y thiáº¿t bá»‹');
+    if (!button) throw new NotFoundException('Không tìm thấy thiết bị');
     return {
       deviceId: button.deviceId,
       buttonCode: button.buttonCode,
@@ -1205,7 +1205,7 @@ export class DevicesService {
 
   async configureByCode(body: any, user: any) {
     const rawButton = await this.devicesRepo.findByIdentifier(body.code || body.deviceId);
-    if (!rawButton) throw new NotFoundException('KhÃ´ng tÃ¬m tháº¥y thiáº¿t bá»‹');
+    if (!rawButton) throw new NotFoundException('Không tìm thấy thiết bị');
     if (body.productId) {
       await this.assignProduct(rawButton.buttonId.toString(), body, user);
     }
@@ -1245,7 +1245,7 @@ export class DevicesService {
     const scope = dto.targetScope === 'DEVICE' ? 'DEVICE' : 'ALL';
     const targetDeviceId = scope === 'DEVICE' ? dto.targetDeviceId?.trim().toUpperCase() || null : null;
     if (scope === 'DEVICE' && !targetDeviceId) {
-      throw new BadRequestException('Vui lÃ²ng cung cáº¥p targetDeviceId khi phÃ¡t hÃ nh cho thiáº¿t bá»‹ cá»¥ thá»ƒ');
+      throw new BadRequestException('Vui lòng cung cấp targetDeviceId khi phát hành cho thiết bị cụ thể');
     }
 
     const createdBy = user?.fullName || user?.email || user?.role || 'ADMIN';
@@ -1262,11 +1262,11 @@ export class DevicesService {
 
   async deleteOtaRelease(id: string) {
     if (!id || !/^\d+$/.test(String(id).trim())) {
-      throw new BadRequestException('MÃ£ báº£n phÃ¡t hÃ nh OTA khÃ´ng há»£p lá»‡');
+      throw new BadRequestException('Mã bản phát hành OTA không hợp lệ');
     }
     const deleted = await this.devicesRepo.deleteOtaRelease(BigInt(id.trim()));
     if (!deleted) {
-      throw new NotFoundException('KhÃ´ng tÃ¬m tháº¥y báº£n phÃ¡t hÃ nh OTA');
+      throw new NotFoundException('Không tìm thấy bản phát hành OTA');
     }
     return { deleted: true, id: deleted.releaseId.toString() };
   }
