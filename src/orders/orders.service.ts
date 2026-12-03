@@ -1381,10 +1381,10 @@ export class OrdersService {
 
     let deliverySnapshot:
       | {
-          distanceMeters: number;
-          deliveryDistanceSource: string;
-          shippingLatitude: number;
-          shippingLongitude: number;
+          distanceMeters?: number;
+          deliveryDistanceSource?: string;
+          shippingLatitude?: number;
+          shippingLongitude?: number;
           deliveryAddressId?: bigint;
         }
       | undefined;

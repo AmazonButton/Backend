@@ -1941,10 +1941,10 @@ export class OrdersRepository {
     orderNote?: string;
     customerUserId?: bigint;
     deliverySnapshot?: {
-      distanceMeters: number;
-      deliveryDistanceSource: string;
-      shippingLatitude: number;
-      shippingLongitude: number;
+      distanceMeters?: number;
+      deliveryDistanceSource?: string;
+      shippingLatitude?: number;
+      shippingLongitude?: number;
       deliveryAddressId?: bigint;
     };
     idempotency?: {
@@ -2217,10 +2217,18 @@ export class OrdersRepository {
               shippingAddress: deliveryAddress.trim(),
               ...(deliverySnapshot
                 ? {
-                  deliveryDistanceMeters: Math.round(deliverySnapshot.distanceMeters),
-                  deliveryDistanceSource: deliverySnapshot.deliveryDistanceSource,
-                  shippingLatitude: deliverySnapshot.shippingLatitude,
-                  shippingLongitude: deliverySnapshot.shippingLongitude,
+                  ...(deliverySnapshot.distanceMeters !== undefined
+                    ? { deliveryDistanceMeters: Math.round(deliverySnapshot.distanceMeters) }
+                    : {}),
+                  ...(deliverySnapshot.deliveryDistanceSource !== undefined
+                    ? { deliveryDistanceSource: deliverySnapshot.deliveryDistanceSource }
+                    : {}),
+                  ...(deliverySnapshot.shippingLatitude !== undefined
+                    ? { shippingLatitude: deliverySnapshot.shippingLatitude }
+                    : {}),
+                  ...(deliverySnapshot.shippingLongitude !== undefined
+                    ? { shippingLongitude: deliverySnapshot.shippingLongitude }
+                    : {}),
                   ...(deliverySnapshot.deliveryAddressId
                     ? { deliveryAddressId: deliverySnapshot.deliveryAddressId }
                     : {}),

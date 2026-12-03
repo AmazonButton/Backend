@@ -1,5 +1,12 @@
 # Project Handoff & Session Context
 
+### [2026-12-03] Remove 5 km Radius Limit on Regular Storefront Orders (`POST /api/v1/storefront/orders`)
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/storefront-order-5km-limit.spec.ts`: `4/4` passed)
+- **Changes**:
+  - Updated [`src/orders/delivery-eligibility.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/delivery-eligibility.service.ts#L578-L674) (`verifyForStorefrontOrder`, `tryParseCoordinatePair`): removed the 5 km distance block (`ADDRESS_OUTSIDE_DELIVERY_AREA`) and mandatory GPS check for regular `/shop` orders (`POST /api/v1/storefront/orders`) across both saved-address (`addressId`) and guest/direct-coordinate branches, while preserving strict BOLA ownership enforcement on `addressId` (`403 DELIVERY_ADDRESS_ACCESS_DENIED`) and best-effort distance/GPS snapshot recording. Rental / physical IoT button / quick-reorder 5 km radius policies remain untouched.
+  - Updated `deliverySnapshot` optionality in [`src/orders/orders.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.service.ts#L1382-L1390) and [`src/orders/orders.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.repository.ts#L1943-L1949) (`createStorefrontOrderTx`).
+  - Updated [`tests/storefront-order-5km-limit.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/storefront-order-5km-limit.spec.ts) (`4/4` cases).
+
 ### [2026-12-03] Google OAuth2 Access Token `aud` Verification Fix & Key Sync
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/superpower-security-unit.spec.ts`: `44/44` passed)
 - **Changes**:

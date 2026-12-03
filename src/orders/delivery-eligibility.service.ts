@@ -575,9 +575,26 @@ export class DeliveryEligibilityService {
     };
   }
 
+  private tryParseCoordinatePair(
+    latRaw: any,
+    lngRaw: any,
+  ): { latitude: number; longitude: number } | null {
+    try {
+      return this.validateCoordinatePair(
+        latRaw,
+        lngRaw,
+        'ADDRESS_COORDINATES_MISSING',
+        'Invalid coordinates',
+      );
+    } catch {
+      return null;
+    }
+  }
+
   /**
    * Used by POST /api/v1/storefront/orders
-   * Enforces <= 5km radius using addressId (logged-in customer) or explicit latitude/longitude.
+   * Regular storefront orders are allowed at any distance (store decides acceptance).
+   * Enforces BOLA ownership when addressId is provided and records GPS/distance best-effort.
    */
   async verifyForStorefrontOrder(params: {
     store: { storeId: bigint; latitude?: any; longitude?: any; address?: string | null };
@@ -587,71 +604,84 @@ export class DeliveryEligibilityService {
     longitude?: number;
     deliveryAddress: string;
     requestId?: string;
-  }): Promise<{
-    distanceMeters: number;
-    deliveryDistanceSource: string;
-    shippingLatitude: number;
-    shippingLongitude: number;
-    deliveryAddressId?: bigint;
-  }> {
-    if (params.customerId && params.addressIdRaw) {
-      const snap = await this.verifyAndResolveForMobileOrder({
-        customerId: params.customerId,
-        store: params.store,
-        addressIdRaw: String(params.addressIdRaw),
-        requestId: params.requestId,
+  }): Promise<
+    | {
+        distanceMeters?: number;
+        deliveryDistanceSource?: string;
+        shippingLatitude?: number;
+        shippingLongitude?: number;
+        deliveryAddressId?: bigint;
+      }
+    | undefined
+  > {
+    let deliveryAddressId: bigint | undefined;
+    let addressCoords: { latitude: number; longitude: number } | null = null;
+
+    if (params.customerId && params.addressIdRaw !== undefined && params.addressIdRaw !== null && String(params.addressIdRaw).trim() !== '') {
+      let parsedAddressId: bigint;
+      try {
+        parsedAddressId = BigInt(String(params.addressIdRaw).trim());
+      } catch {
+        throw new ForbiddenException({
+          success: false,
+          errorCode: 'DELIVERY_ADDRESS_ACCESS_DENIED',
+          code: 'DELIVERY_ADDRESS_ACCESS_DENIED',
+          message: 'Địa chỉ giao hàng không hợp lệ hoặc không thuộc tài khoản của bạn.',
+        });
+      }
+
+      const address = await this.prisma.customerAddress.findUnique({
+        where: { addressId: parsedAddressId },
       });
-      return {
-        distanceMeters: snap.deliveryDistanceMeters,
-        deliveryDistanceSource: snap.deliveryDistanceSource,
-        shippingLatitude: snap.shippingLatitude,
-        shippingLongitude: snap.shippingLongitude,
-        deliveryAddressId: snap.deliveryAddressId,
-      };
+
+      if (!address || address.customerId !== params.customerId) {
+        throw new ForbiddenException({
+          success: false,
+          errorCode: 'DELIVERY_ADDRESS_ACCESS_DENIED',
+          code: 'DELIVERY_ADDRESS_ACCESS_DENIED',
+          message: 'Địa chỉ giao hàng không thuộc tài khoản của bạn.',
+        });
+      }
+
+      deliveryAddressId = address.addressId;
+      addressCoords = this.tryParseCoordinatePair(address.latitude, address.longitude);
+    } else {
+      addressCoords = this.tryParseCoordinatePair(params.latitude, params.longitude);
     }
 
-    const storeCoords = this.validateCoordinatePair(
-      params.store?.latitude,
-      params.store?.longitude,
-      'STORE_COORDINATES_MISSING',
-      'Cửa hàng chưa cập nhật tọa độ GPS nên chưa thể xác định phạm vi giao hàng 5 km.',
-    );
+    const storeCoords = this.tryParseCoordinatePair(params.store?.latitude, params.store?.longitude);
+    let distanceMeters: number | undefined;
+    let deliveryDistanceSource: string | undefined;
 
-    const addressCoords = this.validateCoordinatePair(
-      params.latitude,
-      params.longitude,
-      'ADDRESS_COORDINATES_MISSING',
-      'Vui lòng chọn địa chỉ có tọa độ GPS hợp lệ để kiểm tra bán kính giao hàng 5 km.',
-    );
+    if (storeCoords && addressCoords) {
+      try {
+        distanceMeters = await this.fetchGoongDistanceMeters({
+          storeId: BigInt(params.store.storeId),
+          addressId: deliveryAddressId ?? BigInt(0),
+          storeLat: storeCoords.latitude,
+          storeLng: storeCoords.longitude,
+          addressLat: addressCoords.latitude,
+          addressLng: addressCoords.longitude,
+          requestId: params.requestId,
+        });
+        deliveryDistanceSource = DELIVERY_DISTANCE_SOURCE;
+      } catch (err: any) {
+        this.logger.warn(
+          `[verifyForStorefrontOrder] Best-effort distance lookup skipped for store ${params.store.storeId}: ${err?.message}`,
+        );
+      }
+    }
 
-    const distanceMeters = await this.fetchGoongDistanceMeters({
-      storeId: BigInt(params.store.storeId),
-      addressId: BigInt(0),
-      storeLat: storeCoords.latitude,
-      storeLng: storeCoords.longitude,
-      addressLat: addressCoords.latitude,
-      addressLng: addressCoords.longitude,
-      requestId: params.requestId,
-    });
-
-    if (distanceMeters > MAX_FREE_DELIVERY_DISTANCE_METERS) {
-      throw new ConflictException({
-        success: false,
-        errorCode: 'ADDRESS_OUTSIDE_DELIVERY_AREA',
-        code: 'ADDRESS_OUTSIDE_DELIVERY_AREA',
-        message: 'Địa chỉ giao hàng nằm ngoài phạm vi 5 km của cửa hàng.',
-        data: {
-          distanceMeters,
-          maxDistanceMeters: MAX_FREE_DELIVERY_DISTANCE_METERS,
-        },
-      });
+    if (!deliveryAddressId && !addressCoords && distanceMeters === undefined) {
+      return undefined;
     }
 
     return {
-      distanceMeters,
-      deliveryDistanceSource: DELIVERY_DISTANCE_SOURCE,
-      shippingLatitude: addressCoords.latitude,
-      shippingLongitude: addressCoords.longitude,
+      ...(distanceMeters !== undefined ? { distanceMeters, deliveryDistanceSource } : {}),
+      ...(addressCoords
+        ? { shippingLatitude: addressCoords.latitude, shippingLongitude: addressCoords.longitude }
+        : {}),
+      ...(deliveryAddressId ? { deliveryAddressId } : {}),
     };
   }
 
