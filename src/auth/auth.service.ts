@@ -317,7 +317,7 @@ export class AuthService {
     let verifiedUser: { email: string; name?: string; picture?: string; id?: string; hd?: string } | null = null;
 
     if (rawToken) {
-      const expectedAud = process.env.GOOGLE_CLIENT_ID;
+      const expectedAud = process.env.GOOGLE_CLIENT_ID?.trim();
 
       // Helper: Fetch with strict 5-second timeout and guaranteed timer cleanup
       const fetchWithTimeout = async (url: string, options: RequestInit = {}, timeoutMs = 5000) => {
@@ -367,10 +367,16 @@ export class AuthService {
               tData.verified_email === 'true' ||
               tData.email_verified === 'true' ||
               tData.email_verified === true;
-            const tokenAud = tData.audience || tData.issued_to;
+            const tokenAud = tData.aud || tData.audience || tData.issued_to;
             const audValid = expectedAud
               ? tokenAud === expectedAud
               : process.env.NODE_ENV !== 'production';
+
+            if (!audValid) {
+              this.logger.warn(
+                `Google tokeninfo audience mismatch (expectedAud=${expectedAud ? 'configured' : 'missing'}, tokenAud=${tokenAud || 'none'})`,
+              );
+            }
 
             if (tData.email && isEmailVerified && audValid) {
               verifiedUser = {

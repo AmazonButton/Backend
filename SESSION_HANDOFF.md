@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-03] Google OAuth2 Access Token `aud` Verification Fix & Key Sync
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/superpower-security-unit.spec.ts`: `44/44` passed)
+- **Changes**:
+  - Updated [`src/auth/auth.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/auth.service.ts#L319-L380) (`googleLogin`): trimmed `GOOGLE_CLIENT_ID` (`process.env.GOOGLE_CLIENT_ID?.trim()`) and updated `tokeninfo` audience extraction to `tData.aud || tData.audience || tData.issued_to` while preserving strict `tokenAud === expectedAud` and `email_verified` enforcement, plus safe non-secret mismatch warning logs.
+  - Synchronized `GOOGLE_CLIENT_ID` (`673922...nt.com`) and `VIETQR_CLIENT_ID` / `VIETQR_API_KEY` across Render Node-1, Render Node-2, and AWS Node-3.
+
 ### [2026-12-03] Store-Scoped Rental Registration, Store Rentals List & Unified Store/Customer Notifications
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/rental-store-pickup-and-sync.spec.ts`: `3/3`; `tests/rental-bundle-refund-and-alerts.spec.ts`: `4/4`)
 - **Changes**:
