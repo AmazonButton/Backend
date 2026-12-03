@@ -1,4 +1,4 @@
-﻿import { Injectable, Inject, ConflictException, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, Inject, ConflictException, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import {
@@ -1803,6 +1803,7 @@ export class AdminRepository {
       const [rows, cnt] = await Promise.all([
         this.prisma.$queryRaw<any[]>(Prisma.sql`
           SELECT o.order_id::text, o.order_code, o.order_status, o.payment_status, o.payment_method,
+                 o.store_id::text, s.name AS store_name,
                  o.total_amount::numeric, o.commission_amount::numeric, o.net_amount::numeric,
                  EXISTS (SELECT 1 FROM payment_order_receipts por WHERE por.order_id = o.order_id) AS has_receipt,
                  EXISTS (
@@ -1812,12 +1813,30 @@ export class AdminRepository {
                      AND wt.reference_id = ('ORDER:' || o.order_id::text)
                  ) AS credited_to_wallet,
                  o.order_date
-          FROM orders o ORDER BY o.order_date DESC, o.order_id DESC LIMIT ${pageSize} OFFSET ${offset}
+          FROM orders o
+          LEFT JOIN store s ON s.store_id = o.store_id
+          ORDER BY o.order_date DESC, o.order_id DESC LIMIT ${pageSize} OFFSET ${offset}
         `),
         this.prisma.$queryRaw<Array<{ count: number }>>(Prisma.sql`SELECT COUNT(*)::int AS count FROM orders`),
       ]);
       return {
-        items: rows.map((r) => ({ ...r, totalAmount: n(r.total_amount), commissionAmount: n(r.commission_amount), netAmount: n(r.net_amount) })),
+        items: rows.map((r) => ({
+          ...r,
+          orderId: r.order_id,
+          orderCode: r.order_code,
+          orderStatus: r.order_status,
+          paymentStatus: r.payment_status,
+          paymentMethod: r.payment_method,
+          storeId: r.store_id,
+          storeName: r.store_name || (r.store_id ? `Cửa hàng #${r.store_id}` : null),
+          orderDate: r.order_date,
+          createdAt: r.order_date,
+          hasReceipt: Boolean(r.has_receipt),
+          creditedToWallet: Boolean(r.credited_to_wallet),
+          totalAmount: n(r.total_amount),
+          commissionAmount: n(r.commission_amount),
+          netAmount: n(r.net_amount),
+        })),
         total: Number(cnt[0]?.count || 0),
         page,
         pageSize,
@@ -1853,7 +1872,7 @@ export class AdminRepository {
     if (type === 'deposits') {
       const [rows, cnt] = await Promise.all([
         this.prisma.$queryRaw<any[]>(Prisma.sql`
-          SELECT rd.deposit_id::text, rd.rental_id::text, br.rental_code,
+          SELECT rd.deposit_id::text, rd.rental_id::text, br.rental_code, br.status AS rental_status, br.created_at,
                  rd.collected_amount::numeric, rd.held_amount::numeric, rd.refund_reserved_amount::numeric,
                  rd.refunded_amount::numeric, rd.deducted_amount::numeric
           FROM rental_deposits rd INNER JOIN button_rentals br ON br.rental_id = rd.rental_id
@@ -1866,6 +1885,9 @@ export class AdminRepository {
           depositId: r.deposit_id,
           rentalId: r.rental_id,
           rentalCode: r.rental_code,
+          amount: n(r.collected_amount),
+          status: r.rental_status,
+          createdAt: r.created_at,
           collectedAmount: n(r.collected_amount),
           heldAmount: n(r.held_amount),
           refundReservedAmount: n(r.refund_reserved_amount),
@@ -1889,7 +1911,23 @@ export class AdminRepository {
         this.prisma.$queryRaw<Array<{ count: number }>>(Prisma.sql`SELECT COUNT(*)::int AS count FROM store_withdrawals`),
       ]);
       return {
-        items: rows.map((r) => ({ ...r, amount: n(r.amount) })),
+        items: rows.map((r) => {
+          const amt = n(r.amount);
+          const done = ['COMPLETED', 'PAID', 'SUCCEEDED', 'SUCCESS'].includes(String(r.status || '').toUpperCase());
+          return {
+            ...r,
+            withdrawalId: r.withdrawal_id,
+            storeId: r.store_id,
+            referenceId: `WD-${r.withdrawal_id}`,
+            amount: amt,
+            requestedAmount: amt,
+            transferredAmount: done ? amt : 0,
+            bankAccountMasked: r.bank_account_masked,
+            failureReason: r.failure_reason,
+            processedAt: r.processed_at,
+            createdAt: r.created_at,
+          };
+        }),
         total: Number(cnt[0]?.count || 0),
         page,
         pageSize,
@@ -1907,7 +1945,15 @@ export class AdminRepository {
         this.prisma.$queryRaw<Array<{ count: number }>>(Prisma.sql`SELECT COUNT(*)::int AS count FROM billing_overpayment_obligations`),
       ]);
       return {
-        items: rows.map((r) => ({ ...r, amount: n(r.amount) })),
+        items: rows.map((r) => ({
+          ...r,
+          chargeId: r.charge_id,
+          receiptId: r.receipt_id,
+          referenceId: `CHG-${r.charge_id}`,
+          amount: n(r.amount),
+          resolutionNote: r.resolution_note,
+          createdAt: r.created_at,
+        })),
         total: Number(cnt[0]?.count || 0),
         page,
         pageSize,
@@ -1929,6 +1975,10 @@ export class AdminRepository {
       return {
         items: rows.map((r) => ({
           ...r,
+          referenceId: r.reference_code || `BV-${r.id}`,
+          amount: n(r.received_amount ?? r.expected_amount),
+          status: r.refund_status || (r.received_amount != null ? 'PAID' : 'PENDING'),
+          createdAt: r.created_at,
           expectedAmount: n(r.expected_amount),
           receivedAmount: r.received_amount != null ? n(r.received_amount) : null,
           refundAmount: r.refund_amount != null ? n(r.refund_amount) : null,
