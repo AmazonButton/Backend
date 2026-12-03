@@ -191,7 +191,7 @@ export class RentalsController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'SYSTEM_ADMIN')
+  @Roles('ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
   @Post(':id/activate')
   async activateRental(@Param('id') id: string) {
     const data = await this.rentalsService.activateRental(BigInt(id));

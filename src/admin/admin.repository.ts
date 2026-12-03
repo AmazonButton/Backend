@@ -1,4 +1,4 @@
-import { Injectable, Inject, ConflictException, NotFoundException, ForbiddenException } from '@nestjs/common';
+﻿import { Injectable, Inject, ConflictException, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import {
@@ -383,7 +383,7 @@ export class AdminRepository {
         data: {
           roleCode,
           roleName: roleCode,
-          description: `Vai trò ${roleCode}`,
+          description: `Vai trÃ² ${roleCode}`,
         },
       });
     }
@@ -463,14 +463,14 @@ export class AdminRepository {
         },
       });
       if (!targetUser) {
-        throw new NotFoundException('Không tìm thấy người dùng');
+        throw new NotFoundException('KhÃ´ng tÃ¬m tháº¥y ngÆ°á»i dÃ¹ng');
       }
 
       if (isBootstrapSuperAdmin(targetUser) && params.roleCode !== 'SUPER_ADMIN') {
         throw new ForbiddenException({
           success: false,
           code: 'BOOTSTRAP_SUPER_ADMIN_PROTECTED',
-          message: 'Tài khoản bootstrap SUPER_ADMIN được bảo vệ, không thể hạ hoặc thay thế quyền qua API.',
+          message: 'TÃ i khoáº£n bootstrap SUPER_ADMIN Ä‘Æ°á»£c báº£o vá»‡, khÃ´ng thá»ƒ háº¡ hoáº·c thay tháº¿ quyá»n qua API.',
         });
       }
 
@@ -478,7 +478,7 @@ export class AdminRepository {
         throw new ConflictException({
           success: false,
           code: 'ROLE_CONFLICT_STORE_OWNER',
-          message: 'Không thể gán vai trò SYSTEM_STAFF cho tài khoản đang sở hữu cửa hàng.',
+          message: 'KhÃ´ng thá»ƒ gÃ¡n vai trÃ² SYSTEM_STAFF cho tÃ i khoáº£n Ä‘ang sá»Ÿ há»¯u cá»­a hÃ ng.',
         });
       }
 
@@ -488,7 +488,7 @@ export class AdminRepository {
           data: {
             roleCode: params.roleCode,
             roleName: params.roleCode,
-            description: `Vai trò ${params.roleCode}`,
+            description: `Vai trÃ² ${params.roleCode}`,
           },
         });
       }
@@ -501,7 +501,7 @@ export class AdminRepository {
           status: 'REVOKED',
           revokedByUserId: params.actorUserId ?? null,
           revokedAt: now,
-          reason: params.reason || `Thay thế quyền hệ thống sang ${params.roleCode}`,
+          reason: params.reason || `Thay tháº¿ quyá»n há»‡ thá»‘ng sang ${params.roleCode}`,
         },
       });
 
@@ -512,7 +512,7 @@ export class AdminRepository {
           status: 'ACTIVE',
           grantedByUserId: params.actorUserId ?? null,
           grantedAt: now,
-          reason: params.reason || `Cấp vai trò ${params.roleCode}`,
+          reason: params.reason || `Cáº¥p vai trÃ² ${params.roleCode}`,
         },
         include: {
           user: { select: SAFE_USER_SELECT },
@@ -544,13 +544,13 @@ export class AdminRepository {
         select: { userId: true, email: true, username: true },
       });
       if (!targetUser) {
-        throw new NotFoundException('Không tìm thấy người dùng');
+        throw new NotFoundException('KhÃ´ng tÃ¬m tháº¥y ngÆ°á»i dÃ¹ng');
       }
       if (isBootstrapSuperAdmin(targetUser)) {
         throw new ForbiddenException({
           success: false,
           code: 'BOOTSTRAP_SUPER_ADMIN_PROTECTED',
-          message: 'Tài khoản bootstrap SUPER_ADMIN được bảo vệ, không thể thu hồi quyền quản trị tối cao qua API.',
+          message: 'TÃ i khoáº£n bootstrap SUPER_ADMIN Ä‘Æ°á»£c báº£o vá»‡, khÃ´ng thá»ƒ thu há»“i quyá»n quáº£n trá»‹ tá»‘i cao qua API.',
         });
       }
 
@@ -561,7 +561,7 @@ export class AdminRepository {
           status: 'REVOKED',
           revokedByUserId: params.actorUserId ?? null,
           revokedAt: now,
-          reason: params.reason || 'Thu hồi vai trò hệ thống bởi quản trị viên',
+          reason: params.reason || 'Thu há»“i vai trÃ² há»‡ thá»‘ng bá»Ÿi quáº£n trá»‹ viÃªn',
         },
       });
 
@@ -729,10 +729,10 @@ export class AdminRepository {
         FOR UPDATE
       `;
 
-      if (!lockedWithdrawal) throw new Error('Yêu cầu rút tiền không tồn tại');
+      if (!lockedWithdrawal) throw new Error('YÃªu cáº§u rÃºt tiá»n khÃ´ng tá»“n táº¡i');
       if (lockedWithdrawal.status !== 'PENDING') {
         throw new Error(
-          `Yêu cầu rút tiền đang ở trạng thái ${lockedWithdrawal.status}, không thể từ chối`
+          `YÃªu cáº§u rÃºt tiá»n Ä‘ang á»Ÿ tráº¡ng thÃ¡i ${lockedWithdrawal.status}, khÃ´ng thá»ƒ tá»« chá»‘i`
         );
       }
 
@@ -746,7 +746,7 @@ export class AdminRepository {
         WHERE wallet_id = ${lockedWithdrawal.wallet_id}
         FOR UPDATE
       `;
-      if (!wallet) throw new Error('Ví không tồn tại');
+      if (!wallet) throw new Error('VÃ­ khÃ´ng tá»“n táº¡i');
 
       const refundAmount = new Prisma.Decimal(lockedWithdrawal.amount);
       const balanceBefore = new Prisma.Decimal(wallet.balance);
@@ -754,7 +754,7 @@ export class AdminRepository {
       const currentFrozen = new Prisma.Decimal(wallet.frozen_balance || 0);
       if (currentFrozen.lt(refundAmount)) {
         throw new ConflictException(
-          `Sai lệch kế toán: Số dư đóng băng (${currentFrozen.toString()}) nhỏ hơn số tiền từ chối hoàn (${refundAmount.toString()}). Rollback để bảo toàn dữ liệu tài chính.`
+          `Sai lá»‡ch káº¿ toÃ¡n: Sá»‘ dÆ° Ä‘Ã³ng bÄƒng (${currentFrozen.toString()}) nhá» hÆ¡n sá»‘ tiá»n tá»« chá»‘i hoÃ n (${refundAmount.toString()}). Rollback Ä‘á»ƒ báº£o toÃ n dá»¯ liá»‡u tÃ i chÃ­nh.`
         );
       }
       const frozenAfter = currentFrozen.minus(refundAmount);
@@ -775,7 +775,7 @@ export class AdminRepository {
           balanceBefore,
           balanceAfter,
           referenceId: lockedWithdrawal.withdrawal_code,
-          description: `Hoàn tiền yêu cầu rút #${lockedWithdrawal.withdrawal_code} bị từ chối: ${reason}`,
+          description: `HoÃ n tiá»n yÃªu cáº§u rÃºt #${lockedWithdrawal.withdrawal_code} bá»‹ tá»« chá»‘i: ${reason}`,
         },
       });
 
@@ -832,13 +832,13 @@ export class AdminRepository {
       `;
 
       if (!wallet) {
-        throw new NotFoundException('Ví không tồn tại');
+        throw new NotFoundException('VÃ­ khÃ´ng tá»“n táº¡i');
       }
       const amountDec = new Prisma.Decimal(lockedWithdrawal.amount);
       const currentFrozen = new Prisma.Decimal(wallet.frozen_balance || 0);
       if (currentFrozen.lt(amountDec)) {
         throw new ConflictException(
-          `Sai lệch kế toán: Số dư đóng băng (${currentFrozen.toString()}) nhỏ hơn số tiền rút (${amountDec.toString()}). Rollback để bảo toàn dữ liệu tài chính.`
+          `Sai lá»‡ch káº¿ toÃ¡n: Sá»‘ dÆ° Ä‘Ã³ng bÄƒng (${currentFrozen.toString()}) nhá» hÆ¡n sá»‘ tiá»n rÃºt (${amountDec.toString()}). Rollback Ä‘á»ƒ báº£o toÃ n dá»¯ liá»‡u tÃ i chÃ­nh.`
         );
       }
       const newFrozen = currentFrozen.minus(amountDec);
@@ -924,7 +924,7 @@ export class AdminRepository {
       const currentFrozen = new Prisma.Decimal(wallet.frozen_balance || 0);
       if (currentFrozen.lt(refundAmount)) {
         throw new ConflictException(
-          `Sai lệch kế toán: Số dư đóng băng (${currentFrozen.toString()}) nhỏ hơn số tiền hoàn (${refundAmount.toString()}). Rollback để bảo toàn dữ liệu tài chính.`
+          `Sai lá»‡ch káº¿ toÃ¡n: Sá»‘ dÆ° Ä‘Ã³ng bÄƒng (${currentFrozen.toString()}) nhá» hÆ¡n sá»‘ tiá»n hoÃ n (${refundAmount.toString()}). Rollback Ä‘á»ƒ báº£o toÃ n dá»¯ liá»‡u tÃ i chÃ­nh.`
         );
       }
       const frozenAfter = currentFrozen.minus(refundAmount);
@@ -945,7 +945,7 @@ export class AdminRepository {
           balanceBefore,
           balanceAfter,
           referenceId: lockedWithdrawal.withdrawal_code,
-          description: `Hoàn tiền PayOS Payout thất bại #${lockedWithdrawal.withdrawal_code}: ${reason}`,
+          description: `HoÃ n tiá»n PayOS Payout tháº¥t báº¡i #${lockedWithdrawal.withdrawal_code}: ${reason}`,
         },
       });
 
@@ -1153,19 +1153,19 @@ export class AdminRepository {
 
     const alerts: Array<{ code: string; message: string; severity: 'INFO' | 'WARNING' | 'CRITICAL'; count: number }> = [];
     if (s.pending > 0) {
-      alerts.push({ code: 'PENDING_STORE_APPROVAL', message: `Có ${s.pending} cửa hàng mới đang chờ phê duyệt`, severity: 'WARNING', count: s.pending });
+      alerts.push({ code: 'PENDING_STORE_APPROVAL', message: `CÃ³ ${s.pending} cá»­a hÃ ng má»›i Ä‘ang chá» phÃª duyá»‡t`, severity: 'WARNING', count: s.pending });
     }
     if (w.pending > 0) {
-      alerts.push({ code: 'PENDING_WITHDRAWAL', message: `Có ${w.pending} yêu cầu rút tiền đang chờ xử lý`, severity: 'WARNING', count: w.pending });
+      alerts.push({ code: 'PENDING_WITHDRAWAL', message: `CÃ³ ${w.pending} yÃªu cáº§u rÃºt tiá»n Ä‘ang chá» xá»­ lÃ½`, severity: 'WARNING', count: w.pending });
     }
     if (w.failed > 0) {
-      alerts.push({ code: 'FAILED_WITHDRAWAL', message: `Có ${w.failed} yêu cầu rút tiền bị thất bại`, severity: 'CRITICAL', count: w.failed });
+      alerts.push({ code: 'FAILED_WITHDRAWAL', message: `CÃ³ ${w.failed} yÃªu cáº§u rÃºt tiá»n bá»‹ tháº¥t báº¡i`, severity: 'CRITICAL', count: w.failed });
     }
     if (dlq > 0) {
-      alerts.push({ code: 'DLQ_UNRESOLVED', message: `Có ${dlq} tác vụ hàng đợi (DLQ) bị lỗi chưa xử lý`, severity: 'CRITICAL', count: dlq });
+      alerts.push({ code: 'DLQ_UNRESOLVED', message: `CÃ³ ${dlq} tÃ¡c vá»¥ hÃ ng Ä‘á»£i (DLQ) bá»‹ lá»—i chÆ°a xá»­ lÃ½`, severity: 'CRITICAL', count: dlq });
     }
     if (v.pending_kyc > 0) {
-      alerts.push({ code: 'PENDING_KYC', message: `Có ${v.pending_kyc} hồ sơ xác thực eKYC chờ duyệt`, severity: 'INFO', count: v.pending_kyc });
+      alerts.push({ code: 'PENDING_KYC', message: `CÃ³ ${v.pending_kyc} há»“ sÆ¡ xÃ¡c thá»±c eKYC chá» duyá»‡t`, severity: 'INFO', count: v.pending_kyc });
     }
 
     let comparison = null;

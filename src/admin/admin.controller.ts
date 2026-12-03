@@ -40,6 +40,7 @@ export class AdminController {
     @Optional() @Inject(StoreSubscriptionsService) private readonly storeSubscriptionsService?: StoreSubscriptionsService,
   ) {}
 
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
   @Get('stores/pending')
   async listPendingStores(
     @Query(new ValidationPipe({ transform: true, whitelist: true })) query: PaginationQueryDto,
@@ -54,6 +55,7 @@ export class AdminController {
     );
   }
 
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
   @Get('stores')
   async listStores(
     @Query(new ValidationPipe({ transform: true, whitelist: true })) query: AdminStoresQueryDto,
@@ -68,6 +70,7 @@ export class AdminController {
     );
   }
 
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
   @Patch('stores/:id')
   async updateStore(
     @Param('id') id: string,
@@ -78,24 +81,28 @@ export class AdminController {
     return { success: true, message: 'Cập nhật thông tin cửa hàng thành công', data };
   }
 
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
   @Post('stores/:id/approve')
   async approveStore(@Param('id') id: string, @Request() req: any) {
     const data = await this.adminService.approveStore(id, req.user);
     return { success: true, message: 'Đã phê duyệt cửa hàng thành công!', data };
   }
 
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
   @Post('stores/:id/reject')
   async rejectStore(@Param('id') id: string, @Body('reason') reason: string, @Request() req: any) {
     const data = await this.adminService.rejectStore(id, reason, req.user);
     return { success: true, message: 'Đã từ chối cửa hàng', data };
   }
 
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
   @Get('stats')
   async getStats() {
     const data = await this.adminService.getSystemStats();
     return { success: true, data };
   }
 
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
   @Get('audit-logs')
   async listAuditLogs(
     @Query(new ValidationPipe({ transform: true, whitelist: true })) query: PaginationQueryDto,
@@ -189,18 +196,21 @@ export class AdminController {
   }
 
   // Plans
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
   @Post('plans')
   async createPlan(@Body() body: CreateSubscriptionPlanDto) {
     const data = await this.adminService.createSubscriptionPlan(body);
     return { success: true, message: 'Tạo gói cước thành công!', data };
   }
 
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
   @Get('plans')
   async listPlans() {
     const data = await this.adminService.listSubscriptionPlans();
     return { success: true, data };
   }
 
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
   @Put('plans/:id')
   async updatePlan(@Param('id') id: string, @Body() body: UpdateSubscriptionPlanDto) {
     const data = await this.adminService.updateSubscriptionPlan(id, body);
@@ -208,18 +218,21 @@ export class AdminController {
   }
 
   // Rental Packages
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
   @Post('rentals/packages')
   async createRentalPackage(@Body() body: CreateRentalPackageDto) {
     const data = await this.adminService.createRentalPackage(body);
     return { success: true, message: 'Tạo gói thuê nút IoT thành công!', data };
   }
 
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
   @Get('rentals/packages')
   async listRentalPackages() {
     const data = await this.adminService.listRentalPackages();
     return { success: true, data };
   }
 
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
   @Put('rentals/packages/:id')
   async updateRentalPackage(@Param('id') id: string, @Body() body: UpdateRentalPackageDto) {
     const data = await this.adminService.updateRentalPackage(id, body);
