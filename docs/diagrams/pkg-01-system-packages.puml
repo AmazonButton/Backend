@@ -17,28 +17,35 @@ title UML Package Diagram - Smart Order Button Full Stack & IoT Ecosystem
 
 package "Backend: backend/src (NestJS 10 · TypeScript · Prisma 5)" as pkg_be {
   package "config & security (Guards, CryptoService)" as be_config
-  package "controller (/api/v1/* REST & Webhooks)" as be_ctrl
+  package "controller (44 REST & Webhook Controllers)" as be_ctrl
   package "service & workers" as be_svc
   package "repository (Parameterized SQL / FOR UPDATE)" as be_repo
-  package "prisma / domain (73 Models)" as be_prisma
+  package "prisma / domain (74 Models)" as be_prisma
   package "common (Idempotency, Cache, Queue, Filter)" as be_common
   package "dto & mapper (Safe Serialization)" as be_dto
   package "integrations / client (PayOS, Didit, Goong, FCM, Mail, S3)" as be_infra
   package "websocket (EventsGateway, Redis Pub/Sub)" as be_ws
-  package "Business Modules (34 Modules)" as be_mods {
-    package "Identity & Governance" as bm_iam
-    package "Store & Catalog" as bm_store
-    package "Orders & Geo-5km" as bm_order
-    package "IoT, Rentals & Warranty" as bm_iot
-    package "Finance & Banking" as bm_fin
-    package "Comms & Analytics" as bm_comm
+  package "Domain & Infra Modules (34 src Directories)" as be_mods {
+    package "Identity & Governance (auth, identity-verifications, admin, staff, security)" as bm_iam
+    package "Store & Catalog (stores, store-staff, store-subscriptions, categories, products, product-discounts, store-customers)" as bm_store
+    package "Orders & DeliveryEligibility (orders, customer-addresses, customers, drivers, driver-shifts)" as bm_order
+    package "IoT, Rentals & Warranty (iot, devices, rentals, warranty)" as bm_iot
+    package "Finance & Banking (payments, billing-charges, store-wallet, bank-verification, store-cash)" as bm_fin
+    package "Comms & Analytics (notifications, media, mail, analytics, websocket)" as bm_comm
   }
 }
 
 package "Web Application: Frontend/src (React 18 · TypeScript · Vite 6)" as pkg_fe {
-  package "main.tsx & App.tsx (47 Role Routes)" as fe_app
+  package "main.tsx & App.tsx (59 Role Routes)" as fe_app
   package "pages (auth, customer, store, system-staff, admin, operations, profile, public)" as fe_pages
-  package "shared (services, components, context, hooks, utils, types, styles, push)" as fe_shared
+  package "shared (services, services/push, components, context, hooks, utils, types, styles, layouts, content, data)" as fe_shared
+}
+
+package "Mobile Application: Mobile-2/lib (Flutter 3 · Dart · 137 Files)" as pkg_mob {
+  package "main.dart & constants" as mob_main
+  package "screens (63: address, home, onboarding, orders, signup, system_staff) & widgets (20)" as mob_screens
+  package "providers (6) & models (13) & utils (3)" as mob_state
+  package "services (33: ApiClient, AuthApi, GoogleLogin, BlePairingBridge, SocketIO, Goong, FCM)" as mob_services
 }
 
 package "IoT Firmware: Hardware/src (ESP32-S3 · C++ / PlatformIO)" as pkg_hw {
@@ -48,26 +55,33 @@ package "IoT Firmware: Hardware/src (ESP32-S3 · C++ / PlatformIO)" as pkg_hw {
 }
 
 package "Edge Gateway: backend/cloudflare-worker" as pkg_edge {
-  package "worker.js (CORS, 60s Cache, 50/35/15% Router, 30s Failover)" as edge_w
+  package "worker.js (CORS, 60s Cache, 70/15/15% Router, 10-12s Failover)" as edge_w
 }
 
 be_config ..> be_ctrl : <<configure>>
 be_ctrl ..> be_svc : <<use>>
 be_ctrl ..> be_dto : <<use>>
 be_svc ..> be_repo : <<use>>
+be_svc ..> be_common : <<use>>
 be_svc ..> be_infra : <<use>>
 be_svc ..> be_ws : <<emit>>
 be_repo ..> be_prisma : <<use>>
-be_prisma ..> be_common : <<import>>
+be_common ..> be_prisma : <<use>>
 fe_app ..> fe_pages : <<import>>
 fe_pages ..> fe_shared : <<import>>
 fe_shared ..> edge_w : <<HTTPS>>
 fe_shared ..> be_ws : <<WSS>>
-edge_w ..> be_ctrl : <<HTTPS Forward>>
+mob_main ..> mob_screens : <<import>>
+mob_screens ..> mob_state : <<use>>
+mob_screens ..> mob_services : <<use>>
+mob_services ..> edge_w : <<HTTPS>>
+mob_services ..> be_ws : <<WSS>>
+mob_services ..> hw_drv : <<BLE GATT>>
 hw_core ..> hw_drv : <<use>>
 hw_core ..> hw_hmi : <<use>>
 hw_drv ..> edge_w : <<HMAC HTTPS>>
+edge_w ..> be_ctrl : <<HTTPS Forward>>
 fe_shared ..> hw_drv : <<BLE GATT>>
 
-caption Kien truc goi toan he thong trang den phan tang mot chieu khop ma nguon backend/src, Frontend/src, Hardware/src va cloudflare-worker.
+caption Kien truc goi toan he thong trang den phan tang mot chieu khop ma nguon backend/src, Frontend/src, Mobile-2/lib, Hardware/src va cloudflare-worker.
 @enduml

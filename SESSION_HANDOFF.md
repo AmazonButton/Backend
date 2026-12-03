@@ -1,5 +1,14 @@
 # Project Handoff & Session Context
 
+### [2026-12-04] Package Diagram (`pkg-01-system-packages.puml` & Draw.io `[PKG]`) Source Alignment
+- **Status**: VERIFIED LOCALLY (`dupTabs: 0, dupCells: 0` across `176` tabs in `BRD/ERD_Level_3_Editable.drawio`)
+- **Changes**:
+  - Updated [`docs/diagrams/pkg-01-system-packages.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/pkg-01-system-packages.puml) and tab `[PKG] System Package Diagram (Full Stack & IoT)` (`gKw0wZhZ_R-vBiWEmVyB`) in [`BRD/ERD_Level_3_Editable.drawio`](file:///f:/Learning/SEM9-FPTu/backend/BRD/ERD_Level_3_Editable.drawio):
+    - Added **Mobile Application (`Mobile-2/lib`, Flutter 3 / Dart, 137 files)**: `main.dart & constants`, `screens` (`63`), `widgets` (`20`), `providers` (`6`), `models` (`13`), `utils` (`3`), and `services` (`33`: `ApiClient`, `AuthApiService`, `GoogleLoginService`, `BlePairingBridge`, `SocketIoSystemStaffWarrantyEventSource`, `GoongService`, `FCM`).
+    - Updated `Edge Gateway (cloudflare-worker/worker.js)` to match live code: `70% Node-3 / 15% Node-1 / 15% Node-2` weighted routing and `10s–12s` timeout cascading failover.
+    - Fixed Backend layer dependency direction (`common ..> prisma : <<use>>` instead of `prisma ..> common`), updated model count to `74 Models` and controller count to `44`, added `store-staff`, and renamed `Orders & Geo-5km` to `Orders & DeliveryEligibility`.
+    - Updated Frontend (`Frontend/src`) route count to `59 Role Routes` (`App.tsx`), included `CashflowPage` and `content & data`, and clarified `services/push & resilience`.
+
 ### [2026-12-03] Remove Deprecated Firebase Phone OTP Auth Endpoints, Columns & Diagrams
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit --incremental false`: exit `0`; `tests/superpower-security-unit.spec.ts`: `44/44`; `tests/auth-refresh-grace-window.spec.ts`: `3/3`)
 - **Changes**:
