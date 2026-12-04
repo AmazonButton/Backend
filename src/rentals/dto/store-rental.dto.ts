@@ -76,3 +76,10 @@ export class HandoverActivateStoreRentalDto {
   @ArrayMaxSize(100, { message: 'Số lượng nút gắn tối đa là 100' })
   buttonIds: Array<string | number>;
 }
+
+export class RefundStoreDepositDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+}

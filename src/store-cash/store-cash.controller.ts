@@ -19,7 +19,7 @@ import {
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { StoreCashService } from './store-cash.service';
 import { RentalsService } from '../rentals/rentals.service';
-import { CreateStoreRentalDto, HandoverActivateStoreRentalDto } from '../rentals/dto/store-rental.dto';
+import { CreateStoreRentalDto, HandoverActivateStoreRentalDto, RefundStoreDepositDto } from '../rentals/dto/store-rental.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -139,6 +139,48 @@ export class StoreCashReceiptsController {
     return {
       success: true,
       message: 'Đã gắn nút và kích hoạt hợp đồng thành công',
+      data,
+    };
+  }
+
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Cửa hàng tra cứu tài khoản khách hàng theo SĐT hoặc Email trước khi tạo hợp đồng thuê nút' })
+  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON')
+  @Get('customers/lookup')
+  async lookupStoreCustomer(
+    @Param('storeId') storeId: string,
+    @Query('query') query: string,
+    @Request() req: any,
+  ) {
+    validatePathId(storeId, 'storeId');
+    const data = await this.rentalsService!.lookupStoreCustomer(storeId, query, req.user);
+    return {
+      success: true,
+      data,
+    };
+  }
+
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Chủ/Quản lý cửa hàng thực hiện hoàn tiền cọc thuê nút cho khách hàng' })
+  @Roles('STORE_OWNER', 'STORE_MANAGER')
+  @HttpCode(HttpStatus.OK)
+  @Post('rentals/:rentalId/refund-deposit')
+  async refundStoreDeposit(
+    @Param('storeId') storeId: string,
+    @Param('rentalId') rentalId: string,
+    @Body(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
+    body: RefundStoreDepositDto,
+    @Request() req: any,
+  ) {
+    validatePathId(storeId, 'storeId');
+    validatePathId(rentalId, 'rentalId');
+    const data = await this.rentalsService!.refundStoreDeposit(storeId, rentalId, body?.note, req.user);
+    return {
+      success: true,
+      message:
+        data.status === 'REFUNDED'
+          ? 'Đã hoàn tiền cọc thuê nút cho khách hàng thành công'
+          : 'Đã duyệt lệnh hoàn tiền cọc qua PayOS, hệ thống đang xử lý chi trả',
       data,
     };
   }

@@ -1102,7 +1102,11 @@ export class RentalsService {
       dto.customerEmail,
     );
     if (!customer) {
-      throw new NotFoundException('Không tìm thấy tài khoản khách hàng theo số điện thoại hoặc email đã nhập');
+      throw new NotFoundException({
+        success: false,
+        message: 'Khách hàng chưa có tài khoản hoạt động trên hệ thống. Vui lòng hướng dẫn khách đăng ký tài khoản trước khi thuê nút.',
+        errorCode: 'CUSTOMER_ACCOUNT_REQUIRED',
+      });
     }
 
     const pkg = await this.rentalsRepo.findPackageById(rawPackageId);
@@ -1298,5 +1302,94 @@ export class RentalsService {
     }
 
     return RentalResponseDto.fromEntity(updated);
+  }
+
+  async lookupStoreCustomer(storeIdStr: string, query: string, user: any) {
+    let storeId: bigint;
+    try {
+      storeId = BigInt(storeIdStr);
+    } catch {
+      throw new BadRequestException('Mã cửa hàng không hợp lệ');
+    }
+    if (!user?.userId) {
+      throw new ForbiddenException('Tài khoản nhân viên không hợp lệ');
+    }
+    await this.rentalsRepo.verifyStoreRentalActorAccess(storeId, BigInt(user.userId));
+
+    const trimmed = String(query || '').trim();
+    if (!trimmed) {
+      throw new BadRequestException('Vui lòng nhập số điện thoại hoặc email khách hàng cần tra cứu');
+    }
+    const isEmail = trimmed.includes('@');
+    const customer = await this.rentalsRepo.findCustomerProfileByPhoneOrEmail(
+      isEmail ? undefined : trimmed,
+      isEmail ? trimmed : undefined,
+    );
+    if (!customer) {
+      throw new NotFoundException({
+        success: false,
+        message: 'Khách hàng chưa có tài khoản hoạt động trên hệ thống. Vui lòng hướng dẫn khách đăng ký tài khoản trước.',
+        errorCode: 'CUSTOMER_ACCOUNT_REQUIRED',
+      });
+    }
+
+    return {
+      customerId: customer.customerId.toString(),
+      userId: customer.userId.toString(),
+      fullName: customer.user?.fullName || null,
+      phone: customer.phone || customer.user?.phone || null,
+      email: customer.user?.email || null,
+      status: customer.user?.status || 'ACTIVE',
+    };
+  }
+
+  async refundStoreDeposit(
+    storeIdStr: string,
+    rentalIdStr: string,
+    note: string | undefined,
+    user: any,
+  ) {
+    let storeId: bigint;
+    let rentalId: bigint;
+    try {
+      storeId = BigInt(storeIdStr);
+      rentalId = BigInt(rentalIdStr);
+    } catch {
+      throw new BadRequestException('Mã cửa hàng hoặc hợp đồng thuê không hợp lệ');
+    }
+    if (!user?.userId) {
+      throw new ForbiddenException('Tài khoản nhân viên không hợp lệ');
+    }
+
+    const result = await this.rentalsRepo.refundStoreDepositTx(
+      storeId,
+      rentalId,
+      BigInt(user.userId),
+      note,
+    );
+
+    await this.invalidateRentalCaches(undefined, storeId);
+
+    if (!result.alreadyProcessed) {
+      const occurredAt = new Date().toISOString();
+      const payload = {
+        eventId: `store-rental-refunded-${rentalId.toString()}-${result.refundId}`,
+        rentalId: result.rentalId,
+        rentalCode: result.rentalCode,
+        refundId: result.refundId,
+        storeId: storeIdStr,
+        status: result.status,
+        refundStatus: result.refundStatus,
+        paymentStatus: result.paymentStatus,
+        amount: result.amount,
+        occurredAt,
+      };
+      this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_REFUNDED', payload);
+      if (result.customerId) {
+        this.eventsGateway?.emitToCustomer(result.customerId, 'RENTAL_REFUNDED', payload);
+      }
+    }
+
+    return result;
   }
 }

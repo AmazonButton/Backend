@@ -2077,7 +2077,10 @@ export class RentalsRepository {
     }
 
     return this.prisma.customerProfile.findFirst({
-      where: { OR: orConditions },
+      where: {
+        OR: orConditions,
+        user: { status: 'ACTIVE' },
+      },
       include: { user: true },
     });
   }
@@ -2338,5 +2341,244 @@ export class RentalsRepository {
         return updatedRental;
       }, { timeout: 15000 });
     }, { operationName: 'StoreHandoverActivateRental' });
+  }
+
+  async refundStoreDepositTx(
+    storeId: bigint,
+    rentalId: bigint,
+    actorUserId: bigint,
+    note?: string,
+  ) {
+    return runWithTransactionRetry(async () => {
+      return this.prisma.$transaction(async (tx) => {
+        const { actorRole } = await this.verifyStoreRentalActorAccessInTx(tx, storeId, actorUserId);
+        if (!['STORE_OWNER', 'STORE_MANAGER'].includes(actorRole)) {
+          throw new ForbiddenException('Chỉ chủ cửa hàng hoặc quản lý cửa hàng mới được phép hoàn cọc');
+        }
+
+        const lockedRentals: any[] = await tx.$queryRawUnsafe(
+          `SELECT * FROM button_rentals WHERE rental_id = $1 FOR UPDATE`,
+          rentalId,
+        );
+        if (!lockedRentals.length) {
+          throw new NotFoundException('Không tìm thấy hợp đồng thuê nút');
+        }
+        const rental = lockedRentals[0];
+
+        if (!rental.fulfillment_store_id || BigInt(rental.fulfillment_store_id) !== storeId) {
+          throw new ForbiddenException('Hợp đồng thuê nút không thuộc cửa hàng này');
+        }
+
+        if (!['CANCELLED', 'RETURN_REQUESTED', 'TERMINATED'].includes(rental.status)) {
+          throw new BadRequestException(
+            `Chỉ có thể hoàn cọc khi hợp đồng đã hủy hoặc đang trả/kết thúc (trạng thái hiện tại: ${rental.status})`,
+          );
+        }
+
+        const existingRefunds: any[] = await tx.$queryRawUnsafe(
+          `SELECT * FROM deposit_refunds WHERE rental_id = $1 ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
+          rentalId,
+        );
+        const existingRefund = existingRefunds[0] || null;
+        if (existingRefund?.status === 'REFUNDED') {
+          return {
+            alreadyProcessed: true,
+            rentalId: rentalId.toString(),
+            rentalCode: rental.rental_code,
+            customerId: rental.customer_id?.toString(),
+            refundId: existingRefund.refund_id.toString(),
+            status: 'REFUNDED',
+            refundStatus: 'REFUNDED',
+            paymentStatus: 'REFUNDED',
+            amount: Number(existingRefund.amount || 0),
+          };
+        }
+        if (existingRefund?.status === 'PENDING_PAYOUT') {
+          return {
+            alreadyProcessed: true,
+            rentalId: rentalId.toString(),
+            rentalCode: rental.rental_code,
+            customerId: rental.customer_id?.toString(),
+            refundId: existingRefund.refund_id.toString(),
+            status: 'PENDING_PAYOUT',
+            refundStatus: 'REFUND_PENDING',
+            paymentStatus: 'REFUND_PENDING',
+            amount: Number(existingRefund.amount || 0),
+          };
+        }
+
+        const ledgers: any[] = await tx.$queryRawUnsafe(
+          `SELECT * FROM rental_deposits WHERE rental_id = $1 FOR UPDATE`,
+          rentalId,
+        );
+        const ledger = ledgers[0] || null;
+        const heldAmount = Number(ledger?.held_amount || 0);
+        const reservedAmount = Number(ledger?.refund_reserved_amount || 0);
+        const refundAmount = existingRefund
+          ? Number(existingRefund.amount || 0)
+          : heldAmount + reservedAmount;
+
+        if (!ledger || Number(ledger.collected_amount || 0) <= 0 || refundAmount <= 0) {
+          throw new BadRequestException('Hợp đồng chưa thu tiền cọc hoặc không còn số dư cọc để hoàn');
+        }
+
+        let refundId = existingRefund ? BigInt(existingRefund.refund_id) : null;
+        let refundCode = existingRefund?.refund_code || `DRF-STORE-${rentalId.toString()}-${Date.now()}`;
+        if (!refundId) {
+          const createdRefund = await tx.depositRefund.create({
+            data: {
+              refundCode,
+              rentalId,
+              customerId: BigInt(rental.customer_id),
+              amount: refundAmount,
+              deductionAmount: 0,
+              status: 'PENDING_APPROVAL',
+            },
+          });
+          refundId = createdRefund.refundId;
+        }
+
+        const isCashStore = rental.payment_method === 'CASH_STORE';
+        if (isCashStore) {
+          await tx.$executeRawUnsafe(
+            `UPDATE rental_deposits
+             SET held_amount = 0,
+                 refund_reserved_amount = 0,
+                 refunded_amount = COALESCE(refunded_amount, 0) + $1,
+                 updated_at = NOW()
+             WHERE rental_id = $2`,
+            refundAmount,
+            rentalId,
+          );
+          await tx.$executeRawUnsafe(
+            `UPDATE deposit_refunds
+             SET status = 'REFUNDED',
+                 approved_by_user_id = $1,
+                 refunded_at = NOW(),
+                 updated_at = NOW()
+             WHERE refund_id = $2`,
+            actorUserId,
+            refundId,
+          );
+          if ((tx as any).rentalAuditLog) {
+            await (tx as any).rentalAuditLog.create({
+              data: {
+                actorType: 'STAFF',
+                actorUserId,
+                action: 'STORE_COUNTER_DEPOSIT_REFUND',
+                targetType: 'DEPOSIT_REFUND',
+                targetId: refundId,
+                beforeState: existingRefund?.status || 'PENDING_APPROVAL',
+                afterState: 'REFUNDED',
+                amount: new Decimal(refundAmount),
+                correlationId: refundCode,
+                metadata: { storeId: storeId.toString(), rentalId: rentalId.toString(), paymentMethod: 'CASH_STORE' },
+              },
+            });
+          }
+
+          return {
+            alreadyProcessed: false,
+            rentalId: rentalId.toString(),
+            rentalCode: rental.rental_code,
+            customerId: rental.customer_id?.toString(),
+            refundId: refundId.toString(),
+            status: 'REFUNDED',
+            refundStatus: 'REFUNDED',
+            paymentStatus: 'REFUNDED',
+            amount: refundAmount,
+          };
+        }
+
+        // PAYOS path: lookup customer's saved bank account (no 2k verification gate)
+        const bankAccounts: any[] = await tx.$queryRawUnsafe(
+          `SELECT * FROM customer_bank_accounts
+           WHERE customer_id = $1
+           ORDER BY is_default DESC, id DESC LIMIT 1 FOR UPDATE`,
+          rental.customer_id,
+        );
+        const bankAcc = bankAccounts[0] || null;
+        if (!bankAcc || !bankAcc.account_number_encrypted || !bankAcc.bank_bin) {
+          throw new BadRequestException('Khách hàng chưa lưu tài khoản ngân hàng để nhận hoàn tiền cọc qua PayOS');
+        }
+
+        if (heldAmount > 0) {
+          await tx.$executeRawUnsafe(
+            `UPDATE rental_deposits
+             SET held_amount = GREATEST(0, held_amount - $1),
+                 refund_reserved_amount = COALESCE(refund_reserved_amount, 0) + $1,
+                 updated_at = NOW()
+             WHERE rental_id = $2`,
+            heldAmount,
+            rentalId,
+          );
+        }
+
+        await tx.$executeRawUnsafe(
+          `UPDATE deposit_refunds
+           SET status = 'PENDING_PAYOUT',
+               approved_by_user_id = $1,
+               bank_account_id = $2,
+               recipient_bin = $3,
+               recipient_account_number_encrypted = $4,
+               recipient_account_number_hash = $5,
+               recipient_account_holder_name = $6,
+               recipient_account_number_masked = $7,
+               updated_at = NOW()
+           WHERE refund_id = $8`,
+          actorUserId,
+          bankAcc.id,
+          bankAcc.bank_bin,
+          bankAcc.account_number_encrypted,
+          bankAcc.account_number_hash,
+          bankAcc.account_name,
+          bankAcc.account_number_masked,
+          refundId,
+        );
+
+        await tx.outboxEvent.create({
+          data: {
+            eventType: 'DEPOSIT_REFUND_APPROVED',
+            payload: {
+              refundId: refundId.toString(),
+              rentalId: rentalId.toString(),
+              customerId: rental.customer_id.toString(),
+              amount: refundAmount,
+              deductionAmount: 0,
+            },
+            status: 'PENDING',
+          },
+        });
+
+        if ((tx as any).rentalAuditLog) {
+          await (tx as any).rentalAuditLog.create({
+            data: {
+              actorType: 'STAFF',
+              actorUserId,
+              action: 'STORE_APPROVE_DEPOSIT_REFUND',
+              targetType: 'DEPOSIT_REFUND',
+              targetId: refundId,
+              beforeState: existingRefund?.status || 'PENDING_APPROVAL',
+              afterState: 'PENDING_PAYOUT',
+              amount: new Decimal(refundAmount),
+              correlationId: refundCode,
+              metadata: { storeId: storeId.toString(), rentalId: rentalId.toString(), paymentMethod: 'PAYOS' },
+            },
+          });
+        }
+
+        return {
+          alreadyProcessed: false,
+          rentalId: rentalId.toString(),
+          rentalCode: rental.rental_code,
+          customerId: rental.customer_id?.toString(),
+          refundId: refundId.toString(),
+          status: 'PENDING_PAYOUT',
+          refundStatus: 'REFUND_PENDING',
+          paymentStatus: 'REFUND_PENDING',
+          amount: refundAmount,
+        };
+      }, { timeout: 15000 });
+    }, { operationName: 'StoreRefundDeposit' });
   }
 }
