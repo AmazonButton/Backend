@@ -165,31 +165,57 @@ export class RentalsService {
 
     await this.invalidateRentalCaches(created.customer?.userId, fulfillmentStoreId ?? undefined);
 
-    if (paymentMethod === 'CASH_STORE' && created.fulfillmentStoreId) {
+    if (created.fulfillmentStoreId) {
       const occurredAt = new Date().toISOString();
-      const eventId = `rental-cash-visit-${created.rentalId.toString()}`;
       const storeIdStr = created.fulfillmentStoreId.toString();
-      this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_CASH_VISIT_CREATED', {
-        eventId,
-        rentalId: created.rentalId.toString(),
-        rentalCode: created.rentalCode,
-        storeId: storeIdStr,
-        paymentMethod: 'CASH_STORE',
-        status: created.status,
-        totalAmount: Number(created.totalRentAmount || 0),
-        occurredAt,
-      });
-      if ((created as any).fulfillmentStore?.ownerUserId && this.notificationsService) {
-        await this.notificationsService
-          .dispatchRentalEventNotification({
-            eventType: 'RENTAL_CASH_VISIT_CREATED',
-            userId: (created as any).fulfillmentStore.ownerUserId,
-            rentalCode: created.rentalCode,
-            amount: Number(created.totalRentAmount || 0),
-            eventId,
-            channel: 'IN_APP',
-          })
-          .catch(() => {});
+      if (paymentMethod === 'CASH_STORE') {
+        const eventId = `rental-cash-visit-${created.rentalId.toString()}`;
+        this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_CASH_VISIT_CREATED', {
+          eventId,
+          rentalId: created.rentalId.toString(),
+          rentalCode: created.rentalCode,
+          storeId: storeIdStr,
+          paymentMethod: 'CASH_STORE',
+          status: created.status,
+          totalAmount: Number(created.totalRentAmount || 0),
+          occurredAt,
+        });
+        if ((created as any).fulfillmentStore?.ownerUserId && this.notificationsService) {
+          await this.notificationsService
+            .dispatchRentalEventNotification({
+              eventType: 'RENTAL_CASH_VISIT_CREATED',
+              userId: (created as any).fulfillmentStore.ownerUserId,
+              rentalCode: created.rentalCode,
+              amount: Number(created.totalRentAmount || 0),
+              eventId,
+              channel: 'IN_APP',
+            })
+            .catch(() => {});
+        }
+      } else {
+        const eventId = `rental-created-${created.rentalId.toString()}`;
+        this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_CREATED', {
+          eventId,
+          rentalId: created.rentalId.toString(),
+          rentalCode: created.rentalCode,
+          storeId: storeIdStr,
+          paymentMethod,
+          status: created.status,
+          totalAmount: Number(created.totalRentAmount || 0),
+          occurredAt,
+        });
+        if ((created as any).fulfillmentStore?.ownerUserId && this.notificationsService) {
+          await this.notificationsService
+            .dispatchRentalEventNotification({
+              eventType: 'RENTAL_CREATED',
+              userId: (created as any).fulfillmentStore.ownerUserId,
+              rentalCode: created.rentalCode,
+              amount: Number(created.totalRentAmount || 0),
+              eventId,
+              channel: 'IN_APP',
+            })
+            .catch(() => {});
+        }
       }
     }
 

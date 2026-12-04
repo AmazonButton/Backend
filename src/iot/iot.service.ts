@@ -344,6 +344,63 @@ export class IotService {
           this.logger.error(`Failed to update key status to FAILED: ${updateErr.message}`);
         }
       }
+
+      // Emit real-time WebSocket + In-App/FCM notification so Mobile & Web notify the customer immediately
+      try {
+        const errMsg =
+          (typeof errRes?.message === 'string' && errRes.message.trim()) ||
+          orderErr?.message ||
+          'Đặt hàng từ nút bấm thất bại.';
+        const resolvedCode = String(errCode || 'IOT_ORDER_FAILED');
+        const failPayload = {
+          deviceId: device.deviceId || rawDeviceId.toString(),
+          buttonName: device.buttonName || 'Smart Order Button',
+          errorCode: resolvedCode,
+          code: resolvedCode,
+          message: errMsg,
+          timestamp: new Date().toISOString(),
+        };
+        const gateway = this.ordersService['eventsGateway'];
+        if (device.customerId && gateway) {
+          gateway.emitToCustomer(device.customerId.toString(), 'ORDER_CREATION_FAILED', failPayload);
+        }
+        if (
+          device.storeId &&
+          gateway &&
+          ['STORE_SUBSCRIPTION_EXPIRED', 'STORE_INACTIVE'].includes(resolvedCode)
+        ) {
+          gateway.emitToStore(device.storeId.toString(), 'ORDER_CREATION_FAILED', failPayload);
+        }
+
+        let customerUserId = device.customer?.userId;
+        if (!customerUserId && device.customerId) {
+          const cust = await this.prisma.customerProfile.findUnique({
+            where: { customerId: BigInt(device.customerId) },
+            select: { userId: true },
+          });
+          customerUserId = cust?.userId;
+        }
+        const notifSvc = this.ordersService['notificationsService'];
+        if (customerUserId && notifSvc?.createAndDispatchNotification) {
+          const title =
+            resolvedCode === 'DELIVERY_ADDRESS_REQUIRED'
+              ? 'Nút bấm thiếu địa chỉ giao hàng'
+              : 'Đặt hàng từ nút bấm thất bại';
+          await notifSvc
+            .createAndDispatchNotification({
+              userId: customerUserId,
+              type: 'ORDER_CREATION_FAILED',
+              title,
+              body: errMsg,
+              data: failPayload,
+              idempotencyKey: `iot_err:${deviceId.toString()}:${requestId}`,
+            })
+            .catch(() => {});
+        }
+      } catch (notifyErr: any) {
+        this.logger.warn(`Failed to dispatch IoT error notification: ${notifyErr?.message || notifyErr}`);
+      }
+
       throw orderErr;
     }
     } finally {

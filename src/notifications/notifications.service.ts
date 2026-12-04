@@ -409,6 +409,7 @@ export class NotificationsService {
       | 'DEPOSIT_REFUND_APPROVED'
       | 'PAYMENT_RECEIVED'
       | 'DEPOSIT_REFUND_COMPLETED'
+      | 'RENTAL_CREATED'
       | 'RENTAL_CASH_VISIT_CREATED'
       | 'RENTAL_PAYMENT_CONFIRMED'
       | 'RENTAL_CASH_COLLECTED'
@@ -474,6 +475,10 @@ export class NotificationsService {
       case 'PAYMENT_RECEIVED':
         title = 'Thanh toán thành công';
         body = `Khoản thanh toán ${params.amount ? params.amount.toLocaleString('vi-VN') + 'đ' : ''} đã được xác nhận thành công.`;
+        break;
+      case 'RENTAL_CREATED':
+        title = 'Có đơn cọc nút IoT mới';
+        body = `Khách hàng vừa tạo hợp đồng cọc nút #${params.rentalCode || ''} (${params.amount ? params.amount.toLocaleString('vi-VN') + 'đ' : 'PayOS'}).`;
         break;
       case 'RENTAL_CASH_VISIT_CREATED':
         title = 'Khách đăng ký thuê nút (trả tiền mặt tại quầy)';
