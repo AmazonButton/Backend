@@ -691,20 +691,32 @@ export class PaymentRefundsRepository {
       return obl;
     }
 
+    const alreadyLockedTarget =
+      obl.snapshotLockedAt != null &&
+      Boolean(obl.targetAccountEncrypted) &&
+      Boolean(obl.targetAccountHash) &&
+      Boolean(obl.targetBankBin);
+
     const updated = await this.prisma.paymentRefundObligation.update({
       where: { obligationId: BigInt(obl.obligationId) },
-      data: {
-        status: 'READY_FOR_PAYOUT',
-        recipientVerificationStatus: evalRes.recipientVerificationStatus,
-        verificationNote: evalRes.verificationNote,
-        customerBankAccountId: evalRes.matchedBankAccount?.id ?? null,
-        targetBankBin: evalRes.targetBankBin,
-        targetAccountEncrypted: evalRes.targetAccountEncrypted,
-        targetAccountHash: evalRes.targetAccountHash,
-        targetAccountMasked: evalRes.targetAccountMasked,
-        targetAccountName: evalRes.targetAccountName,
-        snapshotLockedAt: new Date(),
-      },
+      data: alreadyLockedTarget
+        ? {
+            status: 'READY_FOR_PAYOUT',
+            recipientVerificationStatus: evalRes.recipientVerificationStatus,
+            verificationNote: evalRes.verificationNote,
+          }
+        : {
+            status: 'READY_FOR_PAYOUT',
+            recipientVerificationStatus: evalRes.recipientVerificationStatus,
+            verificationNote: evalRes.verificationNote,
+            customerBankAccountId: evalRes.matchedBankAccount?.id ?? null,
+            targetBankBin: evalRes.targetBankBin,
+            targetAccountEncrypted: evalRes.targetAccountEncrypted,
+            targetAccountHash: evalRes.targetAccountHash,
+            targetAccountMasked: evalRes.targetAccountMasked,
+            targetAccountName: evalRes.targetAccountName,
+            snapshotLockedAt: new Date(),
+          },
     });
 
     return {
