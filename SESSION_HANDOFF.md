@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-04] Customer Button Return Request UI Visibility (`CustomerHomePage`, `CustomerDeviceDetailPage`, `CustomerRentalsPage`)
+- **Status**: VERIFIED LOCALLY (`npm run build` (`tsc && vite build`) in Frontend: exit `0`; `tests/rental-payment-integrity.test.mjs` + `tests/store-rental-details.test.mjs`: `14 passed, 0 failed`)
+- **Changes**:
+  - **Frontend (`Frontend/src` & `Frontend/frontend/src` mirrors)**:
+    - [`CustomerHomePage.tsx`](file:///F:/Learning/SEM9-FPTu/Frontend/src/pages/customer/CustomerHomePage.tsx#L209-L224): Linked directly to `/customer/rentals?tab=MY_RENTALS` (`Yêu cầu trả nút & Hoàn tiền cọc`) instead of dropping onto the default Packages tab.
+    - [`CustomerDeviceDetailPage.tsx`](file:///F:/Learning/SEM9-FPTu/Frontend/src/pages/customer/CustomerDeviceDetailPage.tsx): Removed the `"Đổi sản phẩm / Cấu hình tại Trang chủ"` link under `"Sản phẩm & Cửa hàng đang gán"`, kept `"Xem lịch sử đơn hàng"`, renamed the return button to `"Gửi yêu cầu trả nút"` (or `"Đã gửi yêu cầu trả nút · Chờ nhân viên thu hồi"` when `inventoryState === 'RETURN_IN_TRANSIT'`), and added `showReturnConfirm` modal + `handleRequestButtonReturn` calling `rentalsService.requestReturn(targetRentalId, targetButtonId)` (`POST /api/v1/rentals/:rentalId/return-requests`) so pending requests appear immediately on `/system-staff/returns`.
+    - [`CustomerRentalsPage.tsx`](file:///F:/Learning/SEM9-FPTu/Frontend/src/pages/customer/CustomerRentalsPage.tsx): Added `?tab=MY_RENTALS` query-param tab selection; exposed `"Yêu cầu trả nút"` on any contract holding `IN_CUSTOMER_CUSTODY` buttons not already in `PENDING_RECEIPT` return (even `EXPIRED`, `OVERDUE`, or partially returned `RETURN_REQUESTED` contracts) and on each device row inside `detailContract`; added a confirmation + button-picker modal (`returnModal`) calling `POST /rentals/:id/return-requests`.
+
 ### [2026-12-04] Resilient Auth Refresh Grace Window, Cross-Tab Lock & Stale-Chunk Recovery
 - **Status**: VERIFIED LOCALLY (`npm run build` in Backend: exit `0`; `tests/auth-refresh-grace-window.spec.ts`: `3 passed, 0 failed`; `tests/superpower-security-unit.spec.ts`: `44 passed, 0 failed`; `npm run build` (`tsc && vite build`) in Frontend: exit `0`; `node --test tests/api-rate-limit-recovery.test.mjs`: `32 passed, 0 failed`; `npx tsx --test tests/module-recovery.test.mjs`: `14 passed, 0 failed`)
 - **Changes**:
