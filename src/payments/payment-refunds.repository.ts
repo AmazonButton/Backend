@@ -1379,6 +1379,9 @@ export class PaymentRefundsRepository {
         sourceEvidenceStatus: receipt.source_evidence_status,
         sourceBankBin: receipt.source_bank_bin,
         sourceAccountHash: receipt.source_account_hash,
+        sourceAccountEncrypted: receipt.source_account_encrypted,
+        sourceAccountMasked: receipt.source_account_masked,
+        sourceAccountName: receipt.source_account_name,
       },
     });
 
