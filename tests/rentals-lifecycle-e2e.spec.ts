@@ -158,39 +158,97 @@ async function runRentalsLifecycleSuite() {
       failed++;
     }
 
-    // Test 2: POST /rentals/order creates rental contract
+    // Test 2: POST /rentals/order is blocked (400) & POST /stores/:storeId/rentals creates CASH_STORE rental with store wallet debit
+    let testStore = await prisma.store.findFirst({ select: { storeId: true, ownerUserId: true } });
+    if (!testStore) {
+      const storeOwner = await prisma.user.create({
+        data: {
+          username: `rnt_store_owner_${Date.now()}`,
+          email: `rnt_store_owner_${Date.now()}@test.com`,
+          phone: `0984${Math.floor(Math.random() * 1000000).toString().padStart(6, '0')}`,
+          fullName: 'Rental Store Owner',
+          status: 'ACTIVE',
+        },
+      });
+      testStore = await prisma.store.create({
+        data: {
+          ownerUserId: storeOwner.userId,
+          name: `Rental Test Store ${Date.now()}`,
+          code: `RNT_STORE_${Date.now()}`,
+          phone: storeOwner.phone,
+          address: '123 Rental Test Road',
+          status: 'ACTIVE',
+        },
+        select: { storeId: true, ownerUserId: true },
+      });
+    }
+    const storeOwnerUser = await prisma.user.findUniqueOrThrow({ where: { userId: testStore.ownerUserId } });
+    const storeOwnerToken = jwt.sign(
+      {
+        userId: storeOwnerUser.userId.toString(),
+        sub: storeOwnerUser.userId.toString(),
+        email: storeOwnerUser.email,
+        role: 'STORE_OWNER',
+        storeId: testStore.storeId.toString(),
+      },
+      jwtSecret,
+      { expiresIn: '1h' },
+    );
+    await prisma.storeWallet.upsert({
+      where: { storeId: testStore.storeId },
+      update: { balance: 1000000 },
+      create: { storeId: testStore.storeId, balance: 1000000, frozenBalance: 0 },
+    });
+
     try {
-      const res = await fetch(`${BASE_URL}/rentals/order`, {
+      const remoteRes = await fetch(`${BASE_URL}/rentals/order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${tokenA}`,
-          'x-idempotency-key': `IDEMP-RENTAL-ORDER-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+          'x-idempotency-key': `IDEMP-RENTAL-REMOTE-BLOCK-${Date.now()}`,
         },
         body: JSON.stringify({
           packageId: rentalPkg.packageId.toString(),
-          monthsRented: 3,
+          monthsRented: 1,
+        }),
+      });
+      if (remoteRes.status !== 400) {
+        logTest('POST /rentals/order rejects remote customer rental creation (400)', false, `Got status ${remoteRes.status}`);
+        failed++;
+      }
+
+      const res = await fetch(`${BASE_URL}/stores/${testStore.storeId.toString()}/rentals`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${storeOwnerToken}`,
+        },
+        body: JSON.stringify({
+          customerId: profileA.customerId.toString(),
+          customerEmail: userA.email,
+          packageId: rentalPkg.packageId.toString(),
+          paymentMethod: 'CASH_STORE',
         }),
       });
       const body = await res.json();
 
       if (
-        res.status === 201 &&
+        (res.status === 200 || res.status === 201) &&
         body.success === true &&
-        body.data.monthsRented === 1 &&
-        body.data.status === 'PENDING_PAYMENT' &&
-        Number(body.data.rentFeeAmount ?? 0) === 0 &&
+        body.data.status === 'PENDING_HANDOVER' &&
+        body.data.paymentMethod === 'CASH_STORE' &&
         Number(body.data.depositAmount) === 100000
       ) {
         rentalA = body.data;
-        logTest('POST /rentals/order creates deposit-only rental contract', true);
+        logTest('POST /rentals/order returns 400 & POST /stores/:storeId/rentals creates CASH_STORE deposit contract', true);
         passed++;
       } else {
-        logTest('POST /rentals/order creates deposit-only rental contract', false, JSON.stringify(body));
+        logTest('POST /stores/:storeId/rentals creates CASH_STORE deposit contract', false, JSON.stringify(body));
         failed++;
       }
     } catch (err: any) {
-      logTest('POST /rentals/order creates rental contract with months & deposit', false, err.message);
+      logTest('POST /stores/:storeId/rentals creates CASH_STORE deposit contract', false, err.message);
       failed++;
     }
 
@@ -219,7 +277,7 @@ async function runRentalsLifecycleSuite() {
         failed++;
       }
 
-      // Test 4: POST /rentals/:id/payment-requests links payment to rental (ADR-1)
+      // Test 4: POST /rentals/:id/payment-requests rejects pre-store PayOS deposit initiation (400)
       try {
         const res = await fetch(`${BASE_URL}/rentals/${rentalA.rentalId}/payment-requests`, {
           method: 'POST',
@@ -228,65 +286,22 @@ async function runRentalsLifecycleSuite() {
             'x-idempotency-key': `IDEMP-RENTAL-PAYREQ-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
           },
         });
-        const body = await res.json();
-
-        if (
-          res.status === 201 &&
-          body.success === true &&
-          body.data.checkoutUrl !== undefined &&
-          body.data.paymentTransactionId !== undefined
-        ) {
-          // Verify in DB that BillingCharge or PaymentTransaction exists for rental
-          const chargeInDb = await prisma.billingCharge.findUnique({
-            where: { chargeId: BigInt(body.data.paymentTransactionId) },
-          }).catch(() => null);
-          const txInDb = await prisma.paymentTransaction.findUnique({
-            where: { paymentTransactionId: BigInt(body.data.paymentTransactionId) },
-          }).catch(() => null);
-
-          if ((chargeInDb && chargeInDb.targetType === 'RENTAL') || (txInDb && txInDb.rentalId !== null)) {
-            logTest('POST /rentals/:id/payment-requests creates PaymentTransaction with rentalId & null orderId (ADR-1)', true);
-            passed++;
-          } else {
-            logTest('POST /rentals/:id/payment-requests creates PaymentTransaction with rentalId & null orderId (ADR-1)', false, `DB record: ${JSON.stringify(chargeInDb || txInDb)}`);
-            failed++;
-          }
+        if (res.status === 400) {
+          logTest('POST /rentals/:id/payment-requests rejects PayOS deposit initiation (400)', true);
+          passed++;
         } else {
-          logTest('POST /rentals/:id/payment-requests creates PaymentTransaction with rentalId & null orderId (ADR-1)', false, JSON.stringify(body));
+          const body = await res.json().catch(() => ({}));
+          logTest('POST /rentals/:id/payment-requests rejects PayOS deposit initiation (400)', false, `status=${res.status} ${JSON.stringify(body)}`);
           failed++;
         }
       } catch (err: any) {
-        logTest('POST /rentals/:id/payment-requests creates PaymentTransaction with rentalId & null orderId (ADR-1)', false, err.message);
+        logTest('POST /rentals/:id/payment-requests rejects PayOS deposit initiation (400)', false, err.message);
         failed++;
       }
 
       // Test 5: POST /rentals/:id/extensions extends contract endDate
       try {
         // Attach a test button to rentalA and mark ACTIVE to test extensions and return requests
-        let testStore = await prisma.store.findFirst({ select: { storeId: true } });
-        if (!testStore) {
-          const storeOwner = await prisma.user.create({
-            data: {
-              username: `rnt_store_owner_${Date.now()}`,
-              email: `rnt_store_owner_${Date.now()}@test.com`,
-              phone: `0984${Math.floor(Math.random() * 1000000).toString().padStart(6, '0')}`,
-              fullName: 'Rental Store Owner',
-              status: 'ACTIVE',
-            },
-          });
-          testStore = await prisma.store.create({
-            data: {
-              ownerUserId: storeOwner.userId,
-              name: `Rental Test Store ${Date.now()}`,
-              code: `RNT_STORE_${Date.now()}`,
-              phone: storeOwner.phone,
-              address: '123 Rental Test Road',
-              status: 'ACTIVE',
-            },
-            select: { storeId: true },
-          });
-        }
-
         await prisma.ioTButton.create({
           data: {
             deviceId: `BTN_RENT_${Date.now()}`,
@@ -306,20 +321,6 @@ async function runRentalsLifecycleSuite() {
             fulfillmentStoreId: testStore.storeId,
           },
         });
-
-        const storeRecord = await prisma.store.findUniqueOrThrow({ where: { storeId: testStore.storeId } });
-        const storeOwnerUser = await prisma.user.findUniqueOrThrow({ where: { userId: storeRecord.ownerUserId } });
-        const storeOwnerToken = jwt.sign(
-          {
-            userId: storeOwnerUser.userId.toString(),
-            sub: storeOwnerUser.userId.toString(),
-            email: storeOwnerUser.email,
-            role: 'STORE_OWNER',
-            storeId: testStore.storeId.toString(),
-          },
-          jwtSecret,
-          { expiresIn: '1h' },
-        );
 
         // 1. Customer creates extension under default LEGACY_CUSTOMER_RENT policy
         const custRes = await fetch(`${BASE_URL}/rentals/${rentalA.rentalId}/extensions`, {

@@ -2300,25 +2300,11 @@ export class RentalsRepository {
       throw new NotFoundException('Cửa hàng không tồn tại hoặc đang tạm dừng hoạt động');
     }
 
-    let actorRole = 'STORE_OWNER';
     if (BigInt(stores[0].owner_user_id) !== actorUserId) {
-      const staff: any[] = await tx.$queryRawUnsafe(
-        `SELECT r.role_code
-         FROM store_staff ss
-         JOIN roles r ON r.role_id = ss.role_id
-         WHERE ss.store_id = $1 AND ss.user_id = $2 AND ss.status = 'ACTIVE'
-           AND r.role_code IN ('STORE_MANAGER', 'STAFF_BUTTON')
-         FOR SHARE OF ss, r`,
-        storeId,
-        actorUserId,
-      );
-      if (!staff.length) {
-        throw new ForbiddenException('Bạn không có quyền thao tác hợp đồng thuê nút của cửa hàng này');
-      }
-      actorRole = staff[0].role_code;
+      throw new ForbiddenException('Chỉ chủ cửa hàng (STORE_OWNER) mới có quyền thao tác hợp đồng thuê nút của cửa hàng này');
     }
 
-    return { actorRole, ownerUserId: BigInt(stores[0].owner_user_id) };
+    return { actorRole: 'STORE_OWNER', ownerUserId: BigInt(stores[0].owner_user_id) };
   }
 
   async verifyStoreRentalActorAccess(storeId: bigint, actorUserId: bigint) {

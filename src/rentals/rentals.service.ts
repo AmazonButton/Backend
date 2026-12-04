@@ -1169,16 +1169,18 @@ export class RentalsService {
       packageDepositFee: contractDepositFee,
     });
 
-    const paymentMethod: 'PAYOS' | 'CASH_STORE' =
-      dto.paymentMethod === 'PAYOS' ? 'PAYOS' : 'CASH_STORE';
+    if ((dto as any).paymentMethod && (dto as any).paymentMethod !== 'CASH_STORE') {
+      throw new BadRequestException(
+        'Cửa hàng chỉ hỗ trợ thu tiền mặt tại quầy (CASH_STORE) và cấn trừ ví cửa hàng',
+      );
+    }
+    const paymentMethod = 'CASH_STORE' as const;
 
-    if (paymentMethod === 'CASH_STORE') {
-      const walletBalance = await this.rentalsRepo.getStoreWalletBalance(storeId);
-      if (walletBalance < Number(pricing.depositTotal)) {
-        throw new BadRequestException(
-          'Số dư khả dụng ví cửa hàng không đủ để cấn trừ tiền cọc thu tại quầy',
-        );
-      }
+    const walletBalance = await this.rentalsRepo.getStoreWalletBalance(storeId);
+    if (walletBalance < Number(pricing.depositTotal)) {
+      throw new BadRequestException(
+        'Số dư khả dụng ví cửa hàng không đủ để cấn trừ tiền cọc thu tại quầy',
+      );
     }
 
     const startDate = new Date();
@@ -1209,74 +1211,36 @@ export class RentalsService {
       policy: 'STORE_RENT_CUSTOMER_DEPOSIT',
     });
 
-    if (paymentMethod === 'CASH_STORE') {
-      const settled = await this.rentalsRepo.collectCounterCashForStoreRentalTx(
-        storeId,
-        created.rentalId,
-        actorUserId,
-      );
-      await this.invalidateRentalCaches(customer.userId, storeId);
-      const occurredAt = new Date().toISOString();
-      const rentalDto = RentalResponseDto.fromEntity(settled.rental);
-      const eventPayload = {
-        eventId: `store-rental-created-${created.rentalId.toString()}`,
-        rentalId: created.rentalId.toString(),
-        rentalCode: created.rentalCode,
-        storeId: storeIdStr,
-        paymentMethod: 'CASH_STORE',
-        paymentStatus: 'PAID',
-        status: 'PENDING_HANDOVER',
-        depositAmount: Number(pricing.depositTotal),
-        totalAmount: Number(pricing.depositTotal),
-        occurredAt,
-      };
-      this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_CREATED', eventPayload);
-      this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_PAID', eventPayload);
-      this.eventsGateway?.emitToCustomer(customer.customerId.toString(), 'RENTAL_CREATED', eventPayload);
-      this.eventsGateway?.emitToCustomer(customer.customerId.toString(), 'RENTAL_PAID', eventPayload);
-
-      return {
-        ...rentalDto,
-        paymentStatus: 'PAID',
-        qrCode: null,
-        checkoutUrl: null,
-      };
-    }
-
-    const payosPayment = await this.createRentalPaymentRequest(
+    const settled = await this.rentalsRepo.collectCounterCashForStoreRentalTx(
+      storeId,
       created.rentalId,
-      {
-        userId: customer.userId?.toString(),
-        customerProfileId: customer.customerId.toString(),
-        role: 'CUSTOMER',
-      },
-      dto.returnUrl,
-      dto.cancelUrl,
+      actorUserId,
     );
     await this.invalidateRentalCaches(customer.userId, storeId);
-
     const occurredAt = new Date().toISOString();
+    const rentalDto = RentalResponseDto.fromEntity(settled.rental);
     const eventPayload = {
       eventId: `store-rental-created-${created.rentalId.toString()}`,
       rentalId: created.rentalId.toString(),
       rentalCode: created.rentalCode,
       storeId: storeIdStr,
-      paymentMethod: 'PAYOS',
-      paymentStatus: 'PENDING',
-      status: 'PENDING_PAYMENT',
+      paymentMethod: 'CASH_STORE',
+      paymentStatus: 'PAID',
+      status: 'PENDING_HANDOVER',
       depositAmount: Number(pricing.depositTotal),
       totalAmount: Number(pricing.depositTotal),
       occurredAt,
     };
     this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_CREATED', eventPayload);
+    this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_PAID', eventPayload);
     this.eventsGateway?.emitToCustomer(customer.customerId.toString(), 'RENTAL_CREATED', eventPayload);
+    this.eventsGateway?.emitToCustomer(customer.customerId.toString(), 'RENTAL_PAID', eventPayload);
 
     return {
-      ...RentalResponseDto.fromEntity(created),
-      paymentStatus: 'PENDING',
-      qrCode: payosPayment?.qrCode ?? null,
-      checkoutUrl: payosPayment?.checkoutUrl ?? null,
-      paymentLinkId: payosPayment?.paymentLinkId ?? null,
+      ...rentalDto,
+      paymentStatus: 'PAID',
+      qrCode: null,
+      checkoutUrl: null,
     };
   }
 

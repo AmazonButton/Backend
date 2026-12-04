@@ -52,10 +52,10 @@ export class CreateStoreRentalDto {
   buttonQuantity?: number;
 
   @IsOptional()
-  @IsIn(['CASH_STORE', 'PAYOS'], {
-    message: 'Phương thức thanh toán phải là CASH_STORE hoặc PAYOS',
+  @IsIn(['CASH_STORE'], {
+    message: 'Cửa hàng chỉ hỗ trợ phương thức thu tiền mặt tại quầy (CASH_STORE) và cấn trừ ví cửa hàng',
   })
-  paymentMethod?: 'CASH_STORE' | 'PAYOS';
+  paymentMethod?: 'CASH_STORE';
 
   @IsOptional()
   @IsString()

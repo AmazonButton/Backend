@@ -8,6 +8,9 @@ import { buildVietnamesePhoneVariants, formatCustomerAddressText } from '../src/
 import { RentalsRepository } from '../src/rentals/rentals.repository';
 import { RentalsService } from '../src/rentals/rentals.service';
 import { CreateStoreRentalDto } from '../src/rentals/dto/store-rental.dto';
+import { RentalsController } from '../src/rentals/rentals.controller';
+import { StoreCashReceiptsController } from '../src/store-cash/store-cash.controller';
+import { ROLES_KEY } from '../src/common/decorators/roles.decorator';
 import { JwtStrategy } from '../src/auth/jwt.strategy';
 import { StoreCashModule } from '../src/store-cash/store-cash.module';
 import { StoreCustomersModule } from '../src/store-customers/store-customers.module';
@@ -86,11 +89,36 @@ async function runTests() {
       {
         customerId: 456,
         packageId: 1,
+        paymentMethod: 'CASH_STORE',
       },
       { type: 'body', metatype: CreateStoreRentalDto },
     );
     assert.equal(parsedNum.customerId, 456);
-    console.log('✓ CreateStoreRentalDto accepts optional customerId (string or number)');
+
+    await assert.rejects(() =>
+      pipe.transform(
+        {
+          customerId: 456,
+          packageId: 1,
+          paymentMethod: 'PAYOS',
+        },
+        { type: 'body', metatype: CreateStoreRentalDto },
+      ),
+    );
+    console.log('✓ CreateStoreRentalDto accepts optional customerId and rejects PAYOS');
+
+    const rentalsCtrl = new RentalsController({} as any);
+    await assert.rejects(
+      () => rentalsCtrl.createRentalOrder({ user: { customerProfileId: '1' } }, { packageId: '1' }),
+      (err: any) => err instanceof BadRequestException,
+    );
+    await assert.rejects(
+      () => rentalsCtrl.createPaymentRequest('1', { user: { customerProfileId: '1' } }),
+      (err: any) => err instanceof BadRequestException,
+    );
+    const createStoreRoles: string[] = Reflect.getMetadata(ROLES_KEY, StoreCashReceiptsController.prototype.createStoreRental) || [];
+    assert.deepEqual(createStoreRoles, ['STORE_OWNER']);
+    console.log('✓ Remote customer rental order & pre-store PayOS deposit endpoints reject with 400; StoreCashReceiptsController restricted to STORE_OWNER');
   }
 
   // 4. resolveStoreRentalAccount prioritizes customerId > customerEmail > phone variants, excludes admin/test, blocks self-rental & store-blocked, never upserts on GET

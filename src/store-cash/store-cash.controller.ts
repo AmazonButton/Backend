@@ -71,7 +71,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Danh sách hợp đồng thuê nút bấm gắn với cửa hàng (phân trang)' })
-  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON', 'ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
+  @Roles('STORE_OWNER', 'ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
   @Get('rentals')
   async listStoreRentals(
     @Param('storeId') storeId: string,
@@ -97,7 +97,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cửa hàng tạo hợp đồng thuê nút & thu cọc cho khách hàng tại quầy' })
-  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON')
+  @Roles('STORE_OWNER')
   @Post('rentals')
   async createStoreRental(
     @Param('storeId') storeId: string,
@@ -119,7 +119,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cửa hàng gắn nút trong kho & kích hoạt hợp đồng đã thanh toán cọc' })
-  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON')
+  @Roles('STORE_OWNER')
   @HttpCode(HttpStatus.OK)
   @Post('rentals/:rentalId/handover-activate')
   async handoverAndActivateStoreRental(
@@ -146,7 +146,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cửa hàng tìm kiếm tài khoản khách hàng đăng ký trên hệ thống để tạo hợp đồng thuê nút' })
-  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON')
+  @Roles('STORE_OWNER')
   @Get('rental-customers')
   async searchStoreRentalCustomers(
     @Param('storeId') storeId: string,
@@ -176,7 +176,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cửa hàng tra cứu tài khoản khách hàng theo SĐT hoặc Email trước khi tạo hợp đồng thuê nút' })
-  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON')
+  @Roles('STORE_OWNER')
   @Get('customers/lookup')
   async lookupStoreCustomer(
     @Param('storeId') storeId: string,
@@ -193,7 +193,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Chủ/Quản lý cửa hàng thực hiện hoàn tiền cọc thuê nút cho khách hàng' })
-  @Roles('STORE_OWNER', 'STORE_MANAGER')
+  @Roles('STORE_OWNER')
   @HttpCode(HttpStatus.OK)
   @Post('rentals/:rentalId/refund-deposit')
   async refundStoreDeposit(
@@ -218,7 +218,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cửa hàng xác nhận thu tiền mặt và cấn trừ ví nội bộ' })
-  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON')
+  @Roles('STORE_OWNER')
   @UseInterceptors(IdempotencyInterceptor)
   @Idempotent({ required: true, ttlSeconds: 86400 })
   @Post('cash-receipts')
@@ -234,7 +234,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cửa hàng xác nhận thu tiền mặt cho hợp đồng thuê cụ thể' })
-  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON')
+  @Roles('STORE_OWNER')
   @UseInterceptors(IdempotencyInterceptor)
   @Idempotent({ required: true, ttlSeconds: 86400 })
   @Post('rentals/:rentalId/confirm-cash-collection')
@@ -253,7 +253,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Kiểm tra thông tin hợp đồng và danh sách nút khả dụng tại kho cửa hàng trước khi bàn giao' })
-  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON')
+  @Roles('STORE_OWNER')
   @Get('rentals/:rentalId/handover-preview')
   async getHandoverPreview(
     @Param('storeId') storeId: string,
@@ -268,7 +268,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Lấy thông tin biên lai thu tiền mặt theo ID' })
-  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON', 'SUPER_ADMIN')
+  @Roles('STORE_OWNER', 'SUPER_ADMIN')
   @Get('cash-receipts/:receiptId')
   async getReceipt(
     @Param('storeId') storeId: string,
