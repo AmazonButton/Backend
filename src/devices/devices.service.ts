@@ -165,13 +165,6 @@ export class DevicesService {
       if (b.rental.status !== 'ACTIVE') {
         isRentalActive = false;
         rentalReason = `Hợp đồng thuê đang ở trạng thái ${b.rental.status}`;
-      } else if (b.rental.effectiveExpiresAt) {
-        const expiryTime = new Date(b.rental.effectiveExpiresAt).getTime();
-        remainingSeconds = Math.max(0, Math.floor((expiryTime - Date.now()) / 1000));
-        if (remainingSeconds <= 0) {
-          isRentalActive = false;
-          rentalReason = 'Hợp đồng thuê đã hết hạn sử dụng';
-        }
       }
     }
 
