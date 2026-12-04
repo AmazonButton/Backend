@@ -298,15 +298,16 @@ async function main() {
     assert.equal(btn1Store.rentalId, null);
     assert.equal(await a.deviceMovement.count({ where: { buttonId: btn1.buttonId, sourceType: 'CUSTOMER', destType: 'STORE' } }), 1);
 
-    // Deposit refund claim was created automatically with PENDING_APPROVAL and exactly 200k allocated
+    // Direct cash settlement on return receipt marks btn1 return REFUNDED (200k cash at customer; 400k remains held for btn2 & btn3)
     const refundRecord = await a.depositRefund.findUniqueOrThrow({ where: { returnId: returnReq.returnId } });
-    assert.equal(refundRecord.status, 'PENDING_APPROVAL');
+    assert.equal(refundRecord.status, 'REFUNDED');
     assert.equal(refundRecord.amount.toNumber(), 200000);
-    const ledgerPreApproval = await a.rentalDeposit.findUniqueOrThrow({ where: { rentalId: fullCycle.rental.rentalId } });
-    assert.equal(ledgerPreApproval.heldAmount.toNumber(), 600000);
-    assert.equal(ledgerPreApproval.refundReservedAmount.toNumber(), 0);
+    const ledgerPostReturn = await a.rentalDeposit.findUniqueOrThrow({ where: { rentalId: fullCycle.rental.rentalId } });
+    assert.equal(ledgerPostReturn.heldAmount.toNumber(), 400000);
+    assert.equal(ledgerPostReturn.refundReservedAmount.toNumber(), 0);
+    assert.equal(ledgerPostReturn.refundedAmount.toNumber(), 200000);
 
-    // Customer verified bank account fixture with real AES-256-GCM ciphertext
+    // Customer bank account fixture with real AES-256-GCM ciphertext for two-phase PayOS approval lock test
     const rawAccNum = '0123456789';
     const accHash = createHash('sha256').update(rawAccNum).digest('hex');
     process.env.BANK_ACCOUNT_ENCRYPTION_KEY = process.env.BANK_ACCOUNT_ENCRYPTION_KEY || '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
@@ -326,16 +327,26 @@ async function main() {
         isDefault: true,
       },
     });
-    await a.depositRefund.update({ where: { refundId: refundRecord.refundId }, data: { bankAccountId: bankAcc.id } });
+    const pendingRefund = await a.depositRefund.create({
+      data: {
+        refundCode: 'DRF-LOCK-' + run,
+        rentalId: fullCycle.rental.rentalId,
+        customerId: customer.customerId,
+        bankAccountId: bankAcc.id,
+        amount: 200000,
+        deductionAmount: 0,
+        status: 'PENDING_APPROVAL',
+      },
+    });
 
     // Concurrent approval with observed lock wait
     const held4 = deferred(), release4 = deferred();
     const holder4 = a.$transaction(async tx => {
-      await tx.$queryRawUnsafe('SELECT refund_id FROM deposit_refunds WHERE refund_id = $1 FOR UPDATE', refundRecord.refundId);
+      await tx.$queryRawUnsafe('SELECT refund_id FROM deposit_refunds WHERE refund_id = $1 FOR UPDATE', pendingRefund.refundId);
       held4.resolve(); await release4.promise;
     }, { timeout: 15000 });
     await held4.promise;
-    const queuedApproveB = new RentalsRepository(b as any).approveDepositRefundTx(refundRecord.refundId, { userId: owner.userId });
+    const queuedApproveB = new RentalsRepository(b as any).approveDepositRefundTx(pendingRefund.refundId, { userId: owner.userId });
     const observedB = queuedApproveB.then(value => ({ value }), error => ({ error }));
     try {
       await waitUntilBlocked(run + '_b');
@@ -343,20 +354,20 @@ async function main() {
       release4.resolve();
     }
     await holder4;
-    const resA = await new RentalsRepository(a as any).approveDepositRefundTx(refundRecord.refundId, { userId: owner.userId });
+    const resA = await new RentalsRepository(a as any).approveDepositRefundTx(pendingRefund.refundId, { userId: owner.userId });
     const resB = await observedB;
     if ('error' in resB) throw resB.error;
     const oneProcessed = [resA.alreadyProcessed, resB.value.alreadyProcessed].filter(Boolean).length === 1;
     assert.ok(oneProcessed, 'Exactly one concurrent approval succeeds; second reports already processed');
 
-    const refundApproved = await a.depositRefund.findUniqueOrThrow({ where: { refundId: refundRecord.refundId } });
+    const refundApproved = await a.depositRefund.findUniqueOrThrow({ where: { refundId: pendingRefund.refundId } });
     assert.equal(refundApproved.status, 'PENDING_PAYOUT');
     assert.equal(refundApproved.recipientBin, '970422');
     assert.equal(refundApproved.recipientAccountNumberHash, accHash);
     const ledgerPostApproval = await a.rentalDeposit.findUniqueOrThrow({ where: { rentalId: fullCycle.rental.rentalId } });
-    assert.equal(ledgerPostApproval.heldAmount.toNumber(), 400000);
+    assert.equal(ledgerPostApproval.heldAmount.toNumber(), 200000);
     assert.equal(ledgerPostApproval.refundReservedAmount.toNumber(), 200000);
-    assert.equal(ledgerPostApproval.refundedAmount.toNumber(), 0);
+    assert.equal(ledgerPostApproval.refundedAmount.toNumber(), 200000);
 
     // Provider evidence verification via deposit-payout-verifier
     const invalidAmountEvidence = {
@@ -384,12 +395,12 @@ async function main() {
     assert.equal(validCheck.isVerified, true, 'Matching evidence must pass verification');
 
     // Confirm payout execution
-    const payoutConfirmed = await new RentalsRepository(a as any).confirmDepositRefundPayoutTx(refundRecord.refundId, validCheck.providerRef);
+    const payoutConfirmed = await new RentalsRepository(a as any).confirmDepositRefundPayoutTx(pendingRefund.refundId, validCheck.providerRef);
     assert.equal(payoutConfirmed.status || payoutConfirmed.refund?.status, 'REFUNDED');
     const ledgerFinal = await a.rentalDeposit.findUniqueOrThrow({ where: { rentalId: fullCycle.rental.rentalId } });
-    assert.equal(ledgerFinal.heldAmount.toNumber(), 400000);
+    assert.equal(ledgerFinal.heldAmount.toNumber(), 200000);
     assert.equal(ledgerFinal.refundReservedAmount.toNumber(), 0);
-    assert.equal(ledgerFinal.refundedAmount.toNumber(), 200000);
+    assert.equal(ledgerFinal.refundedAmount.toNumber(), 400000);
     assert.equal(ledgerFinal.heldAmount.toNumber() + ledgerFinal.refundReservedAmount.toNumber() + ledgerFinal.refundedAmount.toNumber(), 600000);
 
     // Buttons 2 and 3 remain customer-custody and enabled

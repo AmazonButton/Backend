@@ -14,6 +14,7 @@ import { WarrantyService } from '../src/warranty/warranty.service';
 import { WarrantyRepository } from '../src/warranty/warranty.repository';
 import { RentalsRepository } from '../src/rentals/rentals.repository';
 import { RentalsService } from '../src/rentals/rentals.service';
+import { CryptoVaultUtil } from '../src/common/utils/crypto-vault.util';
 
 async function run() {
   console.log('🧪 Running Step 4 Verification Suite: SYSTEM_STAFF Devices & Warranty Invariants...');
@@ -543,8 +544,8 @@ async function run() {
                 {
                   id: BigInt(9),
                   bank_bin: '970436',
-                  account_number_encrypted: 'enc',
-                  account_number_hash: 'hash',
+                  account_number_encrypted: CryptoVaultUtil.encryptAccountNumber('0123451234'),
+                  account_number_hash: CryptoVaultUtil.computeDeterministicAccountHash('0123451234'),
                   account_name: 'NGUYEN VAN TEST',
                   account_number_masked: '******1234',
                   verification_status: 'VERIFIED',
