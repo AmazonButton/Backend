@@ -1043,22 +1043,15 @@ export class AuthService {
       await this.authRepo.revokeRefreshToken(hash);
     }
 
-    // 4. User-wide revocation ONLY if token is VALID and NOT expired
-    if (verifiedUserId && !isExpiredToken) {
-      await this.authRepo.revokeAllUserRefreshTokens(BigInt(verifiedUserId));
-      await this.authRepo.deactivateUserFcmTokens(BigInt(verifiedUserId), fcmToken);
-      // P2 Invariant Fix (auth/logout-user-epoch-process-local):
-      // Cập nhật passwordChangedAt trong PostgreSQL để toàn bộ các cluster nodes/instances
-      // đều từ chối access tokens cấp trước thời điểm này.
-      await this.authRepo.updatePasswordChangedAt(BigInt(verifiedUserId));
-      TokenBlacklist.revokeUser(verifiedUserId);
-    } else if (verifiedUserId && isExpiredToken && fcmToken) {
+    // 4. Per-device logout: only deactivate the current device's FCM token (if provided)
+    // so other devices logged into the same account are NOT kicked out.
+    if (verifiedUserId && fcmToken) {
       await this.authRepo.deactivateUserFcmTokens(BigInt(verifiedUserId), fcmToken);
     }
 
     return {
       success: true,
-      message: 'Đăng xuất thành công. Toàn bộ phiên đăng nhập đã được vô hiệu hóa an toàn.',
+      message: 'Đăng xuất thành công. Phiên đăng nhập trên thiết bị này đã được thu hồi an toàn.',
     };
   }
 
