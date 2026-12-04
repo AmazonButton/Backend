@@ -302,19 +302,19 @@ export class PaymentRefundsRepository {
     const oblRef = `REFUND_OBLIGATION:${obl.obligationId}`;
     const [holdTx, settledOrReleasedTx] = revInfo.walletId
       ? await Promise.all([
-          this.prisma.walletTransaction.findFirst({
-            where: { walletId: revInfo.walletId, type: 'ORDER_REFUND_HOLD', referenceId: oblRef },
-            select: { amount: true },
-          }),
-          this.prisma.walletTransaction.findFirst({
-            where: {
-              walletId: revInfo.walletId,
-              type: { in: ['ORDER_REFUND_DEBIT', 'ORDER_REFUND_RELEASE'] },
-              referenceId: oblRef,
-            },
-            select: { transactionId: true },
-          }),
-        ])
+        this.prisma.walletTransaction.findFirst({
+          where: { walletId: revInfo.walletId, type: 'ORDER_REFUND_HOLD', referenceId: oblRef },
+          select: { amount: true },
+        }),
+        this.prisma.walletTransaction.findFirst({
+          where: {
+            walletId: revInfo.walletId,
+            type: { in: ['ORDER_REFUND_DEBIT', 'ORDER_REFUND_RELEASE'] },
+            referenceId: oblRef,
+          },
+          select: { transactionId: true },
+        }),
+      ])
       : [null, null];
 
     const heldAmount = holdTx && !settledOrReleasedTx ? Math.abs(Number(holdTx.amount)) : 0;
@@ -597,7 +597,57 @@ export class PaymentRefundsRepository {
       };
     }
 
-    // 4. Không suy đoán khi PayOS chỉ trả số đã che hoặc thiếu thông tin nguồn
+    // 4. Nếu PayOS chỉ trả số đã che (MASKED, vd ******701) + BIN hợp lệ: đối chiếu với STK khách hàng đã bổ sung trong Hồ sơ
+    if (receipt.sourceEvidenceStatus === 'MASKED' && sourceBin && receipt.sourceAccountMasked) {
+      const visibleSuffix = String(receipt.sourceAccountMasked).replace(/^\*+/, '').replace(/\D/g, '');
+      if (visibleSuffix.length >= 3) {
+        const savedAccounts = await tx.customerBankAccount.findMany({
+          where: { customerId },
+          orderBy: [{ isDefault: 'desc' }, { id: 'asc' }],
+        });
+        const suffixMatched = savedAccounts.find((acc: any) => {
+          if (normalizeBankBin(acc.bankBin) !== sourceBin || !acc.accountNumberEncrypted) return false;
+          try {
+            const plain = CryptoVaultUtil.decryptAccountNumber(acc.accountNumberEncrypted).trim();
+            return /^\d{6,19}$/.test(plain) && plain.endsWith(visibleSuffix);
+          } catch {
+            return false;
+          }
+        });
+        if (suffixMatched) {
+          const decryptedAcc = CryptoVaultUtil.decryptAccountNumber(suffixMatched.accountNumberEncrypted).trim();
+          const deterministicHash = CryptoVaultUtil.computeDeterministicAccountHash(decryptedAcc);
+          const targetAccountEncrypted = CryptoVaultUtil.encryptAccountNumber(decryptedAcc);
+          const targetAccountMasked = suffixMatched.accountNumberMasked || CryptoVaultUtil.maskAccountNumber(decryptedAcc);
+
+          return {
+            eligibleStatus: 'READY_FOR_PAYOUT',
+            recipientVerificationStatus: 'VERIFIED_MATCHED_SOURCE',
+            verificationNote: 'Đã đối chiếu tài khoản khách hàng bổ sung khớp ngân hàng và số đuôi trên chứng từ PayOS.',
+            matchedBankAccount: suffixMatched,
+            targetBankBin: sourceBin,
+            targetAccountEncrypted,
+            targetAccountHash: deterministicHash,
+            targetAccountMasked,
+            targetAccountName: suffixMatched.accountName || receipt.sourceAccountName || null,
+          };
+        }
+
+        return {
+          eligibleStatus: 'PENDING_RECIPIENT_VERIFICATION',
+          recipientVerificationStatus: 'SOURCE_INSUFFICIENT',
+          verificationNote: `PayOS chỉ trả số tài khoản đã che (${receipt.sourceAccountMasked}, BIN ${sourceBin}). Khách hàng cần thêm đúng tài khoản ngân hàng (BIN ${sourceBin}, số đuôi ${visibleSuffix}) trong Hồ sơ → Ngân hàng & hoàn tiền để hệ thống đối soát và mở chi PayOS.`,
+          matchedBankAccount: null,
+          targetBankBin: null,
+          targetAccountEncrypted: null,
+          targetAccountHash: null,
+          targetAccountMasked: null,
+          targetAccountName: null,
+        };
+      }
+    }
+
+    // 5. Không suy đoán khi PayOS thiếu thông tin nguồn
     return {
       eligibleStatus: 'PENDING_RECIPIENT_VERIFICATION',
       recipientVerificationStatus: 'SOURCE_INSUFFICIENT',
