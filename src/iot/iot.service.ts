@@ -385,6 +385,8 @@ export class IotService {
           const title =
             resolvedCode === 'DELIVERY_ADDRESS_REQUIRED'
               ? 'Nút bấm thiếu địa chỉ giao hàng'
+              : resolvedCode === 'ADDRESS_OUTSIDE_DELIVERY_AREA'
+              ? 'Địa chỉ giao hàng ngoài phạm vi 5 km'
               : 'Đặt hàng từ nút bấm thất bại';
           await notifSvc
             .createAndDispatchNotification({
