@@ -251,6 +251,134 @@ async function runTests() {
     console.log('✓ RentalsService.searchStoreRentalCustomers returns scoped paginated customer accounts');
   }
 
+  // 6. Standalone device without rental_id (BLE/QR/store-assigned) creates PENDING_RECEIPT return and receives cleanly without deposit
+  {
+    const updates: any[] = [];
+    const createdReturns: any[] = [];
+    const outboxEvents: any[] = [];
+    const movements: any[] = [];
+    const mockTx: any = {
+      customerProfile: {
+        findUnique: async () => ({ customerId: BigInt(77), userId: BigInt(501) }),
+      },
+      $queryRawUnsafe: async (sql: string) => {
+        if (sql.includes('FROM iot_button')) {
+          return [{
+            button_id: BigInt(52),
+            device_id: 'SOB-000052',
+            button_code: 'BTN-574215',
+            customer_id: BigInt(77),
+            store_id: BigInt(8),
+            custody_store_id: null,
+            rental_id: null,
+            inventory_state: 'IN_CUSTOMER_CUSTODY',
+            status: 'ACTIVE',
+          }];
+        }
+        if (sql.includes('FROM rental_returns')) {
+          return [{
+            return_id: BigInt(888),
+            return_code: 'RET-STANDALONE-52',
+            rental_id: null,
+            button_id: BigInt(52),
+            status: 'PENDING_RECEIPT',
+          }];
+        }
+        if (sql.includes('FROM platform_memberships')) {
+          return [{ membership_id: BigInt(1) }];
+        }
+        return [];
+      },
+      rentalReturn: {
+        findFirst: async () => null,
+        create: async ({ data }: any) => {
+          const row = {
+            returnId: BigInt(888),
+            ...data,
+            rental: null,
+            button: { buttonId: BigInt(52), deviceId: 'SOB-000052', custodyStoreId: null, storeId: BigInt(8), customerId: BigInt(77) },
+          };
+          createdReturns.push(row);
+          return row;
+        },
+        update: async ({ data }: any) => ({ returnId: BigInt(888), status: data.status }),
+      },
+      ioTButton: {
+        update: async (args: any) => {
+          updates.push(args);
+          return {
+            buttonId: BigInt(52),
+            customerId: args.data.customerId ?? null,
+            rentalId: args.data.rentalId ?? null,
+            custodyStoreId: args.data.custodyStoreId ?? null,
+            inventoryState: args.data.inventoryState,
+            canOrder: args.data.canOrder,
+          };
+        },
+      },
+      outboxEvent: {
+        create: async ({ data }: any) => {
+          outboxEvents.push(data);
+          return data;
+        },
+      },
+      deviceMovement: {
+        create: async ({ data }: any) => {
+          movements.push(data);
+          return data;
+        },
+      },
+      rentalAuditLog: { create: async () => ({}) },
+    };
+
+    const repo = new RentalsRepository({ $transaction: async (fn: any) => fn(mockTx) } as any);
+    const reqRes = await repo.createDeviceReturnRequestTx('SOB-000052', BigInt(501));
+    assert.equal(reqRes.createdReturn.rentalId, null);
+    assert.equal(reqRes.createdReturn.status, 'PENDING_RECEIPT');
+    assert.equal(updates[0].data.inventoryState, 'RETURN_IN_TRANSIT');
+    assert.equal(outboxEvents[0].payload.storeId, '8');
+
+    const svc = new RentalsService({
+      findRentalById: async () => null,
+      listReturnRequestsPaginated: async () => ({
+        items: [{
+          returnId: BigInt(888),
+          returnCode: 'RET-STANDALONE-52',
+          rentalId: null,
+          rental: null,
+          buttonId: BigInt(52),
+          button: {
+            deviceId: 'SOB-000052',
+            buttonCode: 'BTN-574215',
+            buttonName: 'iuts',
+            inventoryState: 'RETURN_IN_TRANSIT',
+            store: { storeId: BigInt(8), name: 'Đại lý Nước & Gas Gia Định', code: 'GD' },
+            customer: { user: { fullName: 'Mai Tài Phến', phone: '0909123456' } },
+          },
+          status: 'PENDING_RECEIPT',
+          refunds: [],
+          createdAt: new Date(),
+        }],
+        total: 1,
+      }),
+    } as any);
+    const listed = await svc.listReturnRequests({ role: 'SYSTEM_STAFF', userId: '9' }, { status: 'PENDING_RECEIPT' });
+    assert.equal(listed.items[0].rentalId, null);
+    assert.equal(listed.items[0].customerName, 'Mai Tài Phến');
+    assert.equal(listed.items[0].store?.name, 'Đại lý Nước & Gas Gia Định');
+
+    const receiptRes = await repo.confirmReturnReceiptTx(
+      BigInt(888),
+      { role: 'SYSTEM_STAFF', userId: '9' },
+      'Thiết bị hoạt động tốt',
+    );
+    assert.equal(receiptRes.status, 'RECEIVED');
+    assert.equal(receiptRes.depositRefund, null);
+    assert.equal(receiptRes.button.inventoryState, 'ALLOCATED_TO_STORE');
+    assert.equal(movements[0].destStoreId, BigInt(8));
+    console.log('✓ Standalone device return request & receipt work when rentalId is null');
+  }
+
   console.log('All rental-two-step-return-and-inspection tests passed!');
 }
 

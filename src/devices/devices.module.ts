@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { DevicesService } from './devices.service';
 import { DevicesController } from './devices.controller';
 import { DeviceTemplatesService } from './device-templates.service';
@@ -8,9 +8,10 @@ import { ProvisioningController } from './provisioning.controller';
 import { DevicesRepository } from './devices.repository';
 import { ProvisioningRepository } from './provisioning.repository';
 import { OrdersModule } from '../orders/orders.module';
+import { RentalsModule } from '../rentals/rentals.module';
 
 @Module({
-  imports: [OrdersModule],
+  imports: [OrdersModule, forwardRef(() => RentalsModule)],
   controllers: [
     DevicesController,
     DeviceTemplatesController,

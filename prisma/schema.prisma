@@ -1303,8 +1303,8 @@ model RentalDeposit {
 model RentalReturn {
   returnId          BigInt         @id @default(autoincrement()) @map("return_id")
   returnCode        String         @unique @map("return_code") @db.VarChar(64)
-  rentalId          BigInt         @map("rental_id")
-  rental            ButtonRental   @relation(fields: [rentalId], references: [rentalId], onDelete: Restrict)
+  rentalId          BigInt?        @map("rental_id")
+  rental            ButtonRental?  @relation(fields: [rentalId], references: [rentalId], onDelete: Restrict)
   buttonId          BigInt         @map("button_id")
   button            IoTButton      @relation(fields: [buttonId], references: [buttonId], onDelete: Restrict)
   status            String         @default("PENDING_RECEIPT") @map("status") @db.VarChar(30)

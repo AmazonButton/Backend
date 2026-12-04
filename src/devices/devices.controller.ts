@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { DevicesService } from './devices.service';
 import { OrdersService } from '../orders/orders.service';
+import { RentalsService } from '../rentals/rentals.service';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -48,6 +49,7 @@ export class DevicesController {
   constructor(
     @Inject(DevicesService) private readonly devicesService: DevicesService,
     @Inject(OrdersService) private readonly ordersService: OrdersService,
+    @Inject(RentalsService) private readonly rentalsService: RentalsService,
   ) {}
 
   @Get('fleet/stats')
@@ -319,6 +321,21 @@ export class DevicesController {
   @Post(':id/simulate-press')
   async simulatePress(@Param('id') id: string, @Body() body: SimulatePressDto, @Request() req: any) {
     return this.ordersService.simulateButtonPress({ deviceId: id, ...body }, req.user);
+  }
+
+  /**
+   * Customer submits a button return request directly from the device detail view
+   * so the button enters Staff's "Nhận nút trả" (PENDING_RECEIPT) queue.
+   */
+  @Post(':id/return-requests')
+  @Roles('CUSTOMER')
+  async requestDeviceReturn(@Param('id') id: string, @Request() req: any) {
+    const data = await this.rentalsService.createDeviceReturnRequest(id, req.user);
+    return {
+      success: true,
+      message: 'Đã gửi yêu cầu trả nút! Nhân viên sẽ tiếp nhận tại mục Nhận nút trả.',
+      data,
+    };
   }
 
   /**

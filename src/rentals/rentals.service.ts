@@ -713,6 +713,31 @@ export class RentalsService {
     };
   }
 
+  /**
+   * Customer submits a return request directly from a device detail screen (`POST /api/v1/devices/:id/return-requests`).
+   */
+  async createDeviceReturnRequest(deviceIdentifier: string, user: any) {
+    const rawUserId = user?.userId || user?.id || user?.sub;
+    if (!rawUserId) {
+      throw new ForbiddenException('Thiếu thông tin người dùng xác thực');
+    }
+    const { createdReturn, customerUserId, targetStoreId } =
+      await this.rentalsRepo.createDeviceReturnRequestTx(deviceIdentifier, BigInt(rawUserId));
+    await this.invalidateRentalCaches(customerUserId, targetStoreId);
+    if (this.cacheService && customerUserId) {
+      await this.cacheService.invalidateKey(`customer:devices:${customerUserId.toString()}`).catch(() => {});
+    }
+    return {
+      returnId: String(createdReturn.returnId),
+      returnCode: createdReturn.returnCode,
+      rentalId: createdReturn.rentalId != null ? String(createdReturn.rentalId) : null,
+      buttonId: String(createdReturn.buttonId),
+      deviceId: createdReturn.button?.deviceId || null,
+      status: createdReturn.status,
+      createdAt: createdReturn.createdAt,
+    };
+  }
+
   async listReturnRequests(user: any, query?: { status?: string; search?: string; page?: any; pageSize?: any; limit?: any }) {
     if (!user) throw new ForbiddenException('Thiếu thông tin người dùng');
     const isPlatformOps = ['SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN', 'SYSTEM_STAFF'].includes(user.role);
@@ -745,7 +770,7 @@ export class RentalsService {
       return {
         returnId: String(r.returnId),
         returnCode: r.returnCode,
-        rentalId: String(r.rentalId),
+        rentalId: r.rentalId != null ? String(r.rentalId) : null,
         rentalCode: r.rental?.rentalCode || null,
         rentalStatus: r.rental?.status || null,
         buttonId: String(r.buttonId),
@@ -758,8 +783,8 @@ export class RentalsService {
         receivedAt: r.receivedAt || null,
         inspectedAt: r.inspectedAt || null,
         createdAt: r.createdAt,
-        customerName: r.rental?.customer?.user?.fullName || null,
-        customerPhone: r.rental?.customer?.user?.phone || null,
+        customerName: r.rental?.customer?.user?.fullName || r.button?.customer?.user?.fullName || null,
+        customerPhone: r.rental?.customer?.user?.phone || r.button?.customer?.user?.phone || null,
         store: storeMeta
           ? {
             storeId: String(storeMeta.storeId),
@@ -823,7 +848,7 @@ export class RentalsService {
     );
 
     const finalRefund = result.depositRefund;
-    const autoPayoutStatus: string = finalRefund?.status || 'REFUNDED';
+    const autoPayoutStatus: string = finalRefund?.status || 'NO_DEPOSIT';
 
     if (this.cacheService) {
       try {
@@ -841,7 +866,7 @@ export class RentalsService {
         rentalId: result.button.rentalId?.toString() ?? null, custodyStoreId: result.button.custodyStoreId?.toString() ?? null,
         inventoryState: result.button.inventoryState, canOrder: result.button.canOrder
       },
-      depositRefund: toRentalRefundDto(finalRefund)
+      depositRefund: finalRefund ? toRentalRefundDto(finalRefund) : null
     };
   }
 
