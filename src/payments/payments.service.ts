@@ -1024,10 +1024,106 @@ export class PaymentsService {
                     'x-api-key': apiKey,
                 },
             });
-            return await response.json();
+            const payosRes: any = await response.json();
+            if (payosRes?.code === '00' && payosRes?.data?.status === 'PAID') {
+                await this.reconcilePaidPayosLinkBestEffort(payosRes.data);
+            }
+            return payosRes;
         } catch (err: any) {
             this.logger.error(`PayOS getPaymentLinkInformation error: ${err.message}`);
             throw new InternalServerErrorException(`Không thể lấy thông tin link thanh toán: ${err.message}`);
+        }
+    }
+
+    /**
+     * Đồng bộ trạng thái PAID khi client/mobile poll trạng thái PayOS (fallback khi webhook chậm hoặc bị trễ).
+     */
+    private async reconcilePaidPayosLinkBestEffort(payosData: any) {
+        try {
+            const orderCodeStr = payosData?.orderCode != null ? String(payosData.orderCode) : '';
+            if (!orderCodeStr) return;
+
+            const txs = Array.isArray(payosData?.transactions) ? payosData.transactions : [];
+            const firstTx = txs.find((t: any) => Number(t?.amount || 0) > 0) || txs[0] || {};
+            const paidAmount = Number(firstTx?.amount ?? payosData?.amountPaid ?? payosData?.amount ?? 0);
+            const providerRef = String(firstTx?.reference || orderCodeStr).trim();
+
+            const transaction = await this.paymentsRepo.findTransactionByCode(orderCodeStr);
+            if (transaction) {
+                const recordedLinkId = (transaction as any).paymentLinkId;
+                if (recordedLinkId && payosData?.id && recordedLinkId !== payosData.id) {
+                    return;
+                }
+                if (transaction.status === 'PAID' || transaction.status === 'REFUNDED') {
+                    return;
+                }
+                const inboundMeta = extractInboundPaymentSourceEvidence({
+                    ...payosData,
+                    reference: providerRef,
+                    counterAccountBankId: firstTx?.counterAccountBankId,
+                    counterAccountName: firstTx?.counterAccountName,
+                    counterAccountNumber: firstTx?.counterAccountNumber,
+                    transactionDateTime: firstTx?.transactionDateTime,
+                });
+                const confirmed: any = await this.paymentsRepo.confirmPaymentAtomicTx(
+                    transaction.paymentTransactionId,
+                    inboundMeta,
+                    { legacyProviderVerdict: 'UNVERIFIED' },
+                );
+                const outcome = confirmed?.__webhookOutcome || {};
+                if (!outcome.amountMismatch && !outcome.wasAlreadySettled && !outcome.wasLateOrExcessRefund && transaction.order) {
+                    const storeId = transaction.order.storeId ? transaction.order.storeId.toString() : '';
+                    const orderId = transaction.orderId ? transaction.orderId.toString() : '';
+                    const eventPayload = {
+                        orderId,
+                        orderCode: orderCodeStr,
+                        amount: Number(transaction.amount),
+                        paymentTransactionId: transaction.paymentTransactionId.toString(),
+                    };
+                    if (this.eventsGateway) {
+                        this.eventsGateway.emitToStore(storeId, 'ORDER_PAYMENT_CONFIRMED', eventPayload);
+                    }
+                    const fullOrder = await this.paymentsRepo.findOrderById(transaction.orderId);
+                    const customerUserId = fullOrder?.customer?.userId;
+                    const customerId = fullOrder?.customer?.customerId?.toString();
+                    if (this.eventsGateway && customerId) {
+                        this.eventsGateway.emitToCustomer(customerId, 'ORDER_PAYMENT_CONFIRMED', eventPayload);
+                    }
+                    if (this.notificationsService && customerUserId) {
+                        const notifTitle = 'Thanh toán đơn hàng thành công';
+                        const notifBody = `Đơn hàng #${orderCodeStr} đã thanh toán thành công qua PayOS với số tiền ${Number(transaction.amount).toLocaleString('vi-VN')} VND.`;
+                        this.notificationsService
+                            .sendPushToUser(customerUserId, {
+                                title: notifTitle,
+                                body: notifBody,
+                                data: { type: 'ORDER_PAYMENT_CONFIRMED', orderId, orderCode: orderCodeStr },
+                            })
+                            .catch(() => {});
+                    }
+                }
+                return;
+            }
+
+            if (this.billingChargesService) {
+                const charge = await this.billingChargesService.findChargeByOrderCode(orderCodeStr, payosData?.id);
+                if (charge && charge.status !== 'PAID' && Number.isFinite(paidAmount) && paidAmount > 0) {
+                    await this.billingChargesService.settleCharge(
+                        charge.chargeId,
+                        {
+                            provider: 'PAYOS',
+                            providerTransactionCode: providerRef,
+                            amount: paidAmount,
+                            currency: 'VND',
+                            paidAt: new Date(firstTx?.transactionDateTime || Date.now()),
+                            verified: true,
+                            paymentLinkId: payosData?.id,
+                        },
+                        { role: 'SYSTEM' },
+                    );
+                }
+            }
+        } catch (err: any) {
+            this.logger.warn(`[PayOS Poll Reconcile] Best-effort reconcile failed: ${err?.message || err}`);
         }
     }
 
