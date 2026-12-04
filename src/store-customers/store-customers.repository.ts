@@ -34,10 +34,17 @@ export class StoreCustomersRepository {
       where.status = options.status;
     }
     if (options?.search) {
-      where.customer.user.OR = [
-        { fullName: { contains: options.search, mode: 'insensitive' } },
-        { email: { contains: options.search, mode: 'insensitive' } },
+      where.customer.OR = [
         { phone: { contains: options.search, mode: 'insensitive' } },
+        {
+          user: {
+            OR: [
+              { fullName: { contains: options.search, mode: 'insensitive' } },
+              { email: { contains: options.search, mode: 'insensitive' } },
+              { phone: { contains: options.search, mode: 'insensitive' } },
+            ],
+          },
+        },
       ];
     }
 

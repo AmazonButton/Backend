@@ -7,6 +7,11 @@ export interface RentalReturnSummaryDto {
   receivedAt: Date | null;
   inspectedAt: Date | null;
   inspectionNote: string | null;
+  damageCondition: 'GOOD' | 'MINOR_DAMAGE' | 'SEVERE_DAMAGE' | null;
+  deductionPercent: number | null;
+  refundPercent: number | null;
+  deductionAmount: number | null;
+  refundAmount: number | null;
 }
 
 export interface DepositRefundSummaryDto {
@@ -14,6 +19,10 @@ export interface DepositRefundSummaryDto {
   refundCode: string;
   returnId: string | null;
   amount: number;
+  deductionAmount: number;
+  deductionPercent: number;
+  refundPercent: number;
+  damageCondition: 'GOOD' | 'MINOR_DAMAGE' | 'SEVERE_DAMAGE';
   status: string;
   recipientBankBin: string | null;
   recipientBankCode: string | null;
@@ -137,32 +146,59 @@ export class RentalResponseDto {
       canOrder = remainingSeconds > 0 && r.status === 'ACTIVE';
     }
 
-    const returns: RentalReturnSummaryDto[] = (r.returns || []).map((ret: any) => ({
-      returnId: ret.returnId.toString(),
-      returnCode: ret.returnCode,
-      buttonId: ret.buttonId.toString(),
-      status: ret.status,
-      requestedAt: ret.createdAt,
-      receivedAt: ret.receivedAt || null,
-      inspectedAt: ret.inspectedAt || null,
-      inspectionNote: ret.inspectionNote || null,
-    }));
+    const refunds: DepositRefundSummaryDto[] = (r.refunds || []).map((ref: any) => {
+      const amount = Number(ref.amount || 0);
+      const deductionAmount = Number(ref.deductionAmount || 0);
+      const gross = amount + deductionAmount;
+      const deductionPercent = gross > 0 ? Math.round((deductionAmount * 100) / gross) : 0;
+      const refundPercent = gross > 0 ? Math.max(0, 100 - deductionPercent) : 100;
+      const damageCondition: 'GOOD' | 'MINOR_DAMAGE' | 'SEVERE_DAMAGE' =
+        deductionPercent === 0 ? 'GOOD' : deductionPercent <= 30 ? 'MINOR_DAMAGE' : 'SEVERE_DAMAGE';
+      return {
+        refundId: ref.refundId.toString(),
+        refundCode: ref.refundCode,
+        returnId: ref.returnId ? ref.returnId.toString() : null,
+        amount,
+        deductionAmount,
+        deductionPercent,
+        refundPercent,
+        damageCondition,
+        status: ref.status,
+        recipientBankBin: ref.recipientBin || ref.bankAccount?.bankBin || null,
+        recipientBankCode: ref.bankAccount?.bankCode || null,
+        recipientBankName: ref.bankAccount?.bankName || null,
+        recipientAccountNumberMasked: ref.recipientAccountNumberMasked || ref.bankAccount?.accountNumberMasked || null,
+        recipientAccountHolderName: ref.recipientAccountHolderName || ref.bankAccount?.accountName || null,
+        refundedAt: ref.refundedAt || null,
+        failureReason: ref.rejectionReason || ref.payoutError || null,
+        createdAt: ref.createdAt,
+      };
+    });
 
-    const refunds: DepositRefundSummaryDto[] = (r.refunds || []).map((ref: any) => ({
-      refundId: ref.refundId.toString(),
-      refundCode: ref.refundCode,
-      returnId: ref.returnId ? ref.returnId.toString() : null,
-      amount: Number(ref.amount || 0),
-      status: ref.status,
-      recipientBankBin: ref.recipientBin || ref.bankAccount?.bankBin || null,
-      recipientBankCode: ref.bankAccount?.bankCode || null,
-      recipientBankName: ref.bankAccount?.bankName || null,
-      recipientAccountNumberMasked: ref.recipientAccountNumberMasked || ref.bankAccount?.accountNumberMasked || null,
-      recipientAccountHolderName: ref.recipientAccountHolderName || ref.bankAccount?.accountName || null,
-      refundedAt: ref.refundedAt || null,
-      failureReason: ref.rejectionReason || ref.payoutError || null,
-      createdAt: ref.createdAt,
-    }));
+    const refundByReturnId = new Map<string, DepositRefundSummaryDto>();
+    for (const ref of refunds) {
+      if (ref.returnId) refundByReturnId.set(ref.returnId, ref);
+    }
+
+    const returns: RentalReturnSummaryDto[] = (r.returns || []).map((ret: any) => {
+      const retId = ret.returnId.toString();
+      const matchedRefund = refundByReturnId.get(retId) || null;
+      return {
+        returnId: retId,
+        returnCode: ret.returnCode,
+        buttonId: ret.buttonId.toString(),
+        status: ret.status,
+        requestedAt: ret.createdAt,
+        receivedAt: ret.receivedAt || null,
+        inspectedAt: ret.inspectedAt || null,
+        inspectionNote: ret.inspectionNote || null,
+        damageCondition: matchedRefund ? matchedRefund.damageCondition : null,
+        deductionPercent: matchedRefund ? matchedRefund.deductionPercent : null,
+        refundPercent: matchedRefund ? matchedRefund.refundPercent : null,
+        deductionAmount: matchedRefund ? matchedRefund.deductionAmount : null,
+        refundAmount: matchedRefund ? matchedRefund.amount : null,
+      };
+    });
 
     // 1. Tiến độ yêu cầu (Request Progress): tách bạch chờ duyệt, chờ chi, đã hoàn
     const pendingApprovalAmount = refunds
@@ -211,7 +247,7 @@ export class RentalResponseDto {
     const paymentStatus =
       r.status === 'CANCELLED'
         ? 'CANCELLED'
-        : initialCharge?.status === 'PAID' || ['PENDING_HANDOVER', 'PAID_PENDING_HANDOVER', 'ACTIVE', 'EXPIRED', 'RETURN_REQUESTED', 'COMPLETED'].includes(r.status)
+        : initialCharge?.status === 'PAID' || ['PENDING_HANDOVER', 'PAID_PENDING_HANDOVER', 'ACTIVE', 'EXPIRED', 'RETURN_REQUESTED', 'RETURNED', 'COMPLETED'].includes(r.status)
           ? 'PAID'
           : paymentMethod === 'CASH_STORE'
             ? 'PENDING_CASH'

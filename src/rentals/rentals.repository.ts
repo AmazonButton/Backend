@@ -45,7 +45,7 @@ export class RentalsRepository {
               depositFee: item.depositFee,
               isActive: true,
             },
-          }).catch(() => {});
+          }).catch(() => { });
         }
       }
       return this.prisma.rentalPackage.findMany({
@@ -943,9 +943,30 @@ export class RentalsRepository {
             customerId: rental.customerId,
             amount: refundAmount,
             deductionAmount,
-            status: 'PENDING_APPROVAL',
+            // Nhân viên thu hồi nút tại nhà khách và hoàn cọc bằng tiền mặt trực tiếp
+            // (áp dụng cho mọi phương thức cọc) -> hệ thống chỉ ghi nhận đã hoàn, không chi PayOS.
+            status: 'REFUNDED',
+            approvedByUserId: staffUserId,
+            providerReferenceId: `CASH_AT_CUSTOMER_${refundCode}`,
+            refundedAt: new Date(),
           },
         });
+
+        const settleRows = await tx.$executeRawUnsafe(
+          `UPDATE rental_deposits
+           SET held_amount = held_amount - $1,
+               refunded_amount = refunded_amount + $2,
+               deducted_amount = deducted_amount + $3,
+               updated_at = NOW()
+           WHERE rental_id = $4 AND held_amount >= $1`,
+          refundAmount + deductionAmount,
+          refundAmount,
+          deductionAmount,
+          rawReturn.rental_id,
+        );
+        if (settleRows === 0) {
+          throw new BadRequestException('Không thể ghi nhận hoàn cọc tiền mặt do số dư cọc đang giữ không đủ');
+        }
       }
 
       // 6. Đếm số nút còn lại để đánh dấu RETURNED khi toàn bộ nút của hợp đồng đã được trả hết
@@ -982,7 +1003,12 @@ export class RentalsRepository {
               buttonId: rawReturn.button_id.toString(),
               rentalId: rawReturn.rental_id.toString(),
               remainingButtons: remainingRentedButtons,
-              refundAmount: fixedPerButtonDeposit,
+              condition,
+              deductionPercent: appliedDeductionPercent,
+              refundPercent: Math.max(0, 100 - appliedDeductionPercent),
+              deductionAmount,
+              refundAmount,
+              settlementMethod: 'CASH_AT_CUSTOMER',
             },
           },
         });
@@ -2102,6 +2128,54 @@ export class RentalsRepository {
     });
   }
 
+  async searchActiveCustomerProfiles(options?: { search?: string; page?: number; pageSize?: number }) {
+    const page = Math.max(1, Number(options?.page) || 1);
+    const pageSize = Math.min(20, Math.max(1, Number(options?.pageSize) || 5));
+    const skip = (page - 1) * pageSize;
+    const trimmed = String(options?.search || '').trim();
+
+    const where: any = {
+      user: {
+        status: 'ACTIVE',
+        NOT: [
+          { email: { endsWith: '.local', mode: 'insensitive' } },
+          { email: { endsWith: '@example.com', mode: 'insensitive' } },
+        ],
+      },
+    };
+    if (trimmed) {
+      where.OR = [
+        { phone: { contains: trimmed, mode: 'insensitive' } },
+        { user: { fullName: { contains: trimmed, mode: 'insensitive' } } },
+        { user: { email: { contains: trimmed, mode: 'insensitive' } } },
+        { user: { phone: { contains: trimmed, mode: 'insensitive' } } },
+      ];
+    }
+
+    const [items, total] = await Promise.all([
+      this.prisma.customerProfile.findMany({
+        where,
+        include: {
+          user: {
+            select: {
+              userId: true,
+              fullName: true,
+              email: true,
+              phone: true,
+              status: true,
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: pageSize,
+      }),
+      this.prisma.customerProfile.count({ where }),
+    ]);
+
+    return { items, total, page, pageSize };
+  }
+
   async getStoreWalletBalance(storeId: bigint): Promise<number> {
     const wallet = await this.prisma.storeWallet.findUnique({
       where: { storeId },
@@ -2676,11 +2750,11 @@ export class RentalsRepository {
     const defaultAccounts: any[] =
       customerId != null
         ? await tx.$queryRawUnsafe(
-            `SELECT * FROM customer_bank_accounts
+          `SELECT * FROM customer_bank_accounts
              WHERE customer_id = $1
              ORDER BY is_default DESC, id DESC LIMIT 1 FOR UPDATE`,
-            customerId,
-          )
+          customerId,
+        )
         : [];
     const bankAcc = defaultAccounts?.[0] || null;
     if (!bankAcc || !bankAcc.account_number_encrypted || !bankAcc.bank_bin) {

@@ -769,12 +769,25 @@ export class RentalsService {
           : null,
         depositAmount: r.rental?.depositPerButton !== undefined ? Number(r.rental.depositPerButton) : null,
         depositRefund: refund
-          ? {
-            refundId: String(refund.refundId),
-            refundCode: refund.refundCode,
-            status: refund.status,
-            refundAmount: Number(refund.amount),
-          }
+          ? (() => {
+              const refundAmt = Number(refund.amount || 0);
+              const dedAmt = Number(refund.deductionAmount || 0);
+              const gross = refundAmt + dedAmt;
+              const deductionPercent = gross > 0 ? Math.round((dedAmt * 100) / gross) : 0;
+              const refundPercent = gross > 0 ? Math.max(0, 100 - deductionPercent) : 100;
+              const damageCondition =
+                deductionPercent === 0 ? 'GOOD' : deductionPercent <= 30 ? 'MINOR_DAMAGE' : 'SEVERE_DAMAGE';
+              return {
+                refundId: String(refund.refundId),
+                refundCode: refund.refundCode,
+                status: refund.status,
+                refundAmount: refundAmt,
+                deductionAmount: dedAmt,
+                deductionPercent,
+                refundPercent,
+                damageCondition,
+              };
+            })()
           : null,
       };
     });
@@ -809,31 +822,8 @@ export class RentalsService {
       options,
     );
 
-    let finalRefund = result.depositRefund;
-    let autoPayoutStatus: string = finalRefund?.status || 'PENDING_APPROVAL';
-
-    if (
-      options?.autoPayout !== false &&
-      result.depositRefund?.refundId &&
-      typeof this.rentalsRepo.approveDepositRefundTx === 'function'
-    ) {
-      try {
-        const payoutResult = await this.rentalsRepo.approveDepositRefundTx(
-          result.depositRefund.refundId,
-          user,
-        );
-        if (payoutResult?.status) {
-          autoPayoutStatus = payoutResult.status;
-          finalRefund = {
-            ...result.depositRefund,
-            status: payoutResult.status,
-          };
-        }
-      } catch (err: any) {
-        // Nếu khách chưa có tài khoản ngân hàng VERIFIED, giữ PENDING_APPROVAL để chi sau khi xác minh
-        autoPayoutStatus = err?.message || 'PENDING_APPROVAL';
-      }
-    }
+    const finalRefund = result.depositRefund;
+    const autoPayoutStatus: string = finalRefund?.status || 'REFUNDED';
 
     if (this.cacheService) {
       try {
@@ -1340,6 +1330,45 @@ export class RentalsService {
       phone: customer.phone || customer.user?.phone || null,
       email: customer.user?.email || null,
       status: customer.user?.status || 'ACTIVE',
+    };
+  }
+
+  async searchStoreRentalCustomers(
+    storeIdStr: string,
+    query: { search?: string; page?: number; pageSize?: number },
+    user: any,
+  ) {
+    let storeId: bigint;
+    try {
+      storeId = BigInt(storeIdStr);
+    } catch {
+      throw new BadRequestException('Mã cửa hàng không hợp lệ');
+    }
+    if (!user?.userId) {
+      throw new ForbiddenException('Tài khoản nhân viên không hợp lệ');
+    }
+    await this.rentalsRepo.verifyStoreRentalActorAccess(storeId, BigInt(user.userId));
+
+    const result = await this.rentalsRepo.searchActiveCustomerProfiles({
+      search: query?.search,
+      page: query?.page,
+      pageSize: query?.pageSize,
+    });
+
+    const items = result.items.map((c: any) => ({
+      customerId: c.customerId.toString(),
+      storeId: storeId.toString(),
+      fullName: c.user?.fullName || null,
+      phone: c.phone || c.user?.phone || null,
+      email: c.user?.email || null,
+      status: c.user?.status || 'ACTIVE',
+    }));
+
+    return {
+      items,
+      total: result.total,
+      page: result.page,
+      pageSize: result.pageSize,
     };
   }
 

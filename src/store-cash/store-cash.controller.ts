@@ -23,6 +23,7 @@ import { CreateStoreRentalDto, HandoverActivateStoreRentalDto, RefundStoreDeposi
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { buildPaginatedResponse } from '../common/utils/pagination.helper';
 import { IdempotencyInterceptor } from '../common/idempotency/idempotency.interceptor';
 import { Idempotent } from '../common/idempotency/idempotency.decorator';
 import {
@@ -141,6 +142,36 @@ export class StoreCashReceiptsController {
       message: 'Đã gắn nút và kích hoạt hợp đồng thành công',
       data,
     };
+  }
+
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Cửa hàng tìm kiếm tài khoản khách hàng đăng ký trên hệ thống để tạo hợp đồng thuê nút' })
+  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON')
+  @Get('rental-customers')
+  async searchStoreRentalCustomers(
+    @Param('storeId') storeId: string,
+    @Query('search') search: string | undefined,
+    @Query('page') page: string | undefined,
+    @Query('pageSize') pageSize: string | undefined,
+    @Request() req: any,
+  ) {
+    validatePathId(storeId, 'storeId');
+    const result = await this.rentalsService!.searchStoreRentalCustomers(
+      storeId,
+      {
+        search,
+        page: page ? Number(page) : 1,
+        pageSize: pageSize ? Number(pageSize) : 5,
+      },
+      req.user,
+    );
+    return buildPaginatedResponse(
+      result.items,
+      result.total,
+      result.page,
+      result.pageSize,
+      'Tìm kiếm tài khoản khách hàng thành công',
+    );
   }
 
   @ApiBearerAuth('JWT-auth')

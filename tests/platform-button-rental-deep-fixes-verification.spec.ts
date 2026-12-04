@@ -121,6 +121,7 @@ async function runDeepFixesTestSuite() {
           deviceMovement: {
             create: async () => ({ movementId: BigInt(1) }),
           },
+          $executeRawUnsafe: async () => 1,
           depositRefund: {
             findFirst: async () => null,
             create: async (data: any) => data.data,
