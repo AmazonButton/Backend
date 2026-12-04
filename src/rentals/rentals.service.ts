@@ -8,6 +8,7 @@ import {
   Logger,
   forwardRef,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { RentalsRepository } from './rentals.repository';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateRentalOrderDto } from './dto/rentals.dto';
@@ -108,12 +109,22 @@ export class RentalsService {
     }
 
     const months = Math.max(1, Math.min(12, Math.floor(Number(dto.monthsRented ?? 1))));
-    const buttonQuantity = (pkg as any).buttonQuantity ?? 1;
+    const pkgButtonQty = Math.max(1, Math.floor(Number((pkg as any).buttonQuantity ?? 1)));
+    const buttonQuantity =
+      dto.buttonQuantity != null ? Math.floor(Number(dto.buttonQuantity)) : pkgButtonQty;
+    const rawPkgDeposit = new Prisma.Decimal(pkg.depositFee || 0);
+    if (!rawPkgDeposit.mod(pkgButtonQty).isZero()) {
+      throw new BadRequestException(
+        `Tiền cọc của gói (${rawPkgDeposit}) không thể chia đều cho ${pkgButtonQty} nút`,
+      );
+    }
+    const perButtonDeposit = rawPkgDeposit.div(pkgButtonQty);
+    const contractDepositFee = perButtonDeposit.mul(buttonQuantity);
     const pricing = calculateRentalPricing({
       buttonQuantity,
       months,
       monthlyPackagePrice: 0,
-      packageDepositFee: pkg.depositFee || 0,
+      packageDepositFee: contractDepositFee,
     });
 
     const rawStoreId = dto.pickupStoreId ?? dto.collectingStoreId;
@@ -165,57 +176,31 @@ export class RentalsService {
 
     await this.invalidateRentalCaches(created.customer?.userId, fulfillmentStoreId ?? undefined);
 
-    if (created.fulfillmentStoreId) {
+    if (paymentMethod === 'CASH_STORE' && created.fulfillmentStoreId) {
       const occurredAt = new Date().toISOString();
+      const eventId = `rental-cash-visit-${created.rentalId.toString()}`;
       const storeIdStr = created.fulfillmentStoreId.toString();
-      if (paymentMethod === 'CASH_STORE') {
-        const eventId = `rental-cash-visit-${created.rentalId.toString()}`;
-        this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_CASH_VISIT_CREATED', {
-          eventId,
-          rentalId: created.rentalId.toString(),
-          rentalCode: created.rentalCode,
-          storeId: storeIdStr,
-          paymentMethod: 'CASH_STORE',
-          status: created.status,
-          totalAmount: Number(created.totalRentAmount || 0),
-          occurredAt,
-        });
-        if ((created as any).fulfillmentStore?.ownerUserId && this.notificationsService) {
-          await this.notificationsService
-            .dispatchRentalEventNotification({
-              eventType: 'RENTAL_CASH_VISIT_CREATED',
-              userId: (created as any).fulfillmentStore.ownerUserId,
-              rentalCode: created.rentalCode,
-              amount: Number(created.totalRentAmount || 0),
-              eventId,
-              channel: 'IN_APP',
-            })
-            .catch(() => {});
-        }
-      } else {
-        const eventId = `rental-created-${created.rentalId.toString()}`;
-        this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_CREATED', {
-          eventId,
-          rentalId: created.rentalId.toString(),
-          rentalCode: created.rentalCode,
-          storeId: storeIdStr,
-          paymentMethod,
-          status: created.status,
-          totalAmount: Number(created.totalRentAmount || 0),
-          occurredAt,
-        });
-        if ((created as any).fulfillmentStore?.ownerUserId && this.notificationsService) {
-          await this.notificationsService
-            .dispatchRentalEventNotification({
-              eventType: 'RENTAL_CREATED',
-              userId: (created as any).fulfillmentStore.ownerUserId,
-              rentalCode: created.rentalCode,
-              amount: Number(created.totalRentAmount || 0),
-              eventId,
-              channel: 'IN_APP',
-            })
-            .catch(() => {});
-        }
+      this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_CASH_VISIT_CREATED', {
+        eventId,
+        rentalId: created.rentalId.toString(),
+        rentalCode: created.rentalCode,
+        storeId: storeIdStr,
+        paymentMethod: 'CASH_STORE',
+        status: created.status,
+        totalAmount: Number(created.totalRentAmount || 0),
+        occurredAt,
+      });
+      if ((created as any).fulfillmentStore?.ownerUserId && this.notificationsService) {
+        await this.notificationsService
+          .dispatchRentalEventNotification({
+            eventType: 'RENTAL_CASH_VISIT_CREATED',
+            userId: (created as any).fulfillmentStore.ownerUserId,
+            rentalCode: created.rentalCode,
+            amount: Number(created.totalRentAmount || 0),
+            eventId,
+            channel: 'IN_APP',
+          })
+          .catch(() => { });
       }
     }
 
@@ -584,7 +569,7 @@ export class RentalsService {
             eventId,
             channel: 'IN_APP',
           })
-          .catch(() => {});
+          .catch(() => { });
       }
       if ((res.rental as any).fulfillmentStore?.ownerUserId && this.notificationsService) {
         await this.notificationsService
@@ -595,7 +580,7 @@ export class RentalsService {
             eventId,
             channel: 'IN_APP',
           })
-          .catch(() => {});
+          .catch(() => { });
       }
     }
 
@@ -721,8 +706,10 @@ export class RentalsService {
 
     const createdReturn = await this.rentalsRepo.createReturnRequestTx(rentalId, buttonId);
     await this.invalidateRentalCaches(rental.customer?.userId);
-    return { returnId: String(createdReturn.returnId), returnCode: createdReturn.returnCode,
-      rentalId: String(rentalId), buttonId: String(buttonId), status: createdReturn.status, createdAt: createdReturn.createdAt };
+    return {
+      returnId: String(createdReturn.returnId), returnCode: createdReturn.returnCode,
+      rentalId: String(rentalId), buttonId: String(buttonId), status: createdReturn.status, createdAt: createdReturn.createdAt
+    };
   }
 
   async listReturnRequests(user: any, query?: { status?: string; search?: string; page?: any; pageSize?: any; limit?: any }) {
@@ -774,19 +761,19 @@ export class RentalsService {
         customerPhone: r.rental?.customer?.user?.phone || null,
         store: storeMeta
           ? {
-              storeId: String(storeMeta.storeId),
-              name: storeMeta.name,
-              code: storeMeta.code,
-            }
+            storeId: String(storeMeta.storeId),
+            name: storeMeta.name,
+            code: storeMeta.code,
+          }
           : null,
         depositAmount: r.rental?.depositPerButton !== undefined ? Number(r.rental.depositPerButton) : null,
         depositRefund: refund
           ? {
-              refundId: String(refund.refundId),
-              refundCode: refund.refundCode,
-              status: refund.status,
-              refundAmount: Number(refund.amount),
-            }
+            refundId: String(refund.refundId),
+            refundCode: refund.refundCode,
+            status: refund.status,
+            refundAmount: Number(refund.amount),
+          }
           : null,
       };
     });
@@ -854,13 +841,17 @@ export class RentalsService {
         await invalidateRentalMutationCaches(this.cacheService, rental?.customer?.userId, [result.button?.custodyStoreId, rental?.fulfillmentStoreId]);
       } catch { /* Post-commit best effort. */ }
     }
-    return { returnId: String(result.returnId), status: result.status, movementLogged: result.movementLogged,
+    return {
+      returnId: String(result.returnId), status: result.status, movementLogged: result.movementLogged,
       rentalCompleted: result.rentalCompleted,
       autoPayoutStatus,
-      button: { buttonId: String(result.button.buttonId), customerId: result.button.customerId?.toString() ?? null,
+      button: {
+        buttonId: String(result.button.buttonId), customerId: result.button.customerId?.toString() ?? null,
         rentalId: result.button.rentalId?.toString() ?? null, custodyStoreId: result.button.custodyStoreId?.toString() ?? null,
-        inventoryState: result.button.inventoryState, canOrder: result.button.canOrder },
-      depositRefund: toRentalRefundDto(finalRefund) };
+        inventoryState: result.button.inventoryState, canOrder: result.button.canOrder
+      },
+      depositRefund: toRentalRefundDto(finalRefund)
+    };
   }
 
   async approveDepositRefund(
@@ -1072,7 +1063,7 @@ export class RentalsService {
             eventId,
             channel: 'IN_APP',
           })
-          .catch(() => {});
+          .catch(() => { });
       }
       if ((rental as any).fulfillmentStore?.ownerUserId && this.notificationsService) {
         await this.notificationsService
@@ -1083,7 +1074,7 @@ export class RentalsService {
             eventId,
             channel: 'IN_APP',
           })
-          .catch(() => {});
+          .catch(() => { });
       }
     }
     return result;

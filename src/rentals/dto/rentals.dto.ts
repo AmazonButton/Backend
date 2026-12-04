@@ -11,6 +11,12 @@ export class CreateRentalOrderDto {
   monthsRented?: number;
 
   @IsOptional()
+  @IsInt({ message: 'Số lượng nút thuê phải là số nguyên' })
+  @Min(1, { message: 'Số lượng nút thuê tối thiểu là 1' })
+  @Max(100, { message: 'Số lượng nút thuê tối đa là 100' })
+  buttonQuantity?: number;
+
+  @IsOptional()
   @IsIn(['PAYOS', 'CASH_STORE'], { message: 'Phương thức thanh toán phải là PAYOS hoặc CASH_STORE' })
   paymentMethod?: 'PAYOS' | 'CASH_STORE';
 
