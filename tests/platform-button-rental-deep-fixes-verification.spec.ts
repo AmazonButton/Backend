@@ -1338,8 +1338,8 @@ async function runDeepFixesTestSuite() {
           if (sql.includes('FROM button_rentals WHERE rental_id = $1 FOR UPDATE')) {
             return [{
               rental_id: BigInt(701),
-              status: 'ACTIVE',
-              effective_expires_at: new Date('2025-01-01T00:00:00Z'), // Đã hết hạn
+              status: 'PENDING_HANDOVER',
+              effective_expires_at: null,
             }];
           }
           return [];
@@ -1351,7 +1351,7 @@ async function runDeepFixesTestSuite() {
     await assertThrows(
       async () => repo.createOrderFallbackTx({ buttonId: BigInt(701) }, 'COD', 15000),
       BadRequestException,
-      'R07: Fallback thống nhất với SP từ chối đặt hàng khi effective_expires_at <= NOW()',
+      'R07: Fallback từ chối đặt hàng khi hợp đồng thuê không ở trạng thái ACTIVE',
     );
   }
 

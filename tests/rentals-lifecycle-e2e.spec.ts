@@ -346,16 +346,16 @@ async function runRentalsLifecycleSuite() {
         const body = await res.json();
 
         if (
-          (custRes.status === 200 || custRes.status === 201) &&
-          custBody.success === true &&
-          custBody.data?.payer === 'CUSTOMER' &&
-          res.status === 403 &&
+          custRes.status === 400 &&
+          custBody.success === false &&
+          String(custBody.message || '').includes('đã được gỡ bỏ') &&
+          (res.status === 400 || res.status === 403) &&
           body.success === false
         ) {
-          logTest('POST /rentals/:id/extensions allows customer renewal & blocks unauthorized store extension', true);
+          logTest('POST /rentals/:id/extensions rejects monthly extension in deposit-only mode', true);
           passed++;
         } else {
-          logTest('POST /rentals/:id/extensions allows customer renewal & blocks unauthorized store extension', false, JSON.stringify({ custStatus: custRes.status, custBody, storeStatus: res.status, body }));
+          logTest('POST /rentals/:id/extensions rejects monthly extension in deposit-only mode', false, JSON.stringify({ custStatus: custRes.status, custBody, storeStatus: res.status, body }));
           failed++;
         }
       } catch (err: any) {
