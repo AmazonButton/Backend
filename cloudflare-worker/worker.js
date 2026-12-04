@@ -6,16 +6,14 @@
  * 1. Third-Party Integrations (PayOS, Didit eKYC, Bank Verification):
  *    -> 100% routed to Node 1 (Render Primary)
  * 2. Core Business APIs (Orders, Devices, Products, Auth):
- *    -> 70% to Node 3 (AWS EC2 t3.small Primary - 24/7 PM2 Cluster)
- *    -> 15% to Node 1 (Render Secondary - Warm failover)
- *    -> 15% to Node 2 (Render Tertiary - Warm failover)
- * 3. 3-Way Cascading Failover across all 3 nodes on 502/503/504 or network drops
- * 4. Background Keep-Alive: Both Render Nodes pinged every 5-10 minutes via ctx.waitUntil & Cron
+ *    -> 80% to Node 3 (AWS EC2 t3.small Primary - 24/7 PM2 Cluster)
+ *    -> 20% to Node 1 (Render Secondary - Warm failover)
+ * 3. 2-Way Cascading Failover across both active nodes (Node 3 + Node 1) on 502/503/504 or network drops
+ * 4. Background Keep-Alive: Render Node 1 pinged every 5-10 minutes via ctx.waitUntil & Cron
  */
 
 // Base origin configurations (Overridable via Worker environment variables)
 const NODE1_RENDER = 'https://backend-fae8.onrender.com';
-const NODE2_RENDER = 'https://backend-node2-ukib.onrender.com';
 const NODE3_AWS_DEFAULT = 'http://ec2-54-253-62-160.ap-southeast-2.compute.amazonaws.com';
 
 // Dedicated routes requiring static whitelisted IP on AWS Node-3 (PayOS Payout / Refunds / Withdrawals)
@@ -136,22 +134,16 @@ export default {
       });
     }
 
-    // 2. Background Keep-Alive for Both Render Nodes (Node 1 & Node 2)
-    // Ensures both stay awake 24/7 without adding ANY latency to user requests
+    // 2. Background Keep-Alive for Render Node 1
+    // Ensures Node 1 stays awake 24/7 without adding ANY latency to user requests
     const now = Date.now();
     if (now - lastNode2PingTimestamp > NODE2_PING_INTERVAL_MS) {
       lastNode2PingTimestamp = now;
       ctx.waitUntil(
-        Promise.allSettled([
-          fetch(`${NODE1_RENDER}/healthz`, {
-            headers: { 'User-Agent': 'Cloudflare-Worker-AutoPing/1.0' },
-            signal: AbortSignal.timeout(10000),
-          }),
-          fetch(`${NODE2_RENDER}/healthz`, {
-            headers: { 'User-Agent': 'Cloudflare-Worker-AutoPing/1.0' },
-            signal: AbortSignal.timeout(10000),
-          }),
-        ]).catch((err) => console.warn('[AutoKeepAlive] Ping notice:', err.message))
+        fetch(`${NODE1_RENDER}/healthz`, {
+          headers: { 'User-Agent': 'Cloudflare-Worker-AutoPing/1.0' },
+          signal: AbortSignal.timeout(10000),
+        }).catch((err) => console.warn('[AutoKeepAlive] Ping notice:', err.message))
       );
     }
 
@@ -164,41 +156,30 @@ export default {
 
     if (isPayoutStaticIp || isMailRoute) {
       // 100% PayOS Payout / Refund / Withdrawal and SMTP mail-dispatch routes to AWS Node-3 first,
-      // falling back to Render nodes (which delegate mail via shared Redis mail-queue)
+      // falling back to Render Node 1 (which delegates mail via shared Redis mail-queue)
       candidateOrigins = [
         { url: node3Origin,   node: 'node-3', role: isMailRoute ? 'mail-smtp-primary (100%)' : 'payout-static-ip-primary (100%)' },
         { url: NODE1_RENDER, node: 'node-1', role: 'payout-delegation-fallback' },
-        { url: NODE2_RENDER, node: 'node-2', role: 'payout-delegation-standby' },
       ];
     } else if (isThirdParty) {
       // 100% Third-party traffic (PayOS, Didit, Banks) to Node 1
       candidateOrigins = [
         { url: NODE1_RENDER, node: 'node-1', role: 'third-party-primary (100%)' },
         { url: node3Origin,   node: 'node-3', role: 'third-party-fallback' },
-        { url: NODE2_RENDER, node: 'node-2', role: 'emergency-standby' },
       ];
     } else {
-      // Core Business APIs: 70% AWS EC2 Node 3 (t3.small 2-worker PM2 cluster), 15% Render Node 1, 15% Render Node 2
+      // Core Business APIs: 80% AWS EC2 Node 3 (t3.small 2-worker PM2 cluster), 20% Render Node 1
       const rand = Math.random() * 100;
-      if (rand < 70) {
-        // 70% to Node 3 (AWS EC2 Sydney - Primary workhorse)
+      if (rand < 80) {
+        // 80% to Node 3 (AWS EC2 Sydney - Primary workhorse)
         candidateOrigins = [
-          { url: node3Origin,   node: 'node-3', role: 'aws-primary-70pct' },
+          { url: node3Origin,   node: 'node-3', role: 'aws-primary-80pct' },
           { url: NODE1_RENDER, node: 'node-1', role: 'render-primary-fallback' },
-          { url: NODE2_RENDER, node: 'node-2', role: 'render-secondary-fallback' },
-        ];
-      } else if (rand < 85) {
-        // 15% to Node 1 (Render Secondary)
-        candidateOrigins = [
-          { url: NODE1_RENDER, node: 'node-1', role: 'render-primary-15pct' },
-          { url: node3Origin,   node: 'node-3', role: 'aws-fallback' },
-          { url: NODE2_RENDER, node: 'node-2', role: 'render-secondary-fallback' },
         ];
       } else {
-        // 15% to Node 2 (Render Tertiary)
+        // 20% to Node 1 (Render Secondary)
         candidateOrigins = [
-          { url: NODE2_RENDER, node: 'node-2', role: 'render-secondary-15pct' },
-          { url: NODE1_RENDER, node: 'node-1', role: 'render-primary-fallback' },
+          { url: NODE1_RENDER, node: 'node-1', role: 'render-primary-20pct' },
           { url: node3Origin,   node: 'node-3', role: 'aws-fallback' },
         ];
       }
@@ -334,16 +315,11 @@ export default {
 
   // Cloudflare Cron Trigger (Runs every 5m configured in Cloudflare Dashboard)
   async scheduled(controller, env, ctx) {
-    console.log('[CronKeepAlive] Scheduled ping to keep Node 1 and Node 2 awake 24/7...');
+    console.log('[CronKeepAlive] Scheduled ping to keep Node 1 awake 24/7...');
     ctx.waitUntil(
-      Promise.allSettled([
-        fetch(`${NODE1_RENDER}/healthz`, {
-          headers: { 'User-Agent': 'Cloudflare-Worker-Cron/1.0' },
-        }),
-        fetch(`${NODE2_RENDER}/healthz`, {
-          headers: { 'User-Agent': 'Cloudflare-Worker-Cron/1.0' },
-        }),
-      ]).catch((e) => console.warn('[CronKeepAlive] Failed:', e.message))
+      fetch(`${NODE1_RENDER}/healthz`, {
+        headers: { 'User-Agent': 'Cloudflare-Worker-Cron/1.0' },
+      }).catch((e) => console.warn('[CronKeepAlive] Failed:', e.message))
     );
   },
 };
