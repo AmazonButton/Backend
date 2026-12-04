@@ -12,10 +12,14 @@ import {
   Optional,
   Inject,
   forwardRef,
+  HttpCode,
+  HttpStatus,
+  ValidationPipe,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { StoreCashService } from './store-cash.service';
 import { RentalsService } from '../rentals/rentals.service';
+import { CreateStoreRentalDto, HandoverActivateStoreRentalDto } from '../rentals/dto/store-rental.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -87,6 +91,55 @@ export class StoreCashReceiptsController {
       success: true,
       data: result.items,
       pagination: result.pagination,
+    };
+  }
+
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Cửa hàng tạo hợp đồng thuê nút & thu cọc cho khách hàng tại quầy' })
+  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON')
+  @Post('rentals')
+  async createStoreRental(
+    @Param('storeId') storeId: string,
+    @Body(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
+    body: CreateStoreRentalDto,
+    @Request() req: any,
+  ) {
+    validatePathId(storeId, 'storeId');
+    const data = await this.rentalsService!.createStoreRental(storeId, body, req.user);
+    return {
+      success: true,
+      message:
+        data.paymentStatus === 'PAID'
+          ? 'Tạo hợp đồng thuê nút và thu tiền cọc tại cửa hàng thành công'
+          : 'Tạo hợp đồng thuê nút thành công, vui lòng thanh toán tiền cọc qua PayOS',
+      data,
+    };
+  }
+
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({ summary: 'Cửa hàng gắn nút trong kho & kích hoạt hợp đồng đã thanh toán cọc' })
+  @Roles('STORE_OWNER', 'STORE_MANAGER', 'STAFF_BUTTON')
+  @HttpCode(HttpStatus.OK)
+  @Post('rentals/:rentalId/handover-activate')
+  async handoverAndActivateStoreRental(
+    @Param('storeId') storeId: string,
+    @Param('rentalId') rentalId: string,
+    @Body(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
+    body: HandoverActivateStoreRentalDto,
+    @Request() req: any,
+  ) {
+    validatePathId(storeId, 'storeId');
+    validatePathId(rentalId, 'rentalId');
+    const data = await this.rentalsService!.handoverAndActivateStoreRental(
+      storeId,
+      rentalId,
+      body.buttonIds,
+      req.user,
+    );
+    return {
+      success: true,
+      message: 'Đã gắn nút và kích hoạt hợp đồng thành công',
+      data,
     };
   }
 

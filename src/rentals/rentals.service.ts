@@ -12,6 +12,7 @@ import { Prisma } from '@prisma/client';
 import { RentalsRepository } from './rentals.repository';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateRentalOrderDto } from './dto/rentals.dto';
+import { CreateStoreRentalDto } from './dto/store-rental.dto';
 import { RentalResponseDto } from './dto/rental-response.dto';
 import { RentalExtensionDto } from './dto/rental-extension.dto';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
@@ -1078,5 +1079,224 @@ export class RentalsService {
       }
     }
     return result;
+  }
+
+  async createStoreRental(storeIdStr: string, dto: CreateStoreRentalDto, user: any) {
+    let storeId: bigint;
+    let rawPackageId: bigint;
+    try {
+      storeId = BigInt(storeIdStr);
+      rawPackageId = BigInt(dto.packageId);
+    } catch {
+      throw new BadRequestException('Mã cửa hàng hoặc gói thuê không hợp lệ');
+    }
+    if (!user?.userId) {
+      throw new ForbiddenException('Tài khoản nhân viên không hợp lệ');
+    }
+    const actorUserId = BigInt(user.userId);
+
+    await this.rentalsRepo.verifyStoreRentalActorAccess(storeId, actorUserId);
+
+    const customer = await this.rentalsRepo.findCustomerProfileByPhoneOrEmail(
+      dto.customerPhone,
+      dto.customerEmail,
+    );
+    if (!customer) {
+      throw new NotFoundException('Không tìm thấy tài khoản khách hàng theo số điện thoại hoặc email đã nhập');
+    }
+
+    const pkg = await this.rentalsRepo.findPackageById(rawPackageId);
+    if (!pkg || !pkg.isActive) {
+      throw new NotFoundException('Gói thuê nút không tồn tại hoặc đã tạm dừng cung cấp');
+    }
+
+    const pkgButtonQty = Math.max(1, Math.floor(Number((pkg as any).buttonQuantity ?? 1)));
+    const buttonQuantity =
+      dto.buttonQuantity != null ? Math.floor(Number(dto.buttonQuantity)) : pkgButtonQty;
+    const rawPkgDeposit = new Prisma.Decimal(pkg.depositFee || 0);
+    if (!rawPkgDeposit.mod(pkgButtonQty).isZero()) {
+      throw new BadRequestException(
+        `Tiền cọc của gói (${rawPkgDeposit}) không thể chia đều cho ${pkgButtonQty} nút`,
+      );
+    }
+    const perButtonDeposit = rawPkgDeposit.div(pkgButtonQty);
+    const contractDepositFee = perButtonDeposit.mul(buttonQuantity);
+    const pricing = calculateRentalPricing({
+      buttonQuantity,
+      months: 1,
+      monthlyPackagePrice: 0,
+      packageDepositFee: contractDepositFee,
+    });
+
+    const paymentMethod: 'PAYOS' | 'CASH_STORE' =
+      dto.paymentMethod === 'PAYOS' ? 'PAYOS' : 'CASH_STORE';
+
+    if (paymentMethod === 'CASH_STORE') {
+      const walletBalance = await this.rentalsRepo.getStoreWalletBalance(storeId);
+      if (walletBalance < Number(pricing.depositTotal)) {
+        throw new BadRequestException(
+          'Số dư khả dụng ví cửa hàng không đủ để cấn trừ tiền cọc thu tại quầy',
+        );
+      }
+    }
+
+    const startDate = new Date();
+    const rentalCode = `RNT-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+
+    const created = await this.rentalsRepo.createRental({
+      rentalCode,
+      customerId: customer.customerId,
+      packageId: rawPackageId,
+      fulfillmentStoreId: storeId,
+      paymentMethod,
+      recipientName: dto.recipientName?.trim() || customer.user?.fullName || null,
+      recipientPhone: dto.recipientPhone?.trim() || customer.phone || customer.user?.phone || null,
+      deliveryAddress: dto.deliveryAddress?.trim() || null,
+      note: dto.note?.trim() || null,
+      monthsRented: 1,
+      totalRentAmount: 0,
+      depositAmount: pricing.depositTotal,
+      buttonQuantity,
+      depositPerButton: pricing.depositPerButton,
+      rentPerButton: pricing.rentPerButton,
+      monthlyRentPerButtonSnapshot: pricing.monthlyRentPerButton,
+      pricingReviewRequired: false,
+      startDate,
+      endDate: null,
+      status: 'PENDING_PAYMENT',
+      pricing,
+      policy: 'STORE_RENT_CUSTOMER_DEPOSIT',
+    });
+
+    if (paymentMethod === 'CASH_STORE') {
+      const settled = await this.rentalsRepo.collectCounterCashForStoreRentalTx(
+        storeId,
+        created.rentalId,
+        actorUserId,
+      );
+      await this.invalidateRentalCaches(customer.userId, storeId);
+      const occurredAt = new Date().toISOString();
+      const rentalDto = RentalResponseDto.fromEntity(settled.rental);
+      const eventPayload = {
+        eventId: `store-rental-created-${created.rentalId.toString()}`,
+        rentalId: created.rentalId.toString(),
+        rentalCode: created.rentalCode,
+        storeId: storeIdStr,
+        paymentMethod: 'CASH_STORE',
+        paymentStatus: 'PAID',
+        status: 'PENDING_HANDOVER',
+        depositAmount: Number(pricing.depositTotal),
+        totalAmount: Number(pricing.depositTotal),
+        occurredAt,
+      };
+      this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_CREATED', eventPayload);
+      this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_PAID', eventPayload);
+      this.eventsGateway?.emitToCustomer(customer.customerId.toString(), 'RENTAL_CREATED', eventPayload);
+      this.eventsGateway?.emitToCustomer(customer.customerId.toString(), 'RENTAL_PAID', eventPayload);
+
+      return {
+        ...rentalDto,
+        paymentStatus: 'PAID',
+        qrCode: null,
+        checkoutUrl: null,
+      };
+    }
+
+    const payosPayment = await this.createRentalPaymentRequest(
+      created.rentalId,
+      {
+        userId: customer.userId?.toString(),
+        customerProfileId: customer.customerId.toString(),
+        role: 'CUSTOMER',
+      },
+      dto.returnUrl,
+      dto.cancelUrl,
+    );
+    await this.invalidateRentalCaches(customer.userId, storeId);
+
+    const occurredAt = new Date().toISOString();
+    const eventPayload = {
+      eventId: `store-rental-created-${created.rentalId.toString()}`,
+      rentalId: created.rentalId.toString(),
+      rentalCode: created.rentalCode,
+      storeId: storeIdStr,
+      paymentMethod: 'PAYOS',
+      paymentStatus: 'PENDING',
+      status: 'PENDING_PAYMENT',
+      depositAmount: Number(pricing.depositTotal),
+      totalAmount: Number(pricing.depositTotal),
+      occurredAt,
+    };
+    this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_CREATED', eventPayload);
+    this.eventsGateway?.emitToCustomer(customer.customerId.toString(), 'RENTAL_CREATED', eventPayload);
+
+    return {
+      ...RentalResponseDto.fromEntity(created),
+      paymentStatus: 'PENDING',
+      qrCode: payosPayment?.qrCode ?? null,
+      checkoutUrl: payosPayment?.checkoutUrl ?? null,
+      paymentLinkId: payosPayment?.paymentLinkId ?? null,
+    };
+  }
+
+  async handoverAndActivateStoreRental(
+    storeIdStr: string,
+    rentalIdStr: string,
+    buttonIdsRaw: Array<string | number>,
+    user: any,
+  ) {
+    let storeId: bigint;
+    let rentalId: bigint;
+    let buttonIds: bigint[];
+    try {
+      storeId = BigInt(storeIdStr);
+      rentalId = BigInt(rentalIdStr);
+      buttonIds = (buttonIdsRaw || []).map((id) => BigInt(id));
+    } catch {
+      throw new BadRequestException('Mã cửa hàng, hợp đồng hoặc nút bấm không hợp lệ');
+    }
+    if (!user?.userId) {
+      throw new ForbiddenException('Tài khoản nhân viên không hợp lệ');
+    }
+    const actorUserId = BigInt(user.userId);
+
+    const updated = await this.rentalsRepo.handoverAndActivateStoreRentalTx(
+      storeId,
+      rentalId,
+      buttonIds,
+      actorUserId,
+    );
+
+    await this.invalidateRentalCaches(updated?.customer?.userId, storeId);
+
+    const occurredAt = new Date().toISOString();
+    const eventId = `rental-activated-${rentalId.toString()}`;
+    const payload = {
+      eventId,
+      rentalId: rentalId.toString(),
+      rentalCode: updated?.rentalCode || '',
+      storeId: storeIdStr,
+      status: 'ACTIVE',
+      occurredAt,
+    };
+    this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_ACTIVATED', payload);
+    this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_HANDOVER_COMPLETED', payload);
+    if (updated?.customerId) {
+      this.eventsGateway?.emitToCustomer(updated.customerId.toString(), 'RENTAL_ACTIVATED', payload);
+      this.eventsGateway?.emitToCustomer(updated.customerId.toString(), 'RENTAL_HANDOVER_COMPLETED', payload);
+    }
+    if (updated?.customer?.userId && this.notificationsService) {
+      await this.notificationsService
+        .dispatchRentalEventNotification({
+          eventType: 'RENTAL_HANDOVER_COMPLETED',
+          userId: updated.customer.userId,
+          rentalCode: updated.rentalCode,
+          eventId,
+          channel: 'IN_APP',
+        })
+        .catch(() => {});
+    }
+
+    return RentalResponseDto.fromEntity(updated);
   }
 }

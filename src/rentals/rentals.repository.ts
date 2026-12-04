@@ -1,7 +1,8 @@
 import { Injectable, Inject, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { calculateRentalPricing } from './rental-pricing';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { settleInitialRentalInTx } from '../store-cash/store-cash-settlement.transaction';
 import { lockRentalRenewalContext, priceRentalRenewal, RENEWABLE_RENTAL_STATES } from './rental-renewal.transaction';
 import { Decimal } from '@prisma/client/runtime/library';
 import { runWithTransactionRetry } from '../common/utils/transaction-retry.util';
@@ -2009,5 +2010,327 @@ export class RentalsRepository {
         lines: true,
       },
     });
+  }
+
+  private async verifyStoreRentalActorAccessInTx(tx: any, storeId: bigint, actorUserId: bigint) {
+    const users: any[] = await tx.$queryRawUnsafe(
+      `SELECT user_id FROM users WHERE user_id = $1 AND status = 'ACTIVE' FOR SHARE`,
+      actorUserId,
+    );
+    if (!users.length) {
+      throw new ForbiddenException('Tài khoản nhân viên không hợp lệ hoặc đang bị khóa');
+    }
+
+    const stores: any[] = await tx.$queryRawUnsafe(
+      `SELECT store_id, owner_user_id, status FROM store WHERE store_id = $1 AND status = 'ACTIVE' FOR SHARE`,
+      storeId,
+    );
+    if (!stores.length) {
+      throw new NotFoundException('Cửa hàng không tồn tại hoặc đang tạm dừng hoạt động');
+    }
+
+    let actorRole = 'STORE_OWNER';
+    if (BigInt(stores[0].owner_user_id) !== actorUserId) {
+      const staff: any[] = await tx.$queryRawUnsafe(
+        `SELECT r.role_code
+         FROM store_staff ss
+         JOIN roles r ON r.role_id = ss.role_id
+         WHERE ss.store_id = $1 AND ss.user_id = $2 AND ss.status = 'ACTIVE'
+           AND r.role_code IN ('STORE_MANAGER', 'STAFF_BUTTON')
+         FOR SHARE OF ss, r`,
+        storeId,
+        actorUserId,
+      );
+      if (!staff.length) {
+        throw new ForbiddenException('Bạn không có quyền thao tác hợp đồng thuê nút của cửa hàng này');
+      }
+      actorRole = staff[0].role_code;
+    }
+
+    return { actorRole, ownerUserId: BigInt(stores[0].owner_user_id) };
+  }
+
+  async verifyStoreRentalActorAccess(storeId: bigint, actorUserId: bigint) {
+    return this.verifyStoreRentalActorAccessInTx(this.prisma, storeId, actorUserId);
+  }
+
+  async findCustomerProfileByPhoneOrEmail(customerPhone?: string, customerEmail?: string) {
+    const phone = customerPhone?.trim();
+    const email = customerEmail?.trim();
+    if (!phone && !email) {
+      throw new BadRequestException('Vui lòng cung cấp số điện thoại hoặc email khách hàng');
+    }
+
+    const orConditions: any[] = [];
+    if (phone) {
+      orConditions.push({ phone });
+      orConditions.push({ user: { phone } });
+    }
+    if (email) {
+      orConditions.push({ user: { email: { equals: email, mode: 'insensitive' } } });
+    }
+
+    return this.prisma.customerProfile.findFirst({
+      where: { OR: orConditions },
+      include: { user: true },
+    });
+  }
+
+  async getStoreWalletBalance(storeId: bigint): Promise<number> {
+    const wallet = await this.prisma.storeWallet.findUnique({
+      where: { storeId },
+      select: { balance: true },
+    });
+    return Number(wallet?.balance || 0);
+  }
+
+  async collectCounterCashForStoreRentalTx(storeId: bigint, rentalId: bigint, actorUserId: bigint) {
+    return runWithTransactionRetry(async () => {
+      return this.prisma.$transaction(async (tx) => {
+        const { actorRole } = await this.verifyStoreRentalActorAccessInTx(tx, storeId, actorUserId);
+
+        let wallets = await tx.$queryRawUnsafe<any[]>(
+          `SELECT * FROM store_wallets WHERE store_id = $1 FOR UPDATE`,
+          storeId,
+        );
+        if (!wallets.length) {
+          await tx.$executeRawUnsafe(
+            `INSERT INTO store_wallets (store_id, balance, frozen_balance, created_at, updated_at)
+             VALUES ($1, 0, 0, NOW(), NOW())
+             ON CONFLICT (store_id) DO NOTHING`,
+            storeId,
+          );
+          wallets = await tx.$queryRawUnsafe<any[]>(
+            `SELECT * FROM store_wallets WHERE store_id = $1 FOR UPDATE`,
+            storeId,
+          );
+        }
+        const wallet = wallets[0];
+
+        const charges = await tx.$queryRawUnsafe<any[]>(
+          `SELECT * FROM billing_charges
+           WHERE target_type = 'RENTAL' AND target_id = $1 AND purpose = 'RENTAL_INITIAL'
+           FOR UPDATE`,
+          rentalId,
+        );
+        const charge = charges[0];
+        if (!charge) {
+          throw new NotFoundException('Không tìm thấy khoản thu cọc ban đầu của hợp đồng');
+        }
+        if (charge.status === 'PAID') {
+          const existingRental = await tx.buttonRental.findUnique({
+            where: { rentalId },
+            include: {
+              package: true,
+              buttons: true,
+              customer: { include: { user: true } },
+              fulfillmentStore: { select: { storeId: true, name: true, code: true, phone: true, address: true, ownerUserId: true } },
+              deposit: true,
+            },
+          });
+          return { rental: existingRental, receipt: null, amount: Number(charge.total_amount), idempotent: true };
+        }
+        if (charge.status !== 'PENDING') {
+          throw new BadRequestException('Khoản thu của hợp đồng không ở trạng thái chờ thanh toán');
+        }
+
+        const rentals = await tx.$queryRawUnsafe<any[]>(
+          `SELECT * FROM button_rentals WHERE rental_id = $1 FOR UPDATE`,
+          rentalId,
+        );
+        const rental = rentals[0];
+        if (!rental || rental.status !== 'PENDING_PAYMENT') {
+          throw new BadRequestException('Hợp đồng không ở trạng thái chờ thanh toán');
+        }
+
+        const amount = new Decimal(charge.total_amount);
+        if (!amount.isInteger() || amount.lte(0) || new Decimal(wallet.balance).lt(amount)) {
+          throw new BadRequestException('Số dư khả dụng ví cửa hàng không đủ để cấn trừ tiền cọc thu tại quầy');
+        }
+
+        const debit = await tx.storeWallet.updateMany({
+          where: { walletId: wallet.wallet_id, balance: { gte: amount as any } },
+          data: { balance: { decrement: amount as any } },
+        });
+        if (debit.count !== 1) {
+          throw new BadRequestException('Số dư khả dụng ví cửa hàng đã thay đổi, vui lòng thử lại');
+        }
+
+        const balanceBefore = new Decimal(wallet.balance);
+        const balanceAfter = balanceBefore.minus(amount);
+        const ledger = await tx.walletTransaction.create({
+          data: {
+            walletId: wallet.wallet_id,
+            type: 'RENTAL_CASH_COLLECTION_OFFSET',
+            referenceId: String(charge.charge_id),
+            amount: amount.negated() as any,
+            balanceBefore: balanceBefore as any,
+            balanceAfter: balanceAfter as any,
+            description: 'Store counter rental cash collection offset',
+          },
+        });
+
+        const clock = await tx.$queryRawUnsafe<any[]>(`SELECT clock_timestamp() AS now`);
+        const now = clock?.[0]?.now || new Date();
+        const tokenHash = createHash('sha256').update(randomBytes(32)).digest('hex');
+        const voucher = await tx.storeCashVoucher.create({
+          data: {
+            tokenHash,
+            customerId: BigInt(rental.customer_id),
+            rentalId,
+            chargeId: BigInt(charge.charge_id),
+            targetType: 'RENTAL',
+            collectingStoreId: storeId,
+            amount: amount as any,
+            status: 'CONSUMED',
+            expiresAt: new Date(Date.now() + 3600_000),
+            consumedAt: now,
+          },
+        });
+
+        await settleInitialRentalInTx(tx, charge, 'STORE_CASH_OFFSET', {
+          userId: actorUserId,
+          role: actorRole,
+        });
+
+        const requestHash = createHash('sha256')
+          .update(JSON.stringify({ mode: 'STORE_COUNTER', storeId: String(storeId), rentalId: String(rentalId), chargeId: String(charge.charge_id) }))
+          .digest('hex');
+
+        const receipt = await tx.storeCashReceipt.create({
+          data: {
+            chargeId: BigInt(charge.charge_id),
+            voucherId: voucher.id,
+            collectingStoreId: storeId,
+            amount: amount as any,
+            walletTransactionId: ledger.transactionId,
+            collectedByUserId: actorUserId,
+            requestHash,
+          },
+        });
+
+        const updatedRental = await tx.buttonRental.findUnique({
+          where: { rentalId },
+          include: {
+            package: true,
+            buttons: true,
+            customer: { include: { user: true } },
+            fulfillmentStore: { select: { storeId: true, name: true, code: true, phone: true, address: true, ownerUserId: true } },
+            deposit: true,
+          },
+        });
+
+        return { rental: updatedRental, receipt, amount: Number(amount), idempotent: false };
+      }, { timeout: 15000 });
+    }, { operationName: 'StoreCounterCashRental' });
+  }
+
+  async handoverAndActivateStoreRentalTx(
+    storeId: bigint,
+    rentalId: bigint,
+    buttonIds: bigint[],
+    actorUserId: bigint,
+  ) {
+    const uniqueIds = Array.from(new Set(buttonIds.map((id) => id.toString()))).map((s) => BigInt(s));
+    if (uniqueIds.length !== buttonIds.length) {
+      throw new BadRequestException('Danh sách nút bấm không được chứa ID trùng lặp');
+    }
+
+    return runWithTransactionRetry(async () => {
+      return this.prisma.$transaction(async (tx) => {
+        const { actorRole } = await this.verifyStoreRentalActorAccessInTx(tx, storeId, actorUserId);
+
+        const sortedIds = [...uniqueIds].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+        const lockedButtons = sortedIds.length
+          ? await tx.$queryRawUnsafe<any[]>(
+              `SELECT * FROM iot_button WHERE button_id = ANY($1::bigint[]) ORDER BY button_id ASC FOR UPDATE`,
+              sortedIds,
+            )
+          : [];
+
+        const lockedRentals = await tx.$queryRawUnsafe<any[]>(
+          `SELECT * FROM button_rentals WHERE rental_id = $1 FOR UPDATE`,
+          rentalId,
+        );
+        if (!lockedRentals.length) {
+          throw new NotFoundException('Không tìm thấy hợp đồng thuê nút');
+        }
+        const rental = lockedRentals[0];
+
+        if (!rental.fulfillment_store_id || BigInt(rental.fulfillment_store_id) !== storeId) {
+          throw new ForbiddenException('Hợp đồng thuê nút không thuộc quyền xử lý của cửa hàng này');
+        }
+
+        if (rental.status !== 'PENDING_HANDOVER') {
+          throw new BadRequestException(
+            `Chỉ có thể gắn nút và kích hoạt hợp đồng đã thanh toán cọc (trạng thái hiện tại: ${rental.status})`,
+          );
+        }
+
+        const requiredCount = rental.button_quantity || 1;
+        if (sortedIds.length !== requiredCount) {
+          throw new BadRequestException(
+            `Số lượng nút bấm (${sortedIds.length}) không khớp với số lượng yêu cầu của hợp đồng (${requiredCount})`,
+          );
+        }
+
+        if (lockedButtons.length !== sortedIds.length) {
+          throw new NotFoundException('Một hoặc nhiều nút bấm không tồn tại');
+        }
+
+        for (const btn of lockedButtons) {
+          if (!btn.custody_store_id || BigInt(btn.custody_store_id) !== storeId) {
+            throw new BadRequestException(
+              `Nút bấm #${btn.button_id} không thuộc kho lưu giữ của cửa hàng #${storeId}`,
+            );
+          }
+          if (!['ALLOCATED_TO_STORE', 'ASSIGNED_TO_RENTAL'].includes(btn.inventory_state)) {
+            throw new BadRequestException(
+              `Nút bấm #${btn.button_id} đang ở trạng thái '${btn.inventory_state}', không khả dụng để gắn`,
+            );
+          }
+          if (btn.rental_id && BigInt(btn.rental_id) !== rentalId) {
+            throw new BadRequestException(`Nút bấm #${btn.button_id} đã được gắn cho hợp đồng khác`);
+          }
+          if (btn.customer_id && BigInt(btn.customer_id) !== BigInt(rental.customer_id)) {
+            throw new BadRequestException(`Nút bấm #${btn.button_id} đang gắn với khách hàng khác`);
+          }
+        }
+
+        for (const btn of lockedButtons) {
+          await tx.ioTButton.update({
+            where: { buttonId: BigInt(btn.button_id) },
+            data: {
+              rentalId,
+              inventoryState: 'ASSIGNED_TO_RENTAL',
+              canOrder: false,
+            },
+          });
+          btn.rental_id = rentalId;
+          btn.inventory_state = 'ASSIGNED_TO_RENTAL';
+        }
+
+        await handoverRentalButtonsInTx(
+          tx,
+          rentalId,
+          { userId: actorUserId, role: actorRole },
+          new Date(),
+          { buttons: lockedButtons, rental },
+        );
+
+        const updatedRental = await tx.buttonRental.findUnique({
+          where: { rentalId },
+          include: {
+            package: true,
+            buttons: true,
+            customer: { include: { user: true } },
+            fulfillmentStore: { select: { storeId: true, name: true, code: true, phone: true, address: true, ownerUserId: true } },
+            deposit: true,
+          },
+        });
+
+        return updatedRental;
+      }, { timeout: 15000 });
+    }, { operationName: 'StoreHandoverActivateRental' });
   }
 }
