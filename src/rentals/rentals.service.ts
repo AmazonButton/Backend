@@ -869,7 +869,13 @@ export class RentalsService {
       try {
         const rentalId = result.depositRefund?.rentalId;
         const rental = rentalId ? await this.rentalsRepo.findRentalById(rentalId) : null;
-        await invalidateRentalMutationCaches(this.cacheService, rental?.customer?.userId, [result.button?.custodyStoreId, rental?.fulfillmentStoreId]);
+        await invalidateRentalMutationCaches(this.cacheService, rental?.customer?.userId, [
+          result.button?.custodyStoreId,
+          rental?.fulfillmentStoreId,
+        ]);
+        if (typeof this.cacheService.invalidatePrefix === 'function') {
+          await this.cacheService.invalidatePrefix('devices:');
+        }
       } catch { /* Post-commit best effort. */ }
     }
     return {
@@ -877,9 +883,13 @@ export class RentalsService {
       rentalCompleted: result.rentalCompleted,
       autoPayoutStatus,
       button: {
-        buttonId: String(result.button.buttonId), customerId: result.button.customerId?.toString() ?? null,
-        rentalId: result.button.rentalId?.toString() ?? null, custodyStoreId: result.button.custodyStoreId?.toString() ?? null,
-        inventoryState: result.button.inventoryState, canOrder: result.button.canOrder
+        buttonId: String(result.button.buttonId),
+        status: result.button.status,
+        customerId: result.button.customerId?.toString() ?? null,
+        rentalId: result.button.rentalId?.toString() ?? null,
+        custodyStoreId: result.button.custodyStoreId?.toString() ?? null,
+        inventoryState: result.button.inventoryState,
+        canOrder: result.button.canOrder,
       },
       depositRefund: finalRefund ? toRentalRefundDto(finalRefund) : null
     };

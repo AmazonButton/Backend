@@ -285,18 +285,20 @@ async function main() {
       /đang trong quá trình yêu cầu trả hàng/i,
     );
 
-    // Store confirms receipt of btn1
+    // Confirm receipt factory-resets btn1 cleanly back into IN_PLATFORM_WAREHOUSE (UNASSIGNED)
     await new RentalsRepository(a as any).confirmReturnReceiptTx(
       returnReq.returnId,
       { userId: owner.userId, storeId: store.storeId, role: 'STORE_OWNER' },
       'Synthetic return inspection OK',
     );
-    const btn1Store = await a.ioTButton.findUniqueOrThrow({ where: { buttonId: btn1.buttonId } });
-    assert.equal(btn1Store.custodyStoreId, store.storeId);
-    assert.equal(btn1Store.inventoryState, 'ALLOCATED_TO_STORE');
-    assert.equal(btn1Store.canOrder, false);
-    assert.equal(btn1Store.rentalId, null);
-    assert.equal(await a.deviceMovement.count({ where: { buttonId: btn1.buttonId, sourceType: 'CUSTOMER', destType: 'STORE' } }), 1);
+    const btn1Warehouse = await a.ioTButton.findUniqueOrThrow({ where: { buttonId: btn1.buttonId } });
+    assert.equal(btn1Warehouse.custodyStoreId, null);
+    assert.equal(btn1Warehouse.inventoryState, 'IN_PLATFORM_WAREHOUSE');
+    assert.equal(btn1Warehouse.status, 'UNASSIGNED');
+    assert.equal(btn1Warehouse.canOrder, false);
+    assert.equal(btn1Warehouse.customerChildLock, false);
+    assert.equal(btn1Warehouse.rentalId, null);
+    assert.equal(await a.deviceMovement.count({ where: { buttonId: btn1.buttonId, sourceType: 'CUSTOMER', destType: 'PLATFORM' } }), 1);
 
     // Direct cash settlement on return receipt marks btn1 return REFUNDED (200k cash at customer; 400k remains held for btn2 & btn3)
     const refundRecord = await a.depositRefund.findUniqueOrThrow({ where: { returnId: returnReq.returnId } });

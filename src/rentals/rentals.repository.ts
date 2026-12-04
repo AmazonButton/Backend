@@ -236,7 +236,19 @@ export class RentalsRepository {
         },
         payments: { orderBy: { createdAt: 'desc' } },
         deposit: true,
-        returns: { orderBy: { createdAt: 'desc' } },
+        returns: {
+          include: {
+            button: {
+              select: {
+                buttonId: true,
+                deviceId: true,
+                buttonCode: true,
+                buttonName: true,
+              },
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+        },
         refunds: {
           include: { bankAccount: true },
           orderBy: { createdAt: 'desc' },
@@ -285,7 +297,19 @@ export class RentalsRepository {
           },
           payments: { orderBy: { createdAt: 'desc' } },
           deposit: true,
-          returns: { orderBy: { createdAt: 'desc' } },
+          returns: {
+            include: {
+              button: {
+                select: {
+                  buttonId: true,
+                  deviceId: true,
+                  buttonCode: true,
+                  buttonName: true,
+                },
+              },
+            },
+            orderBy: { createdAt: 'desc' },
+          },
           refunds: {
             include: { bankAccount: true },
             orderBy: { createdAt: 'desc' },
@@ -330,7 +354,19 @@ export class RentalsRepository {
         },
         payments: { orderBy: { createdAt: 'desc' } },
         deposit: true,
-        returns: { orderBy: { createdAt: 'desc' } },
+        returns: {
+          include: {
+            button: {
+              select: {
+                buttonId: true,
+                deviceId: true,
+                buttonCode: true,
+                buttonName: true,
+              },
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+        },
         refunds: {
           include: { bankAccount: true },
           orderBy: { createdAt: 'desc' },
@@ -354,7 +390,19 @@ export class RentalsRepository {
         },
         payments: { orderBy: { createdAt: 'desc' } },
         deposit: true,
-        returns: { orderBy: { createdAt: 'desc' } },
+        returns: {
+          include: {
+            button: {
+              select: {
+                buttonId: true,
+                deviceId: true,
+                buttonCode: true,
+                buttonName: true,
+              },
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+        },
         refunds: {
           include: { bankAccount: true },
           orderBy: { createdAt: 'desc' },
@@ -521,7 +569,19 @@ export class RentalsRepository {
           },
           payments: { orderBy: { createdAt: 'desc' } },
           deposit: true,
-          returns: { orderBy: { createdAt: 'desc' } },
+          returns: {
+            include: {
+              button: {
+                select: {
+                  buttonId: true,
+                  deviceId: true,
+                  buttonCode: true,
+                  buttonName: true,
+                },
+              },
+            },
+            orderBy: { createdAt: 'desc' },
+          },
           refunds: {
             include: { bankAccount: true },
             orderBy: { createdAt: 'desc' },
@@ -748,30 +808,40 @@ export class RentalsRepository {
       staffUserId: bigint | null;
     },
   ) {
+    // Khôi phục cài đặt gốc về Kho Nút Bấm Trống (tương đương factoryResetAtomicTx returnToWarehouse=true)
     const updatedButton = await tx.ioTButton.update({
       where: { buttonId: params.buttonId },
       data: {
         customerId: null,
         rentalId: null,
         addressId: null,
-        custodyStoreId: params.isPlatformOperator ? null : params.receiptStoreId,
-        inventoryState: params.isPlatformOperator ? 'IN_PLATFORM_WAREHOUSE' : 'ALLOCATED_TO_STORE',
-        status: 'INACTIVE',
+        installedAt: null,
+        custodyStoreId: null,
+        deployedTemplateId: null,
+        inventoryState: 'IN_PLATFORM_WAREHOUSE',
+        status: 'UNASSIGNED',
         canOrder: false,
+        customerChildLock: false,
       },
     });
+
+    if (tx.buttonProduct?.deleteMany) {
+      await tx.buttonProduct.deleteMany({
+        where: { buttonId: params.buttonId },
+      });
+    }
 
     await tx.deviceMovement.create({
       data: {
         buttonId: params.buttonId,
         sourceType: 'CUSTOMER',
-        destType: params.isPlatformOperator ? 'PLATFORM' : 'STORE',
-        destStoreId: params.isPlatformOperator ? null : params.receiptStoreId,
+        destType: 'PLATFORM',
+        destStoreId: null,
         rentalId: params.rentalId,
         actorUserId: params.staffUserId,
         reason: params.isPlatformOperator
-          ? 'Kỹ thuật hệ thống thu hồi nút về kho hệ thống'
-          : 'Khách hàng trả nút thuê về kho cửa hàng tiếp nhận',
+          ? 'Kỹ thuật hệ thống tiếp nhận & khôi phục nút trả về kho nút bấm trống'
+          : 'Cửa hàng tiếp nhận & khôi phục nút trả về kho nút bấm trống',
       },
     });
 

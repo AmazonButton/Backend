@@ -86,6 +86,9 @@ async function runTests() {
     let createdRefundData: any = null;
     let outboxCalled = false;
     let ledgerSettledArgs: any[] = [];
+    let buttonUpdatePayload: any = null;
+    let deletedButtonProductsFor: bigint | null = null;
+    let movementData: any = null;
     const mockPrisma: any = {
       $transaction: async (cb: any) => {
         const tx: any = {
@@ -123,10 +126,24 @@ async function runTests() {
             update: async () => ({ status: 'RECEIVED' }),
           },
           ioTButton: {
-            update: async () => ({ buttonId: BigInt(30), custodyStoreId: BigInt(2), inventoryState: 'ALLOCATED_TO_STORE', canOrder: false }),
+            update: async (args: any) => {
+              buttonUpdatePayload = args.data;
+              return { buttonId: BigInt(30), ...args.data };
+            },
             count: async () => 0,
           },
-          deviceMovement: { create: async () => ({}) },
+          buttonProduct: {
+            deleteMany: async (args: any) => {
+              deletedButtonProductsFor = args.where.buttonId;
+              return { count: 1 };
+            },
+          },
+          deviceMovement: {
+            create: async (args: any) => {
+              movementData = args.data;
+              return {};
+            },
+          },
           depositRefund: {
             findFirst: async () => null,
             create: async (args: any) => {
@@ -157,7 +174,16 @@ async function runTests() {
     assert.equal(createdRefundData.providerReferenceId?.startsWith('CASH_AT_CUSTOMER_'), true);
     assert.deepEqual(ledgerSettledArgs.slice(0, 3), [200_000, 50_000, 150_000]);
     assert.equal(repoRes.rentalCompleted, true);
-    console.log('✓ RentalsRepository.confirmReturnReceiptTx settles direct cash REFUNDED with 75% damage deduction & zero PayOS outbox');
+    assert.equal(buttonUpdatePayload.inventoryState, 'IN_PLATFORM_WAREHOUSE');
+    assert.equal(buttonUpdatePayload.status, 'UNASSIGNED');
+    assert.equal(buttonUpdatePayload.custodyStoreId, null);
+    assert.equal(buttonUpdatePayload.deployedTemplateId, null);
+    assert.equal(buttonUpdatePayload.installedAt, null);
+    assert.equal(buttonUpdatePayload.customerChildLock, false);
+    assert.equal(deletedButtonProductsFor, BigInt(30));
+    assert.equal(movementData.destType, 'PLATFORM');
+    assert.equal(movementData.destStoreId, null);
+    console.log('✓ RentalsRepository.confirmReturnReceiptTx settles direct cash REFUNDED & factory-resets button to empty warehouse');
   }
 
   // 4. RentalResponseDto.fromEntity and RentalsService.listReturnRequests expose damage % and refund %
@@ -184,6 +210,12 @@ async function runTests() {
           returnId: BigInt(10),
           returnCode: 'RET-10',
           buttonId: BigInt(30),
+          button: {
+            buttonId: BigInt(30),
+            deviceId: 'SOB-000030',
+            buttonCode: 'BTN-030',
+            buttonName: 'Nút Test',
+          },
           status: 'RECEIVED',
           inspectionNote: 'Trầy xước nhẹ',
           createdAt: new Date(),
@@ -205,6 +237,8 @@ async function runTests() {
       ],
     });
     assert.equal(dto.paymentStatus, 'PAID');
+    assert.equal(dto.returns[0].deviceId, 'SOB-000030');
+    assert.equal(dto.returns[0].buttonCode, 'BTN-030');
     assert.equal(dto.returns[0].damageCondition, 'MINOR_DAMAGE');
     assert.equal(dto.returns[0].deductionPercent, 30);
     assert.equal(dto.returns[0].refundPercent, 70);
@@ -311,10 +345,16 @@ async function runTests() {
             customerId: args.data.customerId ?? null,
             rentalId: args.data.rentalId ?? null,
             custodyStoreId: args.data.custodyStoreId ?? null,
+            deployedTemplateId: args.data.deployedTemplateId ?? null,
+            installedAt: args.data.installedAt ?? null,
+            status: args.data.status,
             inventoryState: args.data.inventoryState,
             canOrder: args.data.canOrder,
           };
         },
+      },
+      buttonProduct: {
+        deleteMany: async () => ({ count: 1 }),
       },
       outboxEvent: {
         create: async ({ data }: any) => {
@@ -375,7 +415,10 @@ async function runTests() {
     assert.equal(receiptRes.status, 'RECEIVED');
     assert.equal(receiptRes.depositRefund, null);
     assert.equal(receiptRes.button.inventoryState, 'IN_PLATFORM_WAREHOUSE');
+    assert.equal(receiptRes.button.status, 'UNASSIGNED');
     assert.equal(receiptRes.button.custodyStoreId, null);
+    assert.equal(receiptRes.button.deployedTemplateId, null);
+    assert.equal(receiptRes.button.installedAt, null);
     assert.equal(movements[0].destType, 'PLATFORM');
     assert.equal(movements[0].destStoreId, null);
 

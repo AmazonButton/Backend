@@ -2,6 +2,9 @@ export interface RentalReturnSummaryDto {
   returnId: string;
   returnCode: string;
   buttonId: string;
+  deviceId?: string | null;
+  buttonCode?: string | null;
+  buttonName?: string | null;
   status: string;
   requestedAt: Date;
   receivedAt: Date | null;
@@ -187,6 +190,9 @@ export class RentalResponseDto {
         returnId: retId,
         returnCode: ret.returnCode,
         buttonId: ret.buttonId.toString(),
+        deviceId: ret.button?.deviceId || null,
+        buttonCode: ret.button?.buttonCode || null,
+        buttonName: ret.button?.buttonName || null,
         status: ret.status,
         requestedAt: ret.createdAt,
         receivedAt: ret.receivedAt || null,

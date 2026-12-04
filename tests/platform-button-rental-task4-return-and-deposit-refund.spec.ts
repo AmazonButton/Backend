@@ -91,16 +91,18 @@ async function runTask4TestSuite() {
       'Return request created with status PENDING_RECEIPT',
     );
 
-    // Test 2: Store confirms receipt -> returns custody to store, logs movement, creates refund claim
-    mockRentalsRepo.confirmReturnReceiptTx = async (returnId: bigint, storeStaffUser: any) => ({
+    // Test 2: Confirm receipt -> factory-resets button back to empty platform warehouse, logs movement, creates refund claim
+    mockRentalsRepo.confirmReturnReceiptTx = async (returnId: bigint, _storeStaffUser: any) => ({
       returnId,
       status: 'RECEIVED',
       button: {
         buttonId: BigInt(10),
+        status: 'UNASSIGNED',
         customerId: null,
         rentalId: null,
-        inventoryState: 'ALLOCATED_TO_STORE',
-        custodyStoreId: BigInt(77),
+        inventoryState: 'IN_PLATFORM_WAREHOUSE',
+        custodyStoreId: null,
+        canOrder: false,
       },
       movementLogged: true,
       depositRefund: {
@@ -119,11 +121,13 @@ async function runTask4TestSuite() {
 
     assert(
       receiptResult.status === 'RECEIVED' &&
-        receiptResult.button.inventoryState === 'ALLOCATED_TO_STORE' &&
+        receiptResult.button.inventoryState === 'IN_PLATFORM_WAREHOUSE' &&
+        receiptResult.button.status === 'UNASSIGNED' &&
+        receiptResult.button.custodyStoreId === null &&
         receiptResult.button.customerId === null &&
         Number(receiptResult.depositRefund.amount) === 200000 &&
         receiptResult.depositRefund.status === 'PENDING_APPROVAL',
-      'Store receipt restores button to warehouse custody and generates 200,000 VND deposit refund claim',
+      'Return receipt restores button to empty platform warehouse and generates 200,000 VND deposit refund claim',
     );
 
     // Test 3: Admin approves refund -> transitions to PENDING_PAYOUT (held -> reserved), never debits StoreWallet
