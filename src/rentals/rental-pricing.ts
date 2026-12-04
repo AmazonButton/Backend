@@ -56,8 +56,8 @@ export function calculateRentalPricing(input: RentalPricingInput): RentalPricing
   const monthlyPrice = new Prisma.Decimal(input.monthlyPackagePrice);
   const depositFee = new Prisma.Decimal(input.packageDepositFee);
 
-  if (!monthlyPrice.isFinite() || !monthlyPrice.gt(0) || !monthlyPrice.isInteger()) {
-    throw new BadRequestException('Giá thuê tháng của gói phải là số nguyên dương');
+  if (!monthlyPrice.isFinite() || monthlyPrice.lt(0) || !monthlyPrice.isInteger()) {
+    throw new BadRequestException('Giá thuê tháng của gói phải là số nguyên không âm');
   }
   if (depositFee.lt(0) || !depositFee.isInteger()) {
     throw new BadRequestException('Tiền cọc của gói phải là số nguyên không âm');
@@ -67,6 +67,9 @@ export function calculateRentalPricing(input: RentalPricingInput): RentalPricing
   const rentTotal = monthlyPrice.mul(months);
   const depositTotal = depositFee;
   const totalAmount = rentTotal.add(depositTotal);
+  if (!totalAmount.gt(0)) {
+    throw new BadRequestException('Tổng tiền thuê và tiền cọc của gói phải lớn hơn 0');
+  }
   if (totalAmount.gt('9999999999999')) throw new BadRequestException('Tổng khoản thu vượt giới hạn lưu trữ VND');
 
   // Exact division verification (no Math.floor residue loss)
