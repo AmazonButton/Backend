@@ -40,7 +40,6 @@ import {
   UpdateBatteryDto,
   UpdateDeviceStatusDto,
   SimulatePressDto,
-  CreateOtaReleaseDto,
 } from './dto/devices.dto';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -136,26 +135,6 @@ export class DevicesController {
   @Post('configure-by-code')
   async configureByCode(@Body() body: ConfigureByCodeDto, @Request() req: any) {
     return this.devicesService.configureByCode(body, req.user);
-  }
-
-  @Get('ota/releases')
-  async listOtaReleases(@Query('deviceId') deviceId?: string) {
-    const data = await this.devicesService.listOtaReleases(deviceId);
-    return { success: true, data };
-  }
-
-  @Post('ota/releases')
-  @Roles('ADMIN', 'SUPER_ADMIN', 'SYSTEM_ADMIN', 'SYSTEM_STAFF')
-  async createOtaRelease(@Body() body: CreateOtaReleaseDto, @Request() req: any) {
-    const data = await this.devicesService.createOtaRelease(body, req.user);
-    return { success: true, message: 'Phát hành bản cập nhật OTA thành công', data };
-  }
-
-  @Delete('ota/releases/:id')
-  @Roles('ADMIN', 'SUPER_ADMIN', 'SYSTEM_ADMIN', 'SYSTEM_STAFF')
-  async deleteOtaRelease(@Param('id') id: string) {
-    const data = await this.devicesService.deleteOtaRelease(id);
-    return { success: true, message: 'Đã thu hồi bản phát hành OTA', data };
   }
 
   /**

@@ -1266,20 +1266,5 @@ payment_refund_obligations ||--o{ payment_refund_payout_attempts : "obligation_i
 users ||--o{ payment_refund_payout_attempts : "initiated_by_user_id"
 payment_refund_obligations ||--o{ payment_refund_verified_vouchers : "obligation_id"
 payment_refund_payout_attempts ||--o{ payment_refund_verified_vouchers : "attempt_id"
-
-entity "OTA_RELEASES" as ota_releases {
-  * release_id : bigint <<PK>>
-  --
-  version : varchar
-  bin_url : varchar
-  notes : text
-  target_scope : varchar
-  target_device_id : varchar
-  active : boolean
-  created_by : varchar
-  created_at : timestamptz
-  revoked_at : timestamptz
-  updated_at : timestamptz
-}
-caption [ERD Level 3] Physical Data Model (74 Tables) (74 entities, 127 relationships)
+caption [ERD Level 3] Physical Data Model (73 Tables) (73 entities, 127 relationships)
 @enduml

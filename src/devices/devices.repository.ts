@@ -9,20 +9,14 @@ export class DevicesRepository {
     return this.prisma.ioTButton.count({ where: whereClause });
   }
 
-  async findMany(
-    whereClause: any,
-    pagination?: { page?: number; pageSize?: number; sortOrder?: 'asc' | 'desc' },
-  ) {
+  async findMany(whereClause: any, pagination?: { page?: number; pageSize?: number; sortOrder?: string }) {
+    const dir: 'asc' | 'desc' = String(pagination?.sortOrder || '').toLowerCase() === 'asc' ? 'asc' : 'desc';
     const rawPage = Number(pagination?.page);
     const rawPageSize = Number(pagination?.pageSize);
     const page = Number.isSafeInteger(rawPage) && rawPage >= 1 ? Math.min(500, rawPage) : 1;
     const pageSize = Number.isSafeInteger(rawPageSize) && rawPageSize >= 1 ? Math.min(100, rawPageSize) : 20;
     const skip = (page - 1) * pageSize;
     const take = pageSize;
-    const orderBy =
-      pagination?.sortOrder === 'asc'
-        ? [{ deviceId: 'asc' as const }, { buttonId: 'asc' as const }]
-        : [{ createdAt: 'desc' as const }, { buttonId: 'desc' as const }];
 
     const [items, total] = await Promise.all([
       this.prisma.ioTButton.findMany({
@@ -46,7 +40,7 @@ export class DevicesRepository {
             },
           },
         },
-        orderBy,
+        orderBy: [{ createdAt: dir }, { buttonId: dir }],
         skip,
         take,
       }),
@@ -814,55 +808,5 @@ export class DevicesRepository {
       rentedByCustomers,
       totalCustody,
     };
-  }
-
-  async createOtaRelease(data: {
-    version: string;
-    binUrl: string;
-    notes?: string | null;
-    targetScope: 'ALL' | 'DEVICE';
-    targetDeviceId?: string | null;
-    createdBy?: string | null;
-  }) {
-    return this.prisma.otaRelease.create({
-      data: {
-        version: data.version,
-        binUrl: data.binUrl,
-        notes: data.notes ?? null,
-        targetScope: data.targetScope,
-        targetDeviceId: data.targetDeviceId ?? null,
-        createdBy: data.createdBy ?? null,
-      },
-    });
-  }
-
-  async listOtaReleases(deviceId?: string) {
-    const cleanDeviceId = deviceId?.trim().toUpperCase();
-    const where: any = cleanDeviceId
-      ? {
-        active: true,
-        OR: [
-          { targetScope: 'ALL' },
-          { targetScope: 'DEVICE', targetDeviceId: cleanDeviceId },
-        ],
-      }
-      : { active: true };
-
-    return this.prisma.otaRelease.findMany({
-      where,
-      orderBy: [{ createdAt: 'desc' }, { releaseId: 'desc' }],
-      take: 100,
-    });
-  }
-
-  async deleteOtaRelease(releaseId: bigint) {
-    const existing = await this.prisma.otaRelease.findFirst({
-      where: { releaseId, active: true },
-    });
-    if (!existing) return null;
-    return this.prisma.otaRelease.update({
-      where: { releaseId },
-      data: { active: false, revokedAt: new Date() },
-    });
   }
 }

@@ -985,20 +985,5 @@ users ||--o{ payment_refund_payout_attempts : "initiated_by_user_id"
 payment_refund_obligations ||--o{ payment_refund_verified_vouchers : "obligation_id"
 payment_refund_payout_attempts ||--o{ payment_refund_verified_vouchers : "attempt_id"
 
-entity "OTA_RELEASES" as ota_releases {
-  * release_id <<PK>>
-  --
-  version
-  bin_url
-  notes
-  target_scope
-  target_device_id
-  active
-  created_by
-  created_at
-  revoked_at
-  updated_at
-}
-
-caption [ERD Level 2] Logical Data Model (63 entities, 119 relationships)
+caption [ERD Level 2] Logical Data Model (62 entities, 119 relationships)
 @enduml
