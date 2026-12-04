@@ -1064,15 +1064,17 @@ export class RentalsRepository {
         },
       });
 
-      // 3. Khôi phục quyền sở hữu nút về kho Store tiếp nhận
+      // 3. Khôi phục quyền sở hữu nút:
+      // - Nếu SYSTEM_STAFF / ADMIN tiếp nhận -> hoàn thẳng về kho hệ thống (IN_WAREHOUSE, custodyStoreId = null)
+      // - Nếu Store tiếp nhận -> hoàn về kho Store (ALLOCATED_TO_STORE)
       const updatedButton = await tx.ioTButton.update({
         where: { buttonId: rawReturn.button_id },
         data: {
           customerId: null,
           rentalId: null,
           addressId: null,
-          custodyStoreId: receiptStoreId,
-          inventoryState: 'ALLOCATED_TO_STORE',
+          custodyStoreId: isPlatformOperator ? null : receiptStoreId,
+          inventoryState: isPlatformOperator ? 'IN_WAREHOUSE' : 'ALLOCATED_TO_STORE',
           status: 'INACTIVE',
           canOrder: false,
         },
@@ -1083,11 +1085,13 @@ export class RentalsRepository {
         data: {
           buttonId: rawReturn.button_id,
           sourceType: 'CUSTOMER',
-          destType: 'STORE',
-          destStoreId: receiptStoreId,
+          destType: isPlatformOperator ? 'PLATFORM' : 'STORE',
+          destStoreId: isPlatformOperator ? null : receiptStoreId,
           rentalId: rawReturn.rental_id,
           actorUserId: staffUserId,
-          reason: 'Khách hàng trả nút thuê về kho cửa hàng tiếp nhận',
+          reason: isPlatformOperator
+            ? 'Kỹ thuật hệ thống thu hồi nút thuê về kho hệ thống'
+            : 'Khách hàng trả nút thuê về kho cửa hàng tiếp nhận',
         },
       });
 
