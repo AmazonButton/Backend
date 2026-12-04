@@ -60,7 +60,7 @@ export class RentalsRepository {
     rentalData.rentPerButton = computedPricing.rentPerButton;
 
     const billingPolicy: 'LEGACY_CUSTOMER_RENT' | 'STORE_RENT_CUSTOMER_DEPOSIT' =
-      policy === 'STORE_RENT_CUSTOMER_DEPOSIT' ? 'STORE_RENT_CUSTOMER_DEPOSIT' : 'LEGACY_CUSTOMER_RENT';
+      policy === 'LEGACY_CUSTOMER_RENT' ? 'LEGACY_CUSTOMER_RENT' : 'STORE_RENT_CUSTOMER_DEPOSIT';
     const isLegacyPolicy = billingPolicy === 'LEGACY_CUSTOMER_RENT';
     if (policy && policy !== 'LEGACY_CUSTOMER_RENT' && policy !== 'STORE_RENT_CUSTOMER_DEPOSIT') {
       throw new BadRequestException('Chính sách hợp đồng thuê không hợp lệ');

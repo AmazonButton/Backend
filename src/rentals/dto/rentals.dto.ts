@@ -4,10 +4,11 @@ export class CreateRentalOrderDto {
   @IsNotEmpty()
   packageId: string | number;
 
+  @IsOptional()
   @IsInt({ message: 'Số tháng thuê phải là số nguyên' })
   @Min(1, { message: 'Số tháng thuê tối thiểu là 1 tháng' })
   @Max(12, { message: 'Thời gian thuê ban đầu tối đa là 12 tháng' })
-  monthsRented: number;
+  monthsRented?: number;
 
   @IsOptional()
   @IsIn(['PAYOS', 'CASH_STORE'], { message: 'Phương thức thanh toán phải là PAYOS hoặc CASH_STORE' })
