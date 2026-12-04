@@ -43,20 +43,35 @@ export class CustomerAddressesService {
   private async geocodeViaGoong(fullAddress: string): Promise<{ latitude: number; longitude: number } | null> {
     const apiKey = (process.env.GOONG_API_KEY || '').trim();
     const clean = fullAddress.trim();
-    if (!apiKey || clean.length < 4) return null;
+    if (clean.length < 4) return null;
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
     try {
-      const url = `https://rsapi.goong.io/Geocode?address=${encodeURIComponent(clean)}&api_key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(url, { signal: controller.signal });
-      if (!res.ok) return null;
-      const json: any = await res.json();
-      if (json?.status !== 'OK' || !Array.isArray(json?.results) || json.results.length === 0) {
-        return null;
+      if (apiKey) {
+        const url = `https://rsapi.goong.io/Geocode?address=${encodeURIComponent(clean)}&api_key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, { signal: controller.signal });
+        if (res.ok) {
+          const json: any = await res.json();
+          if (json?.status === 'OK' && Array.isArray(json?.results) && json.results.length > 0) {
+            const loc = json.results[0]?.geometry?.location;
+            const parsed = CustomerAddressesService.parseValidCoordPair(loc?.lat, loc?.lng);
+            if (parsed) return parsed;
+          }
+        }
       }
-      const loc = json.results[0]?.geometry?.location;
-      return CustomerAddressesService.parseValidCoordPair(loc?.lat, loc?.lng);
+      const osmUrl = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=vn&q=${encodeURIComponent(clean)}`;
+      const osmRes = await fetch(osmUrl, {
+        signal: controller.signal,
+        headers: { 'User-Agent': 'SmartOrderButton/1.0' },
+      });
+      if (osmRes.ok) {
+        const osm: any = await osmRes.json();
+        if (Array.isArray(osm) && osm.length > 0) {
+          return CustomerAddressesService.parseValidCoordPair(osm[0]?.lat, osm[0]?.lon);
+        }
+      }
+      return null;
     } catch (err: any) {
       this.logger.warn(`Auto-geocode failed for "${clean.slice(0, 60)}": ${err?.message || err}`);
       return null;

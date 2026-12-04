@@ -58,6 +58,51 @@ export class StoresService {
     }
   }
 
+  private async geocodeStoreAddress(
+    address: string,
+  ): Promise<{ latitude: number; longitude: number } | null> {
+    const clean = address.trim();
+    if (clean.length < 4) return null;
+    const apiKey = (process.env.GOONG_API_KEY || '').trim();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      if (apiKey) {
+        const url = `https://rsapi.goong.io/Geocode?address=${encodeURIComponent(clean)}&api_key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, { signal: controller.signal });
+        if (res.ok) {
+          const json: any = await res.json();
+          const loc = json?.status === 'OK' ? json?.results?.[0]?.geometry?.location : null;
+          const lat = Number(loc?.lat);
+          const lng = Number(loc?.lng);
+          if (Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0)) {
+            return { latitude: lat, longitude: lng };
+          }
+        }
+      }
+      const osmUrl = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=vn&q=${encodeURIComponent(clean)}`;
+      const osmRes = await fetch(osmUrl, {
+        signal: controller.signal,
+        headers: { 'User-Agent': 'SmartOrderButton/1.0' },
+      });
+      if (osmRes.ok) {
+        const osm: any = await osmRes.json();
+        if (Array.isArray(osm) && osm.length > 0) {
+          const lat = Number(osm[0].lat);
+          const lng = Number(osm[0].lon);
+          if (Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0)) {
+            return { latitude: lat, longitude: lng };
+          }
+        }
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async resolveStoreId(user: any): Promise<bigint> {
     if (user?.storeId) {
       return BigInt(user.storeId);
@@ -92,8 +137,23 @@ export class StoresService {
     }
 
     const storeId = await this.resolveStoreId(user);
-    const current = dto.logoUrl !== undefined ? await this.storesRepo.findStoreForMe(storeId) : null;
+    const current = await this.storesRepo.findStoreForMe(storeId);
     const previousLogoPublicId = current?.logoPublicId || null;
+
+    let nextLatitude = dto.latitude;
+    let nextLongitude = dto.longitude;
+    const addressForGeocode = (dto.address ?? current?.address ?? '').trim();
+    const currentMissingCoords =
+      current?.latitude == null ||
+      current?.longitude == null ||
+      (Number(current.latitude) === 0 && Number(current.longitude) === 0);
+    if (!hasLat && !hasLng && addressForGeocode && (dto.address !== undefined || currentMissingCoords)) {
+      const geocoded = await this.geocodeStoreAddress(addressForGeocode);
+      if (geocoded) {
+        nextLatitude = geocoded.latitude;
+        nextLongitude = geocoded.longitude;
+      }
+    }
 
     let nextLogoUrl = dto.logoUrl;
     let nextLogoPublicId: string | null | undefined = undefined;
@@ -112,6 +172,9 @@ export class StoresService {
 
     await this.storesRepo.updateStore(storeId, {
       ...dto,
+      ...(nextLatitude !== undefined && nextLongitude !== undefined
+        ? { latitude: nextLatitude, longitude: nextLongitude }
+        : {}),
       logoUrl: nextLogoUrl,
       logoPublicId: nextLogoPublicId,
     });
