@@ -62,99 +62,99 @@ export function toPaymentRefundObligationDto(
     updatedAt: obligation.updatedAt,
     receipt: obligation.receipt
       ? {
-          receiptId: obligation.receipt.receiptId?.toString(),
-          provider: obligation.receipt.provider,
-          channel: obligation.receipt.channel,
-          providerTransactionRef: obligation.receipt.providerTransactionRef,
-          amount: Number(obligation.receipt.amount),
-          classification: obligation.receipt.classification,
-          sourceBankBin: obligation.receipt.sourceBankBin ?? null,
-          sourceAccountMasked: obligation.receipt.sourceAccountMasked ?? null,
-          sourceEvidenceStatus: obligation.receipt.sourceEvidenceStatus,
-          receivedAt: obligation.receipt.receivedAt,
-        }
+        receiptId: obligation.receipt.receiptId?.toString(),
+        provider: obligation.receipt.provider,
+        channel: obligation.receipt.channel,
+        providerTransactionRef: obligation.receipt.providerTransactionRef,
+        amount: Number(obligation.receipt.amount),
+        classification: obligation.receipt.classification,
+        sourceBankBin: obligation.receipt.sourceBankBin ?? null,
+        sourceAccountMasked: obligation.receipt.sourceAccountMasked ?? null,
+        sourceEvidenceStatus: obligation.receipt.sourceEvidenceStatus,
+        receivedAt: obligation.receipt.receivedAt,
+      }
       : undefined,
     order: obligation.order
       ? {
-          orderId: obligation.order.orderId?.toString(),
-          orderCode: obligation.order.orderCode,
-          orderStatus: obligation.order.orderStatus,
-          paymentStatus: obligation.order.paymentStatus,
-          isGuestOrder: obligation.order.customerId == null,
-          storeId: obligation.order.storeId?.toString(),
-          ...(options?.includeOrderDetails
-            ? {
-                createdAt: obligation.order.createdAt ?? null,
-                orderDate: obligation.order.orderDate ?? null,
-                totalAmount:
-                  obligation.order.totalAmount != null
-                    ? Number(obligation.order.totalAmount)
-                    : undefined,
-                shippingRecipientName: obligation.order.shippingRecipientName ?? null,
-                shippingPhone: obligation.order.shippingPhone ?? null,
-                shippingAddress: obligation.order.shippingAddress ?? null,
-                customer: obligation.order.customer
-                  ? {
-                      fullName: obligation.order.customer.user?.fullName ?? null,
-                      phone: obligation.order.customer.phone ?? null,
-                    }
-                  : null,
-                store: obligation.order.store
-                  ? {
-                      storeId: obligation.order.store.storeId?.toString(),
-                      name: obligation.order.store.name ?? null,
-                      code: obligation.order.store.code ?? null,
-                    }
-                  : null,
-                items: Array.isArray(obligation.order.items)
-                  ? obligation.order.items.map((item: any) => ({
-                      orderItemId: item.orderItemId?.toString(),
-                      productId: item.productId?.toString(),
-                      productName: item.productNameSnapshot,
-                      unitPrice: Number(item.unitPriceSnapshot),
-                      discountPercent:
-                        item.discountPercentSnapshot != null
-                          ? Number(item.discountPercentSnapshot)
-                          : 0,
-                      discountAmount:
-                        item.discountAmountSnapshot != null
-                          ? Number(item.discountAmountSnapshot)
-                          : 0,
-                      finalUnitPrice: Number(item.finalUnitPrice),
-                      quantity: Number(item.quantity),
-                      itemSubtotal: Number(item.itemSubtotal),
-                    }))
-                  : [],
+        orderId: obligation.order.orderId?.toString(),
+        orderCode: obligation.order.orderCode,
+        orderStatus: obligation.order.orderStatus,
+        paymentStatus: obligation.order.paymentStatus,
+        isGuestOrder: obligation.order.customerId == null,
+        storeId: obligation.order.storeId?.toString(),
+        ...(options?.includeOrderDetails
+          ? {
+            createdAt: obligation.order.createdAt ?? null,
+            orderDate: obligation.order.orderDate ?? null,
+            totalAmount:
+              obligation.order.totalAmount != null
+                ? Number(obligation.order.totalAmount)
+                : undefined,
+            shippingRecipientName: obligation.order.shippingRecipientName ?? null,
+            shippingPhone: obligation.order.shippingPhone ?? null,
+            shippingAddress: obligation.order.shippingAddress ?? null,
+            customer: obligation.order.customer
+              ? {
+                fullName: obligation.order.customer.user?.fullName ?? null,
+                phone: obligation.order.customer.phone ?? null,
               }
-            : {}),
-        }
+              : null,
+            store: obligation.order.store
+              ? {
+                storeId: obligation.order.store.storeId?.toString(),
+                name: obligation.order.store.name ?? null,
+                code: obligation.order.store.code ?? null,
+              }
+              : null,
+            items: Array.isArray(obligation.order.items)
+              ? obligation.order.items.map((item: any) => ({
+                orderItemId: item.orderItemId?.toString(),
+                productId: item.productId?.toString(),
+                productName: item.productNameSnapshot,
+                unitPrice: Number(item.unitPriceSnapshot),
+                discountPercent:
+                  item.discountPercentSnapshot != null
+                    ? Number(item.discountPercentSnapshot)
+                    : 0,
+                discountAmount:
+                  item.discountAmountSnapshot != null
+                    ? Number(item.discountAmountSnapshot)
+                    : 0,
+                finalUnitPrice: Number(item.finalUnitPrice),
+                quantity: Number(item.quantity),
+                itemSubtotal: Number(item.itemSubtotal),
+              }))
+              : [],
+          }
+          : {}),
+      }
       : undefined,
     payoutAttempts: Array.isArray(obligation.payoutAttempts)
       ? obligation.payoutAttempts.map((a: any) => ({
-          attemptId: a.attemptId?.toString(),
-          attemptNumber: a.attemptNumber,
-          payoutProvider: a.payoutProvider,
-          payoutReference: a.payoutReference,
-          providerPayoutId: a.providerPayoutId ?? null,
-          providerTransactionId: a.providerTransactionId ?? null,
-          status: a.status,
-          dispatchedAt: a.dispatchedAt ?? null,
-          reconciledAt: a.reconciledAt ?? null,
-          reconcileAttempts: a.reconcileAttempts,
-          responseCode: a.responseCode ?? null,
-          failureReason: a.failureReason ?? null,
-          createdAt: a.createdAt,
-        }))
+        attemptId: a.attemptId?.toString(),
+        attemptNumber: a.attemptNumber,
+        payoutProvider: a.payoutProvider,
+        payoutReference: a.payoutReference,
+        providerPayoutId: a.providerPayoutId ?? null,
+        providerTransactionId: a.providerTransactionId ?? null,
+        status: a.status,
+        dispatchedAt: a.dispatchedAt ?? null,
+        reconciledAt: a.reconciledAt ?? null,
+        reconcileAttempts: a.reconcileAttempts,
+        responseCode: a.responseCode ?? null,
+        failureReason: a.failureReason ?? null,
+        createdAt: a.createdAt,
+      }))
       : undefined,
     verifiedVoucher: obligation.verifiedVoucher
       ? {
-          voucherId: obligation.verifiedVoucher.voucherId?.toString(),
-          providerPayoutId: obligation.verifiedVoucher.providerPayoutId,
-          providerTransactionId: obligation.verifiedVoucher.providerTransactionId,
-          payoutReference: obligation.verifiedVoucher.payoutReference,
-          verifiedAmount: Number(obligation.verifiedVoucher.verifiedAmount),
-          verifiedAt: obligation.verifiedVoucher.verifiedAt,
-        }
+        voucherId: obligation.verifiedVoucher.voucherId?.toString(),
+        providerPayoutId: obligation.verifiedVoucher.providerPayoutId,
+        providerTransactionId: obligation.verifiedVoucher.providerTransactionId,
+        payoutReference: obligation.verifiedVoucher.payoutReference,
+        verifiedAmount: Number(obligation.verifiedVoucher.verifiedAmount),
+        verifiedAt: obligation.verifiedVoucher.verifiedAt,
+      }
       : undefined,
   };
 }
@@ -168,7 +168,7 @@ export class PaymentRefundsService {
     @Optional() @Inject(PayOSPayoutService) private readonly payosPayoutService?: PayOSPayoutService,
     @Optional() @Inject(NotificationsService) private readonly notificationsService?: NotificationsService,
     @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
-  ) {}
+  ) { }
 
   assertSuperAdmin(user?: any) {
     if (!user || user.role !== 'SUPER_ADMIN') {
@@ -228,10 +228,10 @@ export class PaymentRefundsService {
   private isDelegatedToStoreOwner(obl: any): boolean {
     return Boolean(
       obl &&
-        obl.obligationType === 'ORDER_REFUND' &&
-        obl.order?.storeId != null &&
-        obl.order?.customerId != null &&
-        obl.status === 'READY_FOR_PAYOUT',
+      obl.obligationType === 'ORDER_REFUND' &&
+      obl.order?.storeId != null &&
+      obl.order?.customerId != null &&
+      obl.status === 'READY_FOR_PAYOUT',
     );
   }
 
@@ -454,7 +454,7 @@ export class PaymentRefundsService {
                 where: { id: claimed.outboxEvent.id, status: 'PENDING' },
                 data: { status: 'COMPLETED', processedAt: new Date() },
               })
-              .catch(() => {});
+              .catch(() => { });
           }
         }
         throw err;
@@ -469,14 +469,14 @@ export class PaymentRefundsService {
             where: { id: claimed.outboxEvent.id, status: 'PENDING' },
             data: { status: 'COMPLETED', processedAt: new Date() },
           })
-          .catch(() => {});
+          .catch(() => { });
       }
       if (dispatchRes?.action === 'PRE_DISPATCH_REJECTED' || dispatchRes?.action === 'BLOCKED_SOURCE_CONFLICT') {
         const latestRejected = await this.repo.findObligationById(obligationId);
         throw new BadRequestException(
           latestRejected?.failureReason ||
-            dispatchRes?.reason ||
-            'PayOS từ chối yêu cầu chi hoàn tiền hoặc nguồn thu có xung đột trước khi chuyển tiền.',
+          dispatchRes?.reason ||
+          'PayOS từ chối yêu cầu chi hoàn tiền hoặc nguồn thu có xung đột trước khi chuyển tiền.',
         );
       }
       if (dispatchRes?.obligation) {
@@ -495,11 +495,11 @@ export class PaymentRefundsService {
         // obligation/attempt updates, so this ordering prevents returning a stale PROCESSING_PAYOUT snapshot.
         const outboxRow = claimed.outboxEvent?.id
           ? await this.repo['prisma'].outboxEvent
-              .findUnique({
-                where: { id: claimed.outboxEvent.id },
-                select: { status: true },
-              })
-              .catch(() => null)
+            .findUnique({
+              where: { id: claimed.outboxEvent.id },
+              select: { status: true },
+            })
+            .catch(() => null)
           : null;
         const latestObl = await this.repo.findObligationById(obligationId);
         const targetAtt = latestObl?.payoutAttempts?.find(
@@ -517,7 +517,7 @@ export class PaymentRefundsService {
           if (latestObl?.status === 'READY_FOR_PAYOUT' && targetAtt?.status === 'FAILED') {
             throw new BadRequestException(
               latestObl.failureReason ||
-                'PayOS từ chối yêu cầu chi hoàn tiền hoặc nguồn thu có xung đột trước khi chuyển tiền.',
+              'PayOS từ chối yêu cầu chi hoàn tiền hoặc nguồn thu có xung đột trước khi chuyển tiền.',
             );
           }
           return toPaymentRefundObligationDto(latestObl || claimed.obligation);
@@ -771,7 +771,7 @@ export class PaymentRefundsService {
           },
           data: { nextReconcileAt: now },
         })
-        ?.catch?.(() => {});
+        ?.catch?.(() => { });
 
       await this.repo['prisma']?.outboxEvent
         ?.updateMany?.({
@@ -782,10 +782,10 @@ export class PaymentRefundsService {
           },
           data: { nextAttemptAt: now },
         })
-        ?.catch?.(() => {});
+        ?.catch?.(() => { });
 
       let latestObl = obl;
-      const deadlineMs = Date.now() + (Number(process.env.PAYOS_PAYOUT_DELEGATE_SYNC_WAIT_MS) || 10000);
+      const deadlineMs = Date.now() + (Number(process.env.PAYOS_PAYOUT_DELEGATE_SYNC_WAIT_MS) || 3500);
       while (Date.now() < deadlineMs) {
         await this.sleep(500);
         const refreshed = await this.repo.findObligationById(obligationId);
@@ -1059,7 +1059,7 @@ export class PaymentRefundsService {
               providerPayoutId: successVerif.providerPayoutId,
               reason: `Lỗi lưu kết quả tất toán DB: ${settleErr?.message || 'Unknown error'}`.slice(0, 500),
             })
-            .catch(() => {});
+            .catch(() => { });
         }
         throw settleErr;
       }
@@ -1123,7 +1123,7 @@ export class PaymentRefundsService {
             },
             idempotencyKey: `payment_refund_obl:${settledObl.obligationId.toString()}:refunded`,
           })
-          .catch(() => {});
+          .catch(() => { });
       }
       if (this.eventsGateway) {
         const eventPayload = {
