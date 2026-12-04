@@ -10,7 +10,7 @@ title Screen flow - Smart Order Button (Customer Portal, BLE IoT, Shopping & Ren
 state "UI-10 Storefront Shop\n/shop (ShopPage) [FR-11]" as UI10
 state "UI-10a Product Quick-View (dialog)\n<<dialog>> [FR-11]" as UI10a <<dialog>> #line.dashed
 state "UI-10b Slide-over Cart Drawer (dialog)\n<<dialog>> [FR-11]" as UI10b <<dialog>> #line.dashed
-state "UI-10c Checkout & 5km Quote (dialog)\n<<dialog>> [FR-10, FR-12]" as UI10c <<dialog>> #line.dashed
+state "UI-10c Checkout & Delivery Quote (dialog)\n<<dialog>> [FR-10, FR-12]" as UI10c <<dialog>> #line.dashed
 state "UI-10d Order Success & Receipt (dialog)\n<<dialog>> [FR-12]" as UI10d <<dialog>> #line.dashed
 state "UI-07 Access Forbidden\n/403 [FR-05]" as UI07
 state "UI-11 My IoT Buttons & KPIs\n/customer/home [FR-12, FR-14, FR-32]" as UI11
@@ -37,10 +37,7 @@ state "UI-15b Contract PayOS QR (dialog)\n<<dialog>> [FR-17]" as UI15b <<dialog>
 state "UI-15c In-Store Cash Voucher QR (dialog)\n<<dialog>> [FR-18]" as UI15c <<dialog>> #line.dashed
 state "UI-15d Extend Rental Duration (dialog)\n<<dialog>> [FR-17]" as UI15d <<dialog>> #line.dashed
 state "UI-15e Return / Cancel Lease (dialog)\n<<dialog>> [FR-19]" as UI15e <<dialog>> #line.dashed
-state "UI-16 Customer Bank Accounts\n/customer/banking [FR-08]" as UI16
-state "UI-16a Penny 2,000 VND Verify (dialog)\n<<dialog>> [FR-08]" as UI16a <<dialog>> #line.dashed
-state "UI-17 Didit eKYC Verification\n/customer/verification [FR-07]" as UI17
-state "UI-17a Camera & CCCD Pre-check (dialog)\n<<dialog>> [FR-07]" as UI17a <<dialog>> #line.dashed
+state "UI-16 Customer Bank Accounts\n/customer/profile#banking [FR-08]" as UI16
 state "UI-18 Become Store Owner\n/customer/become-store-owner [FR-09]" as UI18
 state "UI-08 Customer Profile & Addresses\n/customer/profile [FR-06]" as UI08
 state "UI-08e Goong Map Pinning (dialog)\n<<dialog>> [FR-06, FR-10]" as UI08e <<dialog>> #line.dashed
@@ -55,8 +52,8 @@ UI10 --> UI10b : Open Cart drawer
 UI10b --> UI10c : Proceed to checkout
 UI10c --> UI10 : Back to shopping
 UI10c --> UI08e : Fix missing GPS [ADDRESS_COORDINATES_MISSING]
-UI10c --> UI10d : Submit COD order [quote ≤ 5km]
-UI10c --> UI14a : Submit PayOS order [quote ≤ 5km]
+UI10c --> UI10d : Submit COD order
+UI10c --> UI14a : Submit PayOS order
 UI10d --> UI14 : View My Orders
 UI11 --> UI11a : Pick linked store
 UI11a --> UI11 : Select store / Close
@@ -105,19 +102,12 @@ UI15 --> UI15d : Extend contract [1-24 months]
 UI15d --> UI15b : Pay extension fee
 UI15 --> UI15e : Request return / Cancel pre-handover
 UI15e --> UI15 : Submit / Cancel
-UI11 --> UI16 : Bank Accounts
-UI16 --> UI16a : Verify 2,000 VND ownership
-UI16a --> UI16 : Verified / Close
-UI11 --> UI08 : Profile & Delivery Addresses
+UI11 --> UI08 : Profile, Banking & Addresses
+UI08 --> UI16 : Bank Accounts tab
 UI08 --> UI08e : Add / Edit address on Goong Map
 UI08e --> UI08 : Save coordinates / Cancel
 UI08 --> UI08f : Delete default address
 UI08f --> UI08 : Pick new default & delete
-UI08 --> UI17 : Identity eKYC
 UI08 --> UI18 : Apply Store Owner
-UI18 --> UI17 : Complete eKYC [KYC != APPROVED]
-UI17 --> UI17a : Start / Resume verification
-UI17a --> UI17 : Open Didit & sync /decision
-UI17 --> UI18 : Proceed to Store form [APPROVED]
 UI11 --> UI07 : open /store/* or /admin/* [CUSTOMER]
 @enduml

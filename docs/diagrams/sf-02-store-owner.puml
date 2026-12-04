@@ -41,7 +41,11 @@ state "UI-27 Subscribe Service Plans\n/store/service-plans [FR-27]" as UI27
 state "UI-27a Plan PayOS / Wallet Pay (dialog)\n<<dialog>> [FR-27]" as UI27a <<dialog>> #line.dashed
 state "UI-28 Store Plan & Billing History\n/store/finance#subscription-* [FR-27]" as UI28
 state "UI-28s Store Bank Accounts\n/store/finance#store-bank-accounts [FR-28]" as UI28s
-state "UI-28a Store Bank 2k Verify (dialog)\n<<dialog>> [FR-28]" as UI28a <<dialog>> #line.dashed
+state "UI-29b Store Button Orders\n/store/button-orders [FR-18, FR-30]" as UI29b
+state "UI-29r Store Button Rentals\n/store/rentals [FR-18, FR-19]" as UI29r
+state "UI-29f Store Customer Refunds\n/store/refunds [FR-16, FR-19]" as UI29f
+state "UI-29c Store Cashflow Ledger\n/store/cashflow [FR-28, FR-32]" as UI29c
+state "UI-29l Store Wallet & Top-up\n/store/wallet [FR-28]" as UI29l
 state "UI-08 Store Profile & Logo\n/store/profile [FR-06]" as UI08
 state "UI-29 Store Revenue Analytics\n/store/analytics [FR-32]" as UI29
 state "UI-29w Store Wallet & Payouts\n/store/analytics?tab=WALLET [FR-28]" as UI29w
@@ -107,8 +111,12 @@ UI27a --> UI27 : Cancel
 UI20 --> UI28 : Plan & Billing History
 UI28 --> UI27 : Renew / Upgrade plan
 UI28 --> UI28s : Store Bank Accounts tab
-UI28s --> UI28a : Verify Store Bank (2,000 VND)
-UI28a --> UI28s : Verified / Close
+UI20 --> UI29b : Button Orders
+UI20 --> UI29r : Button Rentals
+UI29r --> UI29f : Refund deposit to customer
+UI20 --> UI29f : Customer Refunds
+UI20 --> UI29c : Cashflow Ledger
+UI20 --> UI29l : Store Wallet & Top-up
 UI20 --> UI29 : Revenue Analytics
 UI29 --> UI29w : Wallet & Payouts tab
 UI29w --> UI29 : Overview tab

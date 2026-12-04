@@ -11,12 +11,10 @@ state "UI-48 Platform Revenue Analytics\n/admin/dashboard?section=ANALYTICS [FR-
 state "UI-42 Stores Moderation\n/admin/dashboard?section=STORES [FR-09]" as UI42
 state "UI-42a Approve / Reject Store (dialog)\n<<dialog>> [FR-09]" as UI42a <<dialog>> #line.dashed
 state "UI-42b Edit & Suspend Store (dialog)\n<<dialog>> [FR-09]" as UI42b <<dialog>> #line.dashed
-state "UI-43 Admin eKYC Sessions\n/admin/identity [FR-07]" as UI43
-state "UI-43a Review IN_REVIEW Session (dialog)\n<<dialog>> [FR-07]" as UI43a <<dialog>> #line.dashed
+state "UI-46f Platform Cashflow Ledger\n/admin/cashflow [FR-28, FR-32]" as UI46f
 state "UI-07 Access Forbidden\n/403 [FR-05]" as UI07
 state "UI-40 Admin Overview\n/admin/dashboard [FR-32]" as UI40
 state "UI-49 Notification Governance\n/admin/dashboard?section=NOTIFICATIONS [FR-31]" as UI49
-state "UI-43b Revoke KYC / Delete Session (dialog)\n<<dialog>> [FR-07]" as UI43b <<dialog>> #line.dashed
 state "UI-41 Users & Platform RBAC\n/admin/dashboard?section=RBAC [FR-05]" as UI41
 state "UI-41a Grant / Revoke Platform Role (dialog)\n<<dialog>> [FR-05]" as UI41a <<dialog>> #line.dashed
 state "UI-41b Lock / Unlock User Confirm (dialog)\n<<dialog>> [FR-05]" as UI41b <<dialog>> #line.dashed
@@ -36,7 +34,7 @@ state "UI-46 Store Payouts\n/admin/payouts [FR-28]" as UI46
 state "UI-46a Single PayOS Payout & Sync (dialog)\n<<dialog>> [FR-28]" as UI46a <<dialog>> #line.dashed
 state "UI-47 Refunds & Overpayments\n/admin/refunds [FR-16, FR-19, FR-30]" as UI47
 state "UI-47a Order Refund Payout (dialog)\n<<dialog>> [FR-16]" as UI47a <<dialog>> #line.dashed
-state "UI-47b Approve Deposit Refund (dialog)\n<<dialog>> [FR-19]" as UI47b <<dialog>> #line.dashed
+state "UI-47b Admin Fallback Deposit Refund (dialog)\n<<dialog>> [FR-19]" as UI47b <<dialog>> #line.dashed
 state "UI-47c Confirm Deposit Payout (dialog)\n<<dialog>> [FR-19]" as UI47c <<dialog>> #line.dashed
 state "UI-46b Batch Payout & Credit Check (dialog)\n<<dialog>> [FR-28]" as UI46b <<dialog>> #line.dashed
 state "UI-46c Reject Withdrawal Reason (dialog)\n<<dialog>> [FR-28]" as UI46c <<dialog>> #line.dashed
@@ -62,11 +60,7 @@ UI42a --> UI42 : Confirm / Cancel
 UI42 --> UI42b : Edit profile / Suspend store [SUPER_ADMIN]
 UI42b --> UI42 : Save / Cancel
 UI42 --> UI41c : View store audit log
-UI40 --> UI43 : Open /admin/identity [ADMIN+ view]
-UI43 --> UI43a : Manual review IN_REVIEW [SUPER_ADMIN]
-UI43a --> UI43 : Submit / Cancel
-UI43 --> UI43b : Revoke KYC / Delete session [SUPER_ADMIN]
-UI43b --> UI43 : Confirm / Cancel
+UI40 --> UI46f : Open /admin/cashflow [ADMIN+ view]
 UI40 --> UI44s : Store Subscription Plans
 UI44s --> UI44a : Create / Edit Store Plan [SUPER_ADMIN]
 UI44a --> UI44s : Save / Cancel
@@ -94,7 +88,7 @@ UI46c --> UI46 : Submit reason / Cancel
 UI40 --> UI47 : Refunds & Overpayments
 UI47 --> UI47a : PayOS refund obligation payout [SUPER_ADMIN]
 UI47a --> UI47 : Submit / Cancel
-UI47 --> UI47b : Approve deposit refund [ADMIN+]
+UI47 --> UI47b : Fallback deposit refund [ADMIN+, if Store not auto-refunded]
 UI47b --> UI47c : Approved -> Confirm Payout [SUPER_ADMIN]
 UI47b --> UI47 : Back / Cancel
 UI47c --> UI47 : Reconcile / Cancel

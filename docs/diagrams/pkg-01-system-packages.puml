@@ -17,7 +17,7 @@ title UML Package Diagram - Smart Order Button Full Stack & IoT Ecosystem
 
 package "Backend: backend/src (NestJS 10 · TypeScript · Prisma 5)" as pkg_be {
   package "config & security (Guards, CryptoService)" as be_config
-  package "controller (44 REST & Webhook Controllers)" as be_ctrl
+  package "controller (43 REST & Webhook Controllers)" as be_ctrl
   package "service & workers" as be_svc
   package "repository (Parameterized SQL / FOR UPDATE)" as be_repo
   package "prisma / domain (73 Models)" as be_prisma
@@ -36,16 +36,16 @@ package "Backend: backend/src (NestJS 10 · TypeScript · Prisma 5)" as pkg_be {
 }
 
 package "Web Application: Frontend/src (React 18 · TypeScript · Vite 6)" as pkg_fe {
-  package "main.tsx & App.tsx (59 Role Routes)" as fe_app
+  package "main.tsx & App.tsx (57 Role Routes)" as fe_app
   package "pages (auth, customer, store, system-staff, admin, operations, profile, public)" as fe_pages
   package "shared (services, services/push, components, context, hooks, utils, types, styles, layouts, content, data)" as fe_shared
 }
 
-package "Mobile Application: Mobile-2/lib (Flutter 3 · Dart · 137 Files)" as pkg_mob {
+package "Mobile Application: Mobile-2/lib (Flutter 3 · Dart · 144 Files)" as pkg_mob {
   package "main.dart & constants" as mob_main
-  package "screens (63: address, home, onboarding, orders, signup, system_staff) & widgets (20)" as mob_screens
+  package "screens (65: address, home, onboarding, orders, signup, system_staff) & widgets (21)" as mob_screens
   package "providers (6) & models (13) & utils (3)" as mob_state
-  package "services (33: ApiClient, AuthApi, GoogleLogin, BlePairingBridge, SocketIO, Goong, FCM)" as mob_services
+  package "services (34: ApiClient, AuthApi, GoogleLogin, BlePairingBridge, SocketIO, Goong, FCM)" as mob_services
 }
 
 package "IoT Firmware: Hardware/src (ESP32-S3 · C++ / PlatformIO)" as pkg_hw {

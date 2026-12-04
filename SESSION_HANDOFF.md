@@ -1,5 +1,16 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Sync Package (PKG) & Screen Flow (SF 01–SF 04) Diagrams With Pulled Backend, Frontend & Mobile-2
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - **PlantUML (`docs/diagrams/pkg-01-system-packages.puml`, `sf-01-customer.puml`, `sf-02-store-owner.puml`, `sf-03-system-staff.puml`, `sf-04-admin.puml`)**:
+    - `PKG`: synced counts to `43` REST/Webhook controllers, `57` Frontend `<Route>` paths, and `Mobile-2/lib` `144` `.dart` files (`screens (65)`, `widgets (21)`, `services (34)`).
+    - `SF 01`: removed deleted `UI-17`/`UI-17a` (Didit eKYC), `UI-16a` (2k penny verify), and `[quote <= 5km]` constraint on `/shop` checkout; updated Customer Bank Accounts to `/customer/profile#banking`.
+    - `SF 02`: removed `UI-28a` (2k store bank verify) and added `/store/button-orders`, `/store/rentals`, `/store/refunds`, `/store/cashflow`, and `/store/wallet`.
+    - `SF 03`: removed `UI-08a` (`Verify Phone`), aligned 1-1 swap condition to `[GROUP_A]`, and added `/system-staff/health`.
+    - `SF 04`: removed `UI-43`/`UI-43a`/`UI-43b` (`/admin/identity`), added `/admin/cashflow`, and marked `UI-47b` as admin fallback deposit refund when Store auto-refund is not triggered.
+  - **Draw.io (`BRD/ERD_Level_3_Editable.drawio`)**: synced tabs `gKw0wZhZ_R-vBiWEmVyB`, `sf_01_customer_clean`, `sf_02_store_owner_clean`, `sf_03_system_staff_clean`, and `sf_04_admin_clean` with the same updates and validated XML.
+
 ### [2026-12-05] Factory-Reset Returned Buttons Into Empty Platform Warehouse & Remove Web Customer Banking Page
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit` & `npm run build` in Backend: exit `0`; `tests/rental-two-step-return-and-inspection.spec.ts`: `6/6` passed; `tests/platform-button-rental-task4-return-and-deposit-refund.spec.ts`: `5/5` passed; `tests/system-staff-devices-warranty.spec.ts`: `10/10` passed; `tests/store-rental-customer-lookup-sync.spec.ts`: `8/8` passed; `Frontend` commit `973b291` removed `/customer/banking` cleanly; `Frontend` `ReturnInspectionPanel` build + `system-staff-ui-transition.test.mjs` verified)
 - **Changes**:

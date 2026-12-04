@@ -25,8 +25,8 @@ state "UI-32a Inspect & Confirm Receipt (dialog)\n<<dialog>> [FR-19]" as UI32a <
 state "UI-33 Platform Device Templates\n/system-staff/templates [FR-24]" as UI33
 state "UI-33a Create / Edit Template (dialog)\n<<dialog>> [FR-24]" as UI33a <<dialog>> #line.dashed
 state "UI-33b Batch Deploy ≤100 Buttons (dialog)\n<<dialog>> [FR-24]" as UI33b <<dialog>> #line.dashed
+state "UI-34 Hardware Health Monitor\n/system-staff/health [FR-23, FR-29]" as UI34
 state "UI-08 System Staff Profile\n/system-staff/profile [FR-06, FR-31]" as UI08
-state "UI-08a Phone Verify / Password (dialog)\n<<dialog>> [FR-06]" as UI08a <<dialog>> #line.dashed
 state "UI-08b Logout Confirm (dialog)\n<<dialog>> [FR-05]" as UI08b <<dialog>> #line.dashed
 state "UI-08c Notification Bell (dialog)\n<<dialog>> [FR-31]" as UI08c <<dialog>> #line.dashed
 
@@ -48,7 +48,7 @@ UI31 --> UI31a : View A/B/C/D fault policy
 UI31a --> UI31 : Close
 UI31 --> UI31b : Log new warranty ticket
 UI31b --> UI31 : Submit / Cancel
-UI31 --> UI31c : Approve 1-1 swap [Group A/B]
+UI31 --> UI31c : Approve 1-1 swap [GROUP_A]
 UI31c --> UI31 : Confirm swap / Cancel
 UI31 --> UI31d : Lock defective device [Group C/D]
 UI31d --> UI31 : Lock & queue refund / Cancel
@@ -63,8 +63,8 @@ UI33a --> UI33 : Save / Cancel
 UI33 --> UI33b : Batch deploy ≤100 buttons
 UI33b --> UI33 : Confirm deploy / Cancel
 UI30 --> UI08 : Open Staff Profile
-UI08 --> UI08a : Verify Phone / Change Password
-UI08a --> UI08 : Save / Cancel
+UI30 --> UI34 : Open Hardware Health
+UI08 --> UI08 : Change Password
 UI08 --> UI08b : Sign out
 UI08b --> UI08 : Cancel
 UI30 --> UI08c : Open Notification Bell
