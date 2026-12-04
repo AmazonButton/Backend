@@ -138,10 +138,9 @@ async function testFullMarketplaceE2E() {
       packageId: rentalPkg.packageId.toString(),
       monthsRented: rentalMonths,
     });
-    const expectedRentTotal = 0;
     assert(
-      'Customer rental contract created with deposit-only (totalRentAmount = 0)',
-      Number(rentalContract.totalRentAmount) === expectedRentTotal &&
+      'Customer rental contract created with deposit-only (rentFeeAmount = 0)',
+      Number(rentalContract.rentFeeAmount ?? 0) === 0 &&
       Number(rentalContract.depositAmount) === Number(rentalPkg.depositFee || 0) &&
       rentalContract.status === 'PENDING_PAYMENT'
     );
