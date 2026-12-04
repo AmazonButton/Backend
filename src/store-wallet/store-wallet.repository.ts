@@ -144,9 +144,8 @@ export class StoreWalletRepository {
     return this.prisma.storeBankAccount.findFirst({
       where: {
         storeId,
-        verificationStatus: 'OWNERSHIP_VERIFIED',
       },
-      orderBy: [{ isDefault: 'desc' }, { lastVerifiedAt: 'desc' }],
+      orderBy: [{ isDefault: 'desc' }, { updatedAt: 'desc' }],
     });
   }
 

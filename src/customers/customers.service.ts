@@ -151,10 +151,6 @@ export class CustomersService {
       throw new NotFoundException('Tài khoản ngân hàng không tồn tại hoặc không thuộc sở hữu của bạn');
     }
 
-    if (account.verificationStatus !== 'VERIFIED') {
-      throw new BadRequestException('Chỉ tài khoản ngân hàng đã xác minh mới có thể đặt làm mặc định');
-    }
-
     const updated = await this.customersRepo.setDefaultCustomerBankAccount(profile.customerId, rawAccountId);
     return {
       id: updated.id.toString(),

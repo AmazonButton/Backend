@@ -10,7 +10,7 @@ import { handoverRentalButtonsInTx } from './rental-handover.transaction';
 
 @Injectable()
 export class RentalsRepository {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) { }
 
   async listAvailablePackages() {
     return this.prisma.rentalPackage.findMany({
@@ -393,87 +393,87 @@ export class RentalsRepository {
   }) {
     return runWithTransactionRetry(async () => {
       return this.prisma.$transaction(async (tx) => {
-      // 1. Lock the rental row with SELECT FOR UPDATE to prevent race conditions
-      const [lockedRental] = await tx.$queryRaw<Array<{
-        rental_id: bigint;
-        rental_code: string;
-        status: string;
-        end_date: Date;
-        months_rented: number;
-        total_rent_amount: any;
-      }>>`
+        // 1. Lock the rental row with SELECT FOR UPDATE to prevent race conditions
+        const [lockedRental] = await tx.$queryRaw<Array<{
+          rental_id: bigint;
+          rental_code: string;
+          status: string;
+          end_date: Date;
+          months_rented: number;
+          total_rent_amount: any;
+        }>>`
         SELECT rental_id, rental_code, status, end_date, months_rented, total_rent_amount
         FROM button_rentals
         WHERE rental_id = ${params.rentalId}
         FOR UPDATE
       `;
 
-      if (!lockedRental) {
-        throw new NotFoundException('Hợp đồng thuê không tồn tại');
-      }
+        if (!lockedRental) {
+          throw new NotFoundException('Hợp đồng thuê không tồn tại');
+        }
 
-      if (['TERMINATED', 'CANCELLED'].includes(lockedRental.status)) {
-        throw new BadRequestException('Không thể gia hạn hợp đồng thuê đã kết thúc hoặc hủy');
-      }
+        if (['TERMINATED', 'CANCELLED'].includes(lockedRental.status)) {
+          throw new BadRequestException('Không thể gia hạn hợp đồng thuê đã kết thúc hoặc hủy');
+        }
 
-      // 2. Calculate new expiration and amount on freshly locked state
-      const currentEnd = new Date(lockedRental.end_date);
-      const newEndDate = new Date(currentEnd.getTime() + params.additionalMonths * 30 * 24 * 60 * 60 * 1000);
-      const newMonthsRented = Number(lockedRental.months_rented) + params.additionalMonths;
-      const newTotalAmount = Number(lockedRental.total_rent_amount) + params.additionalAmount;
+        // 2. Calculate new expiration and amount on freshly locked state
+        const currentEnd = new Date(lockedRental.end_date);
+        const newEndDate = new Date(currentEnd.getTime() + params.additionalMonths * 30 * 24 * 60 * 60 * 1000);
+        const newMonthsRented = Number(lockedRental.months_rented) + params.additionalMonths;
+        const newTotalAmount = Number(lockedRental.total_rent_amount) + params.additionalAmount;
 
-      // 3. Atomically update button_rental
-      const updatedRental = await tx.buttonRental.update({
-        where: { rentalId: params.rentalId },
-        data: {
-          endDate: newEndDate,
-          monthsRented: newMonthsRented,
-          totalRentAmount: new Decimal(newTotalAmount),
-          updatedAt: new Date(),
-        },
-        include: {
-          package: true,
-          buttons: true,
-          customer: {
-            include: { user: true },
-          },
-          payments: { orderBy: { createdAt: 'desc' } },
-          deposit: true,
-          returns: { orderBy: { createdAt: 'desc' } },
-          refunds: {
-            include: { bankAccount: true },
-            orderBy: { createdAt: 'desc' },
-          },
-        },
-      });
-
-      // 4. Optionally generate payment transaction in same transaction
-      if (params.createPaymentTx) {
-        // Cancel prior pending payment for this rental to satisfy uq_payment_active_per_rental
-        await tx.paymentTransaction.updateMany({
-          where: { rentalId: params.rentalId, status: 'PENDING' },
-          data: { status: 'CANCELLED' },
-        });
-
-        const txCode = `EXT-RNT-${lockedRental.rental_code}-${Date.now().toString().slice(-4)}`;
-        const paymentLinkId = `pl_ext_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-        await tx.paymentTransaction.create({
+        // 3. Atomically update button_rental
+        const updatedRental = await tx.buttonRental.update({
+          where: { rentalId: params.rentalId },
           data: {
-            rentalId: params.rentalId,
-            amount: new Decimal(params.additionalAmount),
-            provider: 'PAYOS',
-            paymentMethod: 'QR',
-            transactionCode: txCode,
-            status: 'PENDING',
-            paymentLinkId,
-            checkoutUrl: `https://pay.payos.vn/web/${paymentLinkId}`,
-            qrCode: `vietqr://pay?bin=970422&acc=1029384756&amount=${params.additionalAmount}&desc=${txCode}`,
+            endDate: newEndDate,
+            monthsRented: newMonthsRented,
+            totalRentAmount: new Decimal(newTotalAmount),
+            updatedAt: new Date(),
+          },
+          include: {
+            package: true,
+            buttons: true,
+            customer: {
+              include: { user: true },
+            },
+            payments: { orderBy: { createdAt: 'desc' } },
+            deposit: true,
+            returns: { orderBy: { createdAt: 'desc' } },
+            refunds: {
+              include: { bankAccount: true },
+              orderBy: { createdAt: 'desc' },
+            },
           },
         });
-      }
 
-      return updatedRental;
-    });
+        // 4. Optionally generate payment transaction in same transaction
+        if (params.createPaymentTx) {
+          // Cancel prior pending payment for this rental to satisfy uq_payment_active_per_rental
+          await tx.paymentTransaction.updateMany({
+            where: { rentalId: params.rentalId, status: 'PENDING' },
+            data: { status: 'CANCELLED' },
+          });
+
+          const txCode = `EXT-RNT-${lockedRental.rental_code}-${Date.now().toString().slice(-4)}`;
+          const paymentLinkId = `pl_ext_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+          await tx.paymentTransaction.create({
+            data: {
+              rentalId: params.rentalId,
+              amount: new Decimal(params.additionalAmount),
+              provider: 'PAYOS',
+              paymentMethod: 'QR',
+              transactionCode: txCode,
+              status: 'PENDING',
+              paymentLinkId,
+              checkoutUrl: `https://pay.payos.vn/web/${paymentLinkId}`,
+              qrCode: `vietqr://pay?bin=970422&acc=1029384756&amount=${params.additionalAmount}&desc=${txCode}`,
+            },
+          });
+        }
+
+        return updatedRental;
+      });
     });
   }
 
@@ -852,7 +852,7 @@ export class RentalsRepository {
       const snapshotQuantity = rental.buttonQuantity;
       const snapshotPerButton = Number(rental.depositPerButton);
       if (!Number.isInteger(snapshotQuantity) || snapshotQuantity < 1 || !Number.isSafeInteger(snapshotPerButton) ||
-          snapshotPerButton * snapshotQuantity !== totalDepositCollected) {
+        snapshotPerButton * snapshotQuantity !== totalDepositCollected) {
         throw new BadRequestException('RECONCILIATION_REQUIRED: inconsistent per-button deposit snapshot');
       }
 
@@ -1114,15 +1114,15 @@ export class RentalsRepository {
         // Chỉ khi refund chưa gắn bank_account_id cụ thể mới tra cứu tài khoản mặc định
         const defaultAccounts = await tx.$queryRawUnsafe<any[]>(
           `SELECT * FROM customer_bank_accounts
-           WHERE customer_id = $1 AND verification_status = 'VERIFIED'
+           WHERE customer_id = $1
            ORDER BY is_default DESC, id DESC LIMIT 1 FOR UPDATE`,
           refund.customer_id,
         );
         bankAcc = defaultAccounts && defaultAccounts.length > 0 ? defaultAccounts[0] : null;
       }
 
-      if (!bankAcc || bankAcc.verification_status !== 'VERIFIED') {
-        throw new BadRequestException('Khách hàng chưa có tài khoản ngân hàng đã xác thực chính chủ để nhận hoàn cọc');
+      if (!bankAcc || !bankAcc.account_number_encrypted || !bankAcc.bank_bin) {
+        throw new BadRequestException('Khách hàng chưa có tài khoản ngân hàng hợp lệ để nhận hoàn cọc');
       }
 
       // Update DepositRefund status -> PENDING_PAYOUT with immutable recipient snapshot
@@ -1444,12 +1444,18 @@ export class RentalsRepository {
       }
 
       const pricing = priceRentalRenewal(rental.monthly_rent_per_button_snapshot, quantity, months);
-      return tx.billingCharge.create({ data: {
-        chargeCode: 'CHG-RENEW-' + randomUUID(), purpose: 'RENTAL_EXTENSION', targetType: 'RENTAL',
-        targetId: rentalId, currency: 'VND', totalAmount: pricing.amount, status: 'PENDING', paymentMethod: 'PAYOS',
-        lines: { create: [{ lineType: 'RENT', amount: pricing.amount, durationUnit: 'MONTH',
-          durationCount: months, quantity, unitPrice: pricing.periodPricePerButton }] },
-      }, include: { lines: true } });
+      return tx.billingCharge.create({
+        data: {
+          chargeCode: 'CHG-RENEW-' + randomUUID(), purpose: 'RENTAL_EXTENSION', targetType: 'RENTAL',
+          targetId: rentalId, currency: 'VND', totalAmount: pricing.amount, status: 'PENDING', paymentMethod: 'PAYOS',
+          lines: {
+            create: [{
+              lineType: 'RENT', amount: pricing.amount, durationUnit: 'MONTH',
+              durationCount: months, quantity, unitPrice: pricing.periodPricePerButton
+            }]
+          },
+        }, include: { lines: true }
+      });
     }), { operationName: 'CreateRentalRenewalQuote' });
   }
 
@@ -2243,9 +2249,9 @@ export class RentalsRepository {
         const sortedIds = [...uniqueIds].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
         const lockedButtons = sortedIds.length
           ? await tx.$queryRawUnsafe<any[]>(
-              `SELECT * FROM iot_button WHERE button_id = ANY($1::bigint[]) ORDER BY button_id ASC FOR UPDATE`,
-              sortedIds,
-            )
+            `SELECT * FROM iot_button WHERE button_id = ANY($1::bigint[]) ORDER BY button_id ASC FOR UPDATE`,
+            sortedIds,
+          )
           : [];
 
         const lockedRentals = await tx.$queryRawUnsafe<any[]>(

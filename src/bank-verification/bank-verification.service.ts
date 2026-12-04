@@ -364,10 +364,6 @@ export class BankVerificationService implements OnModuleInit {
       throw new NotFoundException('Tài khoản ngân hàng không tồn tại');
     }
 
-    if (account.verificationStatus !== 'OWNERSHIP_VERIFIED') {
-      throw new BadRequestException('Chỉ tài khoản đã xác minh chính chủ mới có thể đặt làm mặc định');
-    }
-
     await this.repository.setDefaultBankAccount(rawStoreId, BigInt(bankAccountId));
     return {
       success: true,

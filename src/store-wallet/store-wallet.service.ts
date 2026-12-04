@@ -220,20 +220,19 @@ export class StoreWalletService {
       }
     }
 
-    // Invariant (Section 8): Chỉ cho phép rút tiền vào tài khoản ngân hàng đã xác minh chính chủ (OWNERSHIP_VERIFIED)
+    // Lấy tài khoản ngân hàng nhận tiền của cửa hàng (không bắt buộc xác minh 2.000đ)
     let verifiedAccount = null;
     if (dto.bankAccountId) {
       verifiedAccount = await this.prisma.storeBankAccount.findFirst({
         where: {
           id: BigInt(dto.bankAccountId),
           storeId: rawStoreId,
-          verificationStatus: 'OWNERSHIP_VERIFIED',
         },
       });
       if (!verifiedAccount) {
         throw new BadRequestException({
           success: false,
-          message: 'Tài khoản ngân hàng chỉ định không hợp lệ hoặc chưa được xác minh chính chủ',
+          message: 'Tài khoản ngân hàng chỉ định không hợp lệ hoặc không thuộc cửa hàng',
           errorCode: 'INVALID_BANK_ACCOUNT',
         });
       }
@@ -241,7 +240,6 @@ export class StoreWalletService {
       verifiedAccount = await this.prisma.storeBankAccount.findFirst({
         where: {
           storeId: rawStoreId,
-          verificationStatus: 'OWNERSHIP_VERIFIED',
         },
         orderBy: [{ isDefault: 'desc' }, { updatedAt: 'desc' }],
       });
@@ -250,8 +248,8 @@ export class StoreWalletService {
     if (!verifiedAccount) {
       throw new BadRequestException({
         success: false,
-        message: 'Tài khoản ngân hàng chưa được xác minh chính chủ bằng giao dịch 2.000 VND',
-        errorCode: 'BANK_ACCOUNT_NOT_VERIFIED',
+        message: 'Cửa hàng chưa liên kết tài khoản ngân hàng nhận tiền',
+        errorCode: 'BANK_ACCOUNT_NOT_CONFIGURED',
       });
     }
 

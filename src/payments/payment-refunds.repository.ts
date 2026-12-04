@@ -543,7 +543,6 @@ export class PaymentRefundsRepository {
     const verifiedAccounts = await tx.customerBankAccount.findMany({
       where: {
         customerId,
-        verificationStatus: 'VERIFIED',
       },
       orderBy: [{ isDefault: 'desc' }, { id: 'asc' }],
     });
@@ -552,7 +551,7 @@ export class PaymentRefundsRepository {
       return {
         eligibleStatus: 'PENDING_RECIPIENT_VERIFICATION',
         recipientVerificationStatus: 'CUSTOMER_NO_VERIFIED_BANK',
-        verificationNote: 'Khách hàng chưa có tài khoản ngân hàng VERIFIED trùng với nguồn thanh toán.',
+        verificationNote: 'Khách hàng chưa lưu tài khoản ngân hàng để nhận hoàn tiền.',
         matchedBankAccount: null,
         targetBankBin: null,
         targetAccountEncrypted: null,
