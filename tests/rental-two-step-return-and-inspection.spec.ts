@@ -374,9 +374,22 @@ async function runTests() {
     );
     assert.equal(receiptRes.status, 'RECEIVED');
     assert.equal(receiptRes.depositRefund, null);
-    assert.equal(receiptRes.button.inventoryState, 'ALLOCATED_TO_STORE');
-    assert.equal(movements[0].destStoreId, BigInt(8));
-    console.log('✓ Standalone device return request & receipt work when rentalId is null');
+    assert.equal(receiptRes.button.inventoryState, 'IN_PLATFORM_WAREHOUSE');
+    assert.equal(receiptRes.button.custodyStoreId, null);
+    assert.equal(movements[0].destType, 'PLATFORM');
+    assert.equal(movements[0].destStoreId, null);
+
+    let upsertCalled = false;
+    const readOnlyRepo = new RentalsRepository({
+      rentalPackage: {
+        findMany: async () => [{ packageId: BigInt(1), packageName: 'Gói tuỳ chỉnh', buttonQuantity: 2, isActive: true }],
+        upsert: async () => { upsertCalled = true; return {}; },
+      },
+    } as any);
+    const pkgs = await readOnlyRepo.listAvailablePackages();
+    assert.equal(upsertCalled, false);
+    assert.equal(pkgs.length, 1);
+    console.log('✓ Standalone device return moves to IN_PLATFORM_WAREHOUSE & listAvailablePackages never hardcodes 1/3/5 packages');
   }
 
   console.log('All rental-two-step-return-and-inspection tests passed!');

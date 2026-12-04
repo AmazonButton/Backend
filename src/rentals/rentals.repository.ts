@@ -14,46 +14,10 @@ export class RentalsRepository {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) { }
 
   async listAvailablePackages() {
-    const existing = await this.prisma.rentalPackage.findMany({
+    return this.prisma.rentalPackage.findMany({
       where: { isActive: true },
-      orderBy: [{ buttonQuantity: 'asc' }, { monthlyPrice: 'asc' }],
+      orderBy: [{ buttonQuantity: 'asc' }, { depositFee: 'asc' }, { monthlyPrice: 'asc' }],
     });
-    const hasQty = (q: number) => existing.some((p) => p.buttonQuantity === q);
-    if (!hasQty(1) || !hasQty(3) || !hasQty(5)) {
-      const defaults = [
-        { packageCode: 'COC_1_NUT', packageName: 'Gói cọc 1 nút bấm', buttonQuantity: 1, depositFee: 200000 },
-        { packageCode: 'COC_3_NUT', packageName: 'Gói cọc 3 nút bấm', buttonQuantity: 3, depositFee: 600000 },
-        { packageCode: 'COC_5_NUT', packageName: 'Gói cọc 5 nút bấm', buttonQuantity: 5, depositFee: 1000000 },
-      ];
-      for (const item of defaults) {
-        if (!hasQty(item.buttonQuantity)) {
-          await this.prisma.rentalPackage.upsert({
-            where: { packageCode: item.packageCode },
-            update: {
-              packageName: item.packageName,
-              buttonQuantity: item.buttonQuantity,
-              monthlyPrice: 0,
-              depositFee: item.depositFee,
-              isActive: true,
-            },
-            create: {
-              packageCode: item.packageCode,
-              packageName: item.packageName,
-              description: `Cọc ${item.buttonQuantity} nút bấm thông minh (200.000đ/nút, hoàn cọc khi trả nút)`,
-              buttonQuantity: item.buttonQuantity,
-              monthlyPrice: 0,
-              depositFee: item.depositFee,
-              isActive: true,
-            },
-          }).catch(() => { });
-        }
-      }
-      return this.prisma.rentalPackage.findMany({
-        where: { isActive: true },
-        orderBy: [{ buttonQuantity: 'asc' }, { depositFee: 'asc' }],
-      });
-    }
-    return existing;
   }
 
   async findPackageById(packageId: bigint) {
@@ -761,7 +725,54 @@ export class RentalsRepository {
       if (!authority.length) throw new ForbiddenException('Active store owner authority required');
     }
 
-    return staffStoreId || targetStoreId;
+    return {
+      receiptStoreId: staffStoreId || targetStoreId,
+      isPlatformOperator,
+    };
+  }
+
+  /**
+   * Shared helper: restores a returned button to either platform central warehouse
+   * (IN_PLATFORM_WAREHOUSE) or receiving store custody (ALLOCATED_TO_STORE) and logs DeviceMovement.
+   */
+  private async restoreReturnedButtonToWarehouseTx(
+    tx: any,
+    params: {
+      buttonId: bigint;
+      rentalId: bigint | null;
+      receiptStoreId: bigint;
+      isPlatformOperator: boolean;
+      staffUserId: bigint | null;
+    },
+  ) {
+    const updatedButton = await tx.ioTButton.update({
+      where: { buttonId: params.buttonId },
+      data: {
+        customerId: null,
+        rentalId: null,
+        addressId: null,
+        custodyStoreId: params.isPlatformOperator ? null : params.receiptStoreId,
+        inventoryState: params.isPlatformOperator ? 'IN_PLATFORM_WAREHOUSE' : 'ALLOCATED_TO_STORE',
+        status: 'INACTIVE',
+        canOrder: false,
+      },
+    });
+
+    await tx.deviceMovement.create({
+      data: {
+        buttonId: params.buttonId,
+        sourceType: 'CUSTOMER',
+        destType: params.isPlatformOperator ? 'PLATFORM' : 'STORE',
+        destStoreId: params.isPlatformOperator ? null : params.receiptStoreId,
+        rentalId: params.rentalId,
+        actorUserId: params.staffUserId,
+        reason: params.isPlatformOperator
+          ? 'Kỹ thuật hệ thống thu hồi nút về kho hệ thống'
+          : 'Khách hàng trả nút thuê về kho cửa hàng tiếp nhận',
+      },
+    });
+
+    return updatedButton;
   }
 
   async createReturnRequestTx(rentalId: bigint, buttonId: bigint) {
@@ -845,18 +856,18 @@ export class RentalsRepository {
       const isNumeric = /^\d+$/.test(trimmed);
       const lockedButtons = isNumeric
         ? await tx.$queryRawUnsafe<any[]>(
-            `SELECT * FROM iot_button
+          `SELECT * FROM iot_button
              WHERE device_id = $1 OR button_code = $1 OR button_id = $2
              LIMIT 1 FOR UPDATE`,
-            trimmed,
-            BigInt(trimmed),
-          )
+          trimmed,
+          BigInt(trimmed),
+        )
         : await tx.$queryRawUnsafe<any[]>(
-            `SELECT * FROM iot_button
+          `SELECT * FROM iot_button
              WHERE device_id = $1 OR button_code = $1
              LIMIT 1 FOR UPDATE`,
-            trimmed,
-          );
+          trimmed,
+        );
 
       if (!lockedButtons || lockedButtons.length === 0) {
         throw new NotFoundException('Không tìm thấy thiết bị này trong hệ thống');
@@ -954,13 +965,17 @@ export class RentalsRepository {
       const rawButton = lockedButtons[0];
       const staffUserId = storeStaffUser.userId ? BigInt(storeStaffUser.userId) : null;
 
-      // Nhánh nút gắn trực tiếp (không có hợp đồng button_rentals): thu hồi về kho cửa hàng, không phát sinh hoàn cọc
+      // Nhánh nút gắn trực tiếp (không có hợp đồng button_rentals): thu hồi về kho, không phát sinh hoàn cọc
       if (rawReturn.rental_id == null) {
         const directTargetStoreId = rawButton.custody_store_id || rawButton.store_id;
         if (!directTargetStoreId) {
           throw new BadRequestException('Thiết bị chưa xác định kho tiếp nhận để thu hồi');
         }
-        const receiptStoreId = await this.verifyReturnReceiverAuthorityTx(tx, storeStaffUser, BigInt(directTargetStoreId));
+        const { receiptStoreId, isPlatformOperator } = await this.verifyReturnReceiverAuthorityTx(
+          tx,
+          storeStaffUser,
+          BigInt(directTargetStoreId),
+        );
 
         const updatedReturn = await tx.rentalReturn.update({
           where: { returnId },
@@ -974,29 +989,12 @@ export class RentalsRepository {
           },
         });
 
-        const updatedButton = await tx.ioTButton.update({
-          where: { buttonId: rawReturn.button_id },
-          data: {
-            customerId: null,
-            rentalId: null,
-            addressId: null,
-            custodyStoreId: receiptStoreId,
-            inventoryState: 'ALLOCATED_TO_STORE',
-            status: 'INACTIVE',
-            canOrder: false,
-          },
-        });
-
-        await tx.deviceMovement.create({
-          data: {
-            buttonId: rawReturn.button_id,
-            sourceType: 'CUSTOMER',
-            destType: 'STORE',
-            destStoreId: receiptStoreId,
-            rentalId: null,
-            actorUserId: staffUserId,
-            reason: 'Khách hàng trả nút bấm về kho cửa hàng tiếp nhận',
-          },
+        const updatedButton = await this.restoreReturnedButtonToWarehouseTx(tx, {
+          buttonId: rawReturn.button_id,
+          rentalId: null,
+          receiptStoreId,
+          isPlatformOperator,
+          staffUserId,
         });
 
         if ((tx as any).rentalAuditLog) {
@@ -1049,7 +1047,11 @@ export class RentalsRepository {
       // Kiểm tra fulfillmentStoreId & quyền nhân viên/cửa hàng tiếp nhận
       const targetStoreId = rental.fulfillmentStoreId;
       if (!targetStoreId) throw new BadRequestException('Rental has no authorized fulfillment store for returns');
-      const receiptStoreId = await this.verifyReturnReceiverAuthorityTx(tx, storeStaffUser, targetStoreId);
+      const { receiptStoreId, isPlatformOperator } = await this.verifyReturnReceiverAuthorityTx(
+        tx,
+        storeStaffUser,
+        targetStoreId,
+      );
 
       // 2. Update RentalReturn sang RECEIVED
       const updatedReturn = await tx.rentalReturn.update({
@@ -1064,35 +1066,13 @@ export class RentalsRepository {
         },
       });
 
-      // 3. Khôi phục quyền sở hữu nút:
-      // - Nếu SYSTEM_STAFF / ADMIN tiếp nhận -> hoàn thẳng về kho hệ thống (IN_WAREHOUSE, custodyStoreId = null)
-      // - Nếu Store tiếp nhận -> hoàn về kho Store (ALLOCATED_TO_STORE)
-      const updatedButton = await tx.ioTButton.update({
-        where: { buttonId: rawReturn.button_id },
-        data: {
-          customerId: null,
-          rentalId: null,
-          addressId: null,
-          custodyStoreId: isPlatformOperator ? null : receiptStoreId,
-          inventoryState: isPlatformOperator ? 'IN_WAREHOUSE' : 'ALLOCATED_TO_STORE',
-          status: 'INACTIVE',
-          canOrder: false,
-        },
-      });
-
-      // 4. Ghi nhận DeviceMovement với nguồn thực tế từ CUSTOMER
-      await tx.deviceMovement.create({
-        data: {
-          buttonId: rawReturn.button_id,
-          sourceType: 'CUSTOMER',
-          destType: isPlatformOperator ? 'PLATFORM' : 'STORE',
-          destStoreId: isPlatformOperator ? null : receiptStoreId,
-          rentalId: rawReturn.rental_id,
-          actorUserId: staffUserId,
-          reason: isPlatformOperator
-            ? 'Kỹ thuật hệ thống thu hồi nút thuê về kho hệ thống'
-            : 'Khách hàng trả nút thuê về kho cửa hàng tiếp nhận',
-        },
+      // 3-4. Khôi phục quyền sở hữu nút (kho hệ thống IN_PLATFORM_WAREHOUSE cho SYSTEM_STAFF/ADMIN, hoặc ALLOCATED_TO_STORE cho Store) & ghi nhận DeviceMovement
+      const updatedButton = await this.restoreReturnedButtonToWarehouseTx(tx, {
+        buttonId: rawReturn.button_id,
+        rentalId: rawReturn.rental_id,
+        receiptStoreId,
+        isPlatformOperator,
+        staffUserId,
       });
 
       // 5. Tính khoản cọc theo snapshot nghiệp vụ và bảo toàn chính xác:
@@ -2094,102 +2074,9 @@ export class RentalsRepository {
           };
         }
 
-        if (['ACTIVE', 'EXPIRED'].includes(rental.status)) {
-          const createdReturnIds: string[] = [];
-          for (const btn of lockedButtons || []) {
-            if (btn.inventory_state === 'IN_CUSTOMER_CUSTODY') {
-              const existingPending = await tx.rentalReturn.findFirst({
-                where: {
-                  buttonId: BigInt(btn.button_id),
-                  rentalId,
-                  status: 'PENDING_RECEIPT',
-                },
-              });
-              if (!existingPending) {
-                await tx.ioTButton.update({
-                  where: { buttonId: BigInt(btn.button_id) },
-                  data: {
-                    inventoryState: 'RETURN_IN_TRANSIT',
-                    canOrder: false,
-                  },
-                });
-                const returnCode = `RET-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
-                const createdReturn = await tx.rentalReturn.create({
-                  data: {
-                    returnCode,
-                    rentalId,
-                    buttonId: BigInt(btn.button_id),
-                    status: 'PENDING_RECEIPT',
-                  },
-                });
-                createdReturnIds.push(createdReturn.returnId.toString());
-                const targetStoreId = rental.fulfillment_store_id || btn.custody_store_id || null;
-                await tx.outboxEvent.create({
-                  data: {
-                    eventType: 'RENTAL_RETURN_REQUESTED',
-                    payload: {
-                      returnId: createdReturn.returnId.toString(),
-                      returnCode: createdReturn.returnCode,
-                      rentalId: rentalId.toString(),
-                      buttonId: String(btn.button_id),
-                      customerId: String(rental.customer_id),
-                      storeId: targetStoreId ? String(targetStoreId) : null,
-                    },
-                    status: 'PENDING',
-                  },
-                });
-              }
-            }
-          }
-
-          await tx.buttonRental.update({
-            where: { rentalId },
-            data: { status: 'RETURN_REQUESTED' },
-          });
-
-          if ((tx as any).rentalAuditLog) {
-            await (tx as any).rentalAuditLog.create({
-              data: {
-                actorType: actor.isAdmin ? 'ADMIN' : 'CUSTOMER',
-                actorUserId: actor.userId ? BigInt(actor.userId) : null,
-                action: 'CANCEL_RENTAL_TO_RETURN',
-                entityType: 'BUTTON_RENTAL',
-                entityId: rentalId,
-                afterData: {
-                  previousStatus: rental.status,
-                  newStatus: 'RETURN_REQUESTED',
-                  createdReturnIds,
-                  reason: reason?.trim() || null,
-                },
-              },
-            });
-          }
-
-          const updatedRental = await tx.buttonRental.findUnique({
-            where: { rentalId },
-            include: {
-              package: true,
-              buttons: true,
-              customer: { include: { user: true } },
-              payments: { orderBy: { createdAt: 'desc' } },
-              deposit: true,
-              returns: { orderBy: { createdAt: 'desc' } },
-              refunds: { include: { bankAccount: true }, orderBy: { createdAt: 'desc' } },
-            },
-          });
-
-          return {
-            alreadyCancelled: false,
-            movedToReturn: true,
-            rental: updatedRental,
-            depositRefund: null,
-            cancelledLinkIds: [] as string[],
-          };
-        }
-
         if (!['PENDING_PAYMENT', 'PENDING_HANDOVER'].includes(rental.status)) {
           throw new BadRequestException(
-            `Không thể hủy hợp đồng ở trạng thái hiện tại (${rental.status}).`,
+            `Chỉ có thể hủy hợp đồng khi đang chờ thanh toán hoặc chờ bàn giao thiết bị (trạng thái hiện tại: ${rental.status}). Nếu đã nhận nút, vui lòng dùng quy trình trả nút.`,
           );
         }
 
