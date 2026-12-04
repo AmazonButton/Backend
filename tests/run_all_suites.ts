@@ -59,11 +59,6 @@ const suites: TestSuite[] = [
     args: ['tsx', path.join(__dirname, 'order-minimum-value.spec.ts')],
   },
   {
-    name: '12. Didit eKYC Identity Verification Suite',
-    command: 'npx',
-    args: ['tsx', path.join(__dirname, 'identity-verification-didit.spec.ts')],
-  },
-  {
     name: '13. Penny-Deposit Bank Account Verification (2.000 VND) Suite',
     command: 'npx',
     args: ['tsx', path.join(__dirname, 'bank-account-verification.spec.ts')],

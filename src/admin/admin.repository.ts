@@ -1126,10 +1126,9 @@ export class AdminRepository {
           COUNT(*) FILTER (WHERE sw.status = 'FAILED')::int AS failed
         FROM store_withdrawals sw
       `),
-      this.prisma.$queryRaw<Array<{ pending_bank_verification: number; pending_kyc: number }>>(Prisma.sql`
+      this.prisma.$queryRaw<Array<{ pending_bank_verification: number }>>(Prisma.sql`
         SELECT
-          (SELECT COUNT(*)::int FROM store_bank_accounts sba WHERE sba.verification_status = 'PENDING') AS pending_bank_verification,
-          (SELECT COUNT(*)::int FROM identity_verification_sessions iv WHERE iv.status IN ('PENDING', 'IN_REVIEW') AND iv.deleted_at IS NULL) AS pending_kyc
+          (SELECT COUNT(*)::int FROM store_bank_accounts sba WHERE sba.verification_status = 'PENDING') AS pending_bank_verification
       `),
       this.prisma.$queryRaw<Array<{ unresolved_count: number }>>(Prisma.sql`
         SELECT COUNT(*)::int AS unresolved_count
@@ -1146,7 +1145,7 @@ export class AdminRepository {
     const dev = deviceRows[0] || { total: 0, active: 0, inactive: 0, low_battery: 0, unassigned: 0 };
     const rent = rentalRows[0] || { total: 0, pending_payment: 0, active: 0, expiring_soon: 0, expired: 0 };
     const w = withdrawalRows[0] || { pending: 0, processing: 0, completed: 0, rejected: 0, failed: 0 };
-    const v = verificationRows[0] || { pending_bank_verification: 0, pending_kyc: 0 };
+    const v = verificationRows[0] || { pending_bank_verification: 0 };
     const dlq = dlqRows[0]?.unresolved_count || 0;
 
     const toNumber = (val: unknown) => Number(val || 0);
@@ -1163,9 +1162,6 @@ export class AdminRepository {
     }
     if (dlq > 0) {
       alerts.push({ code: 'DLQ_UNRESOLVED', message: `CÃ³ ${dlq} tÃ¡c vá»¥ hÃ ng Ä‘á»£i (DLQ) bá»‹ lá»—i chÆ°a xá»­ lÃ½`, severity: 'CRITICAL', count: dlq });
-    }
-    if (v.pending_kyc > 0) {
-      alerts.push({ code: 'PENDING_KYC', message: `CÃ³ ${v.pending_kyc} há»“ sÆ¡ xÃ¡c thá»±c eKYC chá» duyá»‡t`, severity: 'INFO', count: v.pending_kyc });
     }
 
     let comparison = null;
@@ -1263,7 +1259,6 @@ export class AdminRepository {
       },
       verifications: {
         pendingBankVerification: toNumber(v.pending_bank_verification),
-        pendingKyc: toNumber(v.pending_kyc),
       },
       dlq: {
         unresolvedCount: dlq,

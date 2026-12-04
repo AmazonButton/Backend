@@ -1,0 +1,1292 @@
+{
+  "date": "2026-12-04",
+  "commit": "9c18bfa5a3b57949c9b898709e20403573376f59",
+  "diagram_sha256": "896ac9c74a0b672a9f7cb539ac14b8df2a4c725c3de3303d140b91b69594f090",
+  "pages": 176,
+  "review_type": "Static review; no runtime/production verification",
+  "findings": [
+    {
+      "id": "F01",
+      "severity": "HIGH",
+      "title": "Phone OTP vẫn nằm trong luồng Google OAuth",
+      "explanation": "SEQ33 đã đổi nhãn URL sang google-login nhưng vẫn truyền firebaseIdToken, gọi registerByPhoneTx và verifyFirebasePhoneToken; ACT21/CLS33 cũng còn nhánh Phone Auth. Backend hiện nhận GoogleLoginDto.token và xử lý Google OAuth. Cần xóa nhánh Phone Auth khỏi mô hình backend hiện hành, không chỉ đổi tiêu đề. Frontend/Mobile vẫn còn UI gọi endpoint phone cũ: đây là lệch tích hợp, không có nghĩa UI đã bị xóa.",
+      "diagram_evidence": [
+        {
+          "tab": 49,
+          "tab_name": "[ACT21] Google Auth & Rate Limit",
+          "tab_id": "page_act21_phone_google_auth",
+          "cell_id": "page_act21_phone_google_auth_v_fb",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 38424,
+          "text": "Verify Firebase Phone ID Token",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 126,
+          "tab_name": "[CLS 33] Google Auth & Avatar/Logo",
+          "tab_id": "page_cls_33_phone_google_auth_media",
+          "cell_id": "cls_PhoneSvc_meth",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 49522,
+          "text": "+ verifyFirebasePhoneToken(tok) : PhoneResult\n+ verifyPhoneToken(tok, userId)",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 162,
+          "tab_name": "[SEQ 33] Google Auth & Avatar/Logo",
+          "tab_id": "page_seq_33_phone_google_auth_media",
+          "cell_id": "page_seq_33_phone_google_auth_media_msg_1",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 65082,
+          "text": "POST /api/v1/auth/google-login (deprecated phone removed)(firebaseIdToken, fullName)",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 162,
+          "tab_name": "[SEQ 33] Google Auth & Avatar/Logo",
+          "tab_id": "page_seq_33_phone_google_auth_media",
+          "cell_id": "page_seq_33_phone_google_auth_media_msg_8",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 65131,
+          "text": "registerByPhoneTx() -> INSERT users, customer_profile, refresh_tokens",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\auth\\auth.controller.ts",
+          "line": 51,
+          "excerpt": "51:   @Post('google-login')\n52:   googleLogin(@Body() body: GoogleLoginDto, @Request() req: any) {\n53:     const ip = req.ip || req.socket?.remoteAddress;\n54:     const userAgent = req.headers['user-agent']?.toString();\n55:     return this.authService.googleLogin(body, ip, userAgent);\n56:   }\n57: \n58:   @UseGuards(AuthRateLimitGuard)"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\auth\\auth.service.ts",
+          "line": 310,
+          "excerpt": "310:   async googleLogin(body: GoogleLoginDto | string, ip?: string, userAgent?: string) {\n311:     const dto: GoogleLoginDto = typeof body === 'string' ? { token: body } : body;\n312:     const rawToken = dto.token?.trim();\n313: \n314:     let verifiedUser: { email: string; name?: string; picture?: string; id?: string; hd?: string } | null = null;\n315: \n316:     if (rawToken) {\n317:       const expectedAud = process.env.GOOGLE_CLIENT_ID?.trim();\n318: \n319:       // Helper: Fetch with strict 5-second timeout and guaranteed timer cleanup\n320:       const fetchWithTimeout = async (url: string, options: RequestInit = {}, timeoutMs = 5000) => {\n321:         const controller = new AbortController();\n322:         const timer = setTimeout(() => controller.abort(), timeoutMs);\n323:         try {\n324:           return await fetch(url, { ...options, signal: controller.signal });\n325:         } finally {\n326:           clearTimeout(timer);\n327:         }\n328:       };\n329: \n330:       // 1. Primary: Verify Google ID token via google-auth-library\n331:       // Cryptographically checks RSA signature against Google's public certs, expiry, and audience locally\n332:       try {\n333:         const ticket = await this.googleOAuthClient.verifyIdToken({\n334:           idToken: rawToken,\n335:           audience: expectedAud || undefined,\n336:         });\n337:         const payload = ticket.getPayload();\n338:         const isEmailVerified =\n339:           payload?.email_verified === true || (payload as any)?.email_verified === 'true';\n340: \n341:         if (payload?.email && isEmailVerified) {\n342:           verifiedUser = {\n343:             email: payload.email,\n344:             name: payload.name || payload.email.split('@')[0],"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\auth\\dto\\auth.dto.ts",
+          "line": 124,
+          "excerpt": "124: export class GoogleLoginDto {\n125:   @IsOptional()\n126:   @IsString()\n127:   token?: string;\n128: \n129:   @IsOptional()\n130:   @IsEmail({}, { message: 'Định dạng email không hợp lệ' })"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\Frontend\\src\\services\\phone-auth-flow.ts",
+          "line": 24,
+          "excerpt": "24:   const response = await transport.post(mode === 'verify' ? '/auth/phone/verify' : `/auth/${mode}-by-phone`, body);\n25:   const envelope = response.data;"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "severity": "HIGH",
+      "title": "Luồng hoàn cọc vẫn bắt buộc Admin duyệt",
+      "explanation": "ACT13/CLS18/SEQ18 giữ bước duyệt Admin như luồng chính bắt buộc; CLS18 đặt approveDepositRefund trong AdminRentalsController và cấm Staff tự duyệt. Code confirmReturnReceipt mặc định tự gọi approveDepositRefundTx khi autoPayout != false. Cần vẽ nhánh tự động PENDING_PAYOUT/REFUNDED, fallback PENDING_APPROVAL; endpoint duyệt bổ sung thuộc RentalsController.",
+      "diagram_evidence": [
+        {
+          "tab": 38,
+          "tab_name": "[ACT13] Button Return & Deposit Refund",
+          "tab_id": "page_act13_return_and_deposit_refund",
+          "cell_id": "a_adm_app",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 36483,
+          "text": "Approve Deposit Refund",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 111,
+          "tab_name": "[CLS 18] Button Return, Inspection & Deposit Refund",
+          "tab_id": "page_cls_18_return_inspect_refund",
+          "cell_id": "cls_AdmRentCtrl_meth",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 46753,
+          "text": "+ approveDepositRefund(id, req)",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 111,
+          "tab_name": "[CLS 18] Button Return, Inspection & Deposit Refund",
+          "tab_id": "page_cls_18_return_inspect_refund",
+          "cell_id": "note_br_cls18",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 46852,
+          "text": "BR-DEP-01 (RentalsService): Separation of duties — SYSTEM_STAFF inspects & calculates deduction; cannot approve payout\nBR-DEP-02 (OutboxConsumerService): SUPER_ADMIN approval enqueues idempotent PayOS DepositRefund payout",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 147,
+          "tab_name": "[SEQ 18] Button Return, Inspection & Deposit Refund",
+          "tab_id": "page_seq_18_return_inspect_refund",
+          "cell_id": "page_seq_18_return_inspect_refund_msg_72",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 58701,
+          "text": "17. POST /api/v1/rentals/refunds/:refundId/approve(@Roles('ADMIN',\n'SYSTEM_ADMIN','SUPER_ADMIN'))",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\rentals\\rentals.service.ts",
+          "line": 776,
+          "excerpt": "776:   async confirmReturnReceipt(\n777:     returnIdStr: string | bigint,\n778:     user: any,\n779:     inspectionNote?: string,\n780:     options?: {\n781:       condition?: 'GOOD' | 'MINOR_DAMAGE' | 'SEVERE_DAMAGE';\n782:       deductionPercent?: number;\n783:       autoPayout?: boolean;\n784:     },\n785:   ) {\n786:     const returnId = BigInt(returnIdStr);\n787:     const result = await this.rentalsRepo.confirmReturnReceiptTx(\n788:       returnId,\n789:       user,\n790:       inspectionNote,\n791:       options,\n792:     );\n793: \n794:     let finalRefund = result.depositRefund;\n795:     let autoPayoutStatus: string = finalRefund?.status || 'PENDING_APPROVAL';\n796: \n797:     if (\n798:       options?.autoPayout !== false &&\n799:       result.depositRefund?.refundId &&\n800:       typeof this.rentalsRepo.approveDepositRefundTx === 'function'\n801:     ) {\n802:       try {\n803:         const payoutResult = await this.rentalsRepo.approveDepositRefundTx(\n804:           result.depositRefund.refundId,\n805:           user,\n806:         );\n807:         if (payoutResult?.status) {\n808:           autoPayoutStatus = payoutResult.status;\n809:           finalRefund = {\n810:             ...result.depositRefund,\n811:             status: payoutResult.status,\n812:           };\n813:         }\n814:       } catch (err: any) {\n815:         // Nếu khách chưa có tài khoản ngân hàng VERIFIED, giữ PENDING_APPROVAL để chi sau khi xác minh\n816:         autoPayoutStatus = err?.message || 'PENDING_APPROVAL';\n817:       }\n818:     }"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\rentals\\rentals.controller.ts",
+          "line": 180,
+          "excerpt": "180:   @Post('refunds/:refundId/approve')\n181:   async approveDepositRefund(\n182:     @Param('refundId') refundId: string,\n183:     @Request() req: any,\n184:   ) {\n185:     const data = await this.rentalsService.approveDepositRefund(refundId, req.user);\n186:     return {\n187:       success: true,\n188:       message: 'Duyệt yêu cầu hoàn cọc thành công (chuyển sang chờ chi trả Payout)',\n189:       data,\n190:     };"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "severity": "HIGH",
+      "title": "Guard đổi bảo hành cho phép cả nhóm B",
+      "explanation": "ST08 ghi [Group A/B | 1-1]. Code service và repository chỉ cho GROUP_A. GROUP_B có thể được tính khấu trừ 0 nhưng vẫn không được approve-swap; cần sửa guard thành GROUP_A.",
+      "diagram_evidence": [
+        {
+          "tab": 60,
+          "tab_name": "[ST08] WarrantyTicket State",
+          "tab_id": "page_st08_warranty_ticket",
+          "cell_id": "page_st08_warranty_ticket_t2",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 39869,
+          "text": "approveSwapAtomicTx() [Group A/B\n1-1]",
+          "source": "w_pend",
+          "target": "w_swap"
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\warranty\\warranty.service.ts",
+          "line": 222,
+          "excerpt": "222:     if (ticket.faultGroup !== WarrantyFaultGroupEnum.GROUP_A) {\n223:       throw new BadRequestException(\n224:         'Chỉ hỗ trợ duyệt đổi 1-1 miễn phí cho thiết bị thuộc Nhóm A (Lỗi kỹ thuật tự nhiên 0% khấu trừ). Với lỗi hư hỏng do người dùng (Nhóm C/D), vui lòng thu hồi/khóa thiết bị và tất toán cọc.',\n225:       );\n226:     }\n227: \n228:     const requestedDeviceId = dto.replacementDeviceId?.trim();\n229:     if (requestedDeviceId && ticket.button?.deviceId && requestedDeviceId.toUpperCase() === ticket.button.deviceId.toUpperCase()) {"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\warranty\\warranty.repository.ts",
+          "line": 207,
+          "excerpt": "207:       if (preTicket.faultGroup !== 'GROUP_A') {\n208:         throw new BadRequestException(\n209:           'Chỉ hỗ trợ duyệt đổi 1-1 miễn phí cho thiết bị thuộc Nhóm A (Lỗi kỹ thuật tự nhiên 0% khấu trừ).',\n210:         );\n211:       }\n212:       if (replacementButtonId === preTicket.buttonId) {"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "severity": "HIGH",
+      "title": "SEQ19 đảo thứ tự khóa database",
+      "explanation": "Sequence vẫn khóa warranty_tickets trước iot_button trong swap và lock-device. Code pre-read ticket không giữ khóa, sau đó khóa iot_button tăng dần rồi mới khóa warranty_tickets. Note Code Sync đúng nhưng message SQL chưa sửa. Cần sửa chính thứ tự message.",
+      "diagram_evidence": [
+        {
+          "tab": 148,
+          "tab_name": "[SEQ 19] Hardware Warranty Intake & Swap",
+          "tab_id": "page_seq_19_warranty_tickets",
+          "cell_id": "page_seq_19_warranty_tickets_msg_79",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 59312,
+          "text": "19j. SQL: BEGIN; SELECT ticket_id\nFROM warranty_tickets WHERE\nticket_id=$1 FOR UPDATE;\nSELECT button_id FROM iot_button\nWHERE button_id IN(...) ORDER BY\nbutton_id ASC FOR UPDATE;\nopt SELECT rental_id FROM\nbutton_rentals FOR UPDATE; UPDATE\niot_button(old→DEFECTIVE_RETURN,\nnew→inherit);\nUPDATE button_product; INSERT 2x\ndevice_movements; UPDATE\nwarranty_tickets SET status=\n'APPROVED_SWAP'; COMMIT",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 148,
+          "tab_name": "[SEQ 19] Hardware Warranty Intake & Swap",
+          "tab_id": "page_seq_19_warranty_tickets",
+          "cell_id": "page_seq_19_warranty_tickets_msg_92",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 59403,
+          "text": "20f. SQL: BEGIN; SELECT ticket_id\nFROM warranty_tickets FOR UPDATE;\nSELECT button_id FROM iot_button\nFOR UPDATE;\nUPDATE iot_button SET status=\n'DISABLED', inventory_state=\n'DEFECTIVE_RETURN', rental_id=\nNULL;\nopt SELECT * FROM rental_deposits\nFOR UPDATE → INSERT INTO\ndeposit_refunds(PENDING_APPROVAL);\nINSERT device_movements(CUSTOMER→\nLOCKED); UPDATE warranty_tickets\nSET status='RESOLVED'; COMMIT",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\warranty\\warranty.repository.ts",
+          "line": 217,
+          "excerpt": "217:       const [firstBtnId, secondBtnId] =\n218:         preTicket.buttonId < replacementButtonId\n219:           ? [preTicket.buttonId, replacementButtonId]\n220:           : [replacementButtonId, preTicket.buttonId];\n221:       await tx.$queryRaw`\n222:         SELECT button_id FROM iot_button\n223:         WHERE button_id IN (${firstBtnId}, ${secondBtnId})\n224:         ORDER BY button_id ASC\n225:         FOR UPDATE\n226:       `;\n227: \n228:       // 1.2. Sau đó mới khóa & xác thực lại ticket\n229:       await tx.$queryRaw`\n230:         SELECT ticket_id FROM warranty_tickets WHERE ticket_id = ${ticketId} FOR UPDATE\n231:       `;\n232:       const ticket = await tx.warrantyTicket.findUnique({\n233:         where: { ticketId },"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\warranty\\warranty.repository.ts",
+          "line": 449,
+          "excerpt": "449:         SELECT button_id FROM iot_button WHERE button_id = ${preTicket.buttonId} FOR UPDATE\n450:       `;\n451:       await tx.$queryRaw`\n452:         SELECT ticket_id FROM warranty_tickets WHERE ticket_id = ${ticketId} FOR UPDATE\n453:       `;"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "severity": "HIGH",
+      "title": "Đơn web vẫn được mô tả là bị chặn ngoài 5 km",
+      "explanation": "FE4 ghi backend chặn đơn /shop >5 km; SEQ10 khẳng định bắt GPS và reject ngoài 5 km. Code storefront đã bỏ chặn bán kính, GPS tùy chọn; addressId vẫn kiểm tra ownership, distance lưu best-effort. FLOW05 mô tả đúng hơn và đang mâu thuẫn với hai tab này.",
+      "diagram_evidence": [
+        {
+          "tab": 84,
+          "tab_name": "[FE 4] Cụm 4 - Địa chỉ & 5km",
+          "tab_id": "page_fe_c4_address",
+          "cell_id": "page_fe_c4_address_g3",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 42694,
+          "text": "[ĐÃ CÓ] ShopPage tính lọc cửa hàng & Backend chặn đơn > 5 km khi submit",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 139,
+          "tab_name": "[SEQ 10] Website Storefront Checkout",
+          "tab_id": "page_seq_10_storefront_order",
+          "cell_id": "note-20261202-final-seq10",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 55094,
+          "text": "Cập nhật 02/12/2026 (Cuối ngày): Chặn bán kính 5 km cho Storefront Checkout\n• DeliveryEligibilityService.verifyForStorefrontOrder kiểm tra <= 5 km (Goong Distance Matrix).\n• Lỗi: 400 ADDRESS_COORDINATES_MISSING / STORE_COORDINATES_MISSING, 409 ADDRESS_OUTSIDE_DELIVERY_AREA.",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\orders\\delivery-eligibility.service.ts",
+          "line": 596,
+          "excerpt": "596:    * Regular storefront orders are allowed at any distance (store decides acceptance).\n597:    * Enforces BOLA ownership when addressId is provided and records GPS/distance best-effort.\n598:    */\n599:   async verifyForStorefrontOrder(params: {\n600:     store: { storeId: bigint; latitude?: any; longitude?: any; address?: string | null };\n601:     customerId?: bigint | null;\n602:     addressIdRaw?: string | number | null;\n603:     latitude?: number;"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\orders\\delivery-eligibility.service.ts",
+          "line": 617,
+          "excerpt": "617:     let deliveryAddressId: bigint | undefined;\n618:     let addressCoords: { latitude: number; longitude: number } | null = null;\n619: \n620:     if (params.customerId && params.addressIdRaw !== undefined && params.addressIdRaw !== null && String(params.addressIdRaw).trim() !== '') {\n621:       let parsedAddressId: bigint;\n622:       try {\n623:         parsedAddressId = BigInt(String(params.addressIdRaw).trim());\n624:       } catch {\n625:         throw new ForbiddenException({\n626:           success: false,\n627:           errorCode: 'DELIVERY_ADDRESS_ACCESS_DENIED',\n628:           code: 'DELIVERY_ADDRESS_ACCESS_DENIED',\n629:           message: 'Địa chỉ giao hàng không hợp lệ hoặc không thuộc tài khoản của bạn.',\n630:         });\n631:       }\n632: \n633:       const address = await this.prisma.customerAddress.findUnique({\n634:         where: { addressId: parsedAddressId },\n635:       });\n636: \n637:       if (!address || address.customerId !== params.customerId) {\n638:         throw new ForbiddenException({\n639:           success: false,\n640:           errorCode: 'DELIVERY_ADDRESS_ACCESS_DENIED',\n641:           code: 'DELIVERY_ADDRESS_ACCESS_DENIED',\n642:           message: 'Địa chỉ giao hàng không thuộc tài khoản của bạn.',\n643:         });\n644:       }\n645: \n646:       deliveryAddressId = address.addressId;\n647:       addressCoords = this.tryParseCoordinatePair(address.latitude, address.longitude);\n648:     } else {\n649:       addressCoords = this.tryParseCoordinatePair(params.latitude, params.longitude);\n650:     }\n651: \n652:     const storeCoords = this.tryParseCoordinatePair(params.store?.latitude, params.store?.longitude);\n653:     let distanceMeters: number | undefined;\n654:     let deliveryDistanceSource: string | undefined;\n655: \n656:     if (storeCoords && addressCoords) {\n657:       try {\n658:         distanceMeters = await this.fetchGoongDistanceMeters({\n659:           storeId: BigInt(params.store.storeId),\n660:           addressId: deliveryAddressId ?? BigInt(0),\n661:           storeLat: storeCoords.latitude,\n662:           storeLng: storeCoords.longitude,\n663:           addressLat: addressCoords.latitude,\n664:           addressLng: addressCoords.longitude,\n665:           requestId: params.requestId,\n666:         });\n667:         deliveryDistanceSource = DELIVERY_DISTANCE_SOURCE;\n668:       } catch (err: any) {\n669:         this.logger.warn(\n670:           `[verifyForStorefrontOrder] Best-effort distance lookup skipped for store ${params.store.storeId}: ${err?.message}`,\n671:         );\n672:       }"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "severity": "HIGH",
+      "title": "eKYC bị vẽ thành điều kiện bắt buộc approve Store",
+      "explanation": "CLS05 yêu cầu pass Didit rồi approve/kích hoạt StoreWallet; FLOW02 chỉ tới Admin Approves Store khi eKYC Approved=Yes. Backend approveStore không kiểm tra KYC, không tạo ví: chỉ tìm store, update store/user ACTIVE và xóa cache. Bỏ guard nếu mô tả backend hiện hành; nếu là UX hoặc chính sách dự kiến phải ghi rõ phạm vi.",
+      "diagram_evidence": [
+        {
+          "tab": 98,
+          "tab_name": "[CLS 05] Admin Store Approval & Rejection",
+          "tab_id": "page_cls_05_admin_store_approval",
+          "cell_id": "note_br_cls05",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 44531,
+          "text": "BR-ADM-01 (AdminController): Class-level @Roles(SUPER_ADMIN) strictly guards mutations\nBR-ADM-02 (AdminService): Owner must pass Didit eKYC before store APPROVED; invalidate analytics cache",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 98,
+          "tab_name": "[CLS 05] Admin Store Approval & Rejection",
+          "tab_id": "page_cls_05_admin_store_approval",
+          "cell_id": "caption",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 44558,
+          "text": "AdminController chặn truy cập bằng RolesGuard và AdminService thực thi điều kiện tiên quyết eKYC trước khi kích hoạt Store và StoreWallet.",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 171,
+          "tab_name": "[FLOW 02] Store Onboarding, eKYC & Bank",
+          "tab_id": "page_flow_02_store_onboarding",
+          "cell_id": "page_flow_02_store_onboarding_e4",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 67281,
+          "text": "Yes",
+          "source": "page_flow_02_store_onboarding_ekyc_ok",
+          "target": "page_flow_02_store_onboarding_adm"
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\admin\\admin.service.ts",
+          "line": 99,
+          "excerpt": "99:   async approveStore(storeId: string | number | bigint, _adminUser?: any) {\n100:     const targetStoreId = BigInt(storeId);\n101:     const store = await this.adminRepo.findStoreById(targetStoreId);\n102:     if (!store) throw new NotFoundException('Không tìm thấy cửa hàng');\n103:     const res = await this.adminRepo.approveStore(targetStoreId, store.ownerUserId);\n104:     await this.invalidateAdminAndStoreCaches(targetStoreId);\n105:     return this.sanitizeStoreRecord(res);\n106:   }"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\admin\\admin.repository.ts",
+          "line": 133,
+          "excerpt": "133:   async approveStore(storeId: bigint, ownerUserId: bigint) {\n134:     return this.prisma.$transaction(async (tx) => {\n135:       const s = await tx.store.update({\n136:         where: { storeId },\n137:         data: { status: 'ACTIVE' },\n138:       });\n139:       await tx.user.update({\n140:         where: { userId: ownerUserId },\n141:         data: { status: 'ACTIVE' },\n142:       });\n143:       return s;\n144:     });\n145:   }"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "severity": "HIGH",
+      "title": "Reuse Refresh Token bị mô tả là revoke toàn family",
+      "explanation": "BR-AUTH-04 trên CLS02 ghi reuse revoked token revokes entire family. Code nhánh này chỉ ném UnauthorizedException. Sửa effect của nhánh reuse, không dùng note Code Sync để giữ hai mô tả đối nghịch.",
+      "diagram_evidence": [
+        {
+          "tab": 95,
+          "tab_name": "[CLS 02] Login, Refresh & Logout",
+          "tab_id": "page_cls_02_login_refresh_logout",
+          "cell_id": "note_br_cls02",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 44023,
+          "text": "BR-AUTH-04 (AuthService): Reuse of revoked RefreshToken revokes entire token family\nBR-AUTH-05 (AuthRepository): Multi-instance logout inserts revoked_tokens + updates lastLogoutAt (iat ≤ lastLogout)",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\auth\\auth.service.ts",
+          "line": 877,
+          "excerpt": "877:         if (storedToken.isRevoked || storedToken.expiresAt < new Date()) {\n878:           throw new UnauthorizedException('Refresh token không hợp lệ hoặc đã bị thu hồi/hết hạn');\n879:         }\n880: \n881:         // Load user first to verify status and tokensInvalidBefore / passwordChangedAt multi-node cutoff"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "severity": "MEDIUM",
+      "title": "Entity EmailVerificationToken/PasswordResetToken không có trong schema",
+      "explanation": "CLS01 và CLS03 vẽ hai entity/bảng token riêng. Schema thực dùng AuthOtp với purpose EMAIL_VERIFICATION/PASSWORD_RESET. User còn cột legacy nhưng không tương đương hai bảng độc lập. Cần sửa model và relation.",
+      "diagram_evidence": [
+        {
+          "tab": 94,
+          "tab_name": "[CLS 01] Register & Email Verification",
+          "tab_id": "page_cls_01_register_verify_email",
+          "cell_id": "cls_EmailTok",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 43817,
+          "text": "«entity»\nEmailVerificationToken",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 96,
+          "tab_name": "[CLS 03] Forgot & Reset Password",
+          "tab_id": "page_cls_03_forgot_reset_password",
+          "cell_id": "cls_ResetTok",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 44176,
+          "text": "«entity»\nPasswordResetToken",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\prisma\\schema.prisma",
+          "line": 792,
+          "excerpt": "792: model AuthOtp {\n793:   id          BigInt    @id @default(autoincrement())\n794:   userId      BigInt?   @map(\"user_id\")\n795:   user        User?     @relation(fields: [userId], references: [userId], onDelete: Cascade)\n796:   email       String\n797:   purpose     String\n798:   tokenHash   String    @map(\"token_hash\")\n799:   attempts    Int       @default(0)\n800:   maxAttempts Int       @default(5) @map(\"max_attempts\")\n801:   expiresAt   DateTime  @map(\"expires_at\") @db.Timestamptz(6)\n802:   consumedAt  DateTime? @map(\"consumed_at\") @db.Timestamptz(6)\n803:   createdAt   DateTime  @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n804: \n805:   @@index([tokenHash, purpose])\n806:   @@index([email, purpose])\n807:   @@index([userId, purpose])\n808:   @@map(\"auth_otps\")\n809: }"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\auth\\auth.service.ts",
+          "line": 1068,
+          "excerpt": "1068:   async forgotPassword(body: ForgotPasswordDto) {\n1069:     const email = body.email?.trim().toLowerCase();\n1070:     if (!email) {\n1071:       await bcrypt.hash('dummy_timing_salt_anti_enumeration_pad', 12);\n1072:       return {\n1073:         success: true,\n1074:         message: 'Nếu email tồn tại trong hệ thống, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu.',\n1075:       };\n1076:     }\n1077: \n1078:     const user = await this.authRepo.findByEmail(email);\n1079:     if (user && user.status === 'ACTIVE') {\n1080:       const otpCode = crypto.randomInt(100000, 1_000_000).toString();\n1081:       const tokenHash = this.hashOtp(otpCode, 'PASSWORD_RESET');\n1082:       const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes\n1083: \n1084:       // P2 Invariant Fix (auth/password-reset-otp-reissue-resets-guess-budget):\n1085:       // Vô hiệu hóa toàn bộ mã OTP PASSWORD_RESET chưa sử dụng trước đó để tránh brute-force song song\n1086:       await this.authRepo.invalidateUnconsumedOtps(user.userId, 'PASSWORD_RESET');\n1087: \n1088:       await this.authRepo.createAuthOtp({\n1089:         userId: user.userId,\n1090:         email: user.email,\n1091:         purpose: 'PASSWORD_RESET',\n1092:         tokenHash,\n1093:         expiresAt,\n1094:       });\n1095:       await this.authRepo.setPasswordResetToken(user.userId, tokenHash, expiresAt);\n1096: "
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\auth\\auth.service.ts",
+          "line": 1154,
+          "excerpt": "1154:   async resetPassword(body: ResetPasswordDto) {\n1155:     const { token, newPassword, email } = body;\n1156:     if (!token || !newPassword) {\n1157:       throw new BadRequestException({\n1158:         success: false,\n1159:         message: 'Thiếu thông tin mã xác thực hoặc mật khẩu mới',\n1160:       });\n1161:     }\n1162: \n1163:     const tokenHash = this.hashOtp(token.trim(), 'PASSWORD_RESET');\n1164: \n1165:     // Atomic OTP consumption in PostgreSQL\n1166:     const newPasswordHash = await bcrypt.hash(newPassword, 12);\n1167: \n1168:     const resetResult = await this.authRepo.atomicResetPasswordWithOtpTx({\n1169:       tokenHash,\n1170:       purpose: 'PASSWORD_RESET',\n1171:       email,\n1172:       newPasswordHash,\n1173:     });\n1174: "
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "severity": "MEDIUM",
+      "title": "DeviceTemplateItem vẫn còn sau note nói đã bỏ",
+      "explanation": "CLS35 vẫn vẽ entity DeviceTemplateItem(productId, defaultQty); không có model này trong schema. Dùng DeviceTemplate.defaultProductId/defaultQuantity và quan hệ Product/IoTButton thực tế.",
+      "diagram_evidence": [
+        {
+          "tab": 128,
+          "tab_name": "[CLS 35] Device Templates, Transfer & Reset",
+          "tab_id": "page_cls_35_device_template_deploy_reset",
+          "cell_id": "cls_TplItem",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 49931,
+          "text": "«entity»\nDeviceTemplateItem",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 128,
+          "tab_name": "[CLS 35] Device Templates, Transfer & Reset",
+          "tab_id": "page_cls_35_device_template_deploy_reset",
+          "cell_id": "cls_TplItem_attr",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 49934,
+          "text": "- productId : bigint\n- defaultQty : int",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\prisma\\schema.prisma",
+          "line": 527,
+          "excerpt": "527: model DeviceTemplate {\n528:   templateId          BigInt   @id @default(autoincrement()) @map(\"template_id\")\n529:   code                String   @unique\n530:   name                String\n531:   description         String?\n532:   category            String?\n533:   storeId             BigInt?  @map(\"store_id\")\n534:   store               Store?   @relation(fields: [storeId], references: [storeId], onDelete: Cascade)\n535:   defaultProductId    BigInt?  @map(\"default_product_id\")\n536:   defaultProduct      Product? @relation(fields: [defaultProductId], references: [productId], onDelete: SetNull)\n537:   singlePressAction   String?  @default(\"CREATE_ORDER\") @map(\"single_press_action\")\n538:   doublePressAction   String?  @default(\"CANCEL_ORDER\") @map(\"double_press_action\")\n539:   longPressAction     String?  @default(\"WIFI_CONFIGURATION\") @map(\"long_press_action\")\n540:   defaultQuantity     Int?     @default(1) @map(\"default_quantity\")\n541:   cancelWindowSeconds Int?     @default(60) @map(\"cancel_window_seconds\")\n542:   createdAt           DateTime @default(now()) @map(\"created_at\")\n543:   updatedAt           DateTime @default(now()) @updatedAt @map(\"updated_at\")\n544: \n545:   deployedButtons IoTButton[]\n546: \n547:   @@map(\"device_templates\")\n548: }"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "severity": "HIGH",
+      "title": "Trạng thái Rental không khớp các mutation",
+      "explanation": "CLS14/16 dùng PAID_PENDING_FULFILLMENT, ASSIGNED_FOR_HANDOVER; SEQ37 guard PAID_PENDING_HANDOVER. Code assign/cancel/activate dùng PENDING_HANDOVER. DTO có thể đọc tên legacy nhưng không chứng minh mutation ghi tên đó. Hủy trước bàn giao cho phép cả PENDING_PAYMENT và PENDING_HANDOVER; cần chuẩn hóa các nhãn/guard.",
+      "diagram_evidence": [
+        {
+          "tab": 107,
+          "tab_name": "[CLS 14] Button Rental & PayOS Payment",
+          "tab_id": "page_cls_14_rental_register_payos",
+          "cell_id": "cls_RentSt_attr",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 46127,
+          "text": "PENDING_PAYMENT\nPAID_PENDING_FULFILLMENT\nACTIVE\nRETURN_REQUESTED\nRETURNED\nCANCELLED",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 109,
+          "tab_name": "[CLS 16] Admin Rental Assignment & Handover",
+          "tab_id": "page_cls_16_admin_assign_handover",
+          "cell_id": "cls_RentSt_attr",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 46473,
+          "text": "PAID_PENDING_FULFILLMENT\nASSIGNED_FOR_HANDOVER\nACTIVE\nEXPIRED",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 166,
+          "tab_name": "[SEQ 37] Pre-Handover Rental Cancel & Refund",
+          "tab_id": "page_seq_37_rental_prehandover_cancel_refund",
+          "cell_id": "page_seq_37_rental_prehandover_cancel_refund_m_2",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 66549,
+          "text": "Lock ButtonRental FOR UPDATE [PAID_PENDING_HANDOVER]",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\rentals\\rentals.repository.ts",
+          "line": 1636,
+          "excerpt": "1636:         if (lockedRental.status !== 'PENDING_HANDOVER') {\n1637:           throw new BadRequestException('Hợp đồng phải ở trạng thái PENDING_HANDOVER để gán cửa hàng và thiết bị');\n1638:         }\n1639: "
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\rentals\\rentals.repository.ts",
+          "line": 1831,
+          "excerpt": "1831:         if (!['PENDING_PAYMENT', 'PENDING_HANDOVER'].includes(rental.status)) {\n1832:           throw new BadRequestException(\n1833:             `Chỉ có thể hủy hợp đồng khi đang chờ thanh toán hoặc chờ bàn giao thiết bị (trạng thái hiện tại: ${rental.status}). Nếu đã nhận nút, vui lòng dùng quy trình trả nút.`,\n1834:           );\n1835:         }\n1836: \n1837:         const handedOverBtn = (lockedButtons || []).find((b: any) =>\n1838:           ['IN_CUSTOMER_CUSTODY', 'RETURN_IN_TRANSIT'].includes(b.inventory_state),\n1839:         );\n1840:         if (handedOverBtn) {\n1841:           throw new BadRequestException(\n1842:             'Thiết bị của hợp đồng đã được bàn giao cho khách hàng, không thể hủy theo luồng trước bàn giao',\n1843:           );\n1844:         }"
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "severity": "HIGH",
+      "title": "CLS18 sai cột RentalReturn và trạng thái DepositRefund",
+      "explanation": "CLS18 đặt conditionGrade/deductionAmount trên RentalReturn; deductionAmount thuộc DepositRefund, condition là input kiểm định. Bộ trạng thái PROCESSING/COMPLETED/FAILED/REJECTED không khớp luồng PENDING_APPROVAL/PENDING_PAYOUT/REFUNDED. Cần chuyển thuộc tính và sửa trạng thái.",
+      "diagram_evidence": [
+        {
+          "tab": 111,
+          "tab_name": "[CLS 18] Button Return, Inspection & Deposit Refund",
+          "tab_id": "page_cls_18_return_inspect_refund",
+          "cell_id": "cls_RefSt_attr",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 46843,
+          "text": "PENDING_APPROVAL\nPROCESSING\nCOMPLETED\nFAILED\nREJECTED",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 111,
+          "tab_name": "[CLS 18] Button Return, Inspection & Deposit Refund",
+          "tab_id": "page_cls_18_return_inspect_refund",
+          "cell_id": "cls_Ret_attr",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 46819,
+          "text": "- conditionGrade : string\n- deductionAmount : Decimal",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\prisma\\schema.prisma",
+          "line": 1315,
+          "excerpt": "1315: model RentalReturn {\n1316:   returnId          BigInt         @id @default(autoincrement()) @map(\"return_id\")\n1317:   returnCode        String         @unique @map(\"return_code\") @db.VarChar(64)\n1318:   rentalId          BigInt         @map(\"rental_id\")\n1319:   rental            ButtonRental   @relation(fields: [rentalId], references: [rentalId], onDelete: Restrict)\n1320:   buttonId          BigInt         @map(\"button_id\")\n1321:   button            IoTButton      @relation(fields: [buttonId], references: [buttonId], onDelete: Restrict)\n1322:   status            String         @default(\"PENDING_RECEIPT\") @map(\"status\") @db.VarChar(30)\n1323:   receivedByUserId  BigInt?        @map(\"received_by_user_id\")\n1324:   inspectedByUserId BigInt?        @map(\"inspected_by_user_id\")\n1325:   inspectionNote    String?        @map(\"inspection_note\") @db.Text\n1326:   receivedAt        DateTime?      @map(\"received_at\") @db.Timestamptz(6)\n1327:   inspectedAt       DateTime?      @map(\"inspected_at\") @db.Timestamptz(6)\n1328:   createdAt         DateTime       @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n1329:   updatedAt         DateTime       @default(now()) @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n1330: \n1331:   refunds           DepositRefund[]\n1332: \n1333:   @@index([rentalId, status], map: \"idx_rental_returns_rental_status\")\n1334:   @@index([buttonId], map: \"idx_rental_returns_button\")\n1335:   @@map(\"rental_returns\")\n1336: }"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\prisma\\schema.prisma",
+          "line": 1338,
+          "excerpt": "1338: model DepositRefund {\n1339:   refundId            BigInt               @id @default(autoincrement()) @map(\"refund_id\")\n1340:   refundCode          String               @unique @map(\"refund_code\") @db.VarChar(64)\n1341:   returnId            BigInt?              @unique(map: \"uq_deposit_refunds_return_id\") @map(\"return_id\")\n1342:   returnRequest       RentalReturn?        @relation(fields: [returnId], references: [returnId], onDelete: SetNull)\n1343:   warrantyTicketId    BigInt?              @unique(map: \"uq_deposit_refunds_warranty_ticket_id\") @map(\"warranty_ticket_id\")\n1344:   warrantyTicket      WarrantyTicket?      @relation(fields: [warrantyTicketId], references: [ticketId], onDelete: SetNull)\n1345:   rentalId            BigInt               @map(\"rental_id\")\n1346:   rental              ButtonRental         @relation(fields: [rentalId], references: [rentalId], onDelete: Restrict)\n1347:   customerId          BigInt               @map(\"customer_id\")\n1348:   customer            CustomerProfile      @relation(fields: [customerId], references: [customerId], onDelete: Restrict)\n1349:   bankAccountId                   BigInt?              @map(\"bank_account_id\")\n1350:   bankAccount                     CustomerBankAccount? @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)\n1351:   recipientBin                    String?              @map(\"recipient_bin\") @db.VarChar(10)\n1352:   recipientAccountNumberEncrypted String?              @map(\"recipient_account_number_encrypted\") @db.Text\n1353:   recipientAccountNumberHash      String?              @map(\"recipient_account_number_hash\") @db.VarChar(64)\n1354:   recipientAccountHolderName      String?              @map(\"recipient_account_holder_name\") @db.VarChar(255)\n1355:   recipientAccountNumberMasked    String?              @map(\"recipient_account_number_masked\") @db.VarChar(32)\n1356:   amount                          Decimal              @map(\"amount\") @db.Decimal(15, 2)\n1357:   deductionAmount                 Decimal              @default(0) @map(\"deduction_amount\") @db.Decimal(15, 2)\n1358:   status              String               @default(\"PENDING_APPROVAL\") @map(\"status\") @db.VarChar(30)\n1359:   approvedByUserId    BigInt?              @map(\"approved_by_user_id\")\n1360:   rejectionReason     String?              @map(\"rejection_reason\") @db.VarChar(255)\n1361:   providerReferenceId String?              @unique @map(\"provider_reference_id\") @db.VarChar(128)\n1362:   payoutError         String?              @map(\"payout_error\") @db.Text\n1363:   createdAt           DateTime             @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n1364:   refundedAt          DateTime?            @map(\"refunded_at\") @db.Timestamptz(6)\n1365:   updatedAt           DateTime             @default(now()) @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n1366: "
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\rentals\\rentals.repository.ts",
+          "line": 976,
+          "excerpt": "976:       if (refund.status === 'REFUNDED' || refund.status === 'PENDING_PAYOUT') {\n977:         return {\n978:           alreadyProcessed: true,\n979:           status: refund.status,\n980:           refund,\n981:           storeWalletDebited: false,\n982:         };\n983:       }\n984: \n985:       if (refund.status !== 'PENDING_APPROVAL') {\n986:         throw new BadRequestException(`Yêu cầu hoàn cọc ở trạng thái không thể phê duyệt: ${refund.status}`);\n987:       }"
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "severity": "HIGH",
+      "title": "Rút ví thành công bị ghi COMPLETED",
+      "explanation": "CLS23/24/FLOW07 ghi StoreWithdrawal thành công là COMPLETED, thiếu PENDING_RECONCILIATION. Code ghi SUCCEEDED và giữ PENDING_RECONCILIATION khi kết quả chưa chắc chắn. ST10 cùng file dùng SUCCEEDED đúng hơn.",
+      "diagram_evidence": [
+        {
+          "tab": 116,
+          "tab_name": "[CLS 23] Store Wallet Withdrawal Request",
+          "tab_id": "page_cls_23_store_request_withdrawal",
+          "cell_id": "cls_WdrSt_attr",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 47780,
+          "text": "PENDING\nPROCESSING\nCOMPLETED\nFAILED\nREJECTED",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 117,
+          "tab_name": "[CLS 24] Admin Store Payout & Reconciliation",
+          "tab_id": "page_cls_24_admin_payout_reconcile",
+          "cell_id": "cls_WdrSt_attr",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 47974,
+          "text": "PENDING\nPROCESSING\nCOMPLETED\nFAILED\nREJECTED",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 176,
+          "tab_name": "[FLOW 07] Order Refunds & Store Withdrawals",
+          "tab_id": "page_flow_07_finance",
+          "cell_id": "page_flow_07_finance_wd_ok",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 67449,
+          "text": "PayOS Payout (Node-3 IP) -> COMPLETED",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\store-wallet\\store-wallet.repository.ts",
+          "line": 216,
+          "excerpt": "216:             status: 'SUCCEEDED',\n217:             providerPayoutId: providerPayoutId || undefined,\n218:             processedAt: new Date(),\n219:           },"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\store-wallet\\store-wallet.service.ts",
+          "line": 492,
+          "excerpt": "492:         SET status = 'PENDING_RECONCILIATION',\n493:             failure_reason = ${`PENDING_RECONCILIATION: Lỗi kết nối tới cổng (${err.message}). Chờ đối soát.`.slice(0, 255)},\n494:             updated_at = NOW()\n495:         WHERE withdrawal_id = ${rawId} AND status IN ('PENDING', 'PROCESSING')\n496:       `;\n497:       await this.invalidateWalletCaches(withdrawal.storeId ?? undefined);"
+        }
+      ]
+    },
+    {
+      "id": "F13",
+      "severity": "HIGH",
+      "title": "Trạng thái bank Store bị trộn với bank Customer/phiên verify",
+      "explanation": "CLS22/23/FLOW02 dùng VERIFIED cho tài khoản Store. Code rút tiền đòi StoreBankAccount.verificationStatus=OWNERSHIP_VERIFIED. Phân biệt trường này với status VERIFIED của phiên xác minh và tài khoản Customer; sửa nhãn theo đúng entity.",
+      "diagram_evidence": [
+        {
+          "tab": 115,
+          "tab_name": "[CLS 22] Store Bank Verification",
+          "tab_id": "page_cls_22_store_bank_verify",
+          "cell_id": "cls_VerSt_attr",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 47595,
+          "text": "UNVERIFIED\nPENDING\nVERIFIED\nFAILED",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 116,
+          "tab_name": "[CLS 23] Store Wallet Withdrawal Request",
+          "tab_id": "page_cls_23_store_request_withdrawal",
+          "cell_id": "note_br_cls23",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 47789,
+          "text": "BR-WAL-01 (StoreWalletService): Phase-1 SELECT FOR UPDATE deducts availableBalance immediately; emits WITHDRAWAL_REQUESTED\nBR-WAL-02 (StoreBankAccount): Requires VERIFIED StoreBankAccount; rejects unverified or insufficient balance",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 171,
+          "tab_name": "[FLOW 02] Store Onboarding, eKYC & Bank",
+          "tab_id": "page_flow_02_store_onboarding",
+          "cell_id": "page_flow_02_store_onboarding_ok",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 67276,
+          "text": "Bank VERIFIED (AES-256-GCM)",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\store-wallet\\store-wallet.service.ts",
+          "line": 230,
+          "excerpt": "230:           verificationStatus: 'OWNERSHIP_VERIFIED',\n231:         },\n232:       });\n233:       if (!verifiedAccount) {\n234:         throw new BadRequestException({\n235:           success: false,\n236:           message: 'Tài khoản ngân hàng chỉ định không hợp lệ hoặc chưa được xác minh chính chủ',\n237:           errorCode: 'INVALID_BANK_ACCOUNT',\n238:         });\n239:       }\n240:     } else {\n241:       verifiedAccount = await this.prisma.storeBankAccount.findFirst({\n242:         where: {\n243:           storeId: rawStoreId,\n244:           verificationStatus: 'OWNERSHIP_VERIFIED',\n245:         },\n246:         orderBy: [{ isDefault: 'desc' }, { updatedAt: 'desc' }],\n247:       });\n248:     }\n249: "
+        }
+      ]
+    },
+    {
+      "id": "F14",
+      "severity": "HIGH",
+      "title": "CLS25 dùng trạng thái RefundObligation không khớp code",
+      "explanation": "CLS25 ghi PENDING/AWAITING_BANK_VERIFY/PROCESSING/COMPLETED/FAILED. Luồng thực dùng PENDING_RECIPIENT_VERIFICATION, READY_FOR_PAYOUT, PROCESSING_PAYOUT, PENDING_RECONCILIATION, REFUNDED cùng nhánh phục hồi. Sửa class diagram và đối chiếu ST04A.",
+      "diagram_evidence": [
+        {
+          "tab": 118,
+          "tab_name": "[CLS 25] Order Refund Payout & Reconciliation",
+          "tab_id": "page_cls_25_order_payment_refund_payout_sync",
+          "cell_id": "cls_RefSt_attr",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 48168,
+          "text": "PENDING\nAWAITING_BANK_VERIFY\nPROCESSING\nCOMPLETED\nFAILED",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\prisma\\schema.prisma",
+          "line": 1673,
+          "excerpt": "1673: model PaymentRefundObligation {\n1674:   obligationId                BigInt    @id @default(autoincrement()) @map(\"obligation_id\")\n1675:   orderId                     BigInt    @map(\"order_id\")\n1676:   order                       Order     @relation(fields: [orderId], references: [orderId], onDelete: Restrict)\n1677:   sourcePaymentTransactionId  BigInt?   @map(\"source_payment_transaction_id\")\n1678:   sourcePaymentTransaction    PaymentTransaction? @relation(fields: [sourcePaymentTransactionId], references: [paymentTransactionId], onDelete: Restrict)\n1679:   receiptId                   BigInt    @unique(map: \"uq_payment_refund_obligation_receipt\") @map(\"receipt_id\")\n1680:   receipt                     PaymentOrderReceipt @relation(fields: [receiptId], references: [receiptId], onDelete: Restrict)\n1681:   obligationType              String    @map(\"obligation_type\") @db.VarChar(32)\n1682:   refundAmount                Decimal   @map(\"refund_amount\") @db.Decimal(15, 2)\n1683:   currency                    String    @default(\"VND\") @db.VarChar(10)\n1684:   status                      String    @default(\"PENDING_RECIPIENT_VERIFICATION\") @db.VarChar(40)\n1685:   recipientVerificationStatus String    @default(\"SOURCE_INSUFFICIENT\") @map(\"recipient_verification_status\") @db.VarChar(40)\n1686:   verificationNote            String?   @map(\"verification_note\") @db.VarChar(500)\n1687:   customerBankAccountId       BigInt?   @map(\"customer_bank_account_id\")\n1688:   customerBankAccount         CustomerBankAccount? @relation(fields: [customerBankAccountId], references: [id], onDelete: Restrict)\n1689:   targetBankBin               String?   @map(\"target_bank_bin\") @db.VarChar(10)\n1690:   targetAccountEncrypted      String?   @map(\"target_account_encrypted\") @db.Text"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\payments\\payment-refunds.service.ts",
+          "line": 253,
+          "excerpt": "253:     } else if (obl.status === 'PROCESSING_PAYOUT') {\n254:       blockedReasonCode = 'REFUND_IN_PROGRESS';\n255:       blockedReasonMessage = 'Lệnh chi hoàn tiền đang được xử lý.';\n256:     } else if (obl.status === 'PENDING_RECONCILIATION') {\n257:       blockedReasonCode = 'REFUND_RECONCILIATION_REQUIRED';\n258:       blockedReasonMessage = 'Lệnh chi đang chờ đối soát với PayOS.';\n259:     } else if (obl.status !== 'READY_FOR_PAYOUT') {\n260:       const statusMap: Record<string, string> = {\n261:         SOURCE_INSUFFICIENT: 'REFUND_SOURCE_BANK_UNRESOLVED',\n262:         SOURCE_CONFLICTING: 'REFUND_SOURCE_BANK_UNRESOLVED',"
+        }
+      ]
+    },
+    {
+      "id": "F15",
+      "severity": "MEDIUM",
+      "title": "PairingToken/CashVoucher dùng bộ trạng thái giả định",
+      "explanation": "CLS08 dùng PENDING/CONSUMED/REVOKED cho PairingToken; CLS15 dùng ISSUED/COLLECTED/CANCELLED cho Voucher. Code ghi PairingToken ACTIVE/USED và Voucher ACTIVE/CONSUMED/REVOKED. Sửa tên trạng thái persistence; phân biệt hết hạn theo timestamp với mutation ghi EXPIRED.",
+      "diagram_evidence": [
+        {
+          "tab": 101,
+          "tab_name": "[CLS 08] Button Pairing & Configuration",
+          "tab_id": "page_cls_08_pairing_config",
+          "cell_id": "cls_TokSt_attr",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 45011,
+          "text": "PENDING\nCONSUMED\nEXPIRED\nREVOKED",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 108,
+          "tab_name": "[CLS 15] In-Store Cash Voucher Collection",
+          "tab_id": "page_cls_15_store_cash_collection",
+          "cell_id": "cls_VouchSt_attr",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 46297,
+          "text": "ISSUED\nCOLLECTED\nEXPIRED\nCANCELLED",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\prisma\\schema.prisma",
+          "line": 769,
+          "excerpt": "769: model PairingToken {\n770:   id        BigInt   @id @default(autoincrement()) @map(\"id\")\n771:   deviceId  String   @map(\"device_id\")\n772:   tokenHash String   @unique @map(\"token_hash\")\n773:   expiresAt DateTime @map(\"expires_at\") @db.Timestamptz(6)\n774:   status    String   @default(\"ACTIVE\")\n775:   createdAt DateTime @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n776: \n777:   @@index([deviceId, status])\n778:   @@map(\"pairing_tokens\")\n779: }"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\devices\\provisioning.repository.ts",
+          "line": 103,
+          "excerpt": "103:        SET status = 'USED'\n104:        WHERE token_hash = $1\n105:          AND device_id = $2\n106:          AND status = 'ACTIVE'\n107:          AND expires_at > CURRENT_TIMESTAMP\n108:        RETURNING id, device_id, token_hash, status, expires_at;`,"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\prisma\\schema.prisma",
+          "line": 1195,
+          "excerpt": "1195: model StoreCashVoucher {\n1196:   id                BigInt       @id @default(autoincrement())\n1197:   tokenHash         String       @unique(map: \"uq_cash_voucher_token_hash\") @map(\"token_hash\") @db.VarChar(64)\n1198:   customerId        BigInt       @map(\"customer_id\")\n1199:   rentalId          BigInt       @map(\"rental_id\")\n1200:   chargeId          BigInt       @map(\"charge_id\")\n1201:   targetType        String       @default(\"RENTAL\") @map(\"target_type\") @db.VarChar(32)\n1202:   collectingStoreId BigInt       @map(\"collecting_store_id\")\n1203:   amount            Decimal      @db.Decimal(15, 2)\n1204:   status            String       @default(\"ACTIVE\") @db.VarChar(16)\n1205:   expiresAt         DateTime     @map(\"expires_at\") @db.Timestamptz(6)\n1206:   consumedAt        DateTime?    @map(\"consumed_at\") @db.Timestamptz(6)\n1207:   revokedAt         DateTime?    @map(\"revoked_at\") @db.Timestamptz(6)\n1208:   createdAt         DateTime     @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n1209: "
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\store-cash\\store-cash.repository.ts",
+          "line": 249,
+          "excerpt": "249:         `UPDATE store_cash_vouchers SET status = 'CONSUMED', consumed_at = clock_timestamp()\n250:          WHERE id = $1 AND status = 'ACTIVE' AND expires_at > clock_timestamp()`, voucher.id,\n251:       );\n252:       if (consumed !== 1) cashConflict('CASH_VOUCHER_EXPIRED_OR_USED', 'Voucher expired or became unavailable');\n253:       await settleInitialRentalInTx(tx, charge, 'STORE_CASH_OFFSET', { userId: actorUserId, role: actorRole });"
+        }
+      ]
+    },
+    {
+      "id": "F16",
+      "severity": "MEDIUM",
+      "title": "Warranty/Product status trong class diagram là tên khác code",
+      "explanation": "CLS19 ghi OPEN/INSPECTING/SWAPPED/LOCKED_REFUND_QUEUED; code Warranty dùng PENDING/APPROVED_SWAP/RESOLVED/REJECTED. CLS27 ghi HIDDEN/OUT_OF_STOCK/ARCHIVED; ProductsService chỉ cho cập nhật ACTIVE/INACTIVE. Hết hàng là điều kiện inventory, không phải Product.status được mutation ghi.",
+      "diagram_evidence": [
+        {
+          "tab": 112,
+          "tab_name": "[CLS 19] Hardware Warranty Intake & Swap",
+          "tab_id": "page_cls_19_warranty_tickets",
+          "cell_id": "cls_WarSt_attr",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 47016,
+          "text": "OPEN\nINSPECTING\nSWAPPED\nLOCKED_REFUND_QUEUED\nRESOLVED\nREJECTED",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 120,
+          "tab_name": "[CLS 27] Store Catalog, Discount & Inventory",
+          "tab_id": "page_cls_27_store_catalog_discount_inventory",
+          "cell_id": "cls_ProdSt_attr",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 48529,
+          "text": "ACTIVE\nHIDDEN\nOUT_OF_STOCK\nARCHIVED",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\warranty\\dto\\query-warranty-ticket.dto.ts",
+          "line": 6,
+          "excerpt": "6: export enum WarrantyTicketStatusEnum {\n7:   PENDING = 'PENDING',\n8:   APPROVED_SWAP = 'APPROVED_SWAP',\n9:   RESOLVED = 'RESOLVED',\n10:   REJECTED = 'REJECTED',\n11: }\n12: \n13: export class QueryWarrantyTicketDto {\n14:   @ApiPropertyOptional({ description: 'Số trang (mặc định: 1)', example: 1 })\n15:   @IsOptional()\n16:   @Type(() => Number)\n17:   @IsInt()"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\products\\products.service.ts",
+          "line": 462,
+          "excerpt": "462:       if (!['ACTIVE', 'INACTIVE'].includes(status)) {\n463:         throw new BadRequestException('Trạng thái sản phẩm chỉ có thể là ACTIVE hoặc INACTIVE');\n464:       }\n465:       if (status === 'ACTIVE' && existing.status !== 'ACTIVE') {\n466:         await this.subscriptionsService.validateStoreCanListProducts(existing.storeId);\n467:       }\n468:     }"
+        }
+      ]
+    },
+    {
+      "id": "F17",
+      "severity": "HIGH",
+      "title": "DeadLetterJob state machine sai vòng đời retry",
+      "explanation": "ST15 vẽ PENDING -> RETRIED -> RESOLVED. Interface/service dùng DEAD, RETRY_QUEUED, RETRYING, RESOLVED; retry fail/timeout khôi phục DEAD. Cần sửa trạng thái, CAS và nhánh lỗi, giữ OutboxEvent thành máy trạng thái riêng.",
+      "diagram_evidence": [
+        {
+          "tab": 72,
+          "tab_name": "[ST15] OutboxEvent & DeadLetterJob State",
+          "tab_id": "page_st15_outbox_and_dlq",
+          "cell_id": "page_st15_outbox_and_dlq_dl_pend",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 41024,
+          "text": "PENDING",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 72,
+          "tab_name": "[ST15] OutboxEvent & DeadLetterJob State",
+          "tab_id": "page_st15_outbox_and_dlq",
+          "cell_id": "page_st15_outbox_and_dlq_dl_ret",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 41027,
+          "text": "RETRIED",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\common\\queues\\queue.interface.ts",
+          "line": 10,
+          "excerpt": "10: export interface DeadLetterJob {\n11:   id: string;\n12:   queueName: string;\n13:   jobName: string;\n14:   data: any;\n15:   attemptsMade: number;\n16:   maxAttempts: number;\n17:   failedReason: string;\n18:   stacktrace?: string[];\n19:   failedAt: Date;\n20:   status: 'DEAD' | 'RETRYING' | 'RETRY_QUEUED' | 'RESOLVED';\n21:   replayJobId?: string | null;\n22: }"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\common\\queues\\queue.service.ts",
+          "line": 901,
+          "excerpt": "901:         // Atomically set RETRY_QUEUED and replayJobId in DB BEFORE enqueueing\n902:         const claimResult = await this.prisma.deadLetterJob.updateMany({\n903:           where: { id: dlqId, status: 'DEAD' },\n904:           data: {\n905:             status: 'RETRY_QUEUED',\n906:             replayJobId,\n907:           },\n908:         });\n909:         if (claimResult.count === 0) {\n910:           this.logger.warn(`DLQ job ${dlqId} could not be claimed from DB (concurrent transition detected)`);"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\common\\queues\\queue.service.ts",
+          "line": 698,
+          "excerpt": "698:       const failureReason = `REPLAY_FAILED: ${error?.message || 'Unknown processing failure'}`;\n699:       if (this.prisma) {\n700:         try {\n701:           const result = await this.prisma.deadLetterJob.updateMany({\n702:             where: {\n703:               id: originalDlqId,\n704:               status: 'RETRY_QUEUED',\n705:               replayJobId: job.id,\n706:             },\n707:             data: {\n708:               status: 'DEAD',\n709:               attemptsMade: { increment: job.attemptsMade },\n710:               failedReason: failureReason,\n711:               failedAt: new Date(),\n712:             },\n713:           });\n714: "
+        }
+      ]
+    },
+    {
+      "id": "F18",
+      "severity": "MEDIUM",
+      "title": "Trial subscription và quota còn business rule cũ",
+      "explanation": "CLS20 ghi trial một lần/store và quota chi phối listing. Code trial xét tất cả store cùng ownerUserId, validateStoreCanListProducts chỉ kiểm tra subscription hiệu lực, không giới hạn maxProducts. Note mới đã nêu đúng nhưng business rule chính chưa sửa.",
+      "diagram_evidence": [
+        {
+          "tab": 113,
+          "tab_name": "[CLS 20] Store Subscription Purchase & Renewal",
+          "tab_id": "page_cls_20_store_subscription",
+          "cell_id": "note_br_cls20",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 47216,
+          "text": "BR-SUB-01 (StoreSubscriptionsService): Free trial allowed once per store; active subscription & quota govern product listing\nBR-SUB-02 (SubscriptionIdempotencyKey): Prevents double wallet debit on concurrent renewal clicks",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\store-subscriptions\\store-subscriptions.repository.ts",
+          "line": 69,
+          "excerpt": "69:   async hasUsedTrialSubscription(\n70:     storeId: bigint,\n71:     dbClient: Prisma.TransactionClient | PrismaService = this.prisma,\n72:   ): Promise<boolean> {\n73:     const store = await dbClient.store.findUnique({\n74:       where: { storeId },\n75:       select: { ownerUserId: true },\n76:     });\n77: \n78:     let storeCondition: any = { storeId };\n79:     if (store?.ownerUserId) {\n80:       const ownerStores = await dbClient.store.findMany({\n81:         where: { ownerUserId: store.ownerUserId },\n82:         select: { storeId: true },\n83:       });\n84:       const storeIds = ownerStores.map((s) => s.storeId);\n85:       if (storeIds.length > 0) {\n86:         storeCondition = { storeId: { in: storeIds } };\n87:       }\n88:     }\n89: \n90:     const trialSub = await dbClient.storeSubscription.findFirst({\n91:       where: {\n92:         ...storeCondition,\n93:         plan: {\n94:           OR: ["
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\store-subscriptions\\store-subscriptions.service.ts",
+          "line": 231,
+          "excerpt": "231:   async validateStoreCanListProducts(storeId: string | number | bigint): Promise<boolean> {\n232:     const rawStoreId = BigInt(storeId);\n233:     const currentSub = await this.getCurrentSubscription(rawStoreId);\n234: \n235:     if (\n236:       !currentSub ||\n237:       currentSub.isExpired ||\n238:       currentSub.isUpcoming ||\n239:       currentSub.status !== 'ACTIVE' ||\n240:       new Date(currentSub.startDate) > new Date() ||\n241:       new Date(currentSub.endDate) < new Date()\n242:     ) {\n243:       throw new ForbiddenException(\n244:         'Gian hàng đã hết hạn hoặc chưa đăng ký gói dịch vụ. Vui lòng đăng ký hoặc gia hạn gói dịch vụ để tiếp tục đăng bán sản phẩm.',\n245:       );\n246:     }\n247: \n248:     // Nghiệp vụ mới: Không giới hạn số lượng sản phẩm cho từng gói, chỉ cần gói dịch vụ còn hạn hợp lệ là được đăng bán.\n249:     return true;\n250:   }\n251: \n252:   async listPlans(): Promise<SubscriptionPlanResponseDto[]> {\n253:     const plans = await this.subscriptionsRepo.listActivePlans();\n254:     return plans.map(SubscriptionPlanResponseDto.fromEntity);"
+        }
+      ]
+    },
+    {
+      "id": "F19",
+      "severity": "HIGH",
+      "title": "Physical ERD thiếu 10 cột trong 4 bảng",
+      "explanation": "Đối chiếu toàn bộ scalar fields: IOT_BUTTON thiếu customer_child_lock; BUTTON_RENTALS thiếu payment_method, recipient_name, recipient_phone, delivery_address, note; RENTAL_DEPOSITS thiếu deducted_amount; BILLING_OVERPAYMENT_OBLIGATIONS thiếu resolved_at, resolved_by_user_id, resolution_note. Có đủ 74 bảng sau khi bỏ hậu tố (Legacy). Bổ sung 10 cột theo schema repo; chưa xác minh DB production. Logical ERD có chủ ý lược cột kỹ thuật nên không tự xem mọi cột thiếu Level2 là lỗi.",
+      "diagram_evidence": [
+        {
+          "tab": 1,
+          "tab_name": "[ERD Level 3] Physical Data Model (74 Tables)",
+          "tab_id": "ERD_Level_3_Optimized",
+          "cell_id": "30A9bzpUEQ7j0Tngwrvw-421",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 2136,
+          "text": "IOT_BUTTON",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 1,
+          "tab_name": "[ERD Level 3] Physical Data Model (74 Tables)",
+          "tab_id": "ERD_Level_3_Optimized",
+          "cell_id": "30A9bzpUEQ7j0Tngwrvw-948",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 4905,
+          "text": "BUTTON_RENTALS",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 1,
+          "tab_name": "[ERD Level 3] Physical Data Model (74 Tables)",
+          "tab_id": "ERD_Level_3_Optimized",
+          "cell_id": "tbl_rental_deposits",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 11191,
+          "text": "RENTAL_DEPOSITS",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 1,
+          "tab_name": "[ERD Level 3] Physical Data Model (74 Tables)",
+          "tab_id": "ERD_Level_3_Optimized",
+          "cell_id": "tbl_billing_overpayment_obligations",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 13896,
+          "text": "BILLING_OVERPAYMENT_OBLIGATIONS",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\prisma\\schema.prisma",
+          "line": 349,
+          "excerpt": "349:   customerChildLock   Boolean          @default(false) @map(\"customer_child_lock\")\n350:   ipAddress           String?          @map(\"ip_address\") @db.VarChar(64)"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\prisma\\schema.prisma",
+          "line": 625,
+          "excerpt": "625: model ButtonRental {\n626:   rentalId        BigInt          @id @default(autoincrement()) @map(\"rental_id\")\n627:   rentalCode      String          @unique @map(\"rental_code\")\n628:   customerId      BigInt          @map(\"customer_id\")\n629:   customer        CustomerProfile @relation(fields: [customerId], references: [customerId], onDelete: Restrict)\n630:   packageId           BigInt          @map(\"package_id\")\n631:   package             RentalPackage   @relation(fields: [packageId], references: [packageId], onDelete: Restrict)\n632:   fulfillmentStoreId  BigInt?         @map(\"fulfillment_store_id\")\n633:   fulfillmentStore    Store?          @relation(\"StoreFulfillmentRentals\", fields: [fulfillmentStoreId], references: [storeId], onDelete: SetNull)\n634:   paymentMethod       String          @default(\"PAYOS\") @map(\"payment_method\") @db.VarChar(30)\n635:   recipientName       String?         @map(\"recipient_name\") @db.VarChar(150)\n636:   recipientPhone      String?         @map(\"recipient_phone\") @db.VarChar(30)\n637:   deliveryAddress     String?         @map(\"delivery_address\") @db.Text\n638:   note                String?         @db.Text\n639:   buttonQuantity      Int             @default(1) @map(\"button_quantity\")\n640:   depositPerButton    Decimal         @default(0) @map(\"deposit_per_button\") @db.Decimal(15, 2)\n641:   rentPerButton       Decimal         @default(0) @map(\"rent_per_button\") @db.Decimal(15, 2)\n642:   monthlyRentPerButtonSnapshot Decimal? @map(\"monthly_rent_per_button_snapshot\") @db.Decimal(15, 2)\n643:   billingPolicy       String          @default(\"STORE_RENT_CUSTOMER_DEPOSIT\") @map(\"billing_policy\") @db.VarChar(50)\n644:   billingPolicyReviewRequired Boolean @default(false) @map(\"billing_policy_review_required\")"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\prisma\\schema.prisma",
+          "line": 1301,
+          "excerpt": "1301: model RentalDeposit {\n1302:   depositId             BigInt        @id @default(autoincrement()) @map(\"deposit_id\")\n1303:   rentalId              BigInt        @unique @map(\"rental_id\")\n1304:   rental                ButtonRental  @relation(fields: [rentalId], references: [rentalId], onDelete: Cascade)\n1305:   collectedAmount       Decimal       @default(0) @map(\"collected_amount\") @db.Decimal(15, 2)\n1306:   heldAmount            Decimal       @default(0) @map(\"held_amount\") @db.Decimal(15, 2)\n1307:   refundReservedAmount  Decimal       @default(0) @map(\"refund_reserved_amount\") @db.Decimal(15, 2)\n1308:   refundedAmount        Decimal       @default(0) @map(\"refunded_amount\") @db.Decimal(15, 2)\n1309:   deductedAmount        Decimal       @default(0) @map(\"deducted_amount\") @db.Decimal(15, 2)\n1310:   updatedAt             DateTime      @default(now()) @updatedAt @map(\"updated_at\") @db.Timestamptz(6)\n1311: \n1312:   @@map(\"rental_deposits\")\n1313: }"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\prisma\\schema.prisma",
+          "line": 1266,
+          "excerpt": "1266: model BillingOverpaymentObligation {\n1267:   id                    BigInt    @id @default(autoincrement())\n1268:   receiptId             BigInt    @unique(map: \"uq_billing_overpayment_receipt\") @map(\"receipt_id\")\n1269:   amount                Decimal   @db.Decimal(15, 2)\n1270:   receiptClassification String    @default(\"OVERPAYMENT_RECEIPT\") @map(\"receipt_classification\") @db.VarChar(32)\n1271:   status                String    @default(\"PENDING_RECONCILIATION\") @db.VarChar(32)\n1272:   resolvedAt            DateTime? @map(\"resolved_at\") @db.Timestamptz(6)\n1273:   resolvedByUserId      BigInt?   @map(\"resolved_by_user_id\")\n1274:   resolutionNote        String?   @map(\"resolution_note\") @db.VarChar(500)\n1275:   createdAt             DateTime  @default(now()) @map(\"created_at\") @db.Timestamptz(6)\n1276: \n1277:   receipt BillingPaymentReceipt @relation(fields: [receiptId, amount, receiptClassification], references: [id, amount, classification], onDelete: Restrict, onUpdate: Restrict, map: \"billing_overpayment_obligations_receipt_binding_fkey\")\n1278: \n1279:   @@unique([receiptId, amount, receiptClassification], map: \"uq_billing_overpayment_binding\")\n1280:   @@index([status, createdAt], map: \"idx_billing_overpayment_queue\")\n1281:   @@map(\"billing_overpayment_obligations\")"
+        }
+      ]
+    },
+    {
+      "id": "F20",
+      "severity": "MEDIUM",
+      "title": "Đường nối Logical ERD trỏ ô không tồn tại",
+      "explanation": "l2_e_77 có source=l2_users_r10_k nhưng cell ID này không tồn tại trong tab2. Cần xác định lại đúng cột quan hệ trước khi gắn đầu nối, hoặc xóa quan hệ nếu không còn hợp lệ; không đoán theo vị trí hình học.",
+      "diagram_evidence": [
+        {
+          "tab": 2,
+          "tab_name": "[ERD Level 2] Logical Data Model",
+          "tab_id": "page_erd_level_2",
+          "cell_id": "l2_e_77",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 26118,
+          "text": "collected_by_user_id",
+          "source": "l2_users_r10_k",
+          "target": "l2_store_cash_receipts"
+        }
+      ],
+      "source_evidence": []
+    },
+    {
+      "id": "F21",
+      "severity": "HIGH",
+      "title": "Activity đặt đơn IoT đứt luồng chờ hết cửa sổ hủy",
+      "explanation": "cus_wait_win có luồng vào nhưng không có edge source đi ra. Edge e28 mang nhãn not cancelled within 60s có target=sys_wk_conf nhưng thiếu source. Vì vậy auto-confirm không nối tới nhánh chờ trong đồ thị control flow. Gắn lại source/decision và thể hiện nhánh đã hủy/chưa hủy.",
+      "diagram_evidence": [
+        {
+          "tab": 33,
+          "tab_name": "[ACT08B] IoT Button Order Placement",
+          "tab_id": "page_act08b_iot_button_order",
+          "cell_id": "cus_wait_win",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 35656,
+          "text": "Await 60s Cancellation Window",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 33,
+          "tab_name": "[ACT08B] IoT Button Order Placement",
+          "tab_id": "page_act08b_iot_button_order",
+          "cell_id": "page_act08b_iot_button_order_e28",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 35766,
+          "text": "[not cancelled within 60s]",
+          "source": null,
+          "target": "sys_wk_conf"
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\orders\\orders-lifecycle.worker.ts",
+          "line": 45,
+          "excerpt": "45:   async autoConfirmPendingOrders(): Promise<{ processedCount: number; confirmedOrderIds: string[] }> {\n46:     return this.processPendingOrdersLifecycle();\n47:   }\n48: \n49:   /**\n50:    * Core order lifecycle processing method with multi-instance safety & dynamic time budget.\n51:    * Can be invoked by Cron/Interval or programmatically in tests.\n52:    */"
+        }
+      ]
+    },
+    {
+      "id": "F22",
+      "severity": "HIGH",
+      "title": "State Rental thiếu nhánh hủy khi đang chờ bàn giao",
+      "explanation": "ST03 chỉ có PENDING_PAYMENT -> CANCELLED, PENDING_HANDOVER chỉ đi ACTIVE. Cần thêm PENDING_HANDOVER -> CANCELLED [chưa bàn giao] và effect hoàn rent+deposit. Edge t5 settleRentalRenewalInTx còn thả nổi cả source/target; phải gắn vào state phù hợp thay vì để cạnh không ràng buộc.",
+      "diagram_evidence": [
+        {
+          "tab": 54,
+          "tab_name": "[ST03] ButtonRental State",
+          "tab_id": "page_st03_button_rental",
+          "cell_id": "s_pend_ho",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 39025,
+          "text": "PENDING_HANDOVER",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 54,
+          "tab_name": "[ST03] ButtonRental State",
+          "tab_id": "page_st03_button_rental",
+          "cell_id": "page_st03_button_rental_t2",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 39049,
+          "text": "adminCancel | newRentalSupersedes",
+          "source": "s_pend_pay",
+          "target": "s_cancelled"
+        },
+        {
+          "tab": 54,
+          "tab_name": "[ST03] ButtonRental State",
+          "tab_id": "page_st03_button_rental",
+          "cell_id": "page_st03_button_rental_t5",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 39063,
+          "text": "settleRentalRenewalInTx()\n[RENEWABLE]",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\rentals\\rentals.repository.ts",
+          "line": 1831,
+          "excerpt": "1831:         if (!['PENDING_PAYMENT', 'PENDING_HANDOVER'].includes(rental.status)) {\n1832:           throw new BadRequestException(\n1833:             `Chỉ có thể hủy hợp đồng khi đang chờ thanh toán hoặc chờ bàn giao thiết bị (trạng thái hiện tại: ${rental.status}). Nếu đã nhận nút, vui lòng dùng quy trình trả nút.`,\n1834:           );\n1835:         }\n1836: \n1837:         const handedOverBtn = (lockedButtons || []).find((b: any) =>\n1838:           ['IN_CUSTOMER_CUSTODY', 'RETURN_IN_TRANSIT'].includes(b.inventory_state),\n1839:         );\n1840:         if (handedOverBtn) {\n1841:           throw new BadRequestException(\n1842:             'Thiết bị của hợp đồng đã được bàn giao cho khách hàng, không thể hủy theo luồng trước bàn giao',\n1843:           );\n1844:         }"
+        }
+      ]
+    },
+    {
+      "id": "F23",
+      "severity": "HIGH",
+      "title": "SEQ37 phát tên Outbox event khác event worker xử lý",
+      "explanation": "SEQ37 ghi DEPOSIT_REFUND_PAYOUT. Repository ghi DEPOSIT_REFUND_APPROVED và OutboxConsumer switch xử lý tên này. Cần sửa event, phân biệt tạo refund PENDING_APPROVAL với service tự approve sang PENDING_PAYOUT và thêm fallback khi thiếu bank.",
+      "diagram_evidence": [
+        {
+          "tab": 166,
+          "tab_name": "[SEQ 37] Pre-Handover Rental Cancel & Refund",
+          "tab_id": "page_seq_37_rental_prehandover_cancel_refund",
+          "cell_id": "page_seq_37_rental_prehandover_cancel_refund_m_5",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 66575,
+          "text": "Insert OutboxEvent (DEPOSIT_REFUND_PAYOUT)",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\rentals\\rentals.repository.ts",
+          "line": 1161,
+          "excerpt": "1161:           eventType: 'DEPOSIT_REFUND_APPROVED',\n1162:           payload: {\n1163:             refundId: refundIdStr,\n1164:             rentalId: rentalIdStr,\n1165:             customerId: customerIdStr,\n1166:             amount: refundAmount,\n1167:             deductionAmount,\n1168:           },"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\rentals\\outbox-consumer.service.ts",
+          "line": 262,
+          "excerpt": "262:       case 'DEPOSIT_REFUND_APPROVED': {\n263:         const refundId = BigInt(payload.refundId);\n264: \n265:         // P2 Invariant Guard (rentals/outbox-deposit-refund-payout-no-state-guard):\n266:         // Lock row FOR UPDATE and enforce status is PENDING_PAYOUT and providerReferenceId is null\n267:         const lockedRefund = await this.prisma.$transaction(async (tx) => {\n268:           const rows = await tx.$queryRawUnsafe<any[]>("
+        }
+      ]
+    },
+    {
+      "id": "F24",
+      "severity": "HIGH",
+      "title": "FLOW04 sai trạng thái thiếu bank và thiếu nhánh hoàn 0 đồng",
+      "explanation": "FLOW04 cho hoàn cọc thiếu bank sang PENDING_RECIPIENT_VERIFICATION của refund đơn hàng; code giữ DepositRefund PENDING_APPROVAL. SEVERE 70-100% luôn đi bank/PayOS, dù khấu trừ 100% hoàn 0 đồng. Cần decision amount>0 trước bank; amount=0 -> REFUNDED ngay, không cần bank/PayOS.",
+      "diagram_evidence": [
+        {
+          "tab": 173,
+          "tab_name": "[FLOW 04] Button Rental, Handover & Return",
+          "tab_id": "page_flow_04_rental",
+          "cell_id": "page_flow_04_rental_hold",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 67338,
+          "text": "PENDING_RECIPIENT_VERIFICATION",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 173,
+          "tab_name": "[FLOW 04] Button Rental, Handover & Return",
+          "tab_id": "page_flow_04_rental",
+          "cell_id": "page_flow_04_rental_c3",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 67335,
+          "text": "SEVERE: 70-100% Deduct",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 173,
+          "tab_name": "[FLOW 04] Button Rental, Handover & Return",
+          "tab_id": "page_flow_04_rental",
+          "cell_id": "page_flow_04_rental_e14",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 67352,
+          "text": "",
+          "source": "page_flow_04_rental_c3",
+          "target": "page_flow_04_rental_bank"
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\rentals\\rentals.service.ts",
+          "line": 816,
+          "excerpt": "816:         autoPayoutStatus = err?.message || 'PENDING_APPROVAL';\n817:       }\n818:     }"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\rentals\\rentals.repository.ts",
+          "line": 1040,
+          "excerpt": "1040:       if (refundAmount === 0) {\n1041:         const zeroRows = await tx.$executeRawUnsafe(\n1042:           `UPDATE deposit_refunds\n1043:            SET status = 'REFUNDED',\n1044:                approved_by_user_id = $1,\n1045:                provider_reference_id = $2,\n1046:                refunded_at = NOW(),\n1047:                updated_at = NOW()\n1048:            WHERE refund_id = $3 AND status = 'PENDING_APPROVAL'`,\n1049:           adminUserId,\n1050:           `WARRANTY_DEDUCTION_${refundIdStr}`,\n1051:           refundId,\n1052:         );\n1053:         if (zeroRows === 0) {\n1054:           throw new BadRequestException('Trạng thái yêu cầu hoàn cọc đã bị thay đổi bởi giao dịch khác');"
+        }
+      ]
+    },
+    {
+      "id": "F25",
+      "severity": "MEDIUM",
+      "title": "SEQ14 còn policy tính phí mặc định cũ",
+      "explanation": "Bước 8 SEQ14 dùng STORE_RENT_CUSTOMER_DEPOSIT như nhánh mặc định, trái với note và code. Mặc định là LEGACY_CUSTOMER_RENT gộp RENT+DEPOSIT; store trả rent chỉ khi chỉ định policy tương ứng. Tách policy có guard. Nếu thể hiện checkout hiện hành đầy đủ, thêm PAYOS/CASH_STORE và pickupStoreId vào luồng thay vì chỉ note.",
+      "diagram_evidence": [
+        {
+          "tab": 143,
+          "tab_name": "[SEQ 14] Button Rental & PayOS Payment",
+          "tab_id": "page_seq_14_rental_register_payos",
+          "cell_id": "page_seq_14_rental_register_payos_msg_57",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 56746,
+          "text": "8. calculateRentalPricing(\nrentTotal, depositTotal,\nSTORE_RENT_CUSTOMER_DEPOSIT)",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\rentals\\rentals.repository.ts",
+          "line": 62,
+          "excerpt": "62:     const billingPolicy: 'LEGACY_CUSTOMER_RENT' | 'STORE_RENT_CUSTOMER_DEPOSIT' =\n63:       policy === 'STORE_RENT_CUSTOMER_DEPOSIT' ? 'STORE_RENT_CUSTOMER_DEPOSIT' : 'LEGACY_CUSTOMER_RENT';\n64:     const isLegacyPolicy = billingPolicy === 'LEGACY_CUSTOMER_RENT';\n65:     if (policy && policy !== 'LEGACY_CUSTOMER_RENT' && policy !== 'STORE_RENT_CUSTOMER_DEPOSIT') {\n66:       throw new BadRequestException('Chính sách hợp đồng thuê không hợp lệ');\n67:     }\n68:     rentalData.billingPolicy = billingPolicy;\n69:     rentalData.billingPolicyReviewRequired = false;"
+        }
+      ]
+    },
+    {
+      "id": "F26",
+      "severity": "MEDIUM",
+      "title": "Deployment sai tỷ lệ Node-3 và số bảng",
+      "explanation": "Artifact Node-3 ghi 15% API dù mũi tên cùng tab ghi 70%. COMP/DEP01 ghi 73 tables nhưng Prisma có 74 models map bảng. Sửa Node-3 thành 70% core API theo routing healthy và số bảng theo schema. Không dùng review tĩnh để kết luận phiên bản runtime/cấu hình cloud production thực tế.",
+      "diagram_evidence": [
+        {
+          "tab": 6,
+          "tab_name": "[DEP 01] Production Deployment (UML)",
+          "tab_id": "page_dep_01_production",
+          "cell_id": "page_dep_01_production_art_n3_pm2",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 29611,
+          "text": "pm2: backend-node3 → dist/src/main.js\nStatic Whitelisted IP PayOS Payouts & Refund Sync + 15% API",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 6,
+          "tab_name": "[DEP 01] Production Deployment (UML)",
+          "tab_id": "page_dep_01_production",
+          "cell_id": "page_dep_01_production_db_pg",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 29620,
+          "text": "smart_order_db (73 tables)\nPrisma 5.22 · Outbox & Audit Ledger",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 5,
+          "tab_name": "[COMP] System Component Diagram (R4)",
+          "tab_id": "page_comp_01_system_components",
+          "cell_id": "db_pg",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 29250,
+          "text": "Database\n(PostgreSQL 16)\n73 domain tables, outbox & audit ledger",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\cloudflare-worker\\worker.js",
+          "line": 183,
+          "excerpt": "183:       if (rand < 70) {\n184:         // 70% to Node 3 (AWS EC2 Sydney - Primary workhorse)\n185:         candidateOrigins = [\n186:           { url: node3Origin,   node: 'node-3', role: 'aws-primary-70pct' },\n187:           { url: NODE1_RENDER, node: 'node-1', role: 'render-primary-fallback' },\n188:           { url: NODE2_RENDER, node: 'node-2', role: 'render-secondary-fallback' },\n189:         ];\n190:       } else if (rand < 85) {"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\prisma\\schema.prisma",
+          "line": 1623,
+          "excerpt": "1623: model RoleTransitionBatch {\n1624:   batchId            String    @id @map(\"batch_id\") @db.VarChar(64)\n1625:   targetDatabase     String    @map(\"target_database\") @db.VarChar(255)\n1626:   databaseName       String    @map(\"database_name\") @db.VarChar(128)\n1627:   manifestVersion    String    @map(\"manifest_version\") @db.VarChar(100)\n1628:   manifestHash       String    @map(\"manifest_hash\") @db.VarChar(64)\n1629:   actorUserId        BigInt    @map(\"actor_user_id\")"
+        }
+      ]
+    },
+    {
+      "id": "F27",
+      "severity": "MEDIUM",
+      "title": "CLS13 còn method trừ kho khi confirm không có trong source",
+      "explanation": "CLS13 ghi commitInventoryOnConfirm và deductReservedOnConfirmTx, dù note nói đã bỏ; tìm src không có định nghĩa các method này. Code reserve lúc tạo đơn, trừ quantity_on_hand/reserved khi completeDeliveryAtomicTx/completeOrderAtomicTx với INV_SETTLED. Cần thay tên/đặt trách nhiệm theo method thật.",
+      "diagram_evidence": [
+        {
+          "tab": 106,
+          "tab_name": "[CLS 13] Order Fulfillment, Delivery & POD",
+          "tab_id": "page_cls_13_owner_process_deliver_pod",
+          "cell_id": "cls_OrdersSvc_meth",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 45867,
+          "text": "+ updateOrderStatus(id, dto, user) : OrderDto\n- commitInventoryOnConfirm(orderId)\n- assertStoreOwnership(order, storeId)",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 106,
+          "tab_name": "[CLS 13] Order Fulfillment, Delivery & POD",
+          "tab_id": "page_cls_13_owner_process_deliver_pod",
+          "cell_id": "cls_OrdersRepo_meth",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 45891,
+          "text": "+ transitionOrderStatusTx(id, next, pod)\n+ deductReservedOnConfirmTx(orderId)",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\orders\\orders.repository.ts",
+          "line": 1580,
+          "excerpt": "1580:           // Deduct physical inventory (quantity_on_hand & reserved_quantity) immediately on DELIVERED\n1581:           const alreadySettledInv = await tx.orderStatusHistory.findFirst({\n1582:             where: {\n1583:               orderId,\n1584:               reason: { contains: '[INV_SETTLED]' },\n1585:             },\n1586:           });\n1587:           if (!alreadySettledInv) {\n1588:             const items = await tx.orderItem.findMany({ where: { orderId }, orderBy: { productId: 'asc' } });\n1589:             for (const item of items) {\n1590:               const invRows = await tx.$queryRawUnsafe<any[]>(\n1591:                 `SELECT quantity_on_hand, reserved_quantity FROM inventory WHERE product_id = $1 FOR UPDATE`,\n1592:                 item.productId,\n1593:               );\n1594:               const inv = invRows[0];\n1595:               if (inv) {\n1596:                 const currentReserved = Number(inv.reserved_quantity || 0);\n1597:                 const deductReserved = Math.min(currentReserved, Number(item.quantity));\n1598:                 await tx.$executeRawUnsafe(\n1599:                   `UPDATE inventory\n1600:                SET quantity_on_hand = GREATEST(0, quantity_on_hand - $1),\n1601:                    reserved_quantity = GREATEST(0, reserved_quantity - $2),\n1602:                    updated_at = NOW()\n1603:                WHERE product_id = $3`,\n1604:                   item.quantity,"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\orders\\orders.repository.ts",
+          "line": 923,
+          "excerpt": "923:   async completeOrderAtomicTx(orderId: bigint): Promise<any> {\n924:     return runWithTransactionRetry(\n925:       () =>\n926:         this.prisma.$transaction(async (tx) => {\n927:           // 1. Lock order row\n928:           const lockedOrders = await tx.$queryRawUnsafe<any[]>(\n929:             `SELECT * FROM orders WHERE order_id = $1 FOR UPDATE`,\n930:             orderId,\n931:           );\n932:           if (!lockedOrders || lockedOrders.length === 0) {\n933:             throw new NotFoundException('Đơn hàng không tồn tại');\n934:           }"
+        }
+      ]
+    },
+    {
+      "id": "F28",
+      "severity": "MEDIUM",
+      "title": "Web và hardware factory reset bị gộp cùng mutation",
+      "explanation": "ST02 gán hardware FACTORY_RESET vào transition operational reset; SEQ35 gộp web/hardware và khẳng định cùng xóa template/childLock/reset custody. Hardware update xóa customer/address/deployedTemplate/childLock và đổi inventory, không ghi status ở đoạn update đó. Web nhánh thường ghi INACTIVE; platform returnToWarehouse ghi UNASSIGNED. Tách các nhánh và đúng trường mỗi nhánh cập nhật.",
+      "diagram_evidence": [
+        {
+          "tab": 53,
+          "tab_name": "[ST02] IoTButton State",
+          "tab_id": "page_st02_iot_button",
+          "cell_id": "page_st02_iot_button_t14",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 38976,
+          "text": "confirmReturn | swap (old) | unclaim | FACTORY_RESET (10s hold)",
+          "source": "op_act",
+          "target": "op_inact"
+        },
+        {
+          "tab": 164,
+          "tab_name": "[SEQ 35] Device Templates, Transfer & Reset",
+          "tab_id": "page_seq_35_device_template_deploy_reset",
+          "cell_id": "page_seq_35_device_template_deploy_reset_msg_23",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 66077,
+          "text": "POST /devices/:id/factory-reset OR ESP32 POST /iot/events (FACTORY_RESET 10s)",
+          "source": null,
+          "target": null
+        },
+        {
+          "tab": 164,
+          "tab_name": "[SEQ 35] Device Templates, Transfer & Reset",
+          "tab_id": "page_seq_35_device_template_deploy_reset",
+          "cell_id": "page_seq_35_device_template_deploy_reset_msg_26",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 66098,
+          "text": "Clear customer_id/address_id/template/childLock, delete button_product, reset inventoryState + emit DEVICE_FACTORY_RESET",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\iot\\iot.service.ts",
+          "line": 153,
+          "excerpt": "153:     if (eventType === 'FACTORY_RESET') {\n154:       const prevCustomerId = device.customerId ? device.customerId.toString() : null;\n155:       const targetState = device.custodyStoreId ? 'ALLOCATED_TO_STORE' : 'IN_PLATFORM_WAREHOUSE';\n156: \n157:       await this.prisma.$transaction(async (tx) => {\n158:         await tx.buttonProduct.deleteMany({ where: { buttonId: device.buttonId } });\n159:         await tx.ioTButton.update({\n160:           where: { buttonId: device.buttonId },\n161:           data: {\n162:             customerId: null,\n163:             addressId: null,\n164:             deployedTemplateId: null,\n165:             customerChildLock: false,\n166:             inventoryState: targetState,\n167:           },\n168:         });\n169:       });\n170: \n171:       const resetPayload = {\n172:         deviceId: device.deviceId,"
+        },
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\devices\\provisioning.repository.ts",
+          "line": 682,
+          "excerpt": "682:       if (returnToWarehouse) {\n683:         await tx.$executeRawUnsafe(\n684:           `UPDATE iot_button\n685:            SET customer_id = NULL,\n686:                address_id = NULL,\n687:                installed_at = NULL,\n688:                custody_store_id = NULL,\n689:                deployed_template_id = NULL,\n690:                rental_id = NULL,\n691:                can_order = FALSE,\n692:                inventory_state = 'IN_PLATFORM_WAREHOUSE',\n693:                status = 'UNASSIGNED',\n694:                updated_at = NOW()\n695:            WHERE button_id = $1;`,\n696:           buttonId,\n697:         );\n698:       } else {\n699:         await tx.$executeRawUnsafe(\n700:           `UPDATE iot_button\n701:            SET customer_id = NULL,\n702:                address_id = NULL,\n703:                installed_at = NULL,\n704:                status = 'INACTIVE',\n705:                updated_at = NOW()\n706:            WHERE button_id = $1;`,\n707:           buttonId,\n708:         );\n709:       }\n710: \n711:       await tx.buttonProduct.deleteMany({\n712:         where: { buttonId },\n713:       });\n714:     }),\n715:       { operationName: 'FactoryResetAtomicTx' },\n716:     );\n717:   }\n718: }"
+        }
+      ]
+    },
+    {
+      "id": "F29",
+      "severity": "LOW",
+      "title": "Manual transfer bị ghi HTTP 410 thay vì 400",
+      "explanation": "CLS24 ghi MANUAL_TRANSFER_DEPRECATED (410). Controller ném BadRequestException -> HTTP 400 mặc định. Sửa status trong sơ đồ nếu mô tả triển khai hiện hành; endpoint vẫn bị vô hiệu hóa.",
+      "diagram_evidence": [
+        {
+          "tab": 117,
+          "tab_name": "[CLS 24] Admin Store Payout & Reconciliation",
+          "tab_id": "page_cls_24_admin_payout_reconcile",
+          "cell_id": "note_br_cls24",
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\BRD\\ERD_Level_3_Editable.drawio",
+          "line": 47983,
+          "text": "BR-PAY-04 (AdminController): MANUAL_TRANSFER_DEPRECATED (410); strictly automated PayOS Payout by SUPER_ADMIN\nBR-PAY-05 (StoreWalletService): On FAILED/REJECTED payout, Phase-2 fail-safe atomically credits StoreWallet back",
+          "source": null,
+          "target": null
+        }
+      ],
+      "source_evidence": [
+        {
+          "file": "F:\\Learning\\SEM9-FPTu\\backend\\src\\admin\\admin.controller.ts",
+          "line": 268,
+          "excerpt": "268:   @Post('withdrawals/:id/transfer')\n269:   async confirmTransfer(\n270:     @Param('id') id: string,\n271:     @Body('transferEvidenceUrl') transferEvidenceUrl: string,\n272:     @Request() req: any\n273:   ) {\n274:     throw new BadRequestException({\n275:       success: false,\n276:       errorCode: 'MANUAL_TRANSFER_DEPRECATED',\n277:       message:\n278:         'Phương thức chuyển khoản thủ công đã bị vô hiệu hóa. Trạng thái rút tiền chỉ được xử lý qua PayOS Payout (POST /api/v1/admin/withdrawals/:id/payout).',\n279:     });\n280:   }\n281: \n282:   @Post('withdrawals/:id/reject')\n283:   async rejectWithdrawal("
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,6 @@ import { HttpAccessLoggerMiddleware } from './common/middleware/http-access-logg
 import { ProductDiscountsModule } from './product-discounts/product-discounts.module';
 import { CategoriesModule } from './categories/categories.module';
 import { CustomerAddressesModule } from './customer-addresses/customer-addresses.module';
-import { IdentityVerificationsModule } from './identity-verifications/identity-verifications.module';
 import { DriversModule } from './drivers/drivers.module';
 import { DriverShiftsModule } from './driver-shifts/driver-shifts.module';
 import { StoresModule } from './stores/stores.module';
@@ -71,7 +70,6 @@ import { AppController } from './app.controller';
     StoresModule,
     DriversModule,
     DriverShiftsModule,
-    IdentityVerificationsModule,
     BankVerificationModule,
     DashboardCacheModule,
     CustomersModule,
