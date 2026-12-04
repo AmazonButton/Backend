@@ -35548,7 +35548,7 @@
         <mxCell id="page_act08b_iot_button_order_e27" edge="1" parent="1" source="sys_commit_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="cus_wait_win" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_act08b_iot_button_order_e28" edge="1" parent="1" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" target="sys_wk_conf" value="[not cancelled within 60s]"source="cus_wait_win" >
+        <mxCell id="page_act08b_iot_button_order_e28" edge="1" parent="1" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" target="sys_wk_conf" value="[not cancelled within 60s]" source="cus_wait_win" >
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1490" y="1406" />
@@ -38587,7 +38587,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_st03_button_rental_t5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.324;exitY=0.015;exitDx=0;exitDy=0;entryX=0.914;entryY=-0.015;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" value="settleRentalRenewalInTx()&lt;br&gt;[RENEWABLE]"source="s_pend_ho" target="s_pend_ho" >
+        <mxCell id="page_st03_button_rental_t5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.324;exitY=0.015;exitDx=0;exitDy=0;entryX=0.914;entryY=-0.015;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" value="settleRentalRenewalInTx()&lt;br&gt;[RENEWABLE]" source="s_pend_ho" target="s_pend_ho" >
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="890" y="60" />
@@ -40033,7 +40033,7 @@
         <mxCell id="page_st12_driver_shift_and_duty_t3" edge="1" parent="1" source="page_st12_driver_shift_and_duty_sh_closed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_st12_driver_shift_and_duty_sh_ho" value="POST /:id/confirm-handover [CAS CLOSED]">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_st12_driver_shift_and_duty_t4" edge="1" parent="1" source="page_st12_driver_shift_and_duty_sh_open" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" value="POST /:id/confirm-handover [CAS OPEN]"target="page_st12_driver_shift_and_duty_sh_ho" >
+        <mxCell id="page_st12_driver_shift_and_duty_t4" edge="1" parent="1" source="page_st12_driver_shift_and_duty_sh_open" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" value="POST /:id/confirm-handover [CAS OPEN]" target="page_st12_driver_shift_and_duty_sh_ho" >
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="706" y="251" />
@@ -40504,7 +40504,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_st16_idempotency_keys_t6" edge="1" parent="1" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.885;entryY=0.986;entryDx=0;entryDy=0;entryPerimeter=0;edgeStyle=orthogonalEdgeStyle;" target="page_st16_idempotency_keys_a_proc" value="acquireKeyAtomic() [expires_at ≤ now]"source="page_st16_idempotency_keys_a_comp" >
+        <mxCell id="page_st16_idempotency_keys_t6" edge="1" parent="1" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.885;entryY=0.986;entryDx=0;entryDy=0;entryPerimeter=0;edgeStyle=orthogonalEdgeStyle;" target="page_st16_idempotency_keys_a_proc" value="acquireKeyAtomic() [expires_at ≤ now]" source="page_st16_idempotency_keys_a_comp" >
           <mxGeometry relative="1" x="-0.5379" y="-1" as="geometry">
             <mxPoint y="1" as="offset" />
             <Array as="points">
