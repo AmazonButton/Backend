@@ -1,4 +1,5 @@
-import { IsNotEmpty, IsString, IsIn, IsOptional, IsNumber, Min } from 'class-validator';
+import { IsNotEmpty, IsString, IsIn, IsOptional, IsNumber, Min, Max } from 'class-validator';
+import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class DeliverOrderDto {
@@ -38,12 +39,18 @@ export class DeliverOrderDto {
 
   @ApiPropertyOptional({ example: 10.8529241, description: 'Tọa độ vĩ độ thực tế của tài xế khi giao hàng' })
   @IsOptional()
+  @Type(() => Number)
   @IsNumber({}, { message: 'Tọa độ driverLatitude phải là dạng số' })
+  @Min(-90, { message: 'Tọa độ driverLatitude không hợp lệ (-90..90)' })
+  @Max(90, { message: 'Tọa độ driverLatitude không hợp lệ (-90..90)' })
   driverLatitude?: number;
 
   @ApiPropertyOptional({ example: 106.6295123, description: 'Tọa độ kinh độ thực tế của tài xế khi giao hàng' })
   @IsOptional()
+  @Type(() => Number)
   @IsNumber({}, { message: 'Tọa độ driverLongitude phải là dạng số' })
+  @Min(-180, { message: 'Tọa độ driverLongitude không hợp lệ (-180..180)' })
+  @Max(180, { message: 'Tọa độ driverLongitude không hợp lệ (-180..180)' })
   driverLongitude?: number;
 
   @ApiPropertyOptional({ example: '2026-11-15T13:10:25.000Z', description: 'Thời điểm hoàn tất giao hàng' })

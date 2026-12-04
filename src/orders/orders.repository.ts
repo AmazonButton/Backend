@@ -1478,19 +1478,29 @@ export class OrdersRepository {
             throw new BadRequestException(`Ảnh xác thực giao hàng (POD) phải thuộc thư mục stores/${order.store_id}/pod/`);
           }
 
-          // Geofencing verification (Haversine formula)
+          // Geofencing verification (Haversine formula, aligned with 300m POD threshold)
           let geofenceNote: string | null = null;
+          const rawDLat = Number(dto.driverLatitude);
+          const rawDLng = Number(dto.driverLongitude);
+          const rawSLat = Number(order.shipping_latitude);
+          const rawSLng = Number(order.shipping_longitude);
           if (
             dto.driverLatitude != null &&
             dto.driverLongitude != null &&
             order.shipping_latitude != null &&
-            order.shipping_longitude != null
+            order.shipping_longitude != null &&
+            Number.isFinite(rawDLat) &&
+            Number.isFinite(rawDLng) &&
+            Number.isFinite(rawSLat) &&
+            Number.isFinite(rawSLng) &&
+            (rawDLat !== 0 || rawDLng !== 0) &&
+            (rawSLat !== 0 || rawSLng !== 0)
           ) {
             const toRad = (deg: number) => (deg * Math.PI) / 180;
-            const lat1 = toRad(Number(order.shipping_latitude));
-            const lon1 = toRad(Number(order.shipping_longitude));
-            const lat2 = toRad(Number(dto.driverLatitude));
-            const lon2 = toRad(Number(dto.driverLongitude));
+            const lat1 = toRad(rawSLat);
+            const lon1 = toRad(rawSLng);
+            const lat2 = toRad(rawDLat);
+            const lon2 = toRad(rawDLng);
             const dLat = lat2 - lat1;
             const dLon = lon2 - lon1;
             const a =
@@ -1499,10 +1509,10 @@ export class OrdersRepository {
             const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
             const R = 6371000;
             const distanceMeters = Math.round(R * c);
-            if (distanceMeters > 500) {
-              geofenceNote = `[GEOFENCE_ALERT] Giao hàng cách điểm nhận ${distanceMeters}m (GPS tài xế: ${dto.driverLatitude}, ${dto.driverLongitude})`;
+            if (distanceMeters > 300) {
+              geofenceNote = `[GEOFENCE_ALERT] Giao hàng cách điểm nhận ${distanceMeters}m (> 300m, GPS: ${dto.driverLatitude}, ${dto.driverLongitude})`;
             } else {
-              geofenceNote = `[GEOFENCE_OK] Vị trí giao hàng khớp thực tế (${distanceMeters}m)`;
+              geofenceNote = `[GEOFENCE_OK] Vị trí giao hàng khớp thực tế (${distanceMeters}m <= 300m)`;
             }
           }
 
