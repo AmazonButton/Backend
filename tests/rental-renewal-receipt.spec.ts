@@ -197,12 +197,12 @@ async function main() {
   // Public RentalsService.extendRentalContract() API Authorization Tests
   const mockServiceRepo: any = {
     findRentalById: async (id: bigint) => ({
-      rentalId: 42n,
-      rentalCode: 'RNT-42',
+      rentalId: id,
+      rentalCode: `RNT-${id.toString()}`,
       customerId: 7n,
       status: 'ACTIVE',
       billingPolicy: 'STORE_RENT_CUSTOMER_DEPOSIT',
-      fulfillmentStoreId: 15n,
+      fulfillmentStoreId: id === 43n ? 99n : 15n,
       customer: { userId: 99n },
       pricingReviewRequired: false,
     }),
@@ -245,9 +245,9 @@ async function main() {
     /Bạn không có quyền truy cập vào hợp đồng của Cửa hàng khác/,
   );
 
-  // 4. Store Owner of inactive store 99n -> 403 Forbidden
+  // 4. Store Owner of inactive store 99n accessing its own rental 43n -> 403 Forbidden
   await assert.rejects(
-    () => rentalsService.extendRentalContract('42', { additionalMonths: 1 }, { userId: 1003n, role: 'STORE_OWNER', storeId: 99n }),
+    () => rentalsService.extendRentalContract('43', { additionalMonths: 1 }, { userId: 1003n, role: 'STORE_OWNER', storeId: 99n }),
     /chưa được kích hoạt/,
   );
   // --- Group 1: Legacy bundled policy (Khách đóng cả RENT + DEPOSIT) ---
