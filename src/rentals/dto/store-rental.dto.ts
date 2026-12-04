@@ -15,6 +15,9 @@ import {
 
 export class CreateStoreRentalDto {
   @IsOptional()
+  customerId?: string | number;
+
+  @IsOptional()
   @IsString()
   @MaxLength(30)
   customerPhone?: string;

@@ -8,6 +8,9 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { runWithTransactionRetry } from '../common/utils/transaction-retry.util';
 import { handoverRentalButtonsInTx } from './rental-handover.transaction';
 import { CryptoVaultUtil } from '../common/utils/crypto-vault.util';
+import { ACTIVE_PLATFORM_ROLES } from '../auth/authority.policy';
+import { JwtStrategy } from '../auth/jwt.strategy';
+import { buildVietnamesePhoneVariants, formatCustomerAddressText } from '../common/utils/phone.util';
 
 @Injectable()
 export class RentalsRepository {
@@ -2322,66 +2325,263 @@ export class RentalsRepository {
     return this.verifyStoreRentalActorAccessInTx(this.prisma, storeId, actorUserId);
   }
 
-  async findCustomerProfileByPhoneOrEmail(customerPhone?: string, customerEmail?: string) {
-    const phone = customerPhone?.trim();
-    const email = customerEmail?.trim();
-    if (!phone && !email) {
-      throw new BadRequestException('Vui lòng cung cấp số điện thoại hoặc email khách hàng');
+  private buildEligibleRentalUserWhere(excludeStoreId?: bigint) {
+    const superAdminEmails = (process.env.SUPER_ADMIN_EMAILS || 'admin@smartorder.local')
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+
+    const notConditions: any[] = [
+      { email: { endsWith: '.local', mode: 'insensitive' } },
+      { email: { endsWith: '@example.com', mode: 'insensitive' } },
+      { username: 'admin' },
+      ...superAdminEmails.map((e) => ({ email: { equals: e, mode: 'insensitive' } })),
+    ];
+
+    const where: any = {
+      status: 'ACTIVE',
+      NOT: notConditions,
+      platformMemberships: {
+        none: {
+          status: 'ACTIVE',
+          role: { roleCode: { in: [...ACTIVE_PLATFORM_ROLES] } },
+        },
+      },
+      storeStaffs: {
+        none: {
+          status: 'ACTIVE',
+          role: { roleCode: { in: [...ACTIVE_PLATFORM_ROLES] } },
+        },
+      },
+    };
+
+    if (excludeStoreId != null) {
+      where.ownedStores = {
+        none: { storeId: excludeStoreId },
+      };
     }
 
-    const orConditions: any[] = [];
-    if (phone) {
-      orConditions.push({ phone });
-      orConditions.push({ user: { phone } });
-    }
-    if (email) {
-      orConditions.push({ user: { email: { equals: email, mode: 'insensitive' } } });
+    return where;
+  }
+
+  async findCustomerProfileIdByUserId(userId: bigint): Promise<bigint | null> {
+    const profile = await this.prisma.customerProfile.findUnique({
+      where: { userId },
+      select: { customerId: true },
+    });
+    return profile?.customerId ?? null;
+  }
+
+  async resolveStoreRentalAccount(input: {
+    storeId?: bigint;
+    customerId?: bigint;
+    customerPhone?: string;
+    customerEmail?: string;
+  }) {
+    const email = input.customerEmail?.trim();
+    const phone = input.customerPhone?.trim();
+    const customerId = input.customerId;
+
+    if (customerId == null && !phone && !email) {
+      throw new BadRequestException('Vui lòng cung cấp mã khách hàng, số điện thoại hoặc email khách hàng');
     }
 
-    return this.prisma.customerProfile.findFirst({
-      where: {
-        OR: orConditions,
-        user: { status: 'ACTIVE' },
+    const eligibleWhere = this.buildEligibleRentalUserWhere();
+    const rentalUserInclude = {
+      ownedStores: { select: { storeId: true } },
+      customerProfile: {
+        include: {
+          addresses: {
+            orderBy: [{ isDefault: 'desc' as const }, { updatedAt: 'desc' as const }],
+            take: 1,
+          },
+        },
+      },
+    };
+
+    let resolvedUser: any = null;
+
+    if (customerId != null) {
+      resolvedUser = await this.prisma.user.findFirst({
+        where: {
+          ...eligibleWhere,
+          customerProfile: { is: { customerId } },
+        },
+        include: rentalUserInclude,
+      });
+      if (resolvedUser && email && resolvedUser.email?.toLowerCase() !== email.toLowerCase()) {
+        throw new BadRequestException('Mã khách hàng và email khách hàng không khớp cùng một tài khoản');
+      }
+    } else if (email) {
+      resolvedUser = await this.prisma.user.findFirst({
+        where: {
+          ...eligibleWhere,
+          email: { equals: email, mode: 'insensitive' },
+        },
+        include: rentalUserInclude,
+      });
+    } else if (phone) {
+      const phoneVariants = buildVietnamesePhoneVariants(phone);
+      resolvedUser = await this.prisma.user.findFirst({
+        where: {
+          ...eligibleWhere,
+          phone: { in: phoneVariants },
+        },
+        include: rentalUserInclude,
+      });
+      if (!resolvedUser) {
+        resolvedUser = await this.prisma.user.findFirst({
+          where: {
+            ...eligibleWhere,
+            customerProfile: { is: { phone: { in: phoneVariants } } },
+          },
+          include: rentalUserInclude,
+        });
+      }
+    }
+
+    if (!resolvedUser) {
+      throw new NotFoundException({
+        success: false,
+        message: 'Khách hàng chưa có tài khoản hoạt động trên hệ thống. Vui lòng hướng dẫn khách đăng ký tài khoản trước khi thuê nút.',
+        errorCode: 'CUSTOMER_ACCOUNT_REQUIRED',
+      });
+    }
+
+    if (
+      input.storeId != null &&
+      resolvedUser.ownedStores?.some((store: any) => BigInt(store.storeId) === input.storeId)
+    ) {
+      throw new BadRequestException('Không thể tạo hợp đồng thuê nút cho chính chủ sở hữu của cửa hàng này');
+    }
+
+    const existingProfile = resolvedUser.customerProfile || null;
+    if (input.storeId != null && existingProfile?.customerId != null) {
+      const storeCustomer = await this.prisma.storeCustomer.findUnique({
+        where: {
+          uq_store_customer: {
+            storeId: input.storeId,
+            customerId: existingProfile.customerId,
+          },
+        },
+        select: { status: true },
+      });
+      if (storeCustomer?.status === 'BLOCKED') {
+        throw new ForbiddenException('Khách hàng đã bị cửa hàng chặn giao dịch');
+      }
+    }
+
+    const defaultAddress = formatCustomerAddressText(existingProfile?.addresses?.[0]);
+    return {
+      user: resolvedUser,
+      customerProfile: existingProfile,
+      defaultAddress,
+    };
+  }
+
+  async ensureStoreRentalCustomerProfile(input: {
+    storeId: bigint;
+    customerId?: bigint;
+    customerPhone?: string;
+    customerEmail?: string;
+  }) {
+    const resolved = await this.resolveStoreRentalAccount(input);
+    if (resolved.customerProfile) {
+      return {
+        ...resolved.customerProfile,
+        user: resolved.user,
+      };
+    }
+
+    const createdProfile = await this.prisma.customerProfile.upsert({
+      where: { userId: resolved.user.userId },
+      update: {},
+      create: {
+        userId: resolved.user.userId,
+        phone: resolved.user.phone || null,
       },
       include: { user: true },
     });
+    JwtStrategy.invalidateUserCache(resolved.user.userId);
+    return createdProfile;
   }
 
-  async searchActiveCustomerProfiles(options?: { search?: string; page?: number; pageSize?: number }) {
+  async findCustomerProfileByPhoneOrEmail(customerPhone?: string, customerEmail?: string) {
+    try {
+      const resolved = await this.resolveStoreRentalAccount({
+        customerPhone,
+        customerEmail,
+      });
+      if (resolved.customerProfile) {
+        return {
+          ...resolved.customerProfile,
+          user: resolved.user,
+        };
+      }
+      const createdProfile = await this.prisma.customerProfile.upsert({
+        where: { userId: resolved.user.userId },
+        update: {},
+        create: {
+          userId: resolved.user.userId,
+          phone: resolved.user.phone || null,
+        },
+        include: { user: true },
+      });
+      JwtStrategy.invalidateUserCache(resolved.user.userId);
+      return createdProfile;
+    } catch (err) {
+      if (err instanceof NotFoundException) {
+        return null;
+      }
+      throw err;
+    }
+  }
+
+  async searchActiveCustomerProfiles(options?: {
+    search?: string;
+    page?: number;
+    pageSize?: number;
+    storeId?: bigint;
+  }) {
     const page = Math.max(1, Number(options?.page) || 1);
     const pageSize = Math.min(20, Math.max(1, Number(options?.pageSize) || 5));
     const skip = (page - 1) * pageSize;
     const trimmed = String(options?.search || '').trim();
 
-    const where: any = {
-      user: {
-        status: 'ACTIVE',
-        NOT: [
-          { email: { endsWith: '.local', mode: 'insensitive' } },
-          { email: { endsWith: '@example.com', mode: 'insensitive' } },
-        ],
-      },
-    };
+    const where: any = this.buildEligibleRentalUserWhere(options?.storeId);
     if (trimmed) {
+      const phoneVariants = buildVietnamesePhoneVariants(trimmed);
       where.OR = [
+        { fullName: { contains: trimmed, mode: 'insensitive' } },
+        { email: { contains: trimmed, mode: 'insensitive' } },
         { phone: { contains: trimmed, mode: 'insensitive' } },
-        { user: { fullName: { contains: trimmed, mode: 'insensitive' } } },
-        { user: { email: { contains: trimmed, mode: 'insensitive' } } },
-        { user: { phone: { contains: trimmed, mode: 'insensitive' } } },
+        { customerProfile: { is: { phone: { contains: trimmed, mode: 'insensitive' } } } },
+        ...(phoneVariants.length > 0
+          ? [
+              { phone: { in: phoneVariants } },
+              { customerProfile: { is: { phone: { in: phoneVariants } } } },
+            ]
+          : []),
       ];
     }
 
-    const [items, total] = await Promise.all([
-      this.prisma.customerProfile.findMany({
+    const [users, total] = await Promise.all([
+      this.prisma.user.findMany({
         where,
-        include: {
-          user: {
+        select: {
+          userId: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          status: true,
+          customerProfile: {
             select: {
-              userId: true,
-              fullName: true,
-              email: true,
+              customerId: true,
               phone: true,
-              status: true,
+              addresses: {
+                orderBy: [{ isDefault: 'desc' }, { updatedAt: 'desc' }],
+                take: 1,
+              },
             },
           },
         },
@@ -2389,8 +2589,22 @@ export class RentalsRepository {
         skip,
         take: pageSize,
       }),
-      this.prisma.customerProfile.count({ where }),
+      this.prisma.user.count({ where }),
     ]);
+
+    const items = users.map((u: any) => ({
+      userId: u.userId,
+      customerId: u.customerProfile?.customerId ?? null,
+      phone: u.customerProfile?.phone || u.phone || null,
+      defaultAddress: formatCustomerAddressText(u.customerProfile?.addresses?.[0]),
+      user: {
+        userId: u.userId,
+        fullName: u.fullName,
+        email: u.email,
+        phone: u.phone,
+        status: u.status,
+      },
+    }));
 
     return { items, total, page, pageSize };
   }

@@ -214,6 +214,18 @@ export class RentalsService {
     return items.map(RentalResponseDto.fromEntity);
   }
 
+  async listCustomerRentalsByUser(user: any) {
+    let customerProfileId = user?.customerProfileId;
+    if (!customerProfileId && user?.userId) {
+      const resolvedId = await this.rentalsRepo.findCustomerProfileIdByUserId(BigInt(user.userId));
+      customerProfileId = resolvedId?.toString() ?? null;
+    }
+    if (!customerProfileId) {
+      throw new ForbiddenException('Chỉ tài khoản khách hàng mới có thể xem danh sách nút thuê');
+    }
+    return this.listCustomerRentals(customerProfileId);
+  }
+
   async listStoreRentals(
     storeIdStr: string,
     user: any,
@@ -259,36 +271,41 @@ export class RentalsService {
       return { rental, actorType: 'ADMIN' as const, storeId: null };
     }
 
-    // Check Store Owner only (legacy store_staff removed)
+    // Check Store Owner when accessing rentals of their own store
     const isStoreRole = role === 'STORE_OWNER';
     const userStoreId = user?.storeId ? BigInt(user.storeId) : null;
 
-    if (isStoreRole && userStoreId) {
+    if (
+      isStoreRole &&
+      userStoreId &&
+      rental.fulfillmentStoreId != null &&
+      BigInt(rental.fulfillmentStoreId) === userStoreId
+    ) {
       const store = await this.rentalsRepo.findActiveStoreById(userStoreId);
       if (!store || store.status !== 'ACTIVE') {
         throw new ForbiddenException('Cửa hàng của bạn chưa được kích hoạt hoặc đã tạm dừng hoạt động');
       }
 
-      if (!rental.fulfillmentStoreId) {
-        throw new BadRequestException('Hợp đồng thuê chưa được phân bổ Cửa hàng phụ trách');
-      }
-      if (BigInt(rental.fulfillmentStoreId) !== userStoreId) {
-        throw new ForbiddenException('Bạn không có quyền truy cập vào hợp đồng của Cửa hàng khác');
-      }
-
       return { rental, actorType: 'STORE' as const, storeId: userStoreId };
     }
 
-    // Check Customer
+    // Check Customer (also allows STORE_OWNER to access personal rentals rented from another store)
     const currentCustomerProfileId = user?.customerProfileId?.toString();
     const currentUserId = (user?.userId || user?.id || user?.sub)?.toString();
 
     const isCustomerMatch =
       (rental.customerId != null && rental.customerId.toString() === currentCustomerProfileId) ||
-      rental.customer?.userId?.toString() === currentUserId;
+      (currentUserId != null && rental.customer?.userId?.toString() === currentUserId);
 
     if (isCustomerMatch) {
       return { rental, actorType: 'CUSTOMER' as const, storeId: null };
+    }
+
+    if (isStoreRole && userStoreId) {
+      if (!rental.fulfillmentStoreId) {
+        throw new BadRequestException('Hợp đồng thuê chưa được phân bổ Cửa hàng phụ trách');
+      }
+      throw new ForbiddenException('Bạn không có quyền truy cập vào hợp đồng của Cửa hàng khác');
     }
 
     throw new ForbiddenException('Bạn không có quyền truy cập vào hợp đồng thuê này');
@@ -1110,17 +1127,24 @@ export class RentalsService {
 
     await this.rentalsRepo.verifyStoreRentalActorAccess(storeId, actorUserId);
 
-    const customer = await this.rentalsRepo.findCustomerProfileByPhoneOrEmail(
-      dto.customerPhone,
-      dto.customerEmail,
-    );
-    if (!customer) {
-      throw new NotFoundException({
-        success: false,
-        message: 'Khách hàng chưa có tài khoản hoạt động trên hệ thống. Vui lòng hướng dẫn khách đăng ký tài khoản trước khi thuê nút.',
-        errorCode: 'CUSTOMER_ACCOUNT_REQUIRED',
-      });
+    let parsedCustomerId: bigint | undefined;
+    if (dto.customerId != null && String(dto.customerId).trim() !== '') {
+      try {
+        parsedCustomerId = BigInt(String(dto.customerId).trim());
+        if (parsedCustomerId <= 0n) {
+          throw new Error('non-positive');
+        }
+      } catch {
+        throw new BadRequestException('Mã khách hàng không hợp lệ');
+      }
     }
+
+    const customer = await this.rentalsRepo.ensureStoreRentalCustomerProfile({
+      storeId,
+      customerId: parsedCustomerId,
+      customerPhone: dto.customerPhone,
+      customerEmail: dto.customerEmail,
+    });
 
     const pkg = await this.rentalsRepo.findPackageById(rawPackageId);
     if (!pkg || !pkg.isActive) {
@@ -1334,25 +1358,20 @@ export class RentalsService {
       throw new BadRequestException('Vui lòng nhập số điện thoại hoặc email khách hàng cần tra cứu');
     }
     const isEmail = trimmed.includes('@');
-    const customer = await this.rentalsRepo.findCustomerProfileByPhoneOrEmail(
-      isEmail ? undefined : trimmed,
-      isEmail ? trimmed : undefined,
-    );
-    if (!customer) {
-      throw new NotFoundException({
-        success: false,
-        message: 'Khách hàng chưa có tài khoản hoạt động trên hệ thống. Vui lòng hướng dẫn khách đăng ký tài khoản trước.',
-        errorCode: 'CUSTOMER_ACCOUNT_REQUIRED',
-      });
-    }
+    const resolved = await this.rentalsRepo.resolveStoreRentalAccount({
+      storeId,
+      customerPhone: isEmail ? undefined : trimmed,
+      customerEmail: isEmail ? trimmed : undefined,
+    });
 
     return {
-      customerId: customer.customerId.toString(),
-      userId: customer.userId.toString(),
-      fullName: customer.user?.fullName || null,
-      phone: customer.phone || customer.user?.phone || null,
-      email: customer.user?.email || null,
-      status: customer.user?.status || 'ACTIVE',
+      customerId: resolved.customerProfile ? resolved.customerProfile.customerId.toString() : null,
+      userId: resolved.user.userId.toString(),
+      fullName: resolved.user?.fullName || null,
+      phone: resolved.customerProfile?.phone || resolved.user?.phone || null,
+      email: resolved.user?.email || null,
+      status: resolved.user?.status || 'ACTIVE',
+      defaultAddress: resolved.defaultAddress ?? null,
     };
   }
 
@@ -1376,15 +1395,18 @@ export class RentalsService {
       search: query?.search,
       page: query?.page,
       pageSize: query?.pageSize,
+      storeId,
     });
 
     const items = result.items.map((c: any) => ({
-      customerId: c.customerId.toString(),
+      customerId: c.customerId != null ? c.customerId.toString() : null,
+      userId: c.userId != null ? c.userId.toString() : c.user?.userId?.toString() ?? null,
       storeId: storeId.toString(),
       fullName: c.user?.fullName || null,
       phone: c.phone || c.user?.phone || null,
       email: c.user?.email || null,
       status: c.user?.status || 'ACTIVE',
+      defaultAddress: c.defaultAddress ?? null,
     }));
 
     return {

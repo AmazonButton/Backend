@@ -429,6 +429,11 @@ const suites: TestSuite[] = [
     command: 'npx',
     args: ['tsx', path.join(__dirname, 'audit-44-fixes-verification.spec.ts')],
   },
+  {
+    name: '88. Store Rental Customer Lookup Sync & Route Order Verification',
+    command: 'npx',
+    args: ['tsx', path.join(__dirname, 'store-rental-customer-lookup-sync.spec.ts')],
+  },
 ];
 
 async function main() {

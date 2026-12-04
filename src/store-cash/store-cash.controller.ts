@@ -45,7 +45,7 @@ export class CustomerRentalsCashVoucherController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Khách hàng tạo mã QR token xác nhận thanh toán tiền mặt tại cửa hàng' })
-  @Roles('CUSTOMER')
+  @Roles('CUSTOMER', 'STORE_OWNER')
   @Header('Cache-Control', 'no-store')
   @Header('Pragma', 'no-cache')
   @Post(':rentalId/cash-vouchers')

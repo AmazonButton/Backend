@@ -46,11 +46,7 @@ export class RentalsController {
   @UseGuards(JwtAuthGuard)
   @Get('my-rentals')
   async getMyRentals(@Request() req: any) {
-    const customerProfileId = req.user.customerProfileId;
-    if (!customerProfileId) {
-      throw new ForbiddenException('Chỉ tài khoản khách hàng mới có thể xem danh sách nút thuê');
-    }
-    const data = await this.rentalsService.listCustomerRentals(customerProfileId);
+    const data = await this.rentalsService.listCustomerRentalsByUser(req.user);
     return { success: true, data };
   }
 
