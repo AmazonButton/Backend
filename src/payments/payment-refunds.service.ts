@@ -236,9 +236,13 @@ export class PaymentRefundsService {
   }
 
   private async enrichStoreOwnerObligationDto(
-    obl: any,
+    rawObl: any,
     options?: { includeOrderDetails?: boolean },
   ) {
+    const obl =
+      typeof (this.repo as any).refreshPendingObligationIfEligible === 'function'
+        ? await this.repo.refreshPendingObligationIfEligible(rawObl)
+        : rawObl;
     const base = toPaymentRefundObligationDto(obl, options);
     if (!base) return null;
     const funding = await this.repo.getObligationFundingSummary(obl);

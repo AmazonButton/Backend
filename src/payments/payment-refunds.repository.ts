@@ -526,82 +526,138 @@ export class PaymentRefundsRepository {
     }
 
     const sourceBin = normalizeBankBin(receipt.sourceBankBin);
-    if (receipt.sourceEvidenceStatus !== 'SUFFICIENT' || !sourceBin || !receipt.sourceAccountHash) {
-      return {
-        eligibleStatus: 'PENDING_RECIPIENT_VERIFICATION',
-        recipientVerificationStatus: 'SOURCE_INSUFFICIENT',
-        verificationNote: `Chứng từ tài khoản chuyển tiền chưa đủ để hoàn tự động (${receipt.sourceEvidenceStatus}).`,
-        matchedBankAccount: null,
-        targetBankBin: null,
-        targetAccountEncrypted: null,
-        targetAccountHash: null,
-        targetAccountMasked: null,
-        targetAccountName: null,
-      };
+
+    // 1. Kiểm tra nếu khách hàng có lưu tài khoản khớp nguồn thanh toán (tùy chọn, không bắt buộc)
+    let matchedAccount: any = null;
+    if (sourceBin && receipt.sourceAccountHash) {
+      const savedAccounts = await tx.customerBankAccount.findMany({
+        where: { customerId },
+        orderBy: [{ isDefault: 'desc' }, { id: 'asc' }],
+      });
+      const matchedAccounts = savedAccounts.filter((acc: any) => {
+        const accBin = normalizeBankBin(acc.bankBin);
+        return accBin !== null && accBin === sourceBin && accountMatchesReceiptHash(acc, receipt.sourceAccountHash);
+      });
+      matchedAccount = matchedAccounts[0] ?? null;
     }
 
-    const verifiedAccounts = await tx.customerBankAccount.findMany({
-      where: {
-        customerId,
-      },
-      orderBy: [{ isDefault: 'desc' }, { id: 'asc' }],
-    });
-
-    if (!verifiedAccounts || verifiedAccounts.length === 0) {
-      return {
-        eligibleStatus: 'PENDING_RECIPIENT_VERIFICATION',
-        recipientVerificationStatus: 'CUSTOMER_NO_VERIFIED_BANK',
-        verificationNote: 'Khách hàng chưa lưu tài khoản ngân hàng để nhận hoàn tiền.',
-        matchedBankAccount: null,
-        targetBankBin: null,
-        targetAccountEncrypted: null,
-        targetAccountHash: null,
-        targetAccountMasked: null,
-        targetAccountName: null,
-      };
-    }
-
-    const matchedAccounts = verifiedAccounts.filter((acc: any) => {
-      const accBin = normalizeBankBin(acc.bankBin);
-      return accBin !== null && accBin === sourceBin && accountMatchesReceiptHash(acc, receipt.sourceAccountHash);
-    });
-
-    if (matchedAccounts.length === 0) {
-      return {
-        eligibleStatus: 'PENDING_RECIPIENT_VERIFICATION',
-        recipientVerificationStatus: 'SOURCE_CONFLICTING',
-        verificationNote: 'Tài khoản chuyển tiền từ PayOS không khớp với tài khoản ngân hàng VERIFIED của khách hàng.',
-        matchedBankAccount: null,
-        targetBankBin: null,
-        targetAccountEncrypted: null,
-        targetAccountHash: null,
-        targetAccountMasked: null,
-        targetAccountName: null,
-      };
-    }
-
-    const selected = matchedAccounts[0];
-    if (preferredBankAccountId != null && BigInt(selected.id) !== BigInt(preferredBankAccountId)) {
+    if (preferredBankAccountId != null && matchedAccount && BigInt(matchedAccount.id) !== BigInt(preferredBankAccountId)) {
       throw new BadRequestException(
-        'Không được chọn tài khoản nhận khác với tài khoản đã xác minh chính chủ khớp nguồn thanh toán của đơn hàng.',
+        'Không được chọn tài khoản nhận khác với tài khoản khớp nguồn thanh toán của đơn hàng.',
       );
     }
 
-    const decryptedAcc = CryptoVaultUtil.decryptAccountNumber(selected.accountNumberEncrypted);
-    const deterministicHash = CryptoVaultUtil.computeDeterministicAccountHash(decryptedAcc);
-    const targetAccountEncrypted = CryptoVaultUtil.encryptAccountNumber(decryptedAcc);
-    const targetAccountMasked = selected.accountNumberMasked || CryptoVaultUtil.maskAccountNumber(decryptedAcc);
+    // 2. Nếu chứng từ PayOS đã có đủ STK nguồn đầy đủ (đã mã hóa) & BIN hợp lệ -> dùng trực tiếp STK nguồn đó (không cần lưu sẵn hay xác minh 2k)
+    if (receipt.sourceEvidenceStatus === 'SUFFICIENT' && sourceBin && receipt.sourceAccountEncrypted) {
+      let decryptedSourceAcc = '';
+      try {
+        decryptedSourceAcc = CryptoVaultUtil.decryptAccountNumber(receipt.sourceAccountEncrypted).trim();
+      } catch {
+        decryptedSourceAcc = '';
+      }
+
+      if (/^\d{6,19}$/.test(decryptedSourceAcc)) {
+        const deterministicHash = CryptoVaultUtil.computeDeterministicAccountHash(decryptedSourceAcc);
+        const targetAccountEncrypted = CryptoVaultUtil.encryptAccountNumber(decryptedSourceAcc);
+        const targetAccountMasked = receipt.sourceAccountMasked || CryptoVaultUtil.maskAccountNumber(decryptedSourceAcc);
+
+        return {
+          eligibleStatus: 'READY_FOR_PAYOUT',
+          recipientVerificationStatus: 'VERIFIED_MATCHED_SOURCE',
+          verificationNote: matchedAccount
+            ? 'Đã đối chiếu tài khoản nguồn khớp với tài khoản ngân hàng của khách hàng.'
+            : 'Đã xác định tài khoản nhận hoàn tiền trực tiếp từ chứng từ giao dịch gốc PayOS.',
+          matchedBankAccount: matchedAccount,
+          targetBankBin: sourceBin,
+          targetAccountEncrypted,
+          targetAccountHash: deterministicHash,
+          targetAccountMasked,
+          targetAccountName: matchedAccount?.accountName || receipt.sourceAccountName || null,
+        };
+      }
+    }
+
+    // 3. Fallback: nếu chứng từ thiếu STK đầy đủ nhưng có hash khớp với STK khách đã lưu trong hồ sơ
+    if (receipt.sourceEvidenceStatus === 'SUFFICIENT' && sourceBin && matchedAccount) {
+      const decryptedAcc = CryptoVaultUtil.decryptAccountNumber(matchedAccount.accountNumberEncrypted);
+      const deterministicHash = CryptoVaultUtil.computeDeterministicAccountHash(decryptedAcc);
+      const targetAccountEncrypted = CryptoVaultUtil.encryptAccountNumber(decryptedAcc);
+      const targetAccountMasked = matchedAccount.accountNumberMasked || CryptoVaultUtil.maskAccountNumber(decryptedAcc);
+
+      return {
+        eligibleStatus: 'READY_FOR_PAYOUT',
+        recipientVerificationStatus: 'VERIFIED_MATCHED_SOURCE',
+        verificationNote: 'Đã đối chiếu tài khoản nguồn khớp với tài khoản ngân hàng đã lưu của khách hàng.',
+        matchedBankAccount: matchedAccount,
+        targetBankBin: sourceBin,
+        targetAccountEncrypted,
+        targetAccountHash: deterministicHash,
+        targetAccountMasked,
+        targetAccountName: matchedAccount.accountName,
+      };
+    }
+
+    // 4. Không suy đoán khi PayOS chỉ trả số đã che hoặc thiếu thông tin nguồn
+    return {
+      eligibleStatus: 'PENDING_RECIPIENT_VERIFICATION',
+      recipientVerificationStatus: 'SOURCE_INSUFFICIENT',
+      verificationNote:
+        'Chứng từ PayOS chỉ có số tài khoản đã che hoặc thiếu mã ngân hàng nguồn, không thể tự suy đoán số đầy đủ. Khách hàng cần lưu tài khoản ngân hàng khớp nguồn trong Hồ sơ hoặc liên hệ quản trị viên đối soát.',
+      matchedBankAccount: null,
+      targetBankBin: null,
+      targetAccountEncrypted: null,
+      targetAccountHash: null,
+      targetAccountMasked: null,
+      targetAccountName: null,
+    };
+  }
+
+  async refreshPendingObligationIfEligible(obl: any) {
+    if (
+      !obl ||
+      obl.status !== 'PENDING_RECIPIENT_VERIFICATION' ||
+      obl.snapshotLockedAt != null ||
+      !obl.receipt ||
+      !obl.order
+    ) {
+      return obl;
+    }
+
+    const evalRes = await this.evaluateRecipientEligibilityInTx(this.prisma, {
+      order: {
+        orderId: BigInt(obl.orderId),
+        customerId: obl.order.customerId != null ? BigInt(obl.order.customerId) : null,
+      },
+      receipt: obl.receipt,
+    });
+
+    if (
+      evalRes.eligibleStatus !== 'READY_FOR_PAYOUT' ||
+      !evalRes.targetBankBin ||
+      !evalRes.targetAccountEncrypted ||
+      !evalRes.targetAccountHash
+    ) {
+      return obl;
+    }
+
+    const updated = await this.prisma.paymentRefundObligation.update({
+      where: { obligationId: BigInt(obl.obligationId) },
+      data: {
+        status: 'READY_FOR_PAYOUT',
+        recipientVerificationStatus: evalRes.recipientVerificationStatus,
+        verificationNote: evalRes.verificationNote,
+        customerBankAccountId: evalRes.matchedBankAccount?.id ?? null,
+        targetBankBin: evalRes.targetBankBin,
+        targetAccountEncrypted: evalRes.targetAccountEncrypted,
+        targetAccountHash: evalRes.targetAccountHash,
+        targetAccountMasked: evalRes.targetAccountMasked,
+        targetAccountName: evalRes.targetAccountName,
+      },
+    });
 
     return {
-      eligibleStatus: 'READY_FOR_PAYOUT',
-      recipientVerificationStatus: 'VERIFIED_MATCHED_SOURCE',
-      verificationNote: 'Đã xác minh khách hàng sở hữu đơn và tài khoản đã xác minh chính chủ khớp tài khoản nguồn.',
-      matchedBankAccount: selected,
-      targetBankBin: sourceBin,
-      targetAccountEncrypted,
-      targetAccountHash: deterministicHash,
-      targetAccountMasked,
-      targetAccountName: selected.accountName,
+      ...obl,
+      ...updated,
     };
   }
 
