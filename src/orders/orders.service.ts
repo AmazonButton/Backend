@@ -396,21 +396,20 @@ export class OrdersService {
       customerId: button.customerId.toString(),
     };
 
-    // Emit Realtime WebSockets to authorized rooms ONLY (no emitGlobal)
+    const customerUserId = button.customer?.userId || (button.customer as any)?.user?.userId;
+    await this.invalidateDashboardCaches(button.storeId, customerUserId);
+
+    // Emit Realtime WebSockets AFTER cache invalidation so clients re-fetching don't read stale cached lists
     this.eventsGateway?.emitToStore(button.storeId.toString(), 'ORDER_CREATED', orderPayload);
     this.eventsGateway?.emitToCustomer(button.customerId.toString(), 'ORDER_CREATED', orderPayload);
 
     // Send FCM Push Notification
     if (this.notificationsService) {
-      const customerUserId = button.customer?.userId || (button.customer as any)?.user?.userId;
       const storeOwnerUserId = button.store?.ownerUserId;
       this.notificationsService.sendOrderCreated(formattedOrder, customerUserId, storeOwnerUserId).catch((err) => {
         this.logger.warn(`Failed to send order created push notification: ${err.message}`);
       });
     }
-
-    const customerUserId = button.customer?.userId || (button.customer as any)?.user?.userId;
-    await this.invalidateDashboardCaches(button.storeId, customerUserId);
 
     return {
       order: formattedOrder,
@@ -904,13 +903,14 @@ export class OrdersService {
       );
     }
     const formattedOrder = toOrderResponseDto(updated);
+    const customerUserId = order.customer?.userId || (order.customer as any)?.user?.userId;
+    await this.invalidateDashboardCaches(order.storeId, customerUserId);
+
     const cancelPayload = { order: formattedOrder, reason, storeId: order.storeId.toString(), customerId: order.customerId ? order.customerId.toString() : null };
     this.eventsGateway.emitToStore(order.storeId.toString(), 'ORDER_CANCELLED', cancelPayload);
     if (order.customerId) {
       this.eventsGateway.emitToCustomer(order.customerId.toString(), 'ORDER_CANCELLED', cancelPayload);
     }
-    const customerUserId = order.customer?.userId || (order.customer as any)?.user?.userId;
-    await this.invalidateDashboardCaches(order.storeId, customerUserId);
     await this.notifyStoreOwnerRefundRequired(order, updated, formattedOrder);
 
     return formattedOrder;
@@ -1147,6 +1147,9 @@ export class OrdersService {
     }
 
     const formattedOrder = toOrderResponseDto(updated);
+    const customerUserId = order.customer?.userId || (order.customer as any)?.user?.userId;
+    await this.invalidateDashboardCaches(order.storeId, customerUserId);
+
     const statusPayload = {
       order: formattedOrder,
       ...(resolvedCancelReason ? { reason: formattedOrder.failureNote || resolvedCancelReason } : {}),
@@ -1160,7 +1163,6 @@ export class OrdersService {
 
     // Send FCM Push Notification
     if (this.notificationsService) {
-      const customerUserId = order.customer?.userId || (order.customer as any)?.user?.userId;
       this.notificationsService.sendOrderStatusChanged(formattedOrder, customerUserId, newStatus).catch((err) => {
         this.logger.warn(`Failed to send order status changed push notification: ${err.message}`);
       });
@@ -1181,8 +1183,6 @@ export class OrdersService {
       this.eventsGateway.emitToStore(order.storeId.toString(), 'ORDER_READY_FOR_DELIVERY', readyPayload);
     }
 
-    const customerUserId = order.customer?.userId || (order.customer as any)?.user?.userId;
-    await this.invalidateDashboardCaches(order.storeId, customerUserId);
     await this.notifyStoreOwnerRefundRequired(order, updated, formattedOrder);
 
     return formattedOrder;
@@ -1210,13 +1210,16 @@ export class OrdersService {
     const updated = await this.ordersRepo.claimOrderAtomicTx(targetOrderId, storeId, driverId);
     const formatted = toOrderResponseDto(updated);
 
-    // Emit socket events
+    const customerUserId = order.customer?.userId || (order.customer as any)?.user?.userId;
+    await this.invalidateDashboardCaches(storeId, customerUserId);
+
+    // Emit socket events after cache invalidation
     const payload = { order: formatted, storeId: storeId.toString(), driverId: driverId.toString() };
     this.eventsGateway.emitToStore(storeId.toString(), 'ORDER_CLAIMED', payload);
     this.eventsGateway.emitToStore(storeId.toString(), 'ORDER_STATUS_CHANGED', payload);
-
-    const customerUserId = order.customer?.userId || (order.customer as any)?.user?.userId;
-    await this.invalidateDashboardCaches(storeId, customerUserId);
+    if (order.customerId) {
+      this.eventsGateway.emitToCustomer(order.customerId.toString(), 'ORDER_STATUS_CHANGED', payload);
+    }
 
     return formatted;
   }
@@ -1278,6 +1281,8 @@ export class OrdersService {
 
     const formatted = toOrderResponseDto(updated);
 
+    await this.invalidateDashboardCaches(updated.storeId, updated.customerId ? updated.customer?.userId : undefined);
+
     const payload = { order: formatted, storeId: updated.storeId.toString(), driverId: user.userId || user.id };
     try {
       this.eventsGateway?.emitToStore?.(updated.storeId.toString(), 'ORDER_STATUS_CHANGED', payload);
@@ -1290,8 +1295,6 @@ export class OrdersService {
         `Failed post-commit websocket emit in completeDelivery for order ${orderId}: ${emitErr?.message || emitErr}`,
       );
     }
-
-    await this.invalidateDashboardCaches(updated.storeId, updated.customerId ? updated.customer?.userId : undefined);
 
     return formatted;
   }
@@ -1309,6 +1312,8 @@ export class OrdersService {
     const updated = await this.ordersRepo.failDeliveryAtomicTx(targetOrderId, user, dto);
     const formatted = toOrderResponseDto(updated);
 
+    await this.invalidateDashboardCaches(updated.storeId, updated.customerId ? updated.customer?.userId : undefined);
+
     const payload = {
       order: formatted,
       reasonCode: dto.failureReasonCode,
@@ -1319,8 +1324,9 @@ export class OrdersService {
     };
     this.eventsGateway.emitToStore(updated.storeId.toString(), 'ORDER_DELIVERY_FAILED', payload);
     this.eventsGateway.emitToStore(updated.storeId.toString(), 'ORDER_STATUS_CHANGED', payload);
-
-    await this.invalidateDashboardCaches(updated.storeId, updated.customerId ? updated.customer?.userId : undefined);
+    if (updated.customerId) {
+      this.eventsGateway.emitToCustomer(updated.customerId.toString(), 'ORDER_STATUS_CHANGED', payload);
+    }
 
     return formatted;
   }
@@ -1473,15 +1479,14 @@ export class OrdersService {
     };
 
     if (!isRecoveredIdempotentReplay) {
-      this.eventsGateway?.emitToStore(storeId.toString(), 'ORDER_CREATED', orderPayload);
-      if (createdOrder.customerId) {
-        this.eventsGateway?.emitToCustomer(createdOrder.customerId.toString(), 'ORDER_CREATED', orderPayload);
-      }
-
       await this.invalidateDashboardCaches(
         storeId,
         createdOrder.customerId ? customerUserBigInt?.toString() : undefined,
       );
+      this.eventsGateway?.emitToStore(storeId.toString(), 'ORDER_CREATED', orderPayload);
+      if (createdOrder.customerId) {
+        this.eventsGateway?.emitToCustomer(createdOrder.customerId.toString(), 'ORDER_CREATED', orderPayload);
+      }
     }
 
     return {
