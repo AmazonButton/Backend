@@ -1155,10 +1155,17 @@ async function runDeepFixesTestSuite() {
     const { RentalsService } = require('../src/rentals/rentals.service');
     const service = new RentalsService(mockRepoR03);
 
-    const extResult = await service.extendRentalContract('301', { additionalMonths: 2 }, { userId: '10' });
+    let extRejected = false;
+    try {
+      await service.extendRentalContract('301', { additionalMonths: 2 }, { userId: '10' });
+    } catch (e: any) {
+      if (String(e?.message || '').includes('đã được gỡ bỏ')) {
+        extRejected = true;
+      }
+    }
     assert(
-      extResult.chargeId === '301' && extResult.status === 'PENDING_HANDOVER',
-      'R03: Gọi extendRentalContract chỉ tạo billing_charge PENDING, KHÔNG sửa quyền thuê của hợp đồng',
+      extRejected === true,
+      'R03: Gọi extendRentalContract bị từ chối trong mô hình chỉ thu tiền cọc',
     );
   }
 

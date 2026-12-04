@@ -179,7 +179,7 @@ async function runRentalsLifecycleSuite() {
         body.success === true &&
         body.data.monthsRented === 1 &&
         body.data.status === 'PENDING_PAYMENT' &&
-        Number(body.data.totalRentAmount) === 0 &&
+        Number(body.data.rentFeeAmount ?? 0) === 0 &&
         Number(body.data.depositAmount) === 100000
       ) {
         rentalA = body.data;

@@ -142,8 +142,8 @@ async function testFullMarketplaceE2E() {
     assert(
       'Customer rental contract created with deposit-only (totalRentAmount = 0)',
       Number(rentalContract.totalRentAmount) === expectedRentTotal &&
-        Number(rentalContract.depositAmount) === Number(rentalPkg.depositFee || 0) &&
-        rentalContract.status === 'PENDING_PAYMENT'
+      Number(rentalContract.depositAmount) === Number(rentalPkg.depositFee || 0) &&
+      rentalContract.status === 'PENDING_PAYMENT'
     );
 
     // Simulate payment completion & active status
