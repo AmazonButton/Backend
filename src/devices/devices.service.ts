@@ -1,4 +1,4 @@
-﻿import {
+import {
   Optional,
   Injectable,
   NotFoundException,
@@ -292,11 +292,16 @@ export class DevicesService {
     }
     if (user.role === 'STORE_OWNER') {
       const userStoreId = user.storeId ? user.storeId.toString() : null;
+      const isInEmptyPlatformWarehouse =
+        button.inventoryState === 'IN_PLATFORM_WAREHOUSE' &&
+        button.custodyStoreId == null &&
+        button.customerId == null &&
+        button.rentalId == null;
       if (
         !userStoreId ||
         !button.storeId ||
         button.storeId.toString() !== userStoreId ||
-        button.inventoryState === 'IN_PLATFORM_WAREHOUSE'
+        isInEmptyPlatformWarehouse
       ) {
         throw new ForbiddenException('Thiết bị không thuộc phạm vi cửa hàng của bạn');
       }
