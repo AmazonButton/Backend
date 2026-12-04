@@ -67,7 +67,7 @@ async function runTests() {
     const cache = new DashboardCacheService();
     const svc = new AuthService({} as any, mockRepo, jwtService, {} as any, undefined, undefined, cache);
 
-    const res1 = await svc.refresh(rawOld);
+    const res1 = await svc.refresh(rawOld, undefined, undefined, 'refresh-idem-123456');
     assert.ok(res1.accessToken);
     assert.ok(res1.refreshToken);
 
@@ -75,8 +75,15 @@ async function runTests() {
     const ttlSeconds = decoded.exp - decoded.iat;
     assert.equal(ttlSeconds, 7200, 'Default Access Token TTL should be 2h (7200s)');
 
-    // Strict single-use rotation: reusing rotated token immediately returns 401
+    // Idempotent retry (same x-idempotency-key, e.g. Cloudflare Worker failover) returns cached rotation within 30s
+    const idemReplay = await svc.refresh(rawOld, undefined, undefined, 'refresh-idem-123456');
+    assert.equal(idemReplay.accessToken, res1.accessToken);
+    assert.equal(idemReplay.refreshToken, res1.refreshToken);
+    assert.equal(rotateCalls, 1, 'Grace hit must not rotate DB twice');
+
+    // Strict single-use rotation: reusing rotated token without matching idempotencyKey returns 401
     await assert.rejects(() => svc.refresh(rawOld), (e: any) => e instanceof UnauthorizedException);
+    await assert.rejects(() => svc.refresh(rawOld, undefined, undefined, 'different-idem-999'), (e: any) => e instanceof UnauthorizedException);
   });
 
   await test('1.2 Grace window still rejects when user is SUSPENDED or tokensInvalidBefore updated', async () => {
@@ -114,10 +121,10 @@ async function runTests() {
     };
 
     const svc = new AuthService({} as any, mockRepo, jwtService, {} as any);
-    await svc.refresh(rawOld);
+    await svc.refresh(rawOld, undefined, undefined, 'idem-suspended-1234');
 
     userStatus = 'SUSPENDED';
-    await assert.rejects(() => svc.refresh(rawOld), (e: any) => e instanceof UnauthorizedException);
+    await assert.rejects(() => svc.refresh(rawOld, undefined, undefined, 'idem-suspended-1234'), (e: any) => e instanceof UnauthorizedException);
   });
 
   await test('1.3 Revoked token with NO grace cache entry throws 401', async () => {

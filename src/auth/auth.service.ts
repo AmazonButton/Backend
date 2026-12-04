@@ -42,7 +42,7 @@ import { EventsGateway } from '../websocket/events.gateway';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
 
 const ACCESS_TOKEN_EXPIRES_IN = process.env.JWT_ACCESS_EXPIRES_IN || '2h';
-const REFRESH_GRACE_TTL_SECONDS = 15;
+const REFRESH_GRACE_TTL_SECONDS = 30;
 
 @Injectable()
 export class AuthService {
@@ -851,7 +851,7 @@ export class AuthService {
   /**
    * 5. Refresh token (Database-backed SHA-256 Token Rotation)
    */
-  async refresh(refreshToken: string, ip?: string, userAgent?: string) {
+  async refresh(refreshToken: string, ip?: string, userAgent?: string, idempotencyKey?: string) {
     if (!refreshToken) {
       throw new UnauthorizedException({
         success: false,
@@ -863,6 +863,8 @@ export class AuthService {
     try {
       const cleanToken = refreshToken.trim();
       const tokenHash = crypto.createHash('sha256').update(cleanToken).digest('hex');
+      const cleanIdemKey = idempotencyKey && idempotencyKey.trim().length >= 8 ? idempotencyKey.trim() : undefined;
+      const graceKey = cleanIdemKey ? `auth:refresh_grace:${tokenHash}:${cleanIdemKey}` : null;
       const storedToken = await this.authRepo.findRefreshToken(tokenHash);
 
       let user: any = null;
@@ -873,6 +875,28 @@ export class AuthService {
 
       if (storedToken) {
         if (storedToken.isRevoked || storedToken.expiresAt < new Date()) {
+          if (storedToken.isRevoked && storedToken.expiresAt >= new Date() && graceKey) {
+            const memGrace = this.refreshGraceMemory.get(graceKey);
+            const cachedGrace =
+              memGrace && memGrace.expiresAt > Date.now()
+                ? memGrace.response
+                : await this.cacheService?.get<any>(graceKey).catch(() => null);
+            if (cachedGrace) {
+              const candidateUser = await this.authRepo.findById(storedToken.userId);
+              const tokenCreatedSec = Math.floor(new Date(storedToken.createdAt).getTime() / 1000);
+              if (
+                candidateUser &&
+                candidateUser.status === 'ACTIVE' &&
+                !isTokenInvalidatedByTimestamps(
+                  tokenCreatedSec,
+                  candidateUser.passwordChangedAt,
+                  candidateUser.tokensInvalidBefore,
+                )
+              ) {
+                return cachedGrace;
+              }
+            }
+          }
           throw new UnauthorizedException('Refresh token không hợp lệ hoặc đã bị thu hồi/hết hạn');
         }
 
@@ -956,8 +980,7 @@ export class AuthService {
         },
       };
 
-      if (storedToken) {
-        const graceKey = `auth:refresh_grace:${tokenHash}`;
+      if (storedToken && graceKey) {
         this.refreshGraceMemory.set(graceKey, {
           response: responsePayload,
           expiresAt: Date.now() + REFRESH_GRACE_TTL_SECONDS * 1000,

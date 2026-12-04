@@ -1,5 +1,16 @@
 # Project Handoff & Session Context
 
+### [2026-12-04] Resilient Auth Refresh Grace Window, Cross-Tab Lock & Stale-Chunk Recovery
+- **Status**: VERIFIED LOCALLY (`npm run build` in Backend: exit `0`; `tests/auth-refresh-grace-window.spec.ts`: `3 passed, 0 failed`; `tests/superpower-security-unit.spec.ts`: `44 passed, 0 failed`; `npm run build` (`tsc && vite build`) in Frontend: exit `0`; `node --test tests/api-rate-limit-recovery.test.mjs`: `32 passed, 0 failed`; `npx tsx --test tests/module-recovery.test.mjs`: `14 passed, 0 failed`)
+- **Changes**:
+  - **Backend Idempotent Refresh Grace (`src/auth/auth.controller.ts`, `src/auth/auth.service.ts`)**:
+    - Added `x-idempotency-key` / `idempotency-key` extraction on `POST /api/v1/auth/refresh` and wired read/write grace caching (`auth:refresh_grace:${tokenHash}:${idempotencyKey}`, `REFRESH_GRACE_TTL_SECONDS = 30`) so Cloudflare Worker origin failover or retried network requests succeed cleanly (`200 OK`) after rotation while keeping `candidateUser.status === 'ACTIVE'` and `isTokenInvalidatedByTimestamps` enforcement intact, and strictly returning `401 UnauthorizedException` on any non-idempotent replay.
+    - Updated [`tests/auth-refresh-grace-window.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/auth-refresh-grace-window.spec.ts) (`3/3`).
+  - **Frontend Session Persistence & Stale Chunk UX (`Frontend/src` & `Frontend/frontend/src` mirrors)**:
+    - [`api.ts`](file:///F:/Learning/SEM9-FPTu/Frontend/src/services/api.ts#L265-L335): Added `x-idempotency-key` header on `POST /auth/refresh`, increased fallback cross-tab lock wait (`26s` wait / `27s` lease > `25s` Axios timeout), prevented `catch` from reading a newly-rotated refresh token and clearing it, and reused valid tokens rotated by sibling tabs.
+    - [`AuthContext.tsx`](file:///F:/Learning/SEM9-FPTu/Frontend/src/context/AuthContext.tsx#L228-L240): Preserved `smart_order_refresh_token` if `GET /auth/me` fails with `401` while refresh token remains intact due to transient cooldown/backoff.
+    - [`main.tsx`](file:///F:/Learning/SEM9-FPTu/Frontend/src/main.tsx#L15-L95) & [`module-recovery.ts`](file:///F:/Learning/SEM9-FPTu/Frontend/src/services/module-recovery.ts#L52-L56): Reduced document probe timeout from `8000ms` to `3500ms`, kept `"Tải lại trang"` clickable during `recovering` state, and updated recovery banner text (`"Đang cập nhật phiên bản mới"`).
+
 ### [2026-12-04] Store Rental Customer Search Endpoint & `/store/button-orders` Form Accessibility
 - **Status**: VERIFIED LOCALLY (`npm run build` in Backend: exit `0`; `tests/rental-two-step-return-and-inspection.spec.ts`: `5/5` assertions passed; `npm run build` (`tsc && vite build`) in Frontend: exit `0`; `tests/store-rental-details.test.mjs` + `tests/rental-payment-integrity.test.mjs`: `14 passed, 0 failed`)
 - **Changes**:

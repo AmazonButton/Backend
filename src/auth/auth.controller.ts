@@ -78,7 +78,8 @@ export class AuthController {
   refresh(@Body() body: RefreshTokenDto, @Request() req: any) {
     const ip = req.ip || req.socket?.remoteAddress;
     const userAgent = req.headers['user-agent']?.toString();
-    return this.authService.refresh(body.refreshToken, ip, userAgent);
+    const idempotencyKey = (req.headers['x-idempotency-key'] || req.headers['idempotency-key'])?.toString().trim();
+    return this.authService.refresh(body.refreshToken, ip, userAgent, idempotencyKey);
   }
 
   @UseGuards(AuthRateLimitGuard, LogoutJwtGuard)
