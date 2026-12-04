@@ -158,7 +158,6 @@ jobs:
       - name: Backfill and Verify Encrypted Snapshots & Legacy KYC (CI DB)
         run: |
           node scripts/backfill_and_verify_withdrawal_snapshots.js
-          node scripts/backfill_didit_kyc_identities.js
 
       - name: Seed Database (Fresh Baseline Data)
         run: npm run prisma:seed
