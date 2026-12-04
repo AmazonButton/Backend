@@ -7,7 +7,7 @@ import { isTokenInvalidatedByTimestamps, resolveAuthority } from './authority.po
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  private static readonly USER_CACHE_TTL_MS = 15_000;
+  private static readonly USER_CACHE_TTL_MS = 30_000;
   private static readonly USER_CACHE_MAX_SIZE = 2_000;
   private static readonly userCache = new Map<string, { user: any; expiresAt: number }>();
 
@@ -57,6 +57,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const revokedCheckPromise = rawToken
       ? this.prisma.revokedToken.findUnique({
           where: { tokenHash: TokenBlacklist.hashToken(rawToken) },
+          select: { tokenHash: true },
         })
       : Promise.resolve(null);
 

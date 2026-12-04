@@ -127,6 +127,7 @@ export class DevicesService {
     try {
       const promises: Promise<void>[] = [
         this.cacheService.invalidatePrefix('devices:list:'),
+        this.cacheService.invalidatePrefix('devices:stats:'),
         this.cacheService.invalidatePrefix('admin:dashboard:'),
         this.cacheService.invalidatePrefix('admin:operations'),
       ];
@@ -375,26 +376,34 @@ export class DevicesService {
   }
 
   async getFleetStats(user: any) {
-    const whereClause = this.buildDeviceScope(user);
-    const [total, active, inactive, lowBattery, unassigned] = await Promise.all([
-      this.devicesRepo.count(whereClause),
-      this.devicesRepo.count({ ...whereClause, status: 'ACTIVE' }),
-      this.devicesRepo.count({ ...whereClause, status: { not: 'ACTIVE' } }),
-      this.devicesRepo.count({ ...whereClause, batteryLevel: { lte: 20 } }),
-      this.devicesRepo.count({
-        ...whereClause,
-        OR: [{ customerId: null }, { buttonProducts: { none: {} } }],
-      }),
-    ]);
+    const compute = async () => {
+      const whereClause = this.buildDeviceScope(user);
+      const [total, active, inactive, lowBattery, unassigned] = await Promise.all([
+        this.devicesRepo.count(whereClause),
+        this.devicesRepo.count({ ...whereClause, status: 'ACTIVE' }),
+        this.devicesRepo.count({ ...whereClause, status: { not: 'ACTIVE' } }),
+        this.devicesRepo.count({ ...whereClause, batteryLevel: { lte: 20 } }),
+        this.devicesRepo.count({
+          ...whereClause,
+          OR: [{ customerId: null }, { buttonProducts: { none: {} } }],
+        }),
+      ]);
 
-    return {
-      total,
-      totalDevices: total,
-      activeDevices: active,
-      inactiveDevices: inactive,
-      lowBatteryDevices: lowBattery,
-      unassignedDevices: unassigned,
+      return {
+        total,
+        totalDevices: total,
+        activeDevices: active,
+        inactiveDevices: inactive,
+        lowBatteryDevices: lowBattery,
+        unassignedDevices: unassigned,
+      };
     };
+
+    if (this.cacheService && typeof this.cacheService.getOrSet === 'function') {
+      const scopeKey = `devices:stats:${user?.role || 'ANON'}:${user?.storeId || user?.userId || 'all'}`;
+      return this.cacheService.getOrSet(scopeKey, 15, compute);
+    }
+    return compute();
   }
 
   async list(user: any, query: any) {

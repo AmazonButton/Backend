@@ -40,6 +40,7 @@ export class AdminService {
     try {
       const promises: Promise<void>[] = [
         this.cacheService.invalidatePrefix('admin:dashboard:'),
+        this.cacheService.invalidateKey('admin:stats'),
         this.cacheService.invalidatePrefix('admin:operations'),
         this.cacheService.invalidatePrefix('admin:revenue:'),
         this.cacheService.invalidatePrefix('admin:growth:'),
@@ -119,6 +120,9 @@ export class AdminService {
   }
 
   async getSystemStats() {
+    if (this.cacheService && typeof this.cacheService.getOrSet === 'function') {
+      return this.cacheService.getOrSet('admin:stats', 15, () => this.adminRepo.getCounts());
+    }
     return this.adminRepo.getCounts();
   }
 

@@ -18,10 +18,10 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     if (rawUrl) {
       const paramsToAdd: string[] = [];
       if (!rawUrl.includes('connection_limit=')) {
-        paramsToAdd.push('connection_limit=5');
+        paramsToAdd.push('connection_limit=20');
       }
       if (!rawUrl.includes('pool_timeout=')) {
-        paramsToAdd.push('pool_timeout=10');
+        paramsToAdd.push('pool_timeout=15');
       }
       if (!rawUrl.includes('connect_timeout=')) {
         paramsToAdd.push('connect_timeout=10');
