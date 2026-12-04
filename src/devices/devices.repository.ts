@@ -3,19 +3,26 @@ import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class DevicesRepository {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) { }
 
   async count(whereClause?: any): Promise<number> {
     return this.prisma.ioTButton.count({ where: whereClause });
   }
 
-  async findMany(whereClause: any, pagination?: { page?: number; pageSize?: number }) {
+  async findMany(
+    whereClause: any,
+    pagination?: { page?: number; pageSize?: number; sortOrder?: 'asc' | 'desc' },
+  ) {
     const rawPage = Number(pagination?.page);
     const rawPageSize = Number(pagination?.pageSize);
     const page = Number.isSafeInteger(rawPage) && rawPage >= 1 ? Math.min(500, rawPage) : 1;
     const pageSize = Number.isSafeInteger(rawPageSize) && rawPageSize >= 1 ? Math.min(100, rawPageSize) : 20;
     const skip = (page - 1) * pageSize;
     const take = pageSize;
+    const orderBy =
+      pagination?.sortOrder === 'asc'
+        ? [{ deviceId: 'asc' as const }, { buttonId: 'asc' as const }]
+        : [{ createdAt: 'desc' as const }, { buttonId: 'desc' as const }];
 
     const [items, total] = await Promise.all([
       this.prisma.ioTButton.findMany({
@@ -39,7 +46,7 @@ export class DevicesRepository {
             },
           },
         },
-        orderBy: [{ createdAt: 'desc' }, { buttonId: 'desc' }],
+        orderBy,
         skip,
         take,
       }),
@@ -167,17 +174,23 @@ export class DevicesRepository {
         if (button.rental_id != null) {
           const rentals = await tx.$queryRawUnsafe<any[]>('SELECT * FROM button_rentals WHERE rental_id = $1 FOR UPDATE', button.rental_id);
           const rental = rentals[0];
-          const returning = await tx.rentalReturn.count({ where: { rentalId: button.rental_id, buttonId,
-            status: { in: ['PENDING_RECEIPT', 'RECEIVED'] } } });
+          const returning = await tx.rentalReturn.count({
+            where: {
+              rentalId: button.rental_id, buttonId,
+              status: { in: ['PENDING_RECEIPT', 'RECEIVED'] }
+            }
+          });
           const allowed = rental?.status === 'ACTIVE' && rental.customer_id === button.customer_id &&
             rental.effective_expires_at != null && new Date(rental.effective_expires_at) > new Date() &&
             button.inventory_state === 'IN_CUSTOMER_CUSTODY' && returning === 0;
           update = { ...data, canOrder: allowed };
         }
-        return tx.ioTButton.update({ where: { buttonId }, data: update, include: {
-          store: true, custodyStore: true, customer: { include: { user: true } }, address: true,
-          buttonProducts: { include: { product: true } }, deployedTemplate: true,
-        } });
+        return tx.ioTButton.update({
+          where: { buttonId }, data: update, include: {
+            store: true, custodyStore: true, customer: { include: { user: true } }, address: true,
+            buttonProducts: { include: { product: true } }, deployedTemplate: true,
+          }
+        });
       });
     }
     return this.prisma.ioTButton.update({
@@ -385,7 +398,7 @@ export class DevicesRepository {
           customer: { include: { user: true } },
           address: true,
           buttonProducts: { include: { product: true } },
-        deployedTemplate: true,
+          deployedTemplate: true,
         },
       });
 
@@ -827,12 +840,12 @@ export class DevicesRepository {
     const cleanDeviceId = deviceId?.trim().toUpperCase();
     const where: any = cleanDeviceId
       ? {
-          active: true,
-          OR: [
-            { targetScope: 'ALL' },
-            { targetScope: 'DEVICE', targetDeviceId: cleanDeviceId },
-          ],
-        }
+        active: true,
+        OR: [
+          { targetScope: 'ALL' },
+          { targetScope: 'DEVICE', targetDeviceId: cleanDeviceId },
+        ],
+      }
       : { active: true };
 
     return this.prisma.otaRelease.findMany({

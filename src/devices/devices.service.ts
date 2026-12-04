@@ -1,4 +1,4 @@
-﻿import {
+import {
   Optional,
   Injectable,
   NotFoundException,
@@ -351,6 +351,7 @@ export class DevicesService {
         throw new ForbiddenException('Tài khoản cửa hàng chưa được liên kết với cửa hàng nào');
       }
       const ownerStoreId = BigInt(user.storeId);
+      whereClause.inventoryState = { not: 'IN_PLATFORM_WAREHOUSE' };
       whereClause.OR = [{ custodyStoreId: ownerStoreId }, { storeId: ownerStoreId }];
       return whereClause;
     }
@@ -421,8 +422,12 @@ export class DevicesService {
     const rawPageSize = Number(query?.pageSize) || Number(query?.limit);
     const page = Number.isSafeInteger(rawPage) && rawPage >= 1 ? Math.min(500, rawPage) : 1;
     const pageSize = Number.isSafeInteger(rawPageSize) && rawPageSize >= 1 ? Math.min(100, rawPageSize) : 20;
+    const sortOrder: 'asc' | 'desc' =
+      query?.sortOrder === 'asc' || query?.allocatedOnly === 'true' || query?.allocatedOnly === true
+        ? 'asc'
+        : 'desc';
     const compute = async () => {
-      const { items, total } = await this.devicesRepo.findMany(whereClause, { page, pageSize });
+      const { items, total } = await this.devicesRepo.findMany(whereClause, { page, pageSize, sortOrder });
       return {
         items: items.map((b) => this.formatButton(b)),
         total,
@@ -433,7 +438,7 @@ export class DevicesService {
 
     if (this.cacheService && typeof this.cacheService.getOrSet === 'function') {
       const scopeId = `${user?.role || 'anon'}:${user?.storeId || ''}:${user?.customerProfileId || ''}:${user?.userId || user?.id || ''}`;
-      const cacheKey = `devices:list:${scopeId}:${page}:${pageSize}:${query?.status || ''}:${(query?.search || '').trim().toLowerCase()}:${query?.storeId || ''}:${query?.inventoryState || ''}`;
+      const cacheKey = `devices:list:${scopeId}:${page}:${pageSize}:${sortOrder}:${query?.allocatedOnly || ''}:${query?.custodyStoreId || ''}:${query?.status || ''}:${(query?.search || '').trim().toLowerCase()}:${query?.storeId || ''}:${query?.inventoryState || ''}`;
       return this.cacheService.getOrSet(cacheKey, 15, compute);
     }
 
@@ -1134,7 +1139,11 @@ export class DevicesService {
       ];
     }
 
-    const { items, total } = await this.devicesRepo.findMany(whereClause, { page, pageSize });
+    const { items, total } = await this.devicesRepo.findMany(whereClause, {
+      page,
+      pageSize,
+      sortOrder: query?.sortOrder === 'desc' ? 'desc' : 'asc',
+    });
     return {
       items: items.map((b) => this.formatButton(b)),
       total,
@@ -1150,6 +1159,7 @@ export class DevicesService {
     }
     const targetStoreId = BigInt(rawStoreId);
     const allocResult = await this.devicesRepo.allocateDevicesToStoreTx(targetStoreId, body.deviceIds);
+    await this.invalidateDeviceCaches(targetStoreId);
 
     this.eventsGateway?.emitToStore(targetStoreId.toString(), 'devices:allocated', {
       storeId: targetStoreId.toString(),

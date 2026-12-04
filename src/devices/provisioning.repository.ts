@@ -679,24 +679,34 @@ export class ProvisioningRepository {
 
       await this.assertDeviceEligibleForCustodyMutationInTx(tx, device, { mode: 'FACTORY_RESET' });
 
-      await tx.ioTButton.update({
-        where: { buttonId },
-        data: {
-          customerId: null,
-          addressId: null,
-          installedAt: null,
-          ...(returnToWarehouse
-            ? {
-                storeId: null,
-                custodyStoreId: null,
-                inventoryState: 'IN_PLATFORM_WAREHOUSE',
-                status: 'UNASSIGNED',
-              }
-            : {
-                status: 'INACTIVE',
-              }),
-        },
-      });
+      if (returnToWarehouse) {
+        await tx.$executeRawUnsafe(
+          `UPDATE iot_button
+           SET customer_id = NULL,
+               address_id = NULL,
+               installed_at = NULL,
+               custody_store_id = NULL,
+               deployed_template_id = NULL,
+               rental_id = NULL,
+               can_order = FALSE,
+               inventory_state = 'IN_PLATFORM_WAREHOUSE',
+               status = 'UNASSIGNED',
+               updated_at = NOW()
+           WHERE button_id = $1;`,
+          buttonId,
+        );
+      } else {
+        await tx.$executeRawUnsafe(
+          `UPDATE iot_button
+           SET customer_id = NULL,
+               address_id = NULL,
+               installed_at = NULL,
+               status = 'INACTIVE',
+               updated_at = NOW()
+           WHERE button_id = $1;`,
+          buttonId,
+        );
+      }
 
       await tx.buttonProduct.deleteMany({
         where: { buttonId },

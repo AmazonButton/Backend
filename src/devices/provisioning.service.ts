@@ -1,5 +1,6 @@
 import { DevicesService } from './devices.service';
 import {
+  Optional,
   Injectable,
   NotFoundException,
   BadRequestException,
@@ -15,6 +16,7 @@ import {
 import { ProvisioningRepository } from './provisioning.repository';
 import { CryptoService } from '../security/crypto.service';
 import { EventsGateway } from '../websocket/events.gateway';
+import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
 import * as crypto from 'crypto';
 import {
   POSTGRES_BIGINT_MAX,
@@ -53,7 +55,37 @@ export class ProvisioningService {
     @Inject(ProvisioningRepository) private readonly provRepo: ProvisioningRepository,
     @Inject(CryptoService) private readonly cryptoService: CryptoService,
     @Inject(EventsGateway) private readonly eventsGateway: EventsGateway,
+    @Optional() private readonly cacheService?: DashboardCacheService,
   ) {}
+
+  private async invalidateDeviceCaches(
+    storeId?: string | number | bigint | null,
+    custodyStoreId?: string | number | bigint | null,
+    customerUserId?: string | number | bigint | null,
+  ) {
+    if (!this.cacheService) return;
+    try {
+      const promises: Promise<void>[] = [
+        this.cacheService.invalidatePrefix('devices:list:'),
+        this.cacheService.invalidatePrefix('admin:dashboard:'),
+        this.cacheService.invalidatePrefix('admin:operations'),
+      ];
+      for (const sid of [storeId, custodyStoreId]) {
+        if (sid != null) {
+          promises.push(this.cacheService.invalidatePrefix(`dash:store:${sid.toString()}:`));
+          promises.push(this.cacheService.invalidatePrefix(`staff:dashboard:store:${sid.toString()}:`));
+        }
+      }
+      if (customerUserId != null) {
+        const uid = customerUserId.toString();
+        promises.push(
+          this.cacheService.invalidateKey(`customer:dashboard:${uid}`),
+          this.cacheService.invalidateKey(`customer:devices:${uid}`),
+        );
+      }
+      await Promise.all(promises);
+    } catch (_) {}
+  }
 
   private async resolveDeviceFromInput(inputStr: string): Promise<{ button: any; token: string }> {
     if (!inputStr) throw new BadRequestException('Mã thiết bị hoặc mã QR rỗng');
@@ -372,6 +404,12 @@ export class ProvisioningService {
       this.rethrowProvisioningTxError(err, 'Lỗi hệ thống khi khôi phục cài đặt gốc thiết bị');
     }
 
+    await this.invalidateDeviceCaches(
+      button.storeId,
+      (button as any).custodyStoreId,
+      (button as any).customer?.userId,
+    );
+
     return {
       success: true,
       message: isPlatformOps
@@ -384,7 +422,6 @@ export class ProvisioningService {
           ? {
               inventoryState: 'IN_PLATFORM_WAREHOUSE',
               custodyStoreId: null,
-              storeId: null,
             }
           : {}),
       },
