@@ -1878,9 +1878,102 @@ export class RentalsRepository {
           };
         }
 
+        if (['ACTIVE', 'EXPIRED'].includes(rental.status)) {
+          const createdReturnIds: string[] = [];
+          for (const btn of lockedButtons || []) {
+            if (btn.inventory_state === 'IN_CUSTOMER_CUSTODY') {
+              const existingPending = await tx.rentalReturn.findFirst({
+                where: {
+                  buttonId: BigInt(btn.button_id),
+                  rentalId,
+                  status: 'PENDING_RECEIPT',
+                },
+              });
+              if (!existingPending) {
+                await tx.ioTButton.update({
+                  where: { buttonId: BigInt(btn.button_id) },
+                  data: {
+                    inventoryState: 'RETURN_IN_TRANSIT',
+                    canOrder: false,
+                  },
+                });
+                const returnCode = `RET-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+                const createdReturn = await tx.rentalReturn.create({
+                  data: {
+                    returnCode,
+                    rentalId,
+                    buttonId: BigInt(btn.button_id),
+                    status: 'PENDING_RECEIPT',
+                  },
+                });
+                createdReturnIds.push(createdReturn.returnId.toString());
+                const targetStoreId = rental.fulfillment_store_id || btn.custody_store_id || null;
+                await tx.outboxEvent.create({
+                  data: {
+                    eventType: 'RENTAL_RETURN_REQUESTED',
+                    payload: {
+                      returnId: createdReturn.returnId.toString(),
+                      returnCode: createdReturn.returnCode,
+                      rentalId: rentalId.toString(),
+                      buttonId: String(btn.button_id),
+                      customerId: String(rental.customer_id),
+                      storeId: targetStoreId ? String(targetStoreId) : null,
+                    },
+                    status: 'PENDING',
+                  },
+                });
+              }
+            }
+          }
+
+          await tx.buttonRental.update({
+            where: { rentalId },
+            data: { status: 'RETURN_REQUESTED' },
+          });
+
+          if ((tx as any).rentalAuditLog) {
+            await (tx as any).rentalAuditLog.create({
+              data: {
+                actorType: actor.isAdmin ? 'ADMIN' : 'CUSTOMER',
+                actorUserId: actor.userId ? BigInt(actor.userId) : null,
+                action: 'CANCEL_RENTAL_TO_RETURN',
+                entityType: 'BUTTON_RENTAL',
+                entityId: rentalId,
+                afterData: {
+                  previousStatus: rental.status,
+                  newStatus: 'RETURN_REQUESTED',
+                  createdReturnIds,
+                  reason: reason?.trim() || null,
+                },
+              },
+            });
+          }
+
+          const updatedRental = await tx.buttonRental.findUnique({
+            where: { rentalId },
+            include: {
+              package: true,
+              buttons: true,
+              customer: { include: { user: true } },
+              payments: { orderBy: { createdAt: 'desc' } },
+              deposit: true,
+              returns: { orderBy: { createdAt: 'desc' } },
+              refunds: { include: { bankAccount: true }, orderBy: { createdAt: 'desc' } },
+            },
+          });
+
+          return {
+            alreadyCancelled: false,
+            movedToReturn: true,
+            rental: updatedRental,
+            depositRefund: null,
+            cancelledLinkIds: [] as string[],
+          };
+        }
+
         if (!['PENDING_PAYMENT', 'PENDING_HANDOVER'].includes(rental.status)) {
           throw new BadRequestException(
-            `Chỉ có thể hủy hợp đồng khi đang chờ thanh toán hoặc chờ bàn giao thiết bị (trạng thái hiện tại: ${rental.status}). Nếu đã nhận nút, vui lòng dùng quy trình trả nút.`,
+            `Không thể hủy hợp đồng ở trạng thái hiện tại (${rental.status}).`,
           );
         }
 
