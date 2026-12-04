@@ -1055,8 +1055,8 @@ async function runBankVerificationTests() {
       unverifiedErrorCode = err.response?.errorCode || err.message;
     }
     assert(
-      unverifiedThrew && unverifiedErrorCode === 'BANK_ACCOUNT_NOT_VERIFIED',
-      '5.1 Withdrawal rejected with BANK_ACCOUNT_NOT_VERIFIED when store has no verified bank account',
+      unverifiedThrew && unverifiedErrorCode === 'BANK_ACCOUNT_NOT_CONFIGURED',
+      '5.1 Withdrawal rejected with BANK_ACCOUNT_NOT_CONFIGURED when store has no linked bank account',
     );
 
     const withdrawalRes = await walletService.requestWithdrawal(testStore.storeId, {
