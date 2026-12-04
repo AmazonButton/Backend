@@ -10,7 +10,7 @@
 ### 1. Các Repository & Thành phần Chính
 | Thành phần | Thư mục / Công nghệ | Quy mô xác minh từ code |
 |---|---|---|
-| **Backend API & Workers** | `backend/src` (NestJS 10, TypeScript, Prisma 5.22, PostgreSQL, ioredis) | `34` thư mục trong `src/`, `44` controller files, **`74` Prisma models** (`prisma/schema.prisma`), prefix `/api/v1/*` (`main.ts`). |
+| **Backend API & Workers** | `backend/src` (NestJS 10, TypeScript, Prisma 5.22, PostgreSQL, ioredis) | `33` thư mục trong `src/` (đã gỡ `identity-verifications`), `42` controller files, **`73` Prisma models** (`prisma/schema.prisma`), prefix `/api/v1/*` (`main.ts`). |
 | **Edge Traffic Gateway** | `backend/cloudflare-worker/worker.js` | Weighted LB: **70% AWS EC2 Node-3 / 15% Render Node-1 / 15% Render Node-2**; timeout `10s–12s` (`AbortSignal.timeout(12000)`); 3-way cascading failover (`502/503/504/429`); `100%` webhooks & socket qua Node-1; `100%` PayOS Static-IP Payout qua Node-3. |
 | **Web Application** | `Frontend/src` (React 18, TypeScript, Vite 6) | `11` thư mục gốc (`components`, `content`, `context`, `data`, `hooks`, `layouts`, `pages`, `services`, `styles`, `types`, `utils`); **`59` `<Route>`** trong `App.tsx`; gọi API qua `/api/v1/*` proxy/Worker, Socket.IO nối trực tiếp Node-1, Web Bluetooth (`GATT 0000FFF0..FFF4`). |
 | **Mobile Application** | `Mobile-2/lib` (Flutter 3, Dart) | `137` file Dart (`screens`: 63, `services`: 33, `widgets`: 20, `models`: 13, `providers`: 6, `utils`: 3, `constants`: 1); `applicationId = com.example.smart_order_button`. Dùng Native Google Sign-In (`GOOGLE_SERVER_CLIENT_ID` = Web Client ID) kèm fallback `_webOAuthFallbackToken` nếu thiếu OAuth config, `BlePairingBridge`, và `SocketIoSystemStaffWarrantyEventSource` (hiện mới nối WS cho Warranty của `SYSTEM_STAFF`). |
@@ -55,17 +55,18 @@
 3. **IoT Button Warehouse, Pairing, Rental & Return**:
    - Nhập kho & QC -> Phân bổ về Store (`custodyStoreId`, phát WS `devices:allocated`).
    - Khách thuê nút (`POST /api/v1/rentals/order`): mặc định `LEGACY_CUSTOMER_RENT` gộp tiền thuê kỳ đầu + tiền cọc (`RENTAL_INITIAL`) qua `PAYOS` hoặc `CASH_STORE`, chọn `pickupStoreId`.
-   - Hủy trước bàn giao (`PAID_PENDING_HANDOVER` -> `POST /api/v1/rentals/:id/cancel`): hoàn **100%** tiền cọc + tiền thuê đã trả, tự động `PENDING_PAYOUT` (fallback `PENDING_APPROVAL` nếu thiếu bank verified) + phát `RENTAL_CANCELLED`.
+   - Hủy trước bàn giao (`PENDING_HANDOVER` -> `POST /api/v1/rentals/:id/cancel`): hoàn **100%** tiền cọc + tiền thuê đã trả, tự động `PENDING_PAYOUT` (fallback `PENDING_APPROVAL` nếu thiếu bank) + phát `RENTAL_CANCELLED`.
    - Thu tiền mặt tại quầy (`StoreCashController`) hoặc Bàn giao (`handoverRental`) -> kích hoạt `ACTIVE`, `canOrder = true`, phát `RENTAL_CASH_COLLECTED` / `RENTAL_HANDOVER_COMPLETED`.
    - Ghép nối & cấu hình nút (`customerUpdateConfig`): kiểm tra đủ 8 invariant (kể cả `resolveCustomerOwnedAddress`) trước khi `remapStore`.
    - Trả nút 2 bước: Staff `confirm-receipt` (`autoPayout: true`) chuyển `DepositRefund` sang `PENDING_PAYOUT` (fallback `PENDING_APPROVAL` nếu thiếu bank) -> Node-3 `OutboxConsumerService` chi hộ PayOS -> `REFUNDED`.
-   - Bảo hành (`WarrantyService` / `WarrantyRepository`): khóa `iot_button` trước `warranty_tickets`, hỗ trợ `approve-swap` (1-1), `lock-device` (kèm hoàn cọc), `resolve`, `reject`.
+   - Bảo hành (`WarrantyService` / `WarrantyRepository`): khóa `iot_button` trước `warranty_tickets`, hỗ trợ `approve-swap` (1-1 chỉ cho `GROUP_A`), `lock-device` (kèm hoàn cọc), `resolve`, `reject`.
 4. **Đặt hàng (Storefront Web vs IoT Button) & Giao nhận**:
    - **Storefront `/shop` (`POST /api/v1/storefront/orders`)**: đã **bỏ chặn bán kính 5 km** và bỏ bắt buộc GPS (vẫn giữ BOLA `addressId` và snapshot khoảng cách best-effort).
    - **IoT Button & Quick Reorder (`POST /api/v1/iot/events`, `POST /api/v1/orders/quick-reorder`)**: giữ nguyên chính sách giao hàng (`DeliveryEligibilityService` 5 km), chống đúp `iot_idempotency_keys`, nhận `deviceId`.
    - **Tồn kho 2 pha**: giữ chỗ (`reserved`) lúc tạo đơn `PENDING`; chỉ trừ kho vật lý và cộng doanh thu vào `StoreWallet` tại `OrdersRepository` khi đơn đạt `DELIVERED` / `COMPLETED`.
 5. **Tài chính, Ví Cửa hàng, Hoàn tiền & Workers**:
-   - Xác minh ngân hàng Customer (chuyển 2.000đ penny verify -> auto refund) & Store (`OWNERSHIP_VERIFIED`). Mã hóa AES-256-GCM + SHA-256 hash + mask `******1234`.
+   - **Bỏ ràng buộc xác minh ngân hàng 2.000đ (`cfc455e`)**: Store rút tiền (`BANK_ACCOUNT_NOT_CONFIGURED`) và Customer nhận hoàn tiền/hoàn cọc chỉ cần đã lưu tài khoản ngân hàng (chọn BIN từ `GET /api/v1/banks`, mã hóa AES-256-GCM + SHA-256 hash + mask `******1234`), không bắt buộc chuyển 2.000đ xác minh trước.
+- **Đã gỡ module Didit eKYC (`3280052`)**: Không còn API/UI eKYC (giữ bảng DB lịch sử để an toàn migration).
    - Store nạp ví (`WALLET_TOPUP`) & hạn mức tín dụng COD `-100.000đ` (`COD_COMMISSION_DEBIT`).
    - Store rút tiền (`StoreWithdrawal`) -> Worker + Node-3 PayOS Static-IP Payout; rule `>5m` rỗng tự hoàn nằm ở `StoreWalletService.syncWithdrawalPayoutStatus`.
    - Hoàn tiền đơn hàng (`StorePaymentRefundsController`): phân tách `PLATFORM_ESCROW` (trước settlement) vs `STORE_WALLET` (`ORDER_REFUND_HOLD` / `RELEASE` / `DEBIT`).

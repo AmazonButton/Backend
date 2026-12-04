@@ -10,7 +10,7 @@ state "RESOLVED" as w_res
 state "REJECTED" as w_rej
 
 [*] --> w_pend : "createWarrantyTicket()"
-w_pend --> w_swap : "approveSwapAtomicTx() [Group A/B | 1-1]"
+w_pend --> w_swap : "approveSwapAtomicTx() [GROUP_A | 1-1]"
 w_pend --> w_rej : "PATCH /reject | siblingSwap()"
 w_pend --> w_res : "lockDeviceAtomicTx() | PATCH | /resolve"
 w_swap --> w_res : "PATCH /resolve"

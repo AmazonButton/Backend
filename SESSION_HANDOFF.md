@@ -1,5 +1,12 @@
 # Project Handoff & Session Context
 
+### [2026-12-04] Final Diagram & ERD Alignment (`BRD/ERD_Level_3_Editable.drawio`, PUMLs & Spec)
+- **Status**: VERIFIED LOCALLY (`audit_current_drawio_vs_code.js`: `168` tabs, `dupTabIds=0`, `0` broken edges in `ACT`/`ST`/`FLOW`, `0` `PAID_PENDING_HANDOVER`/`Group A/B`/`OWNERSHIP_VERIFIED_GATE`/`DEPOSIT_REFUND_PAYOUT` hits)
+- **Changes**:
+  - **ERD Level 3 & Level 2** ([`BRD/ERD_Level_3_Editable.drawio`](file:///f:/Learning/SEM9-FPTu/backend/BRD/ERD_Level_3_Editable.drawio)): Added the `10` missing columns (`F19`) to `IOT_BUTTON` (`customer_child_lock`), `BUTTON_RENTALS` (`payment_method`, `recipient_name`, `recipient_phone`, `delivery_address`, `note`), `RENTAL_DEPOSITS` (`deducted_amount`), and `BILLING_OVERPAYMENT_OBLIGATIONS` (`resolved_at`, `resolved_by_user_id`, `resolution_note`); fixed broken edge `l2_e_77` in `ERD Level 2` (`l2_users_r10_k` -> `l2_users_r0_k`).
+  - **Structural & Flow Fixes**: Fixed broken edge endpoints in `ACT08B` (`e28`), `ST03` (`t5`), `ST12` (`t4`), `ST16` (`t6`); removed remaining eKYC/Didit mentions across 15 non-ERD tabs; removed Phone OTP leftovers in `ACT21`, `CLS 33`, `SEQ 33`; aligned bank verification gate removal (`cfc455e`, `ecccd7b`) across `ACT07B`, `ST07`, `ST10`, `FE 11`, `SEQ 23`; fixed `PAID_PENDING_HANDOVER` -> `PENDING_HANDOVER`, `Group A/B` -> `GROUP_A`, `DEPOSIT_REFUND_PAYOUT` -> `DEPOSIT_REFUND_APPROVED`, `ACT13`/`CLS 18`/`SEQ 18` auto-payout, `FLOW 04`, `SEQ 14`, `SEQ 19`, `FE 4`/`SEQ 10`, `CLS 02/05/13/23/24`, `DEP 01` (`70%` Node-3), `PKG` (`73 Models`).
+  - Updated [`docs/diagrams/st-08-warranty-ticket.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/st-08-warranty-ticket.puml), [`docs/diagrams/st-09-deposit-refund.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/st-09-deposit-refund.puml), [`docs/diagrams/act-05-rental-and-handover.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/act-05-rental-and-handover.puml), [`docs/diagrams/pkg-01-system-packages.puml`](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/pkg-01-system-packages.puml), and [`docs/SYSTEM_AND_DIAGRAMS_SPECIFICATION.md`](file:///f:/Learning/SEM9-FPTu/backend/docs/SYSTEM_AND_DIAGRAMS_SPECIFICATION.md).
+
 ### [2026-12-04] Package Diagram (`pkg-01-system-packages.puml` & Draw.io `[PKG]`) Source Alignment
 - **Status**: VERIFIED LOCALLY (`dupTabs: 0, dupCells: 0` across `176` tabs in `BRD/ERD_Level_3_Editable.drawio`)
 - **Changes**:

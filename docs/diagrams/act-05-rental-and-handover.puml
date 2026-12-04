@@ -51,7 +51,7 @@ note as N_note_20261202_p3_act05
   Cập nhật 03/12/2026:
   • Thanh toán 1 lần gồm Tiền thuê kỳ đầu + Tiền cọc (RENTAL_INITIAL) qua PAYOS hoặc CASH_STORE.
   • Chọn cửa hàng nhận nút (pickupStoreId) & nhận thông báo RENTAL_CASH_VISIT_CREATED / RENTAL_CASH_COLLECTED.
-  • Hủy trước khi nhận nút (PAID_PENDING_HANDOVER) -> hoàn 100% Tiền cọc + Tiền thuê.
+  • Hủy trước khi nhận nút (PENDING_HANDOVER) -> hoàn 100% Tiền cọc + Tiền thuê.
   • Khi bàn giao nút (handoverRental): kích hoạt gói ACTIVE & gửi WS + Notif RENTAL_ACTIVATED.
 end note
 @enduml

@@ -20,10 +20,10 @@ package "Backend: backend/src (NestJS 10 · TypeScript · Prisma 5)" as pkg_be {
   package "controller (44 REST & Webhook Controllers)" as be_ctrl
   package "service & workers" as be_svc
   package "repository (Parameterized SQL / FOR UPDATE)" as be_repo
-  package "prisma / domain (74 Models)" as be_prisma
+  package "prisma / domain (73 Models)" as be_prisma
   package "common (Idempotency, Cache, Queue, Filter)" as be_common
   package "dto & mapper (Safe Serialization)" as be_dto
-  package "integrations / client (PayOS, Didit, Goong, FCM, Mail, S3)" as be_infra
+  package "integrations / client (PayOS, Goong, FCM, Mail, S3)" as be_infra
   package "websocket (EventsGateway, Redis Pub/Sub)" as be_ws
   package "Domain & Infra Modules (34 src Directories)" as be_mods {
     package "Identity & Governance (auth, identity-verifications, admin, staff, security)" as bm_iam

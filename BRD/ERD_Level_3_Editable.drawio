@@ -2135,7 +2135,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="30A9bzpUEQ7j0Tngwrvw-421" parent="1" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=1;fontStyle=1;align=center;resizeLast=1;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontSize=12;" value="IOT_BUTTON" vertex="1">
-          <mxGeometry height="758" width="340" x="4300" y="3409" as="geometry" />
+          <mxGeometry height="784" width="340" x="4300" y="3409" as="geometry" />
         </mxCell>
         <mxCell id="30A9bzpUEQ7j0Tngwrvw-422" parent="30A9bzpUEQ7j0Tngwrvw-421" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
           <mxGeometry height="26" width="340" y="30" as="geometry" />
@@ -2637,6 +2637,24 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="ext_ib_r6_c3" parent="ext_ib_r6" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_421_customer_child_lock" parent="30A9bzpUEQ7j0Tngwrvw-421" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="758" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_421_customer_child_lock_c1" parent="ext_30A9bzpUEQ7j0Tngwrvw_421_customer_child_lock" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="boolean" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_421_customer_child_lock_c2" parent="ext_30A9bzpUEQ7j0Tngwrvw_421_customer_child_lock" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="customer_child_lock" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_421_customer_child_lock_c3" parent="ext_30A9bzpUEQ7j0Tngwrvw_421_customer_child_lock" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
           <mxGeometry height="26" width="50" x="290" as="geometry">
             <mxRectangle height="26" width="50" as="alternateBounds" />
           </mxGeometry>
@@ -4904,7 +4922,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="30A9bzpUEQ7j0Tngwrvw-948" parent="1" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=1;fontStyle=1;align=center;resizeLast=1;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontSize=12;" value="BUTTON_RENTALS" vertex="1">
-          <mxGeometry height="628" width="340" x="4300" y="2508" as="geometry" />
+          <mxGeometry height="706" width="340" x="4300" y="2508" as="geometry" />
         </mxCell>
         <mxCell id="30A9bzpUEQ7j0Tngwrvw-949" parent="30A9bzpUEQ7j0Tngwrvw-948" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
           <mxGeometry height="26" width="340" y="30" as="geometry" />
@@ -5316,6 +5334,60 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="ext_br_r11_c3" parent="ext_br_r11" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_948_recipient_phone" parent="30A9bzpUEQ7j0Tngwrvw-948" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="628" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_948_recipient_phone_c1" parent="ext_30A9bzpUEQ7j0Tngwrvw_948_recipient_phone" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="varchar(30)" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_948_recipient_phone_c2" parent="ext_30A9bzpUEQ7j0Tngwrvw_948_recipient_phone" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="recipient_phone" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_948_recipient_phone_c3" parent="ext_30A9bzpUEQ7j0Tngwrvw_948_recipient_phone" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_948_delivery_address" parent="30A9bzpUEQ7j0Tngwrvw-948" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="654" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_948_delivery_address_c1" parent="ext_30A9bzpUEQ7j0Tngwrvw_948_delivery_address" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="text" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_948_delivery_address_c2" parent="ext_30A9bzpUEQ7j0Tngwrvw_948_delivery_address" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="delivery_address" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_948_delivery_address_c3" parent="ext_30A9bzpUEQ7j0Tngwrvw_948_delivery_address" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_948_note" parent="30A9bzpUEQ7j0Tngwrvw-948" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_948_note_c1" parent="ext_30A9bzpUEQ7j0Tngwrvw_948_note" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="text" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_948_note_c2" parent="ext_30A9bzpUEQ7j0Tngwrvw_948_note" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="note" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_30A9bzpUEQ7j0Tngwrvw_948_note_c3" parent="ext_30A9bzpUEQ7j0Tngwrvw_948_note" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
           <mxGeometry height="26" width="50" x="290" as="geometry">
             <mxRectangle height="26" width="50" as="alternateBounds" />
           </mxGeometry>
@@ -11190,7 +11262,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="tbl_rental_deposits" parent="1" style="shape=table;startSize=26;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=1;fontStyle=1;align=center;resizeLast=1;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontSize=12;" value="RENTAL_DEPOSITS" vertex="1">
-          <mxGeometry height="212" width="340" x="4300" y="3160" as="geometry" />
+          <mxGeometry height="238" width="340" x="4300" y="3160" as="geometry" />
         </mxCell>
         <mxCell id="tbl_rental_deposits_r1" parent="tbl_rental_deposits" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
           <mxGeometry height="26" width="340" y="26" as="geometry" />
@@ -11314,6 +11386,24 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="tbl_rental_deposits_r7_c3" parent="tbl_rental_deposits_r7" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_tbl_rental_deposits_deducted_amount" parent="tbl_rental_deposits" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="208" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_tbl_rental_deposits_deducted_amount_c1" parent="ext_tbl_rental_deposits_deducted_amount" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="decimal(15,2)" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_tbl_rental_deposits_deducted_amount_c2" parent="ext_tbl_rental_deposits_deducted_amount" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="deducted_amount" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_tbl_rental_deposits_deducted_amount_c3" parent="ext_tbl_rental_deposits_deducted_amount" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
           <mxGeometry height="26" width="50" x="290" as="geometry">
             <mxRectangle height="26" width="50" as="alternateBounds" />
           </mxGeometry>
@@ -13895,7 +13985,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="tbl_billing_overpayment_obligations" parent="1" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=1;fontStyle=1;align=center;resizeLast=1;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontSize=12;" value="BILLING_OVERPAYMENT_OBLIGATIONS" vertex="1">
-          <mxGeometry height="186" width="340" x="6750" y="3940" as="geometry" />
+          <mxGeometry height="264" width="340" x="6750" y="3940" as="geometry" />
         </mxCell>
         <mxCell id="tbl_billing_overpayment_obligations_r1" parent="tbl_billing_overpayment_obligations" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
           <mxGeometry height="26" width="340" y="30" as="geometry" />
@@ -14001,6 +14091,60 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="tbl_billing_overpayment_obligations_r6_c3" parent="tbl_billing_overpayment_obligations_r6" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=center;spacingLeft=0;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;fontStyle=1;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_tbl_billing_overpayment_obligations_resolved_at" parent="tbl_billing_overpayment_obligations" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="186" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_tbl_billing_overpayment_obligations_resolved_at_c1" parent="ext_tbl_billing_overpayment_obligations_resolved_at" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="timestamptz" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_tbl_billing_overpayment_obligations_resolved_at_c2" parent="ext_tbl_billing_overpayment_obligations_resolved_at" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="resolved_at" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_tbl_billing_overpayment_obligations_resolved_at_c3" parent="ext_tbl_billing_overpayment_obligations_resolved_at" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_tbl_billing_overpayment_obligations_resolved_by_user_id" parent="tbl_billing_overpayment_obligations" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="212" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_tbl_billing_overpayment_obligations_resolved_by_user_id_c1" parent="ext_tbl_billing_overpayment_obligations_resolved_by_user_id" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="bigint" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_tbl_billing_overpayment_obligations_resolved_by_user_id_c2" parent="ext_tbl_billing_overpayment_obligations_resolved_by_user_id" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="resolved_by_user_id" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_tbl_billing_overpayment_obligations_resolved_by_user_id_c3" parent="ext_tbl_billing_overpayment_obligations_resolved_by_user_id" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="26" width="50" x="290" as="geometry">
+            <mxRectangle height="26" width="50" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_tbl_billing_overpayment_obligations_resolution_note" parent="tbl_billing_overpayment_obligations" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;bubblePosition=0;collapsible=0;dropTarget=0;fillColor=none;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;" value="" vertex="1">
+          <mxGeometry height="26" width="340" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="ext_tbl_billing_overpayment_obligations_resolution_note_c1" parent="ext_tbl_billing_overpayment_obligations_resolution_note" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;" value="varchar(500)" vertex="1">
+          <mxGeometry height="26" width="80" as="geometry">
+            <mxRectangle height="26" width="80" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_tbl_billing_overpayment_obligations_resolution_note_c2" parent="ext_tbl_billing_overpayment_obligations_resolution_note" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;fontSize=10;fontColor=#000000;fillColor=none;fontStyle=1;" value="resolution_note" vertex="1">
+          <mxGeometry height="26" width="210" x="80" as="geometry">
+            <mxRectangle height="26" width="210" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_tbl_billing_overpayment_obligations_resolution_note_c3" parent="ext_tbl_billing_overpayment_obligations_resolution_note" style="shape=partialRectangle;top=0;left=0;bottom=0;right=0;align=right;spacingRight=6;overflow=hidden;fontSize=9;fontColor=#000000;fillColor=none;" value="" vertex="1">
           <mxGeometry height="26" width="50" x="290" as="geometry">
             <mxRectangle height="26" width="50" as="alternateBounds" />
           </mxGeometry>
@@ -25915,7 +26059,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="l2_e_77" edge="1" parent="1" source="l2_users_r10_k" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="l2_store_cash_receipts" value="collected_by_user_id">
+        <mxCell id="l2_e_77" edge="1" parent="1" source="l2_users_r0_k" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;strokeColor=#000000;strokeWidth=1.2;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="l2_store_cash_receipts" value="collected_by_user_id">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1530" y="1040" />
@@ -28774,7 +28918,7 @@
         <mxCell id="rcd1IPY-jgWbkGFl-C_z-18" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;align=center;spacingLeft=4;spacingRight=4;fontFamily=Helvetica;" value="&lt;b&gt;Firebase &amp;amp; Google OAuth&lt;/b&gt;" vertex="1">
           <mxGeometry height="58" width="245" x="1283" y="292" as="geometry" />
         </mxCell>
-        <mxCell id="rcd1IPY-jgWbkGFl-C_z-19" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;align=center;spacingLeft=4;spacingRight=4;fontFamily=Helvetica;" value="&lt;b&gt;Didit eKYC&lt;/b&gt;" vertex="1">
+        <mxCell id="rcd1IPY-jgWbkGFl-C_z-19" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;align=center;spacingLeft=4;spacingRight=4;fontFamily=Helvetica;" value="&lt;b&gt;Removed Feature (Removed)" vertex="1">
           <mxGeometry height="58" width="245" x="1283" y="364" as="geometry" />
         </mxCell>
         <mxCell id="rcd1IPY-jgWbkGFl-C_z-20" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;align=center;spacingLeft=4;spacingRight=4;fontFamily=Helvetica;" value="&lt;b&gt;Goong Maps API v2&lt;/b&gt;" vertex="1">
@@ -28840,7 +28984,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="rcd1IPY-jgWbkGFl-C_z-40" edge="1" parent="1" source="rcd1IPY-jgWbkGFl-C_z-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333333;strokeWidth=1.2;endArrow=classic;endFill=1;startArrow=none;startFill=1;fontSize=9;fontColor=#222222;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0000;exitY=0.5400;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.4360;entryDx=0;entryDy=0;" target="rcd1IPY-jgWbkGFl-C_z-3" value="Outbound API&lt;br&gt;(PayOS · eKYC · Goong)">
+        <mxCell id="rcd1IPY-jgWbkGFl-C_z-40" edge="1" parent="1" source="rcd1IPY-jgWbkGFl-C_z-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333333;strokeWidth=1.2;endArrow=classic;endFill=1;startArrow=none;startFill=1;fontSize=9;fontColor=#222222;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1.0000;exitY=0.5400;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.4360;entryDx=0;entryDy=0;" target="rcd1IPY-jgWbkGFl-C_z-3" value="Outbound API&lt;br&gt;(PayOS · Removed · Goong)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-18" as="offset" />
           </mxGeometry>
@@ -28858,7 +29002,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="arch_webhooks_to_worker" edge="1" parent="1" source="rcd1IPY-jgWbkGFl-C_z-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333333;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=9;fontColor=#222222;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.6800;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;" target="arch_edge_box" value="PayOS &amp;amp; Didit Webhooks (HMAC → 100% Node 1)">
+        <mxCell id="arch_webhooks_to_worker" edge="1" parent="1" source="rcd1IPY-jgWbkGFl-C_z-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#333333;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=9;fontColor=#222222;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.6800;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=1.0000;entryDx=0;entryDy=0;" target="arch_edge_box" value="PayOS &amp;amp; Removed Webhooks (HMAC → 100% Node 1)">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1455" y="832" />
@@ -28967,13 +29111,13 @@
         <mxCell id="lbl_if_goong" parent="1" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontSize=9.5;" value="&lt;b&gt;Maps API&lt;/b&gt;" vertex="1">
           <mxGeometry height="18" width="75" x="695" y="1192" as="geometry" />
         </mxCell>
-        <mxCell id="ext_didit" parent="1" style="shape=component;align=left;spacingLeft=12;spacingRight=24;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;strokeWidth=1.3;fontSize=10.5;" value="&amp;laquo;external system&amp;raquo;&lt;br&gt;&lt;b&gt;Didit eKYC&lt;/b&gt;&lt;br&gt;CCCD OCR, liveness &amp;amp; webhook" vertex="1">
+        <mxCell id="ext_didit" parent="1" style="shape=component;align=left;spacingLeft=12;spacingRight=24;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;strokeWidth=1.3;fontSize=10.5;" value="&amp;laquo;external system&amp;raquo;&lt;br&gt;&lt;b&gt;Removed Feature (Removed)" vertex="1">
           <mxGeometry height="86" width="300" x="860" y="1260" as="geometry" />
         </mxCell>
         <mxCell id="if_didit" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;strokeWidth=1.4;fontSize=9;" value="" vertex="1">
           <mxGeometry height="22" width="22" x="999" y="1190" as="geometry" />
         </mxCell>
-        <mxCell id="lbl_if_didit" parent="1" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontSize=9.5;" value="&lt;b&gt;Didit v3 API&lt;/b&gt;" vertex="1">
+        <mxCell id="lbl_if_didit" parent="1" style="text;html=1;align=left;verticalAlign=middle;fillColor=none;strokeColor=none;fontColor=#000000;fontSize=9.5;" value="&lt;b&gt;Removed v3 API&lt;/b&gt;" vertex="1">
           <mxGeometry height="18" width="85" x="1025" y="1192" as="geometry" />
         </mxCell>
         <mxCell id="ext_media" parent="1" style="shape=component;align=left;spacingLeft=12;spacingRight=24;html=1;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;strokeWidth=1.3;fontSize=10.5;" value="&amp;laquo;external system&amp;raquo;&lt;br&gt;&lt;b&gt;Cloudinary &amp;amp; R2&lt;/b&gt;&lt;br&gt;signed media &amp;amp; POD storage" vertex="1">
@@ -29138,7 +29282,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="d_api_didit" edge="1" parent="1" source="comp_api" style="edgeStyle=orthogonalEdgeStyle;curved=0;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontSize=9.5;strokeWidth=1.2;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="if_didit" value="HTTPS, eKYC &amp;amp; webhook (sync/async)">
+        <mxCell id="d_api_didit" edge="1" parent="1" source="comp_api" style="edgeStyle=orthogonalEdgeStyle;curved=0;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;endArrow=open;endFill=0;strokeColor=#000000;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontSize=9.5;strokeWidth=1.2;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="if_didit" value="HTTPS, Removed &amp;amp; webhook (sync/async)">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="426" y="1152" />
@@ -29286,7 +29430,7 @@
         <mxCell id="page_dep_01_production_ext_payos" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;PayOS &amp;amp; VietQR Gateway Server&lt;/b&gt;&lt;br/&gt;(Payment Links, Webhooks &amp;amp; Static-IP Payout API)" vertex="1">
           <mxGeometry height="120" width="420" x="2180" y="110" as="geometry" />
         </mxCell>
-        <mxCell id="page_dep_01_production_ext_didit" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Didit eKYC Cloud Server&lt;/b&gt;&lt;br/&gt;(CCCD OCR, 3D Liveness &amp;amp; Webhooks)" vertex="1">
+        <mxCell id="page_dep_01_production_ext_didit" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Removed Feature (Removed)" vertex="1">
           <mxGeometry height="115" width="420" x="2180" y="260" as="geometry" />
         </mxCell>
         <mxCell id="page_dep_01_production_ext_firebase" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Firebase &amp;amp; Google Cloud&lt;/b&gt;&lt;br/&gt;(Phone OTP Token, Google OAuth2 &amp;amp; FCM Push)" vertex="1">
@@ -29404,7 +29548,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_dep_01_production_e_18" edge="1" parent="1" source="page_dep_01_production_art_n1_api" style="html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_dep_01_production_ext_didit" value="HTTPS 443 (eKYC &amp; Webhook)">
+        <mxCell id="page_dep_01_production_e_18" edge="1" parent="1" source="page_dep_01_production_art_n1_api" style="html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_dep_01_production_ext_didit" value="HTTPS 443 (Removed &amp; Webhook)">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_dep_01_production_e_19" edge="1" parent="1" source="page_dep_01_production_art_n1_api" style="curved=1;html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_dep_01_production_ext_firebase" value="HTTPS 443 (OIDC / FCM)">
@@ -29485,7 +29629,7 @@
         <mxCell id="page_dep_02_docker_staging_st_payos" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;PayOS &amp;amp; VietQR Server&lt;/b&gt;&lt;br/&gt;(Payment Gateway)" vertex="1">
           <mxGeometry height="115" width="420" x="1690" y="130" as="geometry" />
         </mxCell>
-        <mxCell id="page_dep_02_docker_staging_st_didit" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Didit eKYC Server&lt;/b&gt;&lt;br/&gt;(Identity Verification)" vertex="1">
+        <mxCell id="page_dep_02_docker_staging_st_didit" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Removed Feature (Removed)" vertex="1">
           <mxGeometry height="115" width="420" x="1690" y="280" as="geometry" />
         </mxCell>
         <mxCell id="AIad7VJJn1OjgaoCux9o-1" edge="1" parent="1" source="page_dep_02_docker_staging_st_firebase" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="page_dep_02_docker_staging_st_goong" value="">
@@ -29606,7 +29750,7 @@
         <mxCell id="ctx_firebase" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=26;spacing=16;shadow=0;" value="&lt;b&gt;Firebase&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:20px;color:#333333&quot;&gt;(Firebase Auth &amp; Cloud Messaging)&lt;/font&gt;" vertex="1">
           <mxGeometry height="242" width="440" x="6240" y="540" as="geometry" />
         </mxCell>
-        <mxCell id="ctx_didit" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=26;spacing=16;shadow=0;" value="&lt;b&gt;Didit&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:20px;color:#333333&quot;&gt;(eKYC Provider)&lt;/font&gt;" vertex="1">
+        <mxCell id="ctx_didit" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=26;spacing=16;shadow=0;" value="&lt;b&gt;Removed&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:20px;color:#333333&quot;&gt;(Removed Provider)&lt;/font&gt;" vertex="1">
           <mxGeometry height="166" width="440" x="6240" y="926" as="geometry" />
         </mxCell>
         <mxCell id="ctx_payos" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=26;spacing=16;shadow=0;" value="&lt;b&gt;PayOS&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:20px;color:#333333&quot;&gt;(Payments &amp; Payouts)&lt;/font&gt;" vertex="1">
@@ -29621,7 +29765,7 @@
         <mxCell id="ctx_iot_button" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=26;spacing=16;shadow=0;" value="&lt;b&gt;IoT Button (ESP32)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:20px;color:#333333&quot;&gt;(Hardware Device)&lt;/font&gt;" vertex="1">
           <mxGeometry height="242" width="440" x="6240" y="2438" as="geometry" />
         </mxCell>
-        <mxCell id="ctx_e1" edge="1" parent="1" source="ctx_customer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=19;fontColor=#000000;labelBackgroundColor=#FFFFFF;whiteSpace=wrap;labelWidth=1040;exitX=1.0;exitY=0.047619047619047616;exitPerimeter=0;entryX=0.34387505004004004;entryY=0.025;entryPerimeter=0;" target="ctx_system" value="Authentication &amp; eKYC Request">
+        <mxCell id="ctx_e1" edge="1" parent="1" source="ctx_customer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=19;fontColor=#000000;labelBackgroundColor=#FFFFFF;whiteSpace=wrap;labelWidth=1040;exitX=1.0;exitY=0.047619047619047616;exitPerimeter=0;entryX=0.34387505004004004;entryY=0.025;entryPerimeter=0;" target="ctx_system" value="Authentication &amp; Removed Request">
           <mxGeometry relative="1" x="-0.3069" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -29630,7 +29774,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="ctx_e2" edge="1" parent="1" source="ctx_system" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=19;fontColor=#000000;labelBackgroundColor=#FFFFFF;whiteSpace=wrap;labelWidth=1040;exitX=0.28587313967159855;exitY=0.048170731707317074;exitPerimeter=0;entryX=1.0;entryY=0.11721611721611722;entryPerimeter=0;" target="ctx_customer" value="Access Token &amp; eKYC Result">
+        <mxCell id="ctx_e2" edge="1" parent="1" source="ctx_system" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;strokeWidth=1.2;endArrow=classic;endFill=1;fontSize=19;fontColor=#000000;labelBackgroundColor=#FFFFFF;whiteSpace=wrap;labelWidth=1040;exitX=0.28587313967159855;exitY=0.048170731707317074;exitPerimeter=0;entryX=1.0;entryY=0.11721611721611722;entryPerimeter=0;" target="ctx_customer" value="Access Token &amp; Removed Result">
           <mxGeometry relative="1" x="0.2787" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -30440,7 +30584,7 @@
         <mxCell id="bar_I1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#334155;strokeWidth=1.4;fontColor=#0F172A;fontSize=9.5;" value="" vertex="1">
           <mxGeometry height="22" width="252" x="284" y="138" as="geometry" />
         </mxCell>
-        <mxCell id="lbl_I1" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#0F172A;fontSize=10.5;fontStyle=1;" value="It1 – Auth, Didit eKYC, store onboarding &amp; catalog (WF-01)" vertex="1">
+        <mxCell id="lbl_I1" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#0F172A;fontSize=10.5;fontStyle=1;" value="It1 – Auth, Removed Feature (Removed)" vertex="1">
           <mxGeometry height="22" width="470" x="546" y="138" as="geometry" />
         </mxCell>
         <mxCell id="st_I2" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#334155;fontSize=10;" value="Sep 28" vertex="1">
@@ -31240,10 +31384,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_01_customer_clean_c_ekyc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="Didit eKYC Verification Screen" vertex="1">
+        <mxCell id="sf_01_customer_clean_c_ekyc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="Removed Feature (Removed)" vertex="1">
           <mxGeometry height="36" width="195" x="160" y="511" as="geometry" />
         </mxCell>
-        <mxCell id="sf_01_customer_clean_e12" edge="1" parent="1" source="sf_01_customer_clean_dashboard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="sf_01_customer_clean_c_ekyc" value="Click eKYC">
+        <mxCell id="sf_01_customer_clean_e12" edge="1" parent="1" source="sf_01_customer_clean_dashboard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="sf_01_customer_clean_c_ekyc" value="Click Removed">
           <mxGeometry relative="1" x="0.8943" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -31993,7 +32137,7 @@
         <mxCell id="sf_03_system_staff_clean_st_swap" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="Approve 1-1 Swap Screen" vertex="1">
           <mxGeometry height="36" width="185" x="1051" y="433" as="geometry" />
         </mxCell>
-        <mxCell id="sf_03_system_staff_clean_e18" edge="1" parent="1" source="sf_03_system_staff_clean_st_warranty" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="sf_03_system_staff_clean_st_swap" value="Group A/B swap">
+        <mxCell id="sf_03_system_staff_clean_e18" edge="1" parent="1" source="sf_03_system_staff_clean_st_warranty" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="sf_03_system_staff_clean_st_swap" value="GROUP_A swap">
           <mxGeometry relative="1" x="0.3665" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -32282,7 +32426,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_a_stores" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="Stores &amp; eKYC Screen" vertex="1">
+        <mxCell id="sf_04_admin_clean_a_stores" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="Stores &amp; Removed Screen" vertex="1">
           <mxGeometry height="38" width="185" x="738" y="353" as="geometry" />
         </mxCell>
         <mxCell id="sf_04_admin_clean_e17" edge="1" parent="1" source="sf_04_admin_clean_dashboard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="sf_04_admin_clean_a_stores" value="Click Stores">
@@ -32305,10 +32449,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="sf_04_admin_clean_a_ekyc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="Admin eKYC Sessions Screen" vertex="1">
+        <mxCell id="sf_04_admin_clean_a_ekyc" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="Admin Removed Sessions Screen" vertex="1">
           <mxGeometry height="36" width="185" x="923" y="513" as="geometry" />
         </mxCell>
-        <mxCell id="sf_04_admin_clean_e19" edge="1" parent="1" source="sf_04_admin_clean_a_stores" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="sf_04_admin_clean_a_ekyc" value="Review eKYC">
+        <mxCell id="sf_04_admin_clean_e19" edge="1" parent="1" source="sf_04_admin_clean_a_stores" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;fontSize=9;labelBackgroundColor=#ffffff;verticalAlign=bottom;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="sf_04_admin_clean_a_ekyc" value="Review Removed">
           <mxGeometry relative="1" x="0.6317" y="1" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -34467,7 +34611,7 @@
         <mxCell id="page_act05_rental_and_handover_e20" edge="1" parent="1" source="a_take_btn" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="n_end" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="note-20261202-final-act05" value="&lt;b&gt;Cập nhật 02/12/2026 (Cuối ngày): Gộp Tiền thuê + Cọc &amp; Kích hoạt khi bàn giao&lt;/b&gt;&lt;br/&gt;• Thanh toán 1 lần gồm Tiền thuê kỳ đầu (RENT) + Tiền cọc (DEPOSIT) qua RENTAL_INITIAL.&lt;br/&gt;• Hủy trước khi nhận nút (PAID_PENDING_HANDOVER) -&gt; hoàn 100% Tiền cọc + Tiền thuê.&lt;br/&gt;• Khi bàn giao nút (handoverRental): kích hoạt gói ACTIVE &amp; gửi WS + Notif RENTAL_ACTIVATED." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="note-20261202-final-act05" value="&lt;b&gt;Cập nhật 02/12/2026 (Cuối ngày): Gộp Tiền thuê + Cọc &amp; Kích hoạt khi bàn giao&lt;/b&gt;&lt;br/&gt;• Thanh toán 1 lần gồm Tiền thuê kỳ đầu (RENT) + Tiền cọc (DEPOSIT) qua RENTAL_INITIAL.&lt;br/&gt;• Hủy trước khi nhận nút (PENDING_HANDOVER) -&gt; hoàn 100% Tiền cọc + Tiền thuê.&lt;br/&gt;• Khi bàn giao nút (handoverRental): kích hoạt gói ACTIVE &amp; gửi WS + Notif RENTAL_ACTIVATED." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="1970" width="580" height="86" as="geometry" />
         </mxCell>
       </root>
@@ -34820,7 +34964,7 @@
         <mxCell id="f_sb" parent="page_act07b_store_bank_verify_lane_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="408" x="36" y="937" as="geometry" />
         </mxCell>
-        <mxCell id="a_own_ok" parent="page_act07b_store_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Set OWNERSHIP_VERIFIED&lt;/b&gt;" vertex="1">
+        <mxCell id="a_own_ok" parent="page_act07b_store_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Set BANK_CONFIGURED (verify removed)&lt;/b&gt;" vertex="1">
           <mxGeometry height="63" width="186" x="45" y="995" as="geometry" />
         </mxCell>
         <mxCell id="a_disp_ref" parent="page_act07b_store_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Trigger Auto-Refund &amp;amp; Reconciliation Metrics&lt;/b&gt;" vertex="1">
@@ -35404,7 +35548,7 @@
         <mxCell id="page_act08b_iot_button_order_e27" edge="1" parent="1" source="sys_commit_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="cus_wait_win" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_act08b_iot_button_order_e28" edge="1" parent="1" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" target="sys_wk_conf" value="[not cancelled within 60s]">
+        <mxCell id="page_act08b_iot_button_order_e28" edge="1" parent="1" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" target="sys_wk_conf" value="[not cancelled within 60s]"source="cus_wait_win" >
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1490" y="1406" />
@@ -35984,7 +36128,7 @@
         <mxCell id="page_act13_return_and_deposit_refund_lane_2" parent="page_act13_return_and_deposit_refund_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="ADMIN / SUPER_ADMIN" vertex="1">
           <mxGeometry height="1580" width="360" x="660" y="32" as="geometry" />
         </mxCell>
-        <mxCell id="a_adm_app" parent="page_act13_return_and_deposit_refund_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Approve Deposit Refund&lt;/b&gt;" vertex="1">
+        <mxCell id="a_adm_app" parent="page_act13_return_and_deposit_refund_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Auto-Approve Deposit Refund (autoPayout!=false) / Fallback Admin&lt;/b&gt;" vertex="1">
           <mxGeometry height="68" width="270" x="45" y="466" as="geometry" />
         </mxCell>
         <mxCell id="page_act13_return_and_deposit_refund_lane_3" parent="page_act13_return_and_deposit_refund_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="System &amp; Outbox Worker" vertex="1">
@@ -37804,7 +37948,7 @@
         <mxCell id="page_act21_phone_google_auth_dec_prov" parent="page_act21_phone_google_auth_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Identity Provider?&lt;/b&gt;" vertex="1">
           <mxGeometry height="64" width="190" x="60" y="178" as="geometry" />
         </mxCell>
-        <mxCell id="page_act21_phone_google_auth_v_fb" parent="page_act21_phone_google_auth_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Verify Firebase Phone ID Token&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act21_phone_google_auth_v_fb" parent="page_act21_phone_google_auth_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Verify Google ID Token (google-auth-library)&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="270" x="340" y="184" as="geometry" />
         </mxCell>
         <mxCell id="page_act21_phone_google_auth_v_gg" parent="page_act21_phone_google_auth_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Verify Google ID / OAuth2 Token&lt;/b&gt;" vertex="1">
@@ -37831,7 +37975,7 @@
         <mxCell id="page_act21_phone_google_auth_ret_401" parent="page_act21_phone_google_auth_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Reject 401 ACCOUNT_DISABLED / Unverified&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="320" x="60" y="1208" as="geometry" />
         </mxCell>
-        <mxCell id="page_act21_phone_google_auth_reg_ph" parent="page_act21_phone_google_auth_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;registerByPhoneTx (CUSTOMER, phoneVerifiedAt)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act21_phone_google_auth_reg_ph" parent="page_act21_phone_google_auth_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;googleLogin (CUSTOMER, phoneVerifiedAt)&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="350" x="860" y="474" as="geometry" />
         </mxCell>
         <mxCell id="page_act21_phone_google_auth_e9" edge="1" parent="page_act21_phone_google_auth_lane_3" source="page_act21_phone_google_auth_dec_fb" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;edgeStyle=orthogonalEdgeStyle;" target="page_act21_phone_google_auth_reg_ph" value="[google-login (deprecated phone removed)]">
@@ -38443,7 +38587,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_st03_button_rental_t5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.324;exitY=0.015;exitDx=0;exitDy=0;entryX=0.914;entryY=-0.015;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" value="settleRentalRenewalInTx()&lt;br&gt;[RENEWABLE]">
+        <mxCell id="page_st03_button_rental_t5" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.324;exitY=0.015;exitDx=0;exitDy=0;entryX=0.914;entryY=-0.015;entryDx=0;entryDy=0;exitPerimeter=0;entryPerimeter=0;" value="settleRentalRenewalInTx()&lt;br&gt;[RENEWABLE]"source="s_pend_ho" target="s_pend_ho" >
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="890" y="60" />
@@ -39148,7 +39292,7 @@
         <mxCell id="sa_pend" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;PENDING&lt;/b&gt;" vertex="1">
           <mxGeometry height="72" width="290" x="1023" y="224" as="geometry" />
         </mxCell>
-        <mxCell id="sa_ok" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;OWNERSHIP_VERIFIED&lt;/b&gt;" vertex="1">
+        <mxCell id="sa_ok" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;BANK_CONFIGURED (verify removed)&lt;/b&gt;" vertex="1">
           <mxGeometry height="78" width="290" x="1023" y="405" as="geometry" />
         </mxCell>
         <mxCell id="sa_blk" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;SUSPENDED | REVOKED&lt;/b&gt;" vertex="1">
@@ -39249,7 +39393,7 @@
         <mxCell id="page_st08_warranty_ticket_t1" edge="1" parent="1" source="w_init" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;" target="w_pend" value="createWarrantyTicket()">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_st08_warranty_ticket_t2" edge="1" parent="1" source="w_pend" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="w_swap" value="approveSwapAtomicTx() [Group A/B&lt;br&gt;1-1]">
+        <mxCell id="page_st08_warranty_ticket_t2" edge="1" parent="1" source="w_pend" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="w_swap" value="approveSwapAtomicTx() [GROUP_A&lt;br&gt;1-1]">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_st08_warranty_ticket_t3" edge="1" parent="1" source="w_pend" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="w_rej" value="PATCH /reject | siblingSwap()">
@@ -39325,7 +39469,7 @@
         <mxCell id="note-20261202-p2-st09" value="&lt;b&gt;2026-12-02 PM Sync: Auto-Transition on Staff Inspection&lt;/b&gt;&lt;br/&gt;• confirm-receipt (autoPayout: true) transitions PENDING_APPROVAL -&gt; PENDING_PAYOUT&lt;br/&gt;  (or REFUNDED immediately when deductionPercent = 100%, amount = 0).&lt;br/&gt;• Graceful fallback to PENDING_APPROVAL if customer lacks VERIFIED bank account." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="608" width="560" height="84" as="geometry" />
         </mxCell>
-        <mxCell id="note-20261202-final-st09" value="&lt;b&gt;Cập nhật 02/12/2026 (Cuối ngày): Hoàn 100% Cọc + Thuê khi hủy trước bàn giao&lt;/b&gt;&lt;br/&gt;• cancelRentalBeforeHandover (PAID_PENDING_HANDOVER): hoàn 100% DEPOSIT + RENT đã trả.&lt;br/&gt;• Tự động duyệt sang PENDING_PAYOUT (fallback PENDING_APPROVAL nếu chưa verify bank).&lt;br/&gt;• Gửi WS + In-App Notification RENTAL_CANCELLED." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="note-20261202-final-st09" value="&lt;b&gt;Cập nhật 02/12/2026 (Cuối ngày): Hoàn 100% Cọc + Thuê khi hủy trước bàn giao&lt;/b&gt;&lt;br/&gt;• cancelRentalBeforeHandover (PENDING_HANDOVER): hoàn 100% DEPOSIT + RENT đã trả.&lt;br/&gt;• Tự động duyệt sang PENDING_PAYOUT (fallback PENDING_APPROVAL nếu chưa verify bank).&lt;br/&gt;• Gửi WS + In-App Notification RENTAL_CANCELLED." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="608" width="580" height="86" as="geometry" />
         </mxCell>
         <mxCell id="page_st09_deposit_refund_t1b" value="confirmReturnReceiptTx(autoPayout) | cancelRentalBeforeHandoverTx() [VERIFIED bank]" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;" edge="1" parent="1" source="dr_init" target="dr_pend_pay">
@@ -39366,7 +39510,7 @@
         <mxCell id="sw_end" parent="1" style="ellipse;shape=endState;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
           <mxGeometry height="28" width="28" x="898" y="540" as="geometry" />
         </mxCell>
-        <mxCell id="page_st10_store_withdrawal_t1" edge="1" parent="1" source="sw_init" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;" target="sw_pend" value="createWithdrawal()&lt;br&gt;[OWNERSHIP_VERIFIED]">
+        <mxCell id="page_st10_store_withdrawal_t1" edge="1" parent="1" source="sw_init" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;" target="sw_pend" value="createWithdrawal()&lt;br&gt;[bankAccountConfigured (2k verify optional)]">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_st10_store_withdrawal_t2" edge="1" parent="1" source="sw_pend" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="sw_rej" value="SUPER_ADMIN /reject">
@@ -39889,7 +40033,7 @@
         <mxCell id="page_st12_driver_shift_and_duty_t3" edge="1" parent="1" source="page_st12_driver_shift_and_duty_sh_closed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_st12_driver_shift_and_duty_sh_ho" value="POST /:id/confirm-handover [CAS CLOSED]">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_st12_driver_shift_and_duty_t4" edge="1" parent="1" source="page_st12_driver_shift_and_duty_sh_open" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" value="POST /:id/confirm-handover [CAS OPEN]">
+        <mxCell id="page_st12_driver_shift_and_duty_t4" edge="1" parent="1" source="page_st12_driver_shift_and_duty_sh_open" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" value="POST /:id/confirm-handover [CAS OPEN]"target="page_st12_driver_shift_and_duty_sh_ho" >
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="706" y="251" />
@@ -40360,7 +40504,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_st16_idempotency_keys_t6" edge="1" parent="1" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.885;entryY=0.986;entryDx=0;entryDy=0;entryPerimeter=0;edgeStyle=orthogonalEdgeStyle;" target="page_st16_idempotency_keys_a_proc" value="acquireKeyAtomic() [expires_at ≤ now]">
+        <mxCell id="page_st16_idempotency_keys_t6" edge="1" parent="1" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.885;entryY=0.986;entryDx=0;entryDy=0;entryPerimeter=0;edgeStyle=orthogonalEdgeStyle;" target="page_st16_idempotency_keys_a_proc" value="acquireKeyAtomic() [expires_at ≤ now]"source="page_st16_idempotency_keys_a_comp" >
           <mxGeometry relative="1" x="-0.5379" y="-1" as="geometry">
             <mxPoint y="1" as="offset" />
             <Array as="points">
@@ -40547,7 +40691,7 @@
         <mxCell id="uc_auth_cust" parent="sys_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontColor=#0F172A;fontSize=11;fontStyle=1;align=center;" value="Register &amp;amp; Authenticate (Phone OTP / Gmail)" vertex="1">
           <mxGeometry height="55" width="220" x="20" y="60" as="geometry" />
         </mxCell>
-        <mxCell id="uc_ekyc_cust" parent="sys_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontColor=#0F172A;fontSize=11;fontStyle=1;align=center;" value="Perform eKYC Verification&amp;nbsp;" vertex="1">
+        <mxCell id="uc_ekyc_cust" parent="sys_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontColor=#0F172A;fontSize=11;fontStyle=1;align=center;" value="Perform Removed Verification&amp;nbsp;" vertex="1">
           <mxGeometry height="55" width="220" x="550" y="590" as="geometry" />
         </mxCell>
         <mxCell id="uc_bank_verify" parent="sys_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.5;fontColor=#0F172A;fontSize=11;fontStyle=1;align=center;" value="Verify Bank Account&amp;nbsp;" vertex="1">
@@ -40798,7 +40942,7 @@
         <mxCell id="uc_c_profile_fcm" parent="uc_c_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=11;fontStyle=1;align=center;" value="Verify Firebase / Google Token &amp; Register FCM Device" vertex="1">
           <mxGeometry height="56" width="245" x="492" y="155" as="geometry" />
         </mxCell>
-        <mxCell id="uc_c_ekyc" parent="uc_c_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=11;fontStyle=1;align=center;" value="Perform Didit eKYC Verification&amp;nbsp;" vertex="1">
+        <mxCell id="uc_c_ekyc" parent="uc_c_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=11;fontStyle=1;align=center;" value="Perform Removed Feature (Removed)" vertex="1">
           <mxGeometry height="56" width="218" x="72" y="495" as="geometry" />
         </mxCell>
         <mxCell id="uc_c_payos_qr" parent="uc_c_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.2;fontColor=#000000;fontSize=11;fontStyle=1;align=center;" value="Process PayOS VietQR Payment &amp; Deposit Refund Payout" vertex="1">
@@ -41273,7 +41417,7 @@
         <mxCell id="uc_ad_treasury" parent="uc_ad_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2.2;fontColor=#000000;fontSize=11;fontStyle=1;align=center;" value="Manage Store Withdrawals &amp;amp; Deposit Refunds&amp;nbsp;" vertex="1">
           <mxGeometry height="56" width="245" x="50" y="650" as="geometry" />
         </mxCell>
-        <mxCell id="uc_ad_analytics" parent="uc_ad_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=11;fontStyle=1;align=center;" value="View Platform Analytics, eKYC &amp; System Health Observability" vertex="1">
+        <mxCell id="uc_ad_analytics" parent="uc_ad_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=11;fontStyle=1;align=center;" value="View Platform Analytics, Removed &amp; System Health Observability" vertex="1">
           <mxGeometry height="56" width="245" x="50" y="784" as="geometry" />
         </mxCell>
         <mxCell id="uc_ad_ref_approve" parent="uc_ad_boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=11;fontStyle=1;align=center;" value="Approve Warranty / Return Deposit Refund &amp;amp; Payout&amp;nbsp;" vertex="1">
@@ -41629,7 +41773,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="page_fe_c2_admin_banner" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontColor=#000000;fontSize=12.5;fontStyle=1;align=left;spacingLeft=14;" value="[FE 2] Cụm 2: Quản trị Admin — Phân quyền RBAC, Quản lý Store, eKYC Didit (/admin/identity bị redirect), Gói &amp; Audit" vertex="1">
+        <mxCell id="page_fe_c2_admin_banner" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontColor=#000000;fontSize=12.5;fontStyle=1;align=left;spacingLeft=14;" value="[FE 2] Cụm 2: Quản trị Admin — Phân quyền RBAC, Quản lý Store, Removed Removed (/admin/identity bị redirect), Gói &amp; Audit" vertex="1">
           <mxGeometry height="56" width="1840" x="40" y="20" as="geometry" />
         </mxCell>
         <mxCell id="page_fe_c2_admin_lane_l1" parent="1" style="swimlane;horizontal=0;startSize=160;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontStyle=1;fontSize=11;collapsible=0;" value="2.1 Tài khoản &amp; Phân quyền RBAC (SUPER / SYS_ADMIN)" vertex="1">
@@ -41653,7 +41797,7 @@
         <mxCell id="page_fe_c2_admin_u6" parent="page_fe_c2_admin_lane_l1" style="ellipse;shape=doubleEllipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontColor=#000000;fontSize=10;fontStyle=1;" value="Cập nhật bảng RBAC" vertex="1">
           <mxGeometry height="48" width="195" x="1310" y="95" as="geometry" />
         </mxCell>
-        <mxCell id="page_fe_c2_admin_lane_l2" parent="1" style="swimlane;horizontal=0;startSize=160;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontStyle=1;fontSize=11;collapsible=0;" value="2.2 Store &amp; eKYC (Duyệt, Sửa HH, AdminIdentityPage)" vertex="1">
+        <mxCell id="page_fe_c2_admin_lane_l2" parent="1" style="swimlane;horizontal=0;startSize=160;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontStyle=1;fontSize=11;collapsible=0;" value="2.2 Store &amp; Removed (Duyệt, Sửa HH, AdminIdentityPage)" vertex="1">
           <mxGeometry height="320" width="1840" x="40" y="435" as="geometry" />
         </mxCell>
         <mxCell id="page_fe_c2_admin_st1" parent="page_fe_c2_admin_lane_l2" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;spacing=6;" value="[ĐÃ CÓ] /admin/dashboard?section=STORES Tab Chờ duyệt &amp; DS Store hệ thống" vertex="1">
@@ -42300,7 +42444,7 @@
         <mxCell id="page_fe_c10_store_lane_l1" parent="1" style="swimlane;horizontal=0;startSize=160;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontStyle=1;fontSize=11;collapsible=0;" value="10.1 Đăng ký Store, Logo &amp; Subscription (CUST → OWNER)" vertex="1">
           <mxGeometry height="320" width="1840" x="40" y="95" as="geometry" />
         </mxCell>
-        <mxCell id="page_fe_c10_store_o1" parent="page_fe_c10_store_lane_l1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;spacing=6;" value="[ĐÃ CÓ] /customer/become-store-owner Kiểm tra ĐK eKYC → Gửi đăng ký Store" vertex="1">
+        <mxCell id="page_fe_c10_store_o1" parent="page_fe_c10_store_lane_l1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;spacing=6;" value="[ĐÃ CÓ] /customer/become-store-owner Kiểm tra ĐK Removed → Gửi đăng ký Store" vertex="1">
           <mxGeometry height="82" width="255" x="180" y="40" as="geometry" />
         </mxCell>
         <mxCell id="page_fe_c10_store_o2" parent="page_fe_c10_store_lane_l1" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;spacing=6;" value="[ĐÃ CÓ] /store/profile (ProfilePage) Sửa thông tin + Upload/xóa logo (/stores/me/logo)" vertex="1">
@@ -42401,7 +42545,7 @@
         <mxCell id="page_fe_c11_banking_wallet_v2" parent="page_fe_c11_banking_wallet_lane_l2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=10;align=center;" value="Kết quả 2.000đ?" vertex="1">
           <mxGeometry height="88" width="130" x="495" y="96" as="geometry" />
         </mxCell>
-        <mxCell id="page_fe_c11_banking_wallet_v3" parent="page_fe_c11_banking_wallet_lane_l2" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;spacing=6;" value="[ĐÃ CÓ] Đủ chứng từ → VERIFIED / OWNERSHIP_VERIFIED + Theo dõi hoàn 2.000đ" vertex="1">
+        <mxCell id="page_fe_c11_banking_wallet_v3" parent="page_fe_c11_banking_wallet_lane_l2" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;spacing=6;" value="[ĐÃ CÓ] Đủ chứng từ → VERIFIED / BANK_CONFIGURED (verify removed) + Theo dõi hoàn 2.000đ" vertex="1">
           <mxGeometry height="76" width="275" x="690" y="20" as="geometry" />
         </mxCell>
         <mxCell id="page_fe_c11_banking_wallet_v4" parent="page_fe_c11_banking_wallet_lane_l2" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;spacing=6;" value="[ĐÃ CÓ] Đã nhận 2k nhưng thiếu TT chính chủ Hiển thị PENDING_SOURCE_EVIDENCE (không xúi CK lại)" vertex="1">
@@ -43442,7 +43586,7 @@
         <mxCell id="cls_StoreSt_meth" parent="cls_StoreSt" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="&lt;font color=&quot;#94A3B8&quot;&gt;&lt;i&gt;(enum values only)&lt;/i&gt;&lt;/font&gt;" vertex="1">
           <mxGeometry height="26" width="350" y="130" as="geometry" />
         </mxCell>
-        <mxCell id="note_br_cls05" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-ADM-01 (AdminController): Class-level @Roles(SUPER_ADMIN) strictly guards mutations&lt;br/&gt;BR-ADM-02 (AdminService): Owner must pass Didit eKYC before store APPROVED; invalidate analytics cache" vertex="1">
+        <mxCell id="note_br_cls05" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.1;fontColor=#000000;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;" value="BR-ADM-01 (AdminController): Class-level @Roles(SUPER_ADMIN) strictly guards mutations&lt;br/&gt;BR-ADM-02 (AdminService): Owner must pass Removed Feature (Removed)" vertex="1">
           <mxGeometry height="99" width="350" x="40" y="956" as="geometry" />
         </mxCell>
         <mxCell id="rel_1_RolesGuard_CanActivate" edge="1" parent="1" source="cls_RolesGuard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=6 4;startArrow=none;endArrow=block;endFill=0;endSize=10;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="cls_CanActivate" value="">
@@ -43469,10 +43613,10 @@
         <mxCell id="nlink_1_br_cls05" edge="1" parent="1" source="note_br_cls05" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;dashed=1;dashPattern=4 4;strokeColor=#000000;startArrow=none;endArrow=none;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" target="cls_AdminSvc" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="caption" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontSize=11;" value="&lt;i&gt;AdminController chặn truy cập bằng RolesGuard và AdminService thực thi điều kiện tiên quyết eKYC trước khi kích hoạt Store và StoreWallet.&lt;/i&gt;" vertex="1">
+        <mxCell id="caption" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontSize=11;" value="&lt;i&gt;AdminController chặn truy cập bằng RolesGuard và AdminService thực thi điều kiện tiên quyết Removed trước khi kích hoạt Store và StoreWallet.&lt;/i&gt;" vertex="1">
           <mxGeometry height="38" width="1600" x="60" y="1270" as="geometry" />
         </mxCell>
-        <mxCell id="note-20261203-cls05" value="&lt;b&gt;2026-12-03 Code Sync (cls-05)&lt;/b&gt;&lt;br/&gt;• AdminService.approveStore() không kiểm tra Didit eKYC tiên quyết và không tự khởi tạo StoreWallet." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="note-20261203-cls05" value="&lt;b&gt;2026-12-03 Code Sync (cls-05)&lt;/b&gt;&lt;br/&gt;• AdminService.approveStore() updates Store ACTIVE (no Removed check, no StoreWallet init)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="1338" width="620" height="54" as="geometry" />
         </mxCell>
       </root>
@@ -44778,7 +44922,7 @@
         <mxCell id="cls_OrdersSvc_sep" parent="cls_OrdersSvc" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="350" y="80" as="geometry" />
         </mxCell>
-        <mxCell id="cls_OrdersSvc_meth" parent="cls_OrdersSvc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ updateOrderStatus(id, dto, user) : OrderDto&lt;br/&gt;- commitInventoryOnConfirm(orderId)&lt;br/&gt;- assertStoreOwnership(order, storeId)" vertex="1">
+        <mxCell id="cls_OrdersSvc_meth" parent="cls_OrdersSvc" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ updateOrderStatus(id, dto, user) : OrderDto&lt;br/&gt;- deductInventoryOnDeliverTx (2-phase: reserve PENDING, deduct DELIVERED)(orderId)&lt;br/&gt;- assertStoreOwnership(order, storeId)" vertex="1">
           <mxGeometry height="54" width="350" y="88" as="geometry" />
         </mxCell>
         <mxCell id="cls_Gateway" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«service»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;EventsGateway&lt;/b&gt;" vertex="1">
@@ -44802,7 +44946,7 @@
         <mxCell id="cls_OrdersRepo_sep" parent="cls_OrdersRepo" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="350" y="66" as="geometry" />
         </mxCell>
-        <mxCell id="cls_OrdersRepo_meth" parent="cls_OrdersRepo" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ transitionOrderStatusTx(id, next, pod)&lt;br/&gt;+ deductReservedOnConfirmTx(orderId)" vertex="1">
+        <mxCell id="cls_OrdersRepo_meth" parent="cls_OrdersRepo" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ transitionOrderStatusTx(id, next, pod)&lt;br/&gt;+ deductInventoryOnDeliverTx (2-phase: reserve PENDING, deduct DELIVERED)(orderId)" vertex="1">
           <mxGeometry height="40" width="350" y="74" as="geometry" />
         </mxCell>
         <mxCell id="cls_Order" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«entity»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Order&lt;/b&gt;" vertex="1">
@@ -44889,7 +45033,7 @@
         <mxCell id="caption" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontSize=11;" value="&lt;i&gt;OrdersService kiểm tra quyền sở hữu Store BOLA và thứ tự chuyển trạng thái hợp lệ cho tới DELIVERED/COMPLETED kèm bằng chứng ảnh POD.&lt;/i&gt;" vertex="1">
           <mxGeometry height="38" width="1600" x="60" y="1270" as="geometry" />
         </mxCell>
-        <mxCell id="note-20261203-cls13" value="&lt;b&gt;2026-12-03 Code Sync (cls-13)&lt;/b&gt;&lt;br/&gt;• Tồn kho 2 pha: giữ chỗ (reserved) ở PENDING, trừ kho vật lý khi DELIVERED/COMPLETED (bỏ commitInventoryOnConfirm)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="note-20261203-cls13" value="&lt;b&gt;2026-12-03 Code Sync (cls-13)&lt;/b&gt;&lt;br/&gt;• Tồn kho 2 pha: giữ chỗ (reserved) ở PENDING, trừ kho vật lý khi DELIVERED/COMPLETED (bỏ deductInventoryOnDeliverTx (2-phase: reserve PENDING, deduct DELIVERED))." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="1338" width="620" height="54" as="geometry" />
         </mxCell>
       </root>
@@ -45485,7 +45629,7 @@
         <mxCell id="cls_AdmRentCtrl_sep" parent="cls_AdmRentCtrl" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="350" y="66" as="geometry" />
         </mxCell>
-        <mxCell id="cls_AdmRentCtrl_meth" parent="cls_AdmRentCtrl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ approveDepositRefund(id, req)" vertex="1">
+        <mxCell id="cls_AdmRentCtrl_meth" parent="cls_AdmRentCtrl" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="+ confirmReturnReceipt(id, dto) [RentalsController]" vertex="1">
           <mxGeometry height="26" width="350" y="74" as="geometry" />
         </mxCell>
         <mxCell id="cls_RentSvc" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«service»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;RentalsService&lt;/b&gt;" vertex="1">
@@ -46512,7 +46656,7 @@
         <mxCell id="cls_WdrSt" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«enumeration»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;WithdrawalStatus&lt;/b&gt;" vertex="1">
           <mxGeometry height="156" width="350" x="1300" y="956" as="geometry" />
         </mxCell>
-        <mxCell id="cls_WdrSt_attr" parent="cls_WdrSt" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="PENDING&lt;br/&gt;PROCESSING&lt;br/&gt;COMPLETED&lt;br/&gt;FAILED&lt;br/&gt;REJECTED" vertex="1">
+        <mxCell id="cls_WdrSt_attr" parent="cls_WdrSt" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="PENDING&lt;br/&gt;PROCESSING&lt;br/&gt;SUCCEEDED / PENDING_RECONCILIATION&lt;br/&gt;FAILED&lt;br/&gt;REJECTED" vertex="1">
           <mxGeometry height="82" width="350" y="40" as="geometry" />
         </mxCell>
         <mxCell id="cls_WdrSt_sep" parent="cls_WdrSt" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
@@ -46706,7 +46850,7 @@
         <mxCell id="cls_WdrSt" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«enumeration»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;WithdrawalStatus&lt;/b&gt;" vertex="1">
           <mxGeometry height="156" width="350" x="1300" y="956" as="geometry" />
         </mxCell>
-        <mxCell id="cls_WdrSt_attr" parent="cls_WdrSt" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="PENDING&lt;br/&gt;PROCESSING&lt;br/&gt;COMPLETED&lt;br/&gt;FAILED&lt;br/&gt;REJECTED" vertex="1">
+        <mxCell id="cls_WdrSt_attr" parent="cls_WdrSt" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="PENDING&lt;br/&gt;PROCESSING&lt;br/&gt;SUCCEEDED / PENDING_RECONCILIATION&lt;br/&gt;FAILED&lt;br/&gt;REJECTED" vertex="1">
           <mxGeometry height="82" width="350" y="40" as="geometry" />
         </mxCell>
         <mxCell id="cls_WdrSt_sep" parent="cls_WdrSt" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#000000;" value="" vertex="1">
@@ -58864,7 +59008,7 @@
             <mxPoint x="8" y="0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_23_store_request_withdrawal_msg_38" value="9. SQL: SELECT * FROM store_withdrawals WHERE store_id=$1 AND&lt;br/&gt;idempotency_key=$2;&lt;br/&gt;SELECT * FROM store_bank_accounts WHERE store_id=$1 AND&lt;br/&gt;verification_status='OWNERSHIP_VERIFIED'" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_23_store_request_withdrawal_msg_38" value="9. SQL: SELECT * FROM store_withdrawals WHERE store_id=$1 AND&lt;br/&gt;idempotency_key=$2;&lt;br/&gt;SELECT * FROM store_bank_accounts WHERE store_id=$1 AND&lt;br/&gt;verification_status='BANK_CONFIGURED (verify removed)'" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1531" y="859" as="sourcePoint" />
             <mxPoint x="2069" y="859" as="targetPoint" />
@@ -62772,7 +62916,7 @@
         <mxCell id="page_seq_33_phone_google_auth_media_act_25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
           <mxGeometry height="30" width="12" x="2304" y="1535" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_33_phone_google_auth_media_msg_1" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/auth/google-login (deprecated phone removed)(firebaseIdToken, fullName)">
+        <mxCell id="page_seq_33_phone_google_auth_media_msg_1" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/auth/google-login { token }">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="156" y="250" as="sourcePoint" />
@@ -62821,7 +62965,7 @@
             <mxPoint x="1236" y="420" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_33_phone_google_auth_media_msg_8" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="registerByPhoneTx() -&gt; INSERT users, customer_profile, refresh_tokens">
+        <mxCell id="page_seq_33_phone_google_auth_media_msg_8" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="googleLogin() -&gt; verifyIdToken / tokeninfo aud -&gt; issue JWT &amp; RefreshToken">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1236" y="440" as="sourcePoint" />
@@ -64239,7 +64383,7 @@
             <mxPoint x="565" y="219" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_37_rental_prehandover_cancel_refund_m_2" value="Lock ButtonRental FOR UPDATE [PAID_PENDING_HANDOVER]" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+        <mxCell id="page_seq_37_rental_prehandover_cancel_refund_m_2" value="Lock ButtonRental FOR UPDATE [PENDING_HANDOVER]" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="565" y="273" as="sourcePoint" />
             <mxPoint x="775" y="273" as="targetPoint" />
@@ -64265,7 +64409,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_37_rental_prehandover_cancel_refund_m_5" value="Insert OutboxEvent (DEPOSIT_REFUND_PAYOUT)" style="edgeStyle=orthogonalEdgeStyle;html=1;align=left;spacingLeft=4;endArrow=block;endFill=1;strokeColor=#000000;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+        <mxCell id="page_seq_37_rental_prehandover_cancel_refund_m_5" value="Insert OutboxEvent (DEPOSIT_REFUND_APPROVED)" style="edgeStyle=orthogonalEdgeStyle;html=1;align=left;spacingLeft=4;endArrow=block;endFill=1;strokeColor=#000000;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="775" y="435" as="sourcePoint" />
             <mxPoint x="775" y="459" as="targetPoint" />
@@ -64512,7 +64656,7 @@
         <mxCell id="ext_payos" value="«external system»&lt;br/&gt;&lt;b&gt;PayOS Gateway &amp;amp; Payout&lt;/b&gt;&lt;br/&gt;VietQR · Static-IP Payout · HMAC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=11;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="60" y="438" width="300" height="56" as="geometry" />
         </mxCell>
-        <mxCell id="ext_didit" value="«external system»&lt;br/&gt;&lt;b&gt;Didit eKYC v3 API&lt;/b&gt;&lt;br/&gt;CCCD OCR · 3D Liveness" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=11;align=center;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="ext_didit" value="«external system»&lt;br/&gt;&lt;b&gt;External Integrations (eKYC Removed)&lt;/b&gt;&lt;br/&gt;CCCD OCR · 3D Liveness" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=11;align=center;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="60" y="506" width="300" height="56" as="geometry" />
         </mxCell>
         <mxCell id="ext_goong" value="«external system»&lt;br/&gt;&lt;b&gt;Goong Maps Matrix API&lt;/b&gt;&lt;br/&gt;Geocoding · 5km Road Quote" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=11;align=center;verticalAlign=middle;" vertex="1" parent="1">
@@ -64542,7 +64686,7 @@
         <mxCell id="be_config" value="&lt;b&gt;config &amp;amp; security&lt;/b&gt;&lt;br/&gt;main.ts, app.module.ts&lt;br/&gt;cloudinary.config.ts&lt;br/&gt;JwtAuthGuard, RolesGuard&lt;br/&gt;HmacAuthGuard, CryptoService" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="500" y="195" width="300" height="165" as="geometry" />
         </mxCell>
-        <mxCell id="be_infra" value="&lt;b&gt;integrations / client&lt;/b&gt;&lt;br/&gt;PayOSPayoutService&lt;br/&gt;PayOSBankVerificationProvider&lt;br/&gt;DiditClientService&lt;br/&gt;MailService, FirebaseService&lt;br/&gt;ObjectStorageService&lt;br/&gt;OutboxConsumerService" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" vertex="1" parent="1">
+        <mxCell id="be_infra" value="&lt;b&gt;integrations / client&lt;/b&gt;&lt;br/&gt;PayOSPayoutService&lt;br/&gt;PayOSBankVerificationProvider&lt;br/&gt;PayOSPayoutService&lt;br/&gt;MailService, FirebaseService&lt;br/&gt;ObjectStorageService&lt;br/&gt;OutboxConsumerService" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="500" y="430" width="300" height="346" as="geometry" />
         </mxCell>
         <mxCell id="be_ws" value="&lt;b&gt;websocket&lt;/b&gt;&lt;br/&gt;EventsGateway (Socket.IO)&lt;br/&gt;Rooms: store:{id} / customer:{id}&lt;br/&gt;Redis Pub/Sub: ws:auth:revoke" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" vertex="1" parent="1">
@@ -64557,7 +64701,7 @@
         <mxCell id="be_repo" value="&lt;b&gt;repository&lt;/b&gt;&lt;br/&gt;*.repository.ts&lt;br/&gt;Parameterized PostgreSQL&lt;br/&gt;SELECT FOR UPDATE &amp;amp; *Tx()" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="930" y="675" width="300" height="135" as="geometry" />
         </mxCell>
-        <mxCell id="be_prisma" value="&lt;b&gt;prisma / domain&lt;/b&gt;&lt;br/&gt;PrismaService, schema.prisma&lt;br/&gt;74 Models, Enums &amp;amp; Constraints" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" vertex="1" parent="1">
+        <mxCell id="be_prisma" value="&lt;b&gt;prisma / domain&lt;/b&gt;&lt;br/&gt;PrismaService, schema.prisma&lt;br/&gt;73 Models, Enums &amp;amp; Constraints" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="930" y="880" width="300" height="125" as="geometry" />
         </mxCell>
         <mxCell id="be_common" value="&lt;b&gt;common&lt;/b&gt;&lt;br/&gt;IdempotencyInterceptor&lt;br/&gt;DashboardCacheService, QueueService&lt;br/&gt;AllExceptionsFilter, utils" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" vertex="1" parent="1">
@@ -64749,7 +64893,7 @@
         <mxCell id="edge_failover" value="&lt;b&gt;failover &amp;amp; keep_alive&lt;/b&gt;&lt;br/&gt;10s–12s Timeout · 30s Cooldown&lt;br/&gt;3-Way Retry (502/503/504/429)&lt;br/&gt;*/5m Cron Keep-Alive" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" vertex="1" parent="1">
           <mxGeometry x="3390" y="1595" width="450" height="145" as="geometry" />
         </mxCell>
-        <mxCell id="pkg_rules_note" value="&lt;b&gt;Architectural Package Dependency Invariants (2026-12-04 Source-Verified):&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;1. &lt;b&gt;Strict Acyclic 6-Layer Flow (Backend):&lt;/b&gt; &lt;i&gt;controller → service &amp;amp; workers → repository → prisma / domain&lt;/i&gt;; &lt;i&gt;common&lt;/i&gt; depends on &lt;i&gt;prisma&lt;/i&gt; (never reversed).&lt;br/&gt;2. &lt;b&gt;Decoupled Integrations &amp;amp; Security Boundary:&lt;/b&gt; PayOS/Didit/Goong/Firebase adapters live in &lt;i&gt;integrations / client&lt;/i&gt;; bank numbers are AES-256-GCM encrypted in &lt;i&gt;CryptoService&lt;/i&gt; and masked in &lt;i&gt;mapper&lt;/i&gt;.&lt;br/&gt;3. &lt;b&gt;Frontend &amp;amp; Mobile Unidirectional Imports:&lt;/b&gt; Web (&lt;i&gt;main.tsx → App.tsx (59 routes) → pages → shared&lt;/i&gt;) &amp;amp; Mobile (&lt;i&gt;main.dart → screens → providers → services → models&lt;/i&gt;) communicate over HTTPS/WSS/BLE.&lt;br/&gt;4. &lt;b&gt;Firmware Modularity:&lt;/b&gt; &lt;i&gt;main.cpp &amp;amp; core&lt;/i&gt; orchestrates &lt;i&gt;button, ble, wifi, security, api, power, hmi&lt;/i&gt; over shared hardware constants in &lt;i&gt;include/config.h&lt;/i&gt;.&lt;br/&gt;5. &lt;b&gt;Multi-Cloud Worker Routing:&lt;/b&gt; 70% AWS EC2 Node-3 / 15% Render Node-1 / 15% Render Node-2 with 10–12s timeout cascading failover." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=11;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=14;" vertex="1" parent="1">
+        <mxCell id="pkg_rules_note" value="&lt;b&gt;Architectural Package Dependency Invariants (2026-12-04 Source-Verified):&lt;/b&gt;&lt;br/&gt;&lt;br/&gt;1. &lt;b&gt;Strict Acyclic 6-Layer Flow (Backend):&lt;/b&gt; &lt;i&gt;controller → service &amp;amp; workers → repository → prisma / domain&lt;/i&gt;; &lt;i&gt;common&lt;/i&gt; depends on &lt;i&gt;prisma&lt;/i&gt; (never reversed).&lt;br/&gt;2. &lt;b&gt;Decoupled Integrations &amp;amp; Security Boundary:&lt;/b&gt; PayOS/PayOS/Goong/Firebase adapters live in &lt;i&gt;integrations / client&lt;/i&gt;; bank numbers are AES-256-GCM encrypted in &lt;i&gt;CryptoService&lt;/i&gt; and masked in &lt;i&gt;mapper&lt;/i&gt;.&lt;br/&gt;3. &lt;b&gt;Frontend &amp;amp; Mobile Unidirectional Imports:&lt;/b&gt; Web (&lt;i&gt;main.tsx → App.tsx (59 routes) → pages → shared&lt;/i&gt;) &amp;amp; Mobile (&lt;i&gt;main.dart → screens → providers → services → models&lt;/i&gt;) communicate over HTTPS/WSS/BLE.&lt;br/&gt;4. &lt;b&gt;Firmware Modularity:&lt;/b&gt; &lt;i&gt;main.cpp &amp;amp; core&lt;/i&gt; orchestrates &lt;i&gt;button, ble, wifi, security, api, power, hmi&lt;/i&gt; over shared hardware constants in &lt;i&gt;include/config.h&lt;/i&gt;.&lt;br/&gt;5. &lt;b&gt;Multi-Cloud Worker Routing:&lt;/b&gt; 70% AWS EC2 Node-3 / 15% Render Node-1 / 15% Render Node-2 with 10–12s timeout cascading failover." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=11;align=left;verticalAlign=middle;spacingLeft=14;spacingRight=14;" vertex="1" parent="1">
           <mxGeometry x="2340" y="1825" width="1540" height="440" as="geometry" />
         </mxCell>
         <mxCell id="pkg_edge_1" value="«configure»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;curved=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;endArrow=open;endFill=0;endSize=9;fontSize=10.5;fontColor=#000000;labelBackgroundColor=#ffffff;exitX=1;exitY=0.503030;entryX=0;entryY=0.572414;" edge="1" parent="1" source="be_config" target="be_ctrl">
@@ -64951,10 +65095,10 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="page_flow_02_store_onboarding_title" value="FLOW 02 — Store Onboarding, Didit eKYC, Subscription &amp; Bank Verification" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="950" height="32" as="geometry" /></mxCell>
+        <mxCell id="page_flow_02_store_onboarding_title" value="FLOW 02 — Store Onboarding, Removed Feature (Removed)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="950" height="32" as="geometry" /></mxCell>
         <mxCell id="page_flow_02_store_onboarding_start" value="Start: Register Store" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.8;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="440" y="70" width="190" height="46" as="geometry" /></mxCell>
-        <mxCell id="page_flow_02_store_onboarding_ekyc" value="Submit Didit eKYC" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.4;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="435" y="150" width="200" height="52" as="geometry" /></mxCell>
-        <mxCell id="page_flow_02_store_onboarding_ekyc_ok" value="eKYC Approved?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#CA8A04;strokeWidth=1.6;fontStyle=1;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="450" y="235" width="170" height="78" as="geometry" /></mxCell>
+        <mxCell id="page_flow_02_store_onboarding_ekyc" value="Submit Removed Feature (Removed)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.4;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="435" y="150" width="200" height="52" as="geometry" /></mxCell>
+        <mxCell id="page_flow_02_store_onboarding_ekyc_ok" value="Removed Approved?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#CA8A04;strokeWidth=1.6;fontStyle=1;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="450" y="235" width="170" height="78" as="geometry" /></mxCell>
         <mxCell id="page_flow_02_store_onboarding_ekyc_err" value="Rejected / Re-submit" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#EF4444;strokeWidth=1.4;fontSize=10.5;fontColor=#991B1B;" vertex="1" parent="1"><mxGeometry x="720" y="250" width="180" height="48" as="geometry" /></mxCell>
         <mxCell id="page_flow_02_store_onboarding_adm" value="Admin Approves Store (ACTIVE)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.4;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="425" y="350" width="220" height="52" as="geometry" /></mxCell>
         <mxCell id="page_flow_02_store_onboarding_sub" value="Pay Store Subscription (PayOS)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.4;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="425" y="435" width="220" height="52" as="geometry" /></mxCell>
@@ -65015,10 +65159,10 @@
         <mxCell id="page_flow_04_rental_insp" value="Return Condition?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#CA8A04;strokeWidth=1.6;fontStyle=1;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="450" y="575" width="170" height="80" as="geometry" /></mxCell>
         <mxCell id="page_flow_04_rental_c1" value="GOOD: 0% Deduct (100% Refund)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.4;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="140" y="695" width="220" height="52" as="geometry" /></mxCell>
         <mxCell id="page_flow_04_rental_c2" value="MINOR: 30% Deduct" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.4;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="445" y="695" width="180" height="52" as="geometry" /></mxCell>
-        <mxCell id="page_flow_04_rental_c3" value="SEVERE: 70-100% Deduct" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.4;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="710" y="695" width="200" height="52" as="geometry" /></mxCell>
+        <mxCell id="page_flow_04_rental_c3" value="SEVERE: 70-100% Deduct (amount==0 -> REFUNDED)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.4;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="710" y="695" width="200" height="52" as="geometry" /></mxCell>
         <mxCell id="page_flow_04_rental_bank" value="Verified Bank?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#CA8A04;strokeWidth=1.6;fontStyle=1;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="455" y="785" width="160" height="76" as="geometry" /></mxCell>
         <mxCell id="page_flow_04_rental_payout" value="Auto PayOS Payout Refund" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="220" y="900" width="210" height="48" as="geometry" /></mxCell>
-        <mxCell id="page_flow_04_rental_hold" value="PENDING_RECIPIENT_VERIFICATION" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="630" y="900" width="250" height="48" as="geometry" /></mxCell>
+        <mxCell id="page_flow_04_rental_hold" value="PENDING_APPROVAL" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="630" y="900" width="250" height="48" as="geometry" /></mxCell>
         <mxCell id="page_flow_04_rental_e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.3;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" edge="1" parent="1" source="page_flow_04_rental_start" target="page_flow_04_rental_elig"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="page_flow_04_rental_e2" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.3;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" edge="1" parent="1" source="page_flow_04_rental_elig" target="page_flow_04_rental_elig_err"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="page_flow_04_rental_e3" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.3;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" edge="1" parent="1" source="page_flow_04_rental_elig" target="page_flow_04_rental_pay"><mxGeometry relative="1" as="geometry" /></mxCell>
@@ -65120,7 +65264,7 @@
         <mxCell id="page_flow_07_finance_wd_req" value="Store Requests Withdrawal -&gt; Lock balance to frozen_balance" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.4;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="680" y="280" width="250" height="58" as="geometry" /></mxCell>
         <mxCell id="page_flow_07_finance_wd_dec" value="Admin Approves?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#CA8A04;strokeWidth=1.6;fontStyle=1;fontSize=10.5;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="720" y="380" width="170" height="78" as="geometry" /></mxCell>
         <mxCell id="page_flow_07_finance_wd_rej" value="Reject -&gt; Release frozen_balance" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="560" y="510" width="220" height="48" as="geometry" /></mxCell>
-        <mxCell id="page_flow_07_finance_wd_ok" value="PayOS Payout (Node-3 IP) -&gt; COMPLETED" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="820" y="510" width="250" height="48" as="geometry" /></mxCell>
+        <mxCell id="page_flow_07_finance_wd_ok" value="PayOS Payout (Node-3 IP) -&gt; SUCCEEDED / PENDING_RECONCILIATION" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="820" y="510" width="250" height="48" as="geometry" /></mxCell>
         <mxCell id="page_flow_07_finance_e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.3;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" edge="1" parent="1" source="page_flow_07_finance_start" target="page_flow_07_finance_kind"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="page_flow_07_finance_e2" value="Order Refund" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.3;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" edge="1" parent="1" source="page_flow_07_finance_kind" target="page_flow_07_finance_ref_ob"><mxGeometry relative="1" as="geometry" /></mxCell>
         <mxCell id="page_flow_07_finance_e3" value="Withdrawal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.3;fontSize=9.5;fontColor=#334155;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" edge="1" parent="1" source="page_flow_07_finance_kind" target="page_flow_07_finance_wd_req"><mxGeometry relative="1" as="geometry" /></mxCell>
