@@ -19,20 +19,26 @@ export class StoreCustomersRepository {
     const pageSize = Math.min(100, Math.max(1, Number(options?.pageSize) || 20));
     const skip = (page - 1) * pageSize;
 
-    const where: any = { storeId };
+    const where: any = {
+      storeId,
+      customer: {
+        user: {
+          NOT: [
+            { email: { endsWith: '.local', mode: 'insensitive' } },
+            { email: { endsWith: '@example.com', mode: 'insensitive' } },
+          ],
+        },
+      },
+    };
     if (options?.status) {
       where.status = options.status;
     }
     if (options?.search) {
-      where.customer = {
-        user: {
-          OR: [
-            { fullName: { contains: options.search, mode: 'insensitive' } },
-            { email: { contains: options.search, mode: 'insensitive' } },
-            { phone: { contains: options.search, mode: 'insensitive' } },
-          ],
-        },
-      };
+      where.customer.user.OR = [
+        { fullName: { contains: options.search, mode: 'insensitive' } },
+        { email: { contains: options.search, mode: 'insensitive' } },
+        { phone: { contains: options.search, mode: 'insensitive' } },
+      ];
     }
 
     const [items, total] = await Promise.all([
