@@ -14,10 +14,46 @@ export class RentalsRepository {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) { }
 
   async listAvailablePackages() {
-    return this.prisma.rentalPackage.findMany({
+    const existing = await this.prisma.rentalPackage.findMany({
       where: { isActive: true },
-      orderBy: { monthlyPrice: 'asc' },
+      orderBy: [{ buttonQuantity: 'asc' }, { monthlyPrice: 'asc' }],
     });
+    const hasQty = (q: number) => existing.some((p) => p.buttonQuantity === q);
+    if (!hasQty(1) || !hasQty(3) || !hasQty(5)) {
+      const defaults = [
+        { packageCode: 'COC_1_NUT', packageName: 'Gói cọc 1 nút bấm', buttonQuantity: 1, depositFee: 200000 },
+        { packageCode: 'COC_3_NUT', packageName: 'Gói cọc 3 nút bấm', buttonQuantity: 3, depositFee: 600000 },
+        { packageCode: 'COC_5_NUT', packageName: 'Gói cọc 5 nút bấm', buttonQuantity: 5, depositFee: 1000000 },
+      ];
+      for (const item of defaults) {
+        if (!hasQty(item.buttonQuantity)) {
+          await this.prisma.rentalPackage.upsert({
+            where: { packageCode: item.packageCode },
+            update: {
+              packageName: item.packageName,
+              buttonQuantity: item.buttonQuantity,
+              monthlyPrice: 0,
+              depositFee: item.depositFee,
+              isActive: true,
+            },
+            create: {
+              packageCode: item.packageCode,
+              packageName: item.packageName,
+              description: `Cọc ${item.buttonQuantity} nút bấm thông minh (200.000đ/nút, hoàn cọc khi trả nút)`,
+              buttonQuantity: item.buttonQuantity,
+              monthlyPrice: 0,
+              depositFee: item.depositFee,
+              isActive: true,
+            },
+          }).catch(() => {});
+        }
+      }
+      return this.prisma.rentalPackage.findMany({
+        where: { isActive: true },
+        orderBy: [{ buttonQuantity: 'asc' }, { depositFee: 'asc' }],
+      });
+    }
+    return existing;
   }
 
   async findPackageById(packageId: bigint) {
