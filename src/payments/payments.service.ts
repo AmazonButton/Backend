@@ -398,6 +398,7 @@ export class PaymentsService {
                             return { success: false, message: 'Payment link ID mismatch' };
                         }
 
+                        const inboundMeta = extractInboundPaymentSourceEvidence(data);
                         const settlement: any = await this.billingChargesService.settleCharge(
                             charge.chargeId,
                             {
@@ -408,6 +409,7 @@ export class PaymentsService {
                                 paidAt: new Date(data.transactionDateTime || Date.now()),
                                 verified: true,
                                 paymentLinkId: data.paymentLinkId,
+                                sourceEvidence: inboundMeta,
                             },
                             {
                                 role: 'SYSTEM',
@@ -1107,6 +1109,14 @@ export class PaymentsService {
             if (this.billingChargesService) {
                 const charge = await this.billingChargesService.findChargeByOrderCode(orderCodeStr, payosData?.id);
                 if (charge && charge.status !== 'PAID' && Number.isFinite(paidAmount) && paidAmount > 0) {
+                    const inboundMeta = extractInboundPaymentSourceEvidence({
+                        ...payosData,
+                        reference: providerRef,
+                        counterAccountBankId: firstTx?.counterAccountBankId,
+                        counterAccountName: firstTx?.counterAccountName,
+                        counterAccountNumber: firstTx?.counterAccountNumber,
+                        transactionDateTime: firstTx?.transactionDateTime,
+                    });
                     await this.billingChargesService.settleCharge(
                         charge.chargeId,
                         {
@@ -1117,6 +1127,7 @@ export class PaymentsService {
                             paidAt: new Date(firstTx?.transactionDateTime || Date.now()),
                             verified: true,
                             paymentLinkId: payosData?.id,
+                            sourceEvidence: inboundMeta,
                         },
                         { role: 'SYSTEM' },
                     );

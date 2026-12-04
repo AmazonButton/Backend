@@ -165,8 +165,17 @@ export async function recordRentalPayosReceiptInTx(tx: Tx, charge: any, receipt:
     if (!prior) cashConflict('LEGACY_PAYMENT_RECONCILIATION_REQUIRED', 'Historical payment identity must be reconciled before recording a different receipt');
     classification = 'OVERPAYMENT_RECEIPT';
   }
+  const ev = (receipt as any)?.sourceEvidence;
   const saved = await tx.billingPaymentReceipt.create({ data: { ...key, chargeId: charge.charge_id,
     amount: receipt.amount, currency, classification, receivedAt,
+    ...(ev ? {
+      sourceBankBin: ev.sourceBankBin ?? null,
+      sourceAccountMasked: ev.sourceAccountMasked ?? null,
+      sourceAccountHash: ev.sourceAccountHash ?? null,
+      sourceAccountEncrypted: ev.sourceAccountEncrypted ?? null,
+      sourceAccountName: ev.sourceAccountName ?? null,
+      sourceEvidenceStatus: ev.sourceEvidenceStatus || 'MISSING',
+    } : {}),
   } });
   if (classification === 'OVERPAYMENT_RECEIPT') {
     await tx.billingOverpaymentObligation.create({ data: {

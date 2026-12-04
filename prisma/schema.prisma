@@ -1232,6 +1232,12 @@ model BillingPaymentReceipt {
   amount                 Decimal   @db.Decimal(15, 2)
   currency               String    @default("VND") @db.VarChar(10)
   classification         String    @db.VarChar(32)
+  sourceBankBin          String?   @map("source_bank_bin") @db.VarChar(10)
+  sourceAccountMasked    String?   @map("source_account_masked") @db.VarChar(32)
+  sourceAccountHash      String?   @map("source_account_hash") @db.VarChar(64)
+  sourceAccountEncrypted String?   @map("source_account_encrypted") @db.Text
+  sourceAccountName      String?   @map("source_account_name") @db.VarChar(255)
+  sourceEvidenceStatus   String    @default("MISSING") @map("source_evidence_status") @db.VarChar(32)
   receivedAt             DateTime  @map("received_at") @db.Timestamptz(6)
   createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
