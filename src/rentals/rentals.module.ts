@@ -8,6 +8,7 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { PaymentsModule } from '../payments/payments.module';
 import { BillingChargesModule } from '../billing-charges/billing-charges.module';
+import { WebSocketModule } from '../websocket/websocket.module';
 
 import { RentalExpiryCronService } from './rental-expiry-cron.service';
 
@@ -15,6 +16,7 @@ import { RentalExpiryCronService } from './rental-expiry-cron.service';
   imports: [
     PrismaModule,
     NotificationsModule,
+    WebSocketModule,
     forwardRef(() => PaymentsModule),
     forwardRef(() => BillingChargesModule),
   ],

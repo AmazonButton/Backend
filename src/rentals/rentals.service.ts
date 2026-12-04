@@ -518,24 +518,7 @@ export class RentalsService {
       );
     }
 
-    let finalDepositRefund = res.depositRefund;
-    if (
-      !res.alreadyCancelled &&
-      res.depositRefund?.refundId &&
-      typeof this.rentalsRepo.approveDepositRefundTx === 'function'
-    ) {
-      try {
-        const payoutRes = await this.rentalsRepo.approveDepositRefundTx(
-          res.depositRefund.refundId,
-          user,
-        );
-        if (payoutRes?.status) {
-          finalDepositRefund = { ...res.depositRefund, status: payoutRes.status };
-        }
-      } catch {
-        // Keep PENDING_APPROVAL if customer bank account is not yet VERIFIED
-      }
-    }
+    const finalDepositRefund = res.depositRefund;
 
     await this.invalidateRentalCaches(res.rental?.customer?.userId, res.rental?.fulfillmentStoreId);
 
@@ -574,12 +557,27 @@ export class RentalsService {
       }
       if ((res.rental as any).fulfillmentStore?.ownerUserId && this.notificationsService) {
         await this.notificationsService
-          .dispatchRentalEventNotification({
-            eventType: 'RENTAL_CANCELLED',
+          .createAndDispatchNotification({
             userId: (res.rental as any).fulfillmentStore.ownerUserId,
-            rentalCode: res.rental.rentalCode,
-            eventId,
-            channel: 'IN_APP',
+            type: 'RENTAL_CANCELLED',
+            title: finalDepositRefund
+              ? 'Khách hủy đơn thuê đã thanh toán — Cần hoàn tiền cọc'
+              : 'Khách hủy đơn đăng ký thuê nút (chưa thanh toán)',
+            body: finalDepositRefund
+              ? `Hợp đồng ${res.rental.rentalCode} đã bị hủy trước bàn giao. Khoản cần hoàn cọc: ${Number(finalDepositRefund.amount || 0).toLocaleString('vi-VN')}đ.`
+              : `Hợp đồng ${res.rental.rentalCode} đã bị hủy trước khi thanh toán; không phát sinh hoàn tiền.`,
+            data: {
+              referenceType: 'RENTAL',
+              referenceId: res.rental.rentalId?.toString(),
+              rentalId: res.rental.rentalId?.toString(),
+              rentalCode: res.rental.rentalCode,
+              storeId: res.rental.fulfillmentStoreId ? res.rental.fulfillmentStoreId.toString() : null,
+              refundId: finalDepositRefund?.refundId ? finalDepositRefund.refundId.toString() : null,
+              refundAmount: finalDepositRefund ? Number(finalDepositRefund.amount || 0) : 0,
+              refundStatus: finalDepositRefund?.status ?? null,
+              channel: 'IN_APP',
+            },
+            idempotencyKey: `notif:${eventId}:${(res.rental as any).fulfillmentStore.ownerUserId}:IN_APP`,
           })
           .catch(() => { });
       }
@@ -1438,9 +1436,10 @@ export class RentalsService {
         amount: result.amount,
         occurredAt,
       };
-      this.eventsGateway?.emitToStore(storeIdStr, 'RENTAL_REFUNDED', payload);
+      const wsEventName = result.status === 'REFUNDED' ? 'RENTAL_REFUNDED' : 'RENTAL_REFUND_PENDING';
+      this.eventsGateway?.emitToStore(storeIdStr, wsEventName, payload);
       if (result.customerId) {
-        this.eventsGateway?.emitToCustomer(result.customerId, 'RENTAL_REFUNDED', payload);
+        this.eventsGateway?.emitToCustomer(result.customerId, wsEventName, payload);
       }
     }
 

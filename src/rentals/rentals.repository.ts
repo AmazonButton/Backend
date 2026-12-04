@@ -1452,13 +1452,13 @@ export class RentalsRepository {
   }
 
   /**
-   * Tìm các yêu cầu hoàn cọc đang PENDING_PAYOUT đã có providerReferenceId để worker static-IP đối soát định kỳ
+   * Tìm các yêu cầu hoàn cọc đang PENDING_PAYOUT (kể cả khoản chưa kịp lưu providerReferenceId)
+   * để worker static-IP đối soát định kỳ với PayOS theo providerReferenceId hoặc refundCode.
    */
-  async findPendingDepositRefundReconciliations(limit = 10) {
+  async findPendingDepositRefundReconciliations(limit = 20) {
     return this.prisma.depositRefund.findMany({
       where: {
         status: 'PENDING_PAYOUT',
-        providerReferenceId: { not: null },
       },
       include: {
         customer: true,
@@ -2060,6 +2060,7 @@ export class RentalsRepository {
               package: true,
               buttons: true,
               customer: { include: { user: true } },
+              fulfillmentStore: { select: { storeId: true, name: true, ownerUserId: true } },
               payments: { orderBy: { createdAt: 'desc' } },
               deposit: true,
               returns: { orderBy: { createdAt: 'desc' } },
@@ -2227,10 +2228,32 @@ export class RentalsRepository {
             package: true,
             buttons: true,
             customer: { include: { user: true } },
+            fulfillmentStore: { select: { storeId: true, name: true, ownerUserId: true } },
             payments: { orderBy: { createdAt: 'desc' } },
             deposit: true,
             returns: { orderBy: { createdAt: 'desc' } },
             refunds: { include: { bankAccount: true }, orderBy: { createdAt: 'desc' } },
+          },
+        });
+
+        await tx.outboxEvent.create({
+          data: {
+            eventType: 'RENTAL_CANCELLED',
+            payload: {
+              eventId: `rental-cancelled-${rentalId.toString()}`,
+              rentalId: rentalId.toString(),
+              rentalCode: rental.rental_code,
+              storeId: updatedRental?.fulfillmentStoreId ? updatedRental.fulfillmentStoreId.toString() : null,
+              storeOwnerUserId: updatedRental?.fulfillmentStore?.ownerUserId
+                ? updatedRental.fulfillmentStore.ownerUserId.toString()
+                : null,
+              customerUserId: updatedRental?.customer?.userId ? updatedRental.customer.userId.toString() : null,
+              refundId: depositRefund?.refundId ? depositRefund.refundId.toString() : null,
+              refundAmount: totalRefundAmount,
+              refundStatus: depositRefund?.status ?? null,
+              paymentMethod: rental.payment_method || 'PAYOS',
+            },
+            status: 'PENDING',
           },
         });
 
@@ -2691,6 +2714,7 @@ export class RentalsRepository {
             refundStatus: 'REFUND_PENDING',
             paymentStatus: 'REFUND_PENDING',
             amount: Number(existingRefund.amount || 0),
+            payoutError: existingRefund.payout_error || null,
           };
         }
 
@@ -2807,6 +2831,7 @@ export class RentalsRepository {
                recipient_account_number_hash = $5,
                recipient_account_holder_name = $6,
                recipient_account_number_masked = $7,
+               payout_error = NULL,
                updated_at = NOW()
            WHERE refund_id = $8`,
           actorUserId,
@@ -2865,6 +2890,73 @@ export class RentalsRepository {
     }, { operationName: 'StoreRefundDeposit' });
   }
 
+  /**
+   * Validates that all 5 immutable payout snapshot fields exist and pass decryption/hash integrity
+   * without requiring legacy bank account verification status checks.
+   */
+  private buildValidatedRefundTargetSnapshot(raw: {
+    bankAccountId: bigint | null;
+    bankBin?: string | null;
+    accountNumberEncrypted?: string | null;
+    accountNumberHash?: string | null;
+    accountName?: string | null;
+    accountNumberMasked?: string | null;
+  }) {
+    const bankBin = typeof raw.bankBin === 'string' ? raw.bankBin.trim() : '';
+    const accountNumberEncrypted = typeof raw.accountNumberEncrypted === 'string' ? raw.accountNumberEncrypted : '';
+    const accountName = typeof raw.accountName === 'string' ? raw.accountName.trim() : '';
+
+    if (!bankBin || !accountNumberEncrypted) {
+      throw new BadRequestException({
+        message: 'Thiếu mã BIN hoặc số tài khoản nhận hoàn tiền cọc',
+        errorCode: 'REFUND_RECIPIENT_INCOMPLETE',
+      });
+    }
+
+    let decryptedAcc = '';
+    try {
+      decryptedAcc = CryptoVaultUtil.decryptAccountNumber(accountNumberEncrypted).trim();
+    } catch {
+      decryptedAcc = '';
+    }
+    if (!/^\d{6,19}$/.test(decryptedAcc)) {
+      throw new BadRequestException({
+        message: 'Số tài khoản nhận hoàn tiền không giải mã được hoặc không hợp lệ',
+        errorCode: 'REFUND_RECIPIENT_INCOMPLETE',
+      });
+    }
+
+    const expectedHash = CryptoVaultUtil.computeDeterministicAccountHash(decryptedAcc);
+    const legacyHash = CryptoVaultUtil.hashAccountNumber(decryptedAcc);
+    const storedHash = typeof raw.accountNumberHash === 'string' ? raw.accountNumberHash.trim() : '';
+    if (storedHash && storedHash !== expectedHash && storedHash !== legacyHash) {
+      throw new BadRequestException({
+        message: 'Mã hash kiểm tra số tài khoản nhận hoàn không khớp với dữ liệu mã hóa',
+        errorCode: 'REFUND_RECIPIENT_HASH_MISMATCH',
+      });
+    }
+
+    if (!accountName) {
+      throw new BadRequestException({
+        message: 'Thiếu tên chủ tài khoản nhận hoàn tiền. Vui lòng cập nhật tên chủ tài khoản trước khi chi.',
+        errorCode: 'REFUND_RECIPIENT_HOLDER_NAME_REQUIRED',
+      });
+    }
+
+    const accountNumberMasked =
+      (typeof raw.accountNumberMasked === 'string' ? raw.accountNumberMasked.trim() : '') ||
+      CryptoVaultUtil.maskAccountNumber(decryptedAcc);
+
+    return {
+      bankAccountId: raw.bankAccountId,
+      bankBin,
+      accountNumberEncrypted,
+      accountNumberHash: storedHash || expectedHash,
+      accountName,
+      accountNumberMasked,
+    };
+  }
+
   private async resolveRentalRefundTargetInTx(
     tx: any,
     rentalId: bigint,
@@ -2875,7 +2967,7 @@ export class RentalsRepository {
     bankBin: string;
     accountNumberEncrypted: string;
     accountNumberHash: string;
-    accountName: string | null;
+    accountName: string;
     accountNumberMasked: string;
   }> {
     if (explicitBankAccountId != null) {
@@ -2885,23 +2977,23 @@ export class RentalsRepository {
         customerId,
       );
       if (!lockedBankAccounts || lockedBankAccounts.length === 0) {
-        throw new BadRequestException('Tài khoản ngân hàng chỉ định không tồn tại hoặc không thuộc quyền sở hữu của khách hàng');
+        throw new BadRequestException({
+          message: 'Tài khoản ngân hàng chỉ định không tồn tại hoặc không thuộc quyền sở hữu của khách hàng',
+          errorCode: 'REFUND_RECIPIENT_NOT_FOUND',
+        });
       }
       const bankAcc = lockedBankAccounts[0];
-      if (!bankAcc.account_number_encrypted || !bankAcc.bank_bin) {
-        throw new BadRequestException('Tài khoản ngân hàng chỉ định thiếu thông tin mã hóa hoặc mã BIN');
-      }
-      return {
+      return this.buildValidatedRefundTargetSnapshot({
         bankAccountId: BigInt(bankAcc.id),
         bankBin: bankAcc.bank_bin,
         accountNumberEncrypted: bankAcc.account_number_encrypted,
         accountNumberHash: bankAcc.account_number_hash,
-        accountName: bankAcc.account_name || null,
+        accountName: bankAcc.account_name,
         accountNumberMasked: bankAcc.account_number_masked,
-      };
+      });
     }
 
-    // Ưu tiên lấy trực tiếp từ chứng từ nguồn PayOS của khoản cọc ban đầu (nếu đủ số tài khoản đầy đủ & BIN)
+    // Ưu tiên lấy trực tiếp từ chứng từ nguồn PayOS của khoản cọc ban đầu (nếu đủ 5 trường thông tin)
     const receipts: any[] = await tx.$queryRawUnsafe(
       `SELECT bpr.source_bank_bin, bpr.source_account_encrypted, bpr.source_account_hash,
               bpr.source_account_masked, bpr.source_account_name, bpr.source_evidence_status
@@ -2920,29 +3012,25 @@ export class RentalsRepository {
       receipt &&
       receipt.source_evidence_status === 'SUFFICIENT' &&
       receipt.source_bank_bin &&
-      receipt.source_account_encrypted
+      receipt.source_account_encrypted &&
+      typeof receipt.source_account_name === 'string' &&
+      receipt.source_account_name.trim().length > 0
     ) {
-      let decryptedAcc = '';
       try {
-        decryptedAcc = CryptoVaultUtil.decryptAccountNumber(receipt.source_account_encrypted).trim();
-      } catch {
-        decryptedAcc = '';
-      }
-      if (/^\d{6,19}$/.test(decryptedAcc)) {
-        return {
+        return this.buildValidatedRefundTargetSnapshot({
           bankAccountId: null,
-          bankBin: String(receipt.source_bank_bin).trim(),
+          bankBin: receipt.source_bank_bin,
           accountNumberEncrypted: receipt.source_account_encrypted,
-          accountNumberHash:
-            receipt.source_account_hash || CryptoVaultUtil.computeDeterministicAccountHash(decryptedAcc),
-          accountName: receipt.source_account_name || null,
-          accountNumberMasked:
-            receipt.source_account_masked || CryptoVaultUtil.maskAccountNumber(decryptedAcc),
-        };
+          accountNumberHash: receipt.source_account_hash,
+          accountName: receipt.source_account_name,
+          accountNumberMasked: receipt.source_account_masked,
+        });
+      } catch {
+        // Fallback sang tài khoản ngân hàng khách đã lưu nếu chứng từ PayOS không giải mã được hoặc sai hash
       }
     }
 
-    // Fallback: lấy tài khoản ngân hàng mặc định / gần nhất mà khách đã lưu trong hồ sơ
+    // Fallback: lấy tài khoản ngân hàng mặc định / gần nhất mà khách đã lưu trong hồ sơ (không kiểm tra verified)
     const defaultAccounts: any[] =
       customerId != null
         ? await tx.$queryRawUnsafe(
@@ -2953,19 +3041,20 @@ export class RentalsRepository {
         )
         : [];
     const bankAcc = defaultAccounts?.[0] || null;
-    if (!bankAcc || !bankAcc.account_number_encrypted || !bankAcc.bank_bin) {
-      throw new BadRequestException(
-        'Chứng từ PayOS chưa có đủ số tài khoản nguồn đầy đủ và khách hàng chưa lưu tài khoản ngân hàng trong hồ sơ để nhận hoàn tiền cọc',
-      );
+    if (!bankAcc) {
+      throw new BadRequestException({
+        message: 'Chứng từ PayOS chưa đủ thông tin tài khoản nguồn và khách hàng chưa lưu tài khoản ngân hàng trong hồ sơ để nhận hoàn tiền cọc',
+        errorCode: 'REFUND_RECIPIENT_MISSING',
+      });
     }
 
-    return {
+    return this.buildValidatedRefundTargetSnapshot({
       bankAccountId: BigInt(bankAcc.id),
       bankBin: bankAcc.bank_bin,
       accountNumberEncrypted: bankAcc.account_number_encrypted,
       accountNumberHash: bankAcc.account_number_hash,
-      accountName: bankAcc.account_name || null,
+      accountName: bankAcc.account_name,
       accountNumberMasked: bankAcc.account_number_masked,
-    };
+    });
   }
 }
