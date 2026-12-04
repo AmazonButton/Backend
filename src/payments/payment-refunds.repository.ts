@@ -666,9 +666,10 @@ export class PaymentRefundsRepository {
     if (
       !obl ||
       obl.status !== 'PENDING_RECIPIENT_VERIFICATION' ||
-      obl.snapshotLockedAt != null ||
       !obl.receipt ||
-      !obl.order
+      !obl.order ||
+      (Array.isArray(obl.attempts) &&
+        obl.attempts.some((a: any) => ['PROCESSING', 'SUCCEEDED'].includes(a.status)))
     ) {
       return obl;
     }
@@ -702,6 +703,7 @@ export class PaymentRefundsRepository {
         targetAccountHash: evalRes.targetAccountHash,
         targetAccountMasked: evalRes.targetAccountMasked,
         targetAccountName: evalRes.targetAccountName,
+        snapshotLockedAt: new Date(),
       },
     });
 
@@ -987,6 +989,7 @@ export class PaymentRefundsRepository {
         targetAccountHash: evalRes.targetAccountHash,
         targetAccountMasked: evalRes.targetAccountMasked,
         targetAccountName: evalRes.targetAccountName,
+        snapshotLockedAt: new Date(),
       },
     });
   }
@@ -1155,9 +1158,13 @@ export class PaymentRefundsRepository {
             });
           }
 
-          // Enforce snapshot immutability if already locked from a prior failed pre-dispatch attempt
+          // Enforce snapshot immutability if a real target account was already locked
           let snapshotData: any = {};
-          if (lockedObl.snapshot_locked_at != null) {
+          if (
+            lockedObl.snapshot_locked_at != null &&
+            lockedObl.target_account_encrypted &&
+            lockedObl.target_account_hash
+          ) {
             if (
               lockedObl.target_bank_bin !== evalRes.targetBankBin ||
               lockedObl.target_account_hash !== evalRes.targetAccountHash
