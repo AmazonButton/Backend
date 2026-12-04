@@ -1101,8 +1101,8 @@ export class RentalsRepository {
       // 4. Lock & snapshot recipient bank account (ưu tiên STK chỉ định, nếu không thì dùng STK nguồn PayOS trên chứng từ hoặc STK khách đã lưu)
       const target = await this.resolveRentalRefundTargetInTx(
         tx,
-        BigInt(refund.rental_id),
-        BigInt(refund.customer_id),
+        refund.rental_id != null ? BigInt(refund.rental_id) : BigInt(0),
+        refund.customer_id != null ? BigInt(refund.customer_id) : null,
         refund.bank_account_id ? BigInt(refund.bank_account_id) : null,
       );
 
@@ -2562,7 +2562,7 @@ export class RentalsRepository {
   private async resolveRentalRefundTargetInTx(
     tx: any,
     rentalId: bigint,
-    customerId: bigint,
+    customerId: bigint | null,
     explicitBankAccountId?: bigint | null,
   ): Promise<{
     bankAccountId: bigint | null;
@@ -2637,12 +2637,15 @@ export class RentalsRepository {
     }
 
     // Fallback: lấy tài khoản ngân hàng mặc định / gần nhất mà khách đã lưu trong hồ sơ
-    const defaultAccounts: any[] = await tx.$queryRawUnsafe(
-      `SELECT * FROM customer_bank_accounts
-       WHERE customer_id = $1
-       ORDER BY is_default DESC, id DESC LIMIT 1 FOR UPDATE`,
-      customerId,
-    );
+    const defaultAccounts: any[] =
+      customerId != null
+        ? await tx.$queryRawUnsafe(
+            `SELECT * FROM customer_bank_accounts
+             WHERE customer_id = $1
+             ORDER BY is_default DESC, id DESC LIMIT 1 FOR UPDATE`,
+            customerId,
+          )
+        : [];
     const bankAcc = defaultAccounts?.[0] || null;
     if (!bankAcc || !bankAcc.account_number_encrypted || !bankAcc.bank_bin) {
       throw new BadRequestException(
