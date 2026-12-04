@@ -367,10 +367,11 @@ export class RentalsService {
   }
 
   async extendRentalContract(
-    _rentalIdStr: string | bigint,
+    rentalIdStr: string | bigint,
     _dto: RentalExtensionDto,
-    _user: any,
+    user: any,
   ): Promise<any> {
+    await this.authorizeRentalAccess(BigInt(rentalIdStr), user);
     throw new BadRequestException(
       'Chức năng gia hạn gói thuê tháng đã được gỡ bỏ. Nút bấm sử dụng theo mô hình chỉ thu tiền cọc.',
     );

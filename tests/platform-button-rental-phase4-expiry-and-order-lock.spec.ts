@@ -218,8 +218,11 @@ async function runPhase4ExpiryAndOrderLockSuite() {
     } catch (e: any) {
       assert(
         e instanceof BadRequestException &&
-          (e.message.includes('hết hạn thuê') || e.message.includes('INACTIVE/LOCKED')),
-        '4.5 [Dual-Layer Order Lock] Chặn nút bấm đặt hàng khi hợp đồng thuê đã hết hạn',
+          (e.message.includes('hết hạn thuê') ||
+            e.message.includes('INACTIVE/LOCKED') ||
+            e.message.includes('không ở trạng thái hoạt động') ||
+            e.message.includes('tạm khóa')),
+        '4.5 [Dual-Layer Order Lock] Chặn nút bấm đặt hàng khi hợp đồng thuê không ở trạng thái ACTIVE',
       );
     }
 

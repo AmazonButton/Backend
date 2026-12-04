@@ -612,12 +612,14 @@ async function runAnalyticsDashboardE2ESuite() {
     check((await cacheService.get('customer:dashboard:7')) !== null, 'Rental create: customerProfile ID 7 was NOT cleared (no user ID corruption)');
 
     // 9c. All 5 rental mutations invalidate customer:dashboard and customer:rentals
-    // 2) extendRentalContract
-    await cacheService.set('customer:dashboard:99', { marker: 'old' }, 30);
-    await cacheService.set('customer:rentals:99', { marker: 'old' }, 30);
-    await rentalsService.extendRentalContract('101', { additionalMonths: 1 } as any, { role: 'CUSTOMER', userId: '99', customerProfileId: '7' });
-    check((await cacheService.get('customer:dashboard:99')) === null, 'Rental extend: customer 99 dashboard cache cleared');
-    check((await cacheService.get('customer:rentals:99')) === null, 'Rental extend: customer 99 rentals cache cleared');
+    // 2) extendRentalContract is disabled in deposit-only mode
+    let extendRejected = false;
+    try {
+      await rentalsService.extendRentalContract('101', { additionalMonths: 1 } as any, { role: 'CUSTOMER', userId: '99', customerProfileId: '7' });
+    } catch {
+      extendRejected = true;
+    }
+    check(extendRejected === true, 'Rental extend: disabled in deposit-only mode');
 
     // 3) requestRentalReturn
     await cacheService.set('customer:dashboard:99', { marker: 'old' }, 30);
@@ -700,7 +702,7 @@ async function runAnalyticsDashboardE2ESuite() {
       }),
       findActiveStoreById: async () => ({ storeId: 43n, status: 'ACTIVE' }),
       findActiveProductInStore: async () => ({ productId: 500n, storeId: 43n, status: 'ACTIVE' }),
-      setButtonProducts: async () => {},
+      setButtonProducts: async () => { },
       remapStore: async (_bId: any, newStoreId: any) => { currentStore = newStoreId; },
       update: async (_bId: any, data: any) => ({
         buttonId: 2n,
@@ -711,7 +713,7 @@ async function runAnalyticsDashboardE2ESuite() {
         ...data,
       }),
     };
-    const devRemapSvc = new DevicesService(mockRemapRepo, { emitDeviceEvent: () => {} } as any, undefined, cacheService);
+    const devRemapSvc = new DevicesService(mockRemapRepo, { emitDeviceEvent: () => { } } as any, undefined, cacheService);
 
     await cacheService.set('dash:store:42:summary', { marker: 'old' }, 30);
     await cacheService.set('dash:store:43:summary', { marker: 'old' }, 30);

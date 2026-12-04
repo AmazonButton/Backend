@@ -728,49 +728,49 @@ async function runStoreCashTestSuite() {
     monthlyPackagePrice: 30000,
     packageDepositFee: 200000,
   });
-  assert.equal(p1.totalAmount.toNumber(), 230000);
-  assert.equal(p1.rentTotal.toNumber(), 30000);
+  assert.equal(p1.totalAmount.toNumber(), 200000);
+  assert.equal(p1.rentTotal.toNumber(), 0);
   assert.equal(p1.depositTotal.toNumber(), 200000);
-  assert.equal(p1.rentPerButton.toNumber(), 30000);
+  assert.equal(p1.rentPerButton.toNumber(), 0);
   assert.equal(p1.depositPerButton.toNumber(), 200000);
   assert.equal(p1.lines.rent.quantity, 1);
   assert.equal(p1.lines.deposit.quantity, 1);
 
-  // 10B: 3-button kit 1 month: 90k rent (30k/btn) + 600k deposit (200k/btn) = 690k
+  // 10B: 3-button kit 1 month (deposit-only: 0 rent + 600k deposit = 600k)
   const p3_1m = calculateRentalPricing({
     buttonQuantity: 3,
     months: 1,
     monthlyPackagePrice: 90000,
     packageDepositFee: 600000,
   });
-  assert.equal(p3_1m.totalAmount.toNumber(), 690000);
-  assert.equal(p3_1m.rentTotal.toNumber(), 90000);
+  assert.equal(p3_1m.totalAmount.toNumber(), 600000);
+  assert.equal(p3_1m.rentTotal.toNumber(), 0);
   assert.equal(p3_1m.depositTotal.toNumber(), 600000);
-  assert.equal(p3_1m.rentPerButton.toNumber(), 30000);
+  assert.equal(p3_1m.rentPerButton.toNumber(), 0);
   assert.equal(p3_1m.depositPerButton.toNumber(), 200000);
   assert.equal(p3_1m.lines.rent.quantity, 3);
   assert.equal(p3_1m.lines.deposit.quantity, 3);
 
-  // 10C: 3-button kit 3 months: 270k rent (90k/btn) + 600k deposit (200k/btn) = 870k
+  // 10C: 3-button kit 3 months (deposit-only: 0 rent + 600k deposit = 600k)
   const p3_3m = calculateRentalPricing({
     buttonQuantity: 3,
     months: 3,
     monthlyPackagePrice: 90000,
     packageDepositFee: 600000,
   });
-  assert.equal(p3_3m.totalAmount.toNumber(), 870000);
-  assert.equal(p3_3m.rentTotal.toNumber(), 270000);
+  assert.equal(p3_3m.totalAmount.toNumber(), 600000);
+  assert.equal(p3_3m.rentTotal.toNumber(), 0);
   assert.equal(p3_3m.depositTotal.toNumber(), 600000);
-  assert.equal(p3_3m.rentPerButton.toNumber(), 90000);
+  assert.equal(p3_3m.rentPerButton.toNumber(), 0);
   assert.equal(p3_3m.depositPerButton.toNumber(), 200000);
 
-  // 10D: Indivisible amount throws domain error (prevents Math.floor precision leaks)
+  // 10D: Indivisible deposit amount throws domain error (prevents Math.floor precision leaks)
   assert.throws(
     () => calculateRentalPricing({
       buttonQuantity: 3,
       months: 1,
-      monthlyPackagePrice: 100000, // 100000 / 3 has remainder!
-      packageDepositFee: 600000,
+      monthlyPackagePrice: 0,
+      packageDepositFee: 100000, // 100000 / 3 has remainder!
     }),
     (err: any) => err.message.includes('không thể chia đều cho'),
     'Should throw error when monthly rent is not evenly divisible by button quantity',

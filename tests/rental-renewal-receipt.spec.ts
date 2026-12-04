@@ -227,18 +227,19 @@ async function main() {
   };
   const rentalsService = new RentalsService(mockServiceRepo as any);
 
-  // 1. Customer calling on STORE_RENT_CUSTOMER_DEPOSIT -> 400 Bad Request
+  // 1. Deposit-only mode disables monthly extension for authorized customer/store
   await assert.rejects(
     () => rentalsService.extendRentalContract('42', { additionalMonths: 1 }, { userId: 99n, role: 'CUSTOMER', customerProfileId: 7n }),
-    /STORE_RENT_CUSTOMER_DEPOSIT/,
+    /đã được gỡ bỏ/,
   );
 
-  // 2. Store Owner of matching store 15n -> Success!
-  const storeExtendResult = await rentalsService.extendRentalContract('42', { additionalMonths: 1 }, { userId: 1001n, role: 'STORE_OWNER', storeId: 15n });
-  assert.equal(storeExtendResult.payer, 'STORE');
-  assert.equal(storeExtendResult.chargeId, '888');
+  // 2. Store Owner of matching store 15n -> also receives deposit-only disabled message
+  await assert.rejects(
+    () => rentalsService.extendRentalContract('42', { additionalMonths: 1 }, { userId: 1001n, role: 'STORE_OWNER', storeId: 15n }),
+    /đã được gỡ bỏ/,
+  );
 
-  // 3. Store Owner of wrong store 20n -> 403 Forbidden
+  // 3. Store Owner of wrong store 20n -> 403 Forbidden (BOLA still enforced)
   await assert.rejects(
     () => rentalsService.extendRentalContract('42', { additionalMonths: 1 }, { userId: 1002n, role: 'STORE_OWNER', storeId: 20n }),
     /Bạn không có quyền truy cập vào hợp đồng của Cửa hàng khác/,
@@ -273,10 +274,10 @@ async function main() {
     policy: 'LEGACY_CUSTOMER_RENT',
     pricing: calculateRentalPricing({ buttonQuantity: 3, months: 3, monthlyPackagePrice: 90000, packageDepositFee: 600000 })
   });
-  assert.equal(createdRental.monthlyRentPerButtonSnapshot.toNumber(), 30000);
+  assert.equal(createdRental.monthlyRentPerButtonSnapshot.toNumber(), 0);
   assert.equal(createdRental.pricingReviewRequired, false);
-  assert.equal(createdInitial.totalAmount.toNumber(), 870000);
-  assert.equal(createdInitial.lines.create[0].amount.toNumber(), 270000);
+  assert.equal(createdInitial.totalAmount.toNumber(), 600000);
+  assert.equal(createdInitial.lines.create[0].amount.toNumber(), 0);
   assert.equal(createdInitial.lines.create[1].amount.toNumber(), 600000);
 
   // --- Group 2: New policy (CUSTOMER chỉ đóng cọc DEPOSIT; Store chịu phí thuê) ---
@@ -288,7 +289,7 @@ async function main() {
     policy: 'STORE_RENT_CUSTOMER_DEPOSIT',
     pricing: calculateRentalPricing({ buttonQuantity: 3, months: 3, monthlyPackagePrice: 90000, packageDepositFee: 600000 })
   });
-  assert.equal(createdRentalNew.monthlyRentPerButtonSnapshot.toNumber(), 30000);
+  assert.equal(createdRentalNew.monthlyRentPerButtonSnapshot.toNumber(), 0);
   assert.equal(createdRentalNew.pricingReviewRequired, false);
   assert.equal(createdInitialNew.totalAmount.toNumber(), 600000);
   assert.equal(createdInitialNew.lines.create.length, 1);

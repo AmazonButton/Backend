@@ -58,9 +58,9 @@ async function runTask3TestSuite() {
     } as any);
 
     assert(
-      Number(rentalContract.totalRentAmount) === 230000 &&
+      Number(rentalContract.totalRentAmount) === 0 &&
         Number(rentalContract.depositAmount) === 200000,
-      'Rental contract enforces 30,000 VND rent + 200,000 VND deposit = 230,000 VND total',
+      'Rental contract enforces deposit-only: 0 VND rent + 200,000 VND deposit',
       `Got total=${rentalContract.totalRentAmount}, deposit=${rentalContract.depositAmount}`,
     );
 
@@ -160,14 +160,14 @@ async function runTask3TestSuite() {
         { role: 'CUSTOMER', customerProfileId: '55' },
       );
     } catch (err: any) {
-      if (err instanceof BadRequestException && err.message.includes('hết hạn thuê')) {
+      if (err instanceof BadRequestException && err.message.includes('không ở trạng thái hoạt động')) {
         expiredButtonRejected = true;
       }
     }
 
     assert(
       expiredButtonRejected === true,
-      'OrdersService strictly blocks order creation for expired rental button with descriptive message',
+      'OrdersService blocks order creation when rental status is not ACTIVE',
     );
 
     // Test 5: Fail-closed when button has rentalId but rental relation is missing

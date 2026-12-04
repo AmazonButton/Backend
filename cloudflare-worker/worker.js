@@ -56,11 +56,14 @@ const THIRD_PARTY_ROUTES = [
   '/api/v1/store/wallet',
 ];
 
-// Mail-sending auth routes must hit AWS Node-3 (outbound SMTP enabled; Render drops SMTP)
+// Mail-sending auth routes & VietQR bank lookup must hit AWS Node-3 first
+// (Node-3 has outbound SMTP and updated VietQR credentials; falls back to Render Node-1)
 const MAIL_CAPABLE_ROUTES = [
   '/api/v1/auth/forgot-password',
   '/api/v1/auth/register',
   '/api/v1/auth/resend-verification',
+  '/api/v1/stores/bank-accounts/lookup',
+  '/api/v1/banks',
 ];
 
 // Public read-only endpoints suitable for Cloudflare Edge Caching (60s TTL)

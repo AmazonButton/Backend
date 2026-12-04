@@ -617,11 +617,10 @@ async function runDeepFixesTestSuite() {
     const handoverDate = new Date('2026-11-05T10:00:00Z');
     const handoverResult = await rentalsRepo.handoverRentalButtonsTx(BigInt(11), { userId: '1' }, handoverDate);
 
-    const expectedExpiry = new Date(handoverDate.getTime() + 30 * 24 * 60 * 60 * 1000);
     assert(
       handoverResult.status === 'ACTIVE' &&
-        handoverResult.effectiveExpiresAt.getTime() === expectedExpiry.getTime(),
-      'Bàn giao thiết bị: Kích hoạt ACTIVE và tính đủ 30 ngày từ thời điểm bàn giao thực tế',
+        handoverResult.effectiveExpiresAt === null,
+      'Bàn giao thiết bị: Kích hoạt ACTIVE theo mô hình chỉ thu tiền cọc (không có hạn thuê tháng)',
     );
   }
 

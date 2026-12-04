@@ -177,15 +177,16 @@ async function runRentalsLifecycleSuite() {
       if (
         res.status === 201 &&
         body.success === true &&
-        body.data.monthsRented === 3 &&
+        body.data.monthsRented === 1 &&
         body.data.status === 'PENDING_PAYMENT' &&
-        body.data.totalRentAmount === 50000 * 3 + 100000
+        Number(body.data.totalRentAmount) === 0 &&
+        Number(body.data.depositAmount) === 100000
       ) {
         rentalA = body.data;
-        logTest('POST /rentals/order creates rental contract with months & deposit', true);
+        logTest('POST /rentals/order creates deposit-only rental contract', true);
         passed++;
       } else {
-        logTest('POST /rentals/order creates rental contract with months & deposit', false, JSON.stringify(body));
+        logTest('POST /rentals/order creates deposit-only rental contract', false, JSON.stringify(body));
         failed++;
       }
     } catch (err: any) {
