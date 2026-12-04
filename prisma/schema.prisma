@@ -629,7 +629,7 @@ model ButtonRental {
   totalRentAmount     Decimal         @map("total_rent_amount") @db.Decimal(15, 2)
   depositAmount       Decimal         @default(0) @map("deposit_amount") @db.Decimal(15, 2)
   startDate           DateTime        @map("start_date")
-  endDate             DateTime        @map("end_date")
+  endDate             DateTime?       @map("end_date")
   paidThrough         DateTime?       @map("paid_through")
   effectiveExpiresAt  DateTime?       @map("effective_expires_at")
   returnedAt          DateTime?       @map("returned_at")

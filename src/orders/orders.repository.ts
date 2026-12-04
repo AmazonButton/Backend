@@ -401,11 +401,6 @@ export class OrdersRepository {
             if (lockedRental.status !== 'ACTIVE') {
               throw new BadRequestException('Hợp đồng thuê nút bấm không ở trạng thái hoạt động để đặt hàng');
             }
-
-            // R07: Thống nhất đặc tả eligibility với Stored Procedure: effective_expires_at IS NULL OR effective_expires_at <= NOW()
-            if (!lockedRental.effective_expires_at || new Date(lockedRental.effective_expires_at) <= new Date()) {
-              throw new BadRequestException('Nút bấm thông minh đã hết hạn thuê. Vui lòng gia hạn gói 30.000đ/tháng để tiếp tục đặt hàng.');
-            }
           }
 
           // 0.2 Store status invariant check under lock (matches sp_create_order_from_button P0004)

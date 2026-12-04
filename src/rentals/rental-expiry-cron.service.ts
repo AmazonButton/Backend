@@ -19,13 +19,11 @@ export class RentalExpiryCronService {
 
   @Cron('*/10 * * * *')
   async handleCron() {
-    this.logger.log('Starting automated rental and store subscription expiration check...');
-    const rentalResult = await this.processExpiredRentals(50);
-    const expiringSoonResult = await this.processExpiringSoonRentals(50);
-    const overdueResult = await this.processOverdueRentals(50);
+    this.logger.log('Starting automated store subscription expiration check...');
+    // Deposit-only button rentals do not expire monthly; only check Store subscriptions
     const subResult = await this.processExpiredStoreSubscriptions(50);
     this.logger.log(
-      `Completed expiration check: ${rentalResult.processedCount} rentals expired, ${expiringSoonResult.notifiedCount} expiring soon, ${overdueResult.notifiedCount} overdue, ${subResult.processedCount} store subscriptions expired.`,
+      `Completed expiration check: ${subResult.processedCount} store subscriptions expired.`,
     );
   }
 

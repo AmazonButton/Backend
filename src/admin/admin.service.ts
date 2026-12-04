@@ -443,8 +443,8 @@ export class AdminService {
       features,
       minRentalMonths,
     } = body;
-    if (!packageCode || !packageName || monthlyPrice === undefined) {
-      throw new BadRequestException('Vui lòng điền đầy đủ mã gói, tên gói và giá thuê hàng tháng');
+    if (!packageCode || !packageName) {
+      throw new BadRequestException('Vui lòng điền đầy đủ mã gói và tên gói');
     }
 
     const existing = await this.adminRepo.findRentalPackageByCode(packageCode);
@@ -460,7 +460,7 @@ export class AdminService {
       packageName,
       description,
       buttonQuantity: qty,
-      monthlyPrice,
+      monthlyPrice: monthlyPrice !== undefined ? Number(monthlyPrice) : 0,
       depositFee: depositFee !== undefined ? depositFee : (depositAmount !== undefined ? depositAmount : defaultDepositFee),
       minRentalMonths: minRentalMonths || 1,
       features: features || [],

@@ -21,7 +21,8 @@ export class CreateRentalPackageDto {
   @IsInt()
   @Min(0)
   @Max(1000000000)
-  monthlyPrice: number;
+  @IsOptional()
+  monthlyPrice?: number;
 
   @IsInt()
   @Min(0)

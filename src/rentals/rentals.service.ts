@@ -112,16 +112,9 @@ export class RentalsService {
     const pricing = calculateRentalPricing({
       buttonQuantity,
       months,
-      monthlyPackagePrice: pkg.monthlyPrice,
+      monthlyPackagePrice: 0,
       packageDepositFee: pkg.depositFee || 0,
     });
-
-    // Nghiệp vụ: Khách hàng mới thuê lần đầu được tặng 7 ngày dùng thử vào kỳ đầu tiên (tháng đầu = 37 ngày).
-    // Các lần thuê tiếp theo chỉ tính đúng số ngày tiêu chuẩn (30 ngày/tháng).
-    const priorRentalsCount = await this.rentalsRepo.countCustomerPriorRentals(rawCustomerId);
-    const isFirstTimeRenter = priorRentalsCount === 0;
-    const bonusTrialDays = isFirstTimeRenter ? 7 : 0;
-    const totalDays = (months * 30) + bonusTrialDays;
 
     const rawStoreId = dto.pickupStoreId ?? dto.collectingStoreId;
     let fulfillmentStoreId: bigint | null = null;
@@ -143,7 +136,7 @@ export class RentalsService {
       dto.paymentMethod === 'CASH_STORE' ? 'CASH_STORE' : 'PAYOS';
 
     const startDate = new Date();
-    const endDate = new Date(startDate.getTime() + totalDays * 24 * 60 * 60 * 1000);
+    const endDate = null;
     const rentalCode = `RNT-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
 
     const created = await this.rentalsRepo.createRental({
@@ -156,8 +149,8 @@ export class RentalsService {
       recipientPhone: dto.recipientPhone?.trim() || null,
       deliveryAddress: dto.deliveryAddress?.trim() || null,
       note: dto.note?.trim() || null,
-      monthsRented: months,
-      totalRentAmount: pricing.totalAmount,
+      monthsRented: 1,
+      totalRentAmount: 0,
       depositAmount: pricing.depositTotal,
       buttonQuantity,
       depositPerButton: pricing.depositPerButton,
@@ -348,6 +341,16 @@ export class RentalsService {
   }
 
   async extendRentalContract(
+    _rentalIdStr: string | bigint,
+    _dto: RentalExtensionDto,
+    _user: any,
+  ): Promise<any> {
+    throw new BadRequestException(
+      'Chức năng gia hạn gói thuê tháng đã được gỡ bỏ. Nút bấm sử dụng theo mô hình chỉ thu tiền cọc.',
+    );
+  }
+
+  async _legacyExtendRentalContract(
     rentalIdStr: string | bigint,
     dto: RentalExtensionDto,
     user: any,

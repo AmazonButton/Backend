@@ -163,21 +163,13 @@ export class OrdersService {
       throw new BadRequestException('Nút bấm chưa được bàn giao cho khách hàng');
     }
 
-    // Rental Lifecycle & Expiry Invariant Check (Fail-Closed)
+    // Rental Lifecycle Check (Deposit-only: only requires ACTIVE rental, no monthly expiry)
     if (button.rentalId || (button as any).rental) {
       const rental = (button as any).rental;
       if (!rental) {
         throw new BadRequestException('Không tìm thấy thông tin hợp đồng thuê hợp lệ cho nút bấm');
       }
-      const expiry = rental.effectiveExpiresAt || rental.paidThrough || rental.endDate;
-      if (expiry && new Date(expiry) <= new Date()) {
-        throw new BadRequestException('Nút bấm thông minh đã hết hạn thuê. Vui lòng gia hạn gói 30.000đ/tháng để tiếp tục đặt hàng.');
-      }
-      if (rental.status === 'EXPIRED') {
-        throw new BadRequestException('Nút bấm thông minh đã hết hạn thuê. Vui lòng gia hạn gói 30.000đ/tháng để tiếp tục đặt hàng.');
-      }
-      const allowedRentalStatuses = ['ACTIVE'];
-      if (!allowedRentalStatuses.includes(rental.status)) {
+      if (rental.status !== 'ACTIVE') {
         throw new BadRequestException('Hợp đồng thuê nút bấm không ở trạng thái hoạt động để đặt hàng');
       }
     }
@@ -444,21 +436,13 @@ export class OrdersService {
       throw new NotFoundException('Không tìm thấy nút bấm được chỉ định');
     }
 
-    // Rental Lifecycle & Expiry Invariant Check (Fail-Closed)
+    // Rental Lifecycle Check (Deposit-only: only requires ACTIVE rental, no monthly expiry)
     if (button.rentalId || (button as any).rental) {
       const rental = (button as any).rental;
       if (!rental) {
         throw new BadRequestException('Không tìm thấy thông tin hợp đồng thuê hợp lệ cho nút bấm');
       }
-      const expiry = rental.effectiveExpiresAt || rental.paidThrough || rental.endDate;
-      if (expiry && new Date(expiry) <= new Date()) {
-        throw new BadRequestException('Nút bấm thông minh đã hết hạn thuê. Vui lòng gia hạn gói 30.000đ/tháng để tiếp tục đặt hàng.');
-      }
-      if (rental.status === 'EXPIRED') {
-        throw new BadRequestException('Nút bấm thông minh đã hết hạn thuê. Vui lòng gia hạn gói 30.000đ/tháng để tiếp tục đặt hàng.');
-      }
-      const allowedRentalStatuses = ['ACTIVE'];
-      if (!allowedRentalStatuses.includes(rental.status)) {
+      if (rental.status !== 'ACTIVE') {
         throw new BadRequestException('Hợp đồng thuê nút bấm không ở trạng thái hoạt động để đặt hàng');
       }
     }
