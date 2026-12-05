@@ -22,7 +22,7 @@ state "System" as page_act19_ble_device_setup_lane_2 {
   state "Check Device & Store Eligibility" as page_act19_ble_device_setup_req_claim
   state "Eligible to Claim?" as page_act19_ble_device_setup_dec_elig <<choice>>
   state "Return Claim Error" as page_act19_ble_device_setup_rej_claim
-  state "Bind Device & Activate Rental" as page_act19_ble_device_setup_bind_db
+  state "Bind Device to Customer" as page_act19_ble_device_setup_bind_db
   state "Validate 5km Range & Save Config" as page_act19_ble_device_setup_save_cfg
 }
 

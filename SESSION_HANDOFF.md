@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Remove Rental Plan Check/Activation Wording From ACT19
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-19-ble-device-setup.puml`, Draw.io `page_act19_ble_device_setup` (`Bind Device to Customer`), and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT19]`) to remove rental plan activation wording from the BLE claim step.
+
 ### [2026-12-05] Simplify ACT19 (BLE Device Setup) Labels Into Clean Action Verbs
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

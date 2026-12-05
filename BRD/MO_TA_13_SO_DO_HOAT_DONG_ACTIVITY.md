@@ -291,7 +291,7 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
      * `[true]`: Đi thẳng qua nút **Merge** tới bước nhập Wi-Fi.
      * `[false]`: **(`System`)** Kiểm tra điều kiện thiết bị & cửa hàng (`Check Device & Store Eligibility` — `POST /devices/:id/ble-claim`) → **Decision `Eligible to Claim?`**:
        * `[false]`: Trả lỗi claim (`Return Claim Error`) → Kết thúc.
-       * `[true]`: Gắn thiết bị cho khách & tự động kích hoạt hợp đồng thuê (`Bind Device & Activate Rental`) → qua nút **Merge**.
+       * `[true]`: Gắn thiết bị cho khách (`Bind Device to Customer`) → qua nút **Merge**.
   4. **(`Customer` → `ESP32-S3` — Decision `Wi-Fi Connected?`)** Khách chọn Wi-Fi & nhập mật khẩu (`Select Wi-Fi & Enter Password`) → nút bấm kiểm tra kết nối Wi-Fi (`Test Wi-Fi Connection`):
      * `[WIFI_FAIL]`: **(`Customer`)** Hiển thị lỗi Wi-Fi & cho phép nhập lại (`Show Wi-Fi Error & Retry`).
      * `[WIFI_CONNECTED]`: Đi tiếp tới bước chọn sản phẩm.

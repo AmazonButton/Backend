@@ -36086,7 +36086,7 @@
           <mxGeometry height="54" width="1200" x="40" y="18" as="geometry" />
         </mxCell>
         <mxCell id="page_act19_ble_device_setup_pool" parent="1" style="swimlane;childLayout=stackLayout;horizontal=1;horizontalStack=1;startSize=32;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#000000;html=1;" value="ACT19 — BLE Device Setup, Wi-Fi Verification &amp; Product Binding" vertex="1">
-          <mxGeometry height="1370" width="1720" x="40" y="86" as="geometry" />
+          <mxGeometry height="1370" width="1720" x="30" y="86" as="geometry" />
         </mxCell>
         <mxCell id="page_act19_ble_device_setup_lane_0" parent="page_act19_ble_device_setup_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Customer" vertex="1">
           <mxGeometry height="1338" width="500" y="32" as="geometry" />
@@ -36122,23 +36122,16 @@
           <mxGeometry height="56" width="310" x="25" y="94" as="geometry" />
         </mxCell>
         <mxCell id="page_act19_ble_device_setup_dec_wifi" parent="page_act19_ble_device_setup_lane_1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Wi-Fi Connected?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="64" width="190" x="120" y="643" as="geometry" />
+          <mxGeometry height="64" width="190" x="110" y="643" as="geometry" />
         </mxCell>
         <mxCell id="page_act19_ble_device_setup_verify_wifi" parent="page_act19_ble_device_setup_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Test Wi-Fi Connection&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="290" x="70" y="832" as="geometry" />
         </mxCell>
-        <mxCell id="page_act19_ble_device_setup_e6" edge="1" parent="page_act19_ble_device_setup_lane_1" source="page_act19_ble_device_setup_verify_wifi" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act19_ble_device_setup_dec_wifi" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="100" y="772" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="page_act19_ble_device_setup_e6" edge="1" parent="page_act19_ble_device_setup_lane_1" source="page_act19_ble_device_setup_verify_wifi" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.302;entryY=0.79;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.334;exitY=-0.025;exitDx=0;exitDy=0;exitPerimeter=0;" target="page_act19_ble_device_setup_dec_wifi" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="aunfyN21Q7EdR3GMzYOV-1" edge="1" parent="page_act19_ble_device_setup_lane_1" source="page_act19_ble_device_setup_dec_wifi" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="page_act19_ble_device_setup_verify_wifi" value="">
+        <mxCell id="aunfyN21Q7EdR3GMzYOV-1" edge="1" parent="page_act19_ble_device_setup_lane_1" source="page_act19_ble_device_setup_dec_wifi" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.632;entryY=-0.014;entryDx=0;entryDy=0;exitX=1;exitY=1;exitDx=0;exitDy=0;entryPerimeter=0;" target="page_act19_ble_device_setup_verify_wifi" value="">
           <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="300" y="772" />
-            </Array>
             <mxPoint x="190" y="500" as="sourcePoint" />
             <mxPoint x="-320" y="1142" as="targetPoint" />
           </mxGeometry>
@@ -36158,7 +36151,7 @@
         <mxCell id="page_act19_ble_device_setup_rej_claim" parent="page_act19_ble_device_setup_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Return Claim Error&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="280" x="540" y="932" as="geometry" />
         </mxCell>
-        <mxCell id="page_act19_ble_device_setup_bind_db" parent="page_act19_ble_device_setup_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Bind Device &amp; Activate Rental&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act19_ble_device_setup_bind_db" parent="page_act19_ble_device_setup_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Bind Device to Customer&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="350" x="55" y="572" as="geometry" />
         </mxCell>
         <mxCell id="page_act19_ble_device_setup_save_cfg" parent="page_act19_ble_device_setup_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Validate 5km Range &amp; Save Config&lt;/b&gt;" vertex="1">
@@ -36193,7 +36186,7 @@
         <mxCell id="page_act19_ble_device_setup_e7" edge="1" parent="1" source="page_act19_ble_device_setup_dec_wifi" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="page_act19_ble_device_setup_wifi_err" value="[WIFI_FAIL]">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_act19_ble_device_setup_e8" edge="1" parent="1" source="page_act19_ble_device_setup_wifi_err" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.894;entryY=-0.049;entryDx=0;entryDy=0;entryPerimeter=0;" target="page_act19_ble_device_setup_send_wifi" value="">
+        <mxCell id="page_act19_ble_device_setup_e8" edge="1" parent="1" source="page_act19_ble_device_setup_wifi_err" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.818;entryY=0.042;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.434;exitY=1.041;exitDx=0;exitDy=0;exitPerimeter=0;" target="page_act19_ble_device_setup_send_wifi" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_act19_ble_device_setup_e10" edge="1" parent="1" source="page_act19_ble_device_setup_dec_owned" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act19_ble_device_setup_m_cat" value="[true]">
