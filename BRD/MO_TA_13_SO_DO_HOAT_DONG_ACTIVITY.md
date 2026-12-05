@@ -29,8 +29,8 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 | 18 | `[ACT-SUP1] Didit eKYC Verification` *(Đã gỡ bỏ khỏi backend & Draw.io)* | `—` | Đã gỡ |
 | 19 | `[ACT-SUP2] Store Cash Voucher Collection` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 20 | `[ACT-SUP3] Admin RBAC Grant/Revoke & Account Lock` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
-| 21 | `[ACT16] Order Payment Refund & Node-3 Sync` | `page_act16_order_payment_refund_payout` | Mở rộng |
-| 22 | `[ACT17] Delivery Shift & COD Handover` | `page_act17_driver_shift_cod_handover` | Mở rộng |
+| 21 | `[ACT16] Order Payment Refund & Node-3 Sync` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
+| 22 | `[ACT17] Store Self-Delivery, 300m GPS & POD` | `page_act17_driver_shift_cod_handover` | Mở rộng |
 | 23 | `[ACT18] Address Geocoding & 5km Quote` | `page_act18_address_geocode_5km_quote` | Mở rộng |
 | 24 | `[ACT19] BLE Claim & Wi-Fi Provisioning` | `page_act19_ble_device_setup` | Mở rộng |
 | 25 | `[ACT20] Telemetry, Alerts & Notifications` | `page_act20_iot_telemetry_notifications` | Mở rộng |
@@ -258,34 +258,22 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 
 ---
 
-### [ACT16] Hoàn tiền Đơn hàng & Đối soát PayOS (`[ACT16] Order Payment Refund & Node-3 Sync`)
-* **Swimlanes**: `Customer` | `SUPER_ADMIN` | `System` | `PayOS`
-* **Luồng chạy đúng theo sơ đồ**:
-  1. **(`System`)** Khởi tạo nghĩa vụ hoàn tiền `PaymentRefundObligation` cho đơn hàng cần hoàn.
-  2. **(`System` — Decision `Verified Recipient?`)**:
-     * `[unverified]`: Giữ nghĩa vụ ở trạng thái `PENDING_RECIPIENT_VERIFICATION` rồi kết thúc nhánh chờ khách xác minh tài khoản nhận hoàn tiền (`Flow Final`).
-     * `[verified source / bank]`: Chuyển sang `READY_FOR_PAYOUT`.
-  3. **(`SUPER_ADMIN` → `System`)** `SUPER_ADMIN` bấm phát lệnh hoàn tiền (`Trigger Order Refund Payout`) → `System` giành quyền xử lý và ghi sự kiện Outbox (`Claim & Enqueue Outbox Event`). *(Lưu ý: với `ORDER_REFUND`, `STORE_OWNER` cũng có thể thực hiện qua `/store/payment-refunds/obligations`, tách biệt `PLATFORM_ESCROW` và `STORE_WALLET`).*
-  4. **(`PayOS`)** Worker gọi PayOS Payout API (`Dispatch PayOS Payout`) và đối soát kết quả qua phản hồi đồng bộ / Webhook / Sync (`Reconcile via Inline / Webhook / Sync`).
-  5. **(`System` — Decision `Payout Evidence?`)**:
-     * `[indeterminate]`: Giữ nguyên `PENDING_RECONCILIATION` chờ đối soát tiếp (`Flow Final`).
-     * `[REJECTED]`: Đánh dấu attempt `FAILED` và mở lại `READY_FOR_PAYOUT` (`Flow Final`).
-     * `[SUCCEEDED]`: Chạy transaction nguyên tử chốt đơn sang `REFUNDED` (`Settle Atomic TX`) → **(`Customer`)** nhận thông báo `ORDER_REFUNDED` và xem trạng thái hoàn tiền → Kết thúc.
+### [ACT16] ~~Hoàn tiền Đơn hàng & Đối soát PayOS~~ *(Đã gỡ bỏ)*
+> **[Cập nhật 05/12/2026]** Sơ đồ `[ACT16]` đã được gỡ bỏ khỏi Draw.io và tài liệu (phần hoàn tiền đơn PayOS đã tách riêng sang `[ACT14B]`).
 
 ---
 
-### [ACT17] Ca Giao hàng, Trực tuyến & Bàn giao Tiền COD (`[ACT17] Delivery Shift & COD Handover`)
+### [ACT17] Chủ Store Tự Giao hàng, Chụp Ảnh POD & Kiểm tra Định vị 300m (`[ACT17] Store Self-Delivery, 300m GPS & POD`)
 * **Swimlanes**: `Store Owner (Self-Delivery)` | `System`
 * **Luồng chạy đúng theo sơ đồ**:
-  1. **(`Store Owner` — Decision `Delivery Shift Flow?`)** Chọn một trong hai nhánh:
-     * **Nhánh `[Active Shift]`**:
-       1. `Store Owner` bật trạng thái sẵn sàng giao (`PATCH /drivers/me/duty` → `ONLINE`) và mở ca (`POST /driver-shifts/start`).
-       2. **(`System` — Decision `Open Shift Exists?`)**: Nếu `[true]` trả lại ca `OPEN` đang có; nếu `[false]` tạo ca `OPEN` mới với mã `HO-...` → hội tụ qua nút **Merge**.
-       3. **(`Store Owner` → `System`)** Giao các đơn hàng và thu tiền `COD / VietQR` → `System` tính thống kê thu tiền theo thời gian thực (`Compute Live Stats`, loại trừ các đơn đã trả `PAYOS` online).
-       4. `Store Owner` đóng ca (`POST /:id/close`) → `System` khóa dòng ca `FOR UPDATE` và chuyển `CAS OPEN -> CLOSED`.
-       5. `Store Owner` xác nhận bàn giao tiền mặt (`POST /:id/confirm-handover`) → `System` chuyển `CAS` sang `HANDED_OVER` → đi tới nút **Merge** kết thúc.
-     * **Nhánh `[Legacy Settle]`**:
-       1. `Store Owner` gọi `/legacy-handover/settle` → **(`System`)** tất toán toàn bộ ca `OPEN/CLOSED` tồn đọng, thu hồi đơn đang giữ và chuyển trạng thái trực về `OFFLINE` → đi tới nút **Merge** kết thúc.
+  1. **(`Store Owner` → `System`)** Chủ cửa hàng bấm chuẩn bị đơn (`Click Preparing Order (PREPARING)`) → `System` cập nhật trạng thái đơn sang `PREPARING`.
+  2. **(`Store Owner` → `System`)** Bấm sẵn sàng giao (`Click Ready for Delivery (READY_FOR_DELIVERY)`) → `System` cập nhật `READY_FOR_DELIVERY`.
+  3. **(`Store Owner` → `System`)** Nhận giao đơn (`Claim Delivery & Start Shipping (SHIPPING)`) → `System` cập nhật `SHIPPING`.
+  4. **(`Store Owner` → `System`)** Tới nơi giao hàng, lấy tọa độ GPS hiện tại và chụp ảnh chứng từ POD (`Arrive, Capture GPS & Take POD Photo`).
+  5. **(`System` — Decision `Within 300m of Drop-off?`)** Tính khoảng cách Haversine giữa GPS người giao và tọa độ địa chỉ khách đặt, đồng thời kiểm tra ảnh POD không trùng lặp:
+     * **`[distance <= 300m]`**: Ghi nhận `[GEOFENCE_OK]` và chốt giao thành công (`DELIVERED`) → qua **Merge**.
+     * **`[distance > 300m]`**: Gắn cờ cảnh báo `[GEOFENCE_ALERT]` (giao cách điểm nhận > 300m) và chốt `DELIVERED` → qua **Merge**.
+  6. **(`System`)** Trừ kho thực và cộng tiền vào ví Store (nếu đơn `PayOS`) (`Deduct Stock & Settle Wallet (if PayOS)`) → Kết thúc.
 
 ---
 

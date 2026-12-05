@@ -2,7 +2,7 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT16 — Order Payment Refund Payout & Node-3 Reconciliation
+title [REMOVED / DEPRECATED] ACT16 — Order Payment Refund Payout & Node-3 Reconciliation
 
 state "Customer" as page_act16_order_payment_refund_payout_lane_0 {
   state "Receive ORDER_REFUNDED & View Status" as page_act16_order_payment_refund_payout_cust_view

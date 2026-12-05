@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Remove ACT16 & Redraw ACT17 (Store Self-Delivery, 300m GPS Check & POD Photo)
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Removed `page_act16_order_payment_refund_payout` (`ACT16`) from `BRD/ERD_Level_3_Editable.drawio` and marked `docs/diagrams/act-16-order-payment-refund-payout.puml` as `[REMOVED / DEPRECATED]`.
+  - Redrew `docs/diagrams/act-17-driver-shift-cod-handover.puml`, Draw.io tab `page_act17_driver_shift_cod_handover`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT17]`): Store Owner clicks `PREPARING` -> `READY_FOR_DELIVERY` -> `SHIPPING` -> arrives, captures GPS & POD photo -> System checks 300m Haversine geofence (`[GEOFENCE_OK]` vs `[GEOFENCE_ALERT]`) & unique POD -> deducts stock & settles wallet (if PayOS).
+
 ### [2026-12-05] Remove ACT-SUP3 (Admin RBAC Grant/Revoke & Account Lock) From Draw.io & Mark Deprecated
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:
