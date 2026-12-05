@@ -44,7 +44,7 @@ P5 -> P7 : 26. findTransactionByCode(orderCodeStr)
 P7 -> P9 : 27. SQL: SELECT * FROM payment_transaction WHERE transaction_code=$1
 P9 --> P7 : 28. paymentTx (if NULL → delegate BillingCharges/BankVerification)
 P7 --> P5 : 29. paymentTx
-alt code == '00' && data.code == '00' && tx.status != 'PAID'
+alt signed data.code == '00' & outer envelope consistent (duplicate PAID -> idempotent receipt/excess)
   P5 -> P5 : 30a. verify currency=='VND', | amount==tx.amount & | paymentLinkId
   P5 -> P7 : 30b. confirmPaymentAtomicTx(paymentTransactionId) [retry]
   P7 -> P9 : 30c. SQL: BEGIN; SELECT * FROM orders WHERE order_id=$1 FOR UPDATE; | SELECT * FROM payment_transaction WHERE payment_transaction_id=$2 FOR | UPDATE; | CHECK sibling PAID/PENDING tx → else UPDATE tx='PAID', orders=('PAID','CONFIRMED') or (CANCELLED/COD) REFUND_PENDING + PaymentRefundObligation; COMMIT
@@ -52,7 +52,7 @@ alt code == '00' && data.code == '00' && tx.status != 'PAID'
   P7 --> P5 : 30e. confirmedResult
   P5 -> P10 : 30f. emitToStore, opt Driver & Customer('ORDER_PAYMENT_CONFIRMED') + Push
 else else: webhook failure code
-  P5 -> P7 : 31a. updateTransactionStatus(txId, 'FAILED')
+  P5 -> P7 : 31a. markTransactionFailedIfPendingAtomicTx(txId, 'FAILED')
   P7 -> P9 : 31b. SQL: UPDATE payment_transaction SET status='FAILED' WHERE id=$1 AND status='PENDING'
   P9 --> P7 : 31c. updated
   P7 --> P5 : 31d. done

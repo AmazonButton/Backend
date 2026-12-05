@@ -1,96 +1,49 @@
 @startuml seq-14-rental-register-payos
 !include style.iuml
 autonumber
-title [SEQ G5-01] SEQ 14 — Rental Registration (Remote POST /rentals/order Closed -> Store-Only CASH_STORE)
-note over P1, P4
-  [2026-12-05] POST /api/v1/rentals/order now throws 400 BadRequestException:
-  remote customer & StoreWallet deposit initiation is closed; rentals are created in-store by STORE_OWNER (CASH_STORE).
-end note
+title [SEQ G5-01] SEQ 14 — In-Store Rental Creation & StoreWallet Settlement (Remote Closed)
 
 actor "Customer" as P1
-participant ":JwtAuthGuard" as P2
-participant ":IdempotencyInterceptor" as P3
+actor "StoreOwner" as P2
+participant ":JwtAuthGuard" as P3
 participant ":RentalsController" as P4
-participant ":PaymentsController" as P5
+participant ":StoreCashReceiptsController" as P5
 participant ":RentalsService" as P6
-participant ":PaymentsService" as P7
-participant ":BillingChargesService" as P8
-participant ":RentalsRepository" as P9
-participant ":BillingChargesRepository" as P10
-participant "wallet:StoreWalletService" as P11
-participant "db:PostgreSQL" as P12
-participant ":EventsGateway" as P13
-participant ":NotificationsService" as P14
+participant ":RentalsRepository" as P7
+participant "db:PostgreSQL" as P8
+participant ":EventsGateway" as P9
+participant ":NotificationsService" as P10
 
-P1 -> P2 : POST /api/v1/rentals/order(CreateRentalOrderDto { packageId, monthsRented,\npaymentMethod?: PAYOS|CASH_STORE, pickupStoreId?, recipient*?, deliveryAddress?, note? }, X-Idempotency-Key)
-P2 -> P3 : verify JWT -> acquire idempotency
-P3 -> P4 : createRentalOrder(req, body)
-P4 -> P6 : createRentalContract(customerProfileId, body)
-P6 -> P9 : findPackageById(packageId) & countCustomerPriorRentals(customerId)
-P9 -> P12 : SELECT * FROM rental_packages; SELECT COUNT(*) FROM button_rentals WHERE customer_id=$1
-P12 --> P9 : pkg, priorCount (0 -> +7 bonus trial days)
-P9 --> P6 : pkg, priorCount
-P6 -> P6 : calculateRentalPricing({ buttonQuantity: pkg.buttonQuantity, months, monthlyPackagePrice, packageDepositFee })
-opt pickupStoreId / collectingStoreId provided
-  P6 -> P9 : findActiveStoreById(storeId) [require ACTIVE -> fulfillmentStoreId]
-  P9 -> P12 : SELECT * FROM store WHERE store_id=$1
-  P12 --> P9 : store
-  P9 --> P6 : store
-end
-P6 -> P9 : createRental({ ..., billingPolicy: 'LEGACY_CUSTOMER_RENT' [default], status: 'PENDING_PAYMENT', pricing })
-P9 -> P12 : BEGIN; cancel stale PENDING_PAYMENT rentals/charges;\nINSERT INTO button_rentals(PENDING_PAYMENT, payment_method, fulfillment_store_id, ...);\nINSERT INTO billing_charges(RENTAL_INITIAL, PENDING) + billing_charge_lines(RENT + DEPOSIT); COMMIT
-P12 --> P9 : createdRental + initialCharge
-P9 --> P6 : created
-P6 -> P6 : invalidateRentalCaches(userId, fulfillmentStoreId)
-opt paymentMethod == 'CASH_STORE' && fulfillmentStoreId != null
-  P6 ->> P13 : emitToStore(storeId, 'RENTAL_CASH_VISIT_CREATED', payload)
-  P6 ->> P14 : dispatchRentalEventNotification('RENTAL_CASH_VISIT_CREATED', ownerUserId, 'IN_APP')
-end
-P6 --> P4 : RentalResponseDto
-P4 --> P3 : finalizeSuccess(201)
-P3 --> P1 : 201 Rental PENDING_PAYMENT
+group Closed Remote Endpoints (400 BadRequestException)
+  P1 -> P3 : POST /api/v1/rentals/order(...)
+  P3 -> P4 : createRentalOrder(req, body)
+  P4 --> P1 : 400 BadRequestException (remote rental initiation closed; use in-store CASH_STORE)
 
-opt paymentMethod == 'PAYOS'
-  P1 -> P2 : POST /api/v1/rentals/:id/payment-requests (X-Idempotency-Key)
-  P2 -> P3 : acquire idempotency
+  P1 -> P3 : POST /api/v1/rentals/:id/payment-requests
   P3 -> P4 : createPaymentRequest(id, req)
-  P4 -> P6 : createRentalPaymentRequest(id, req.user)
-  P6 -> P9 : findInitialChargeByRentalId(rentalId)
-  P9 -> P12 : SELECT * FROM billing_charges WHERE target_id=$1 AND purpose='RENTAL_INITIAL'
-  P12 --> P9 : initialCharge
-  P9 --> P6 : initialCharge
-  P6 -> P8 : collectCounterCashForStoreRentalTx(chargeId, req.user)
-  alt checkoutUrl & qrCode already cached on PENDING charge
-    P8 --> P6 : return existing paymentLink (no duplicate StoreWallet call)
-  else create new StoreWallet link
-    P8 -> P10 : assignStableOrderCode(chargeId)
-    P10 -> P12 : UPDATE billing_charges SET provider_transaction_code=$1 WHERE provider_transaction_code IS NULL
-    P12 --> P10 : orderCode
-    P10 --> P8 : orderCode
-    P8 -> P11 : UPDATE store_wallets SET balance -= amount
-    P11 --> P8 : { paymentLinkId, checkoutUrl, qrCode }
-    P8 -> P10 : updatePaymentLinkDetails(chargeId, linkDetails)
-    P10 -> P12 : UPDATE billing_charges SET payment_link_id, checkout_url, qr_code
-    P12 --> P10 : saved
-    P8 --> P6 : paymentLink
-  end
-  P6 --> P4 : paymentLink
-  P4 --> P3 : finalizeSuccess(201)
-  P3 --> P1 : 201 Checkout URL & QR
-
-  P11 -> P5 : POST /api/v1/payments/payos/webhook(code, data, signature)
-  P5 -> P7 : collectCounterCashForStoreRentalTx(body)
-  P7 -> P7 : verifyWebhookSignature(timingSafeEqual); miss in payment_transaction -> findChargeByOrderCode
-  P7 -> P8 : settleCharge(chargeId, verifiedReceipt, SYSTEM)
-  P8 -> P10 : settleChargeAtomicTx(chargeId) -> recordStoreWalletDebitInTx -> settleInitialRentalInTx
-  P10 -> P12 : BEGIN; SELECT billing_charges FOR UPDATE; SELECT button_rentals FOR UPDATE;\nUPDATE billing_charges SET status='PAID'; UPSERT rental_deposits(collected+=dep, held+=dep);\nUPDATE button_rentals SET status='PENDING_HANDOVER';\nINSERT INTO billing_payment_receipts(SETTLEMENT_RECEIPT); INSERT INTO outbox_events('BILLING_CHARGE_SETTLED'); COMMIT
-  P12 --> P10 : committed (PENDING_HANDOVER)
-  P10 --> P8 : settledResult
-  P8 ->> P13 : emitToCustomer & emitToStore('RENTAL_PAYMENT_CONFIRMED', payload)
-  P8 --> P7 : settled
-  P7 --> P5 : { success: true }
-  P5 --> P11 : 200 OK
+  P4 --> P1 : 400 BadRequestException (remote PayOS rental checkout closed)
 end
 
-caption [SEQ 14 Proposed] Button Rental Registration (PAYOS/CASH_STORE) & StoreWallet Settlement (verified against src/rentals & src/billing-charges)
+group In-Store Counter Rental Flow (CASH_STORE, Deposit-Only, StoreWallet Offset)
+  P2 -> P3 : POST /api/v1/stores/:storeId/rentals (@Roles('STORE_OWNER'), CreateStoreRentalDto)
+  P3 -> P5 : createStoreRental(storeId, body, req.user)
+  P5 -> P6 : createStoreRental(storeId, body, req.user)
+  P6 -> P7 : findPackageById(packageId) [monthlyPackagePrice=0, totalRentAmount=0, deposit-only, no trial]
+  P7 -> P8 : SELECT * FROM rental_packages WHERE package_id=$1
+  P8 --> P7 : package
+  P7 --> P6 : package
+  P6 -> P7 : createRental({ paymentMethod: 'CASH_STORE', status: 'PENDING_PAYMENT', depositAmount })
+  P7 -> P8 : BEGIN; INSERT button_rentals(PENDING_PAYMENT, CASH_STORE) & billing_charges(RENTAL_INITIAL, PENDING); COMMIT
+  P8 --> P7 : { rental, initialCharge }
+  P6 -> P7 : collectCounterCashForStoreRentalTx(storeId, rentalId, chargeId, actorUserId)
+  P7 -> P8 : BEGIN; LOCK store_wallets, billing_charges, button_rentals FOR UPDATE;\nUPDATE store_wallets SET balance -= depositAmount;\nINSERT wallet_transactions(RENTAL_CASH_COLLECTION_OFFSET) & store_cash_receipts;\nsettleInitialRentalInTx -> rental='PENDING_HANDOVER' (or 'ACTIVE' if immediate handover); COMMIT
+  P8 --> P7 : settled
+  P7 --> P6 : settledResult
+  P6 ->> P9 : emitToCustomer / emitToStore('RENTAL_PAYMENT_CONFIRMED', payload)
+  P6 ->> P10 : dispatchRentalEventNotification(...)
+  P6 --> P5 : { rental, paymentMethod: 'CASH_STORE', qrCode: null, checkoutUrl: null }
+  P5 --> P2 : 201 Created (PAID / PENDING_HANDOVER, no QR / no PayOS webhook)
+end
+
+caption [SEQ G5-01] In-Store Rental Creation & StoreWallet Settlement (verified against src/store-cash/store-cash.controller.ts & src/rentals/)
 @enduml

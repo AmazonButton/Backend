@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-06] Resolve All 30 Remaining Sequence Diagram Recheck Findings (`S01`–`S35`) Across Draw.io & PUML
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Applied structural & label fixes across all remaining 30 findings in `BRD/ERD_Level_3_Editable.drawio` and `docs/diagrams/seq-*.puml` per `docs/reviews/2026-12-06-sequence-fixes-recheck.txt`:
+    - Added missing lifelines & rewired arrows (`:StoresService`, `:MediaService`, `:StoreSubscriptionsService`, `:ProductDiscountsRepository`, `:OrdersService`, `:DriversService`, `:StoreCashReceiptsController`, `:BillingChargesService`).
+    - Removed dead Phone Auth cells in `G1-05` (`S06`) and dead remote-success/QR/PayOS cells in `G5-01` (`S24–S25`).
+    - Fixed `G1-01` (`seq-01` line 86 `sendRegistrationOtp`), `G1-02` device-scoped logout & `cachedGrace` refresh, `G2-03` exact `goong:dist:v2:s:...:a:...:o:...:d:...:v:bike` cache key, `G4-06` `StoreOwner` vs `SuperAdmin` lifelines & async worker boundaries, `G5-03` `AdminRentalsController` + deposit-only handover, `G5-04` instant `REFUNDED` cash return vs legacy PayOS `opt`, and `G6-03` `BillingChargesService` topup + checkout COD gate.
+
 ### [2026-12-06] Fix All 35 Sequence Diagram Findings (`S01`–`S35`) Against Backend Source
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

@@ -20,7 +20,7 @@ P8 --> P4 : 5. ACQUIRED (or CACHED → return early)
 P4 -> P5 : 6. requestWithdrawal(req, body, | query)
 P5 -> P6 : 7. requestWithdrawal(storeId, | body, idempotencyKey)
 P6 -> P6 : 8. validate integer amount ≥ | 50,000 VND (fee=0, netAmount= | amount)
-P6 -> P8 : 9. SQL: SELECT * FROM store_withdrawals WHERE store_id=$1 AND | idempotency_key=$2; | SELECT * FROM store_bank_accounts WHERE store_id=$1 AND | verification_status='OWNERSHIP_VERIFIED'
+P6 -> P8 : 9. SQL: SELECT * FROM store_withdrawals WHERE store_id=$1 AND | idempotency_key=$2; | SELECT * FROM store_bank_accounts WHERE store_id=$1 (by id or default; penny verification removed)
 P8 --> P6 : 10. verifiedAccount { accountNumberEncrypted, accountNumberHash, bankBin }
 P6 -> P6 : 11. CryptoVaultUtil.decrypt | AccountNumber() & verify | hashAccountNumber()== | accountNumberHash
 P6 -> P8 : 12. SQL: INSERT INTO store_wallets ON CONFLICT DO NOTHING; | BEGIN; SELECT * FROM store_withdrawals WHERE idempotency_key=$1; | SELECT wallet_id, store_id, balance, frozen_balance FROM store_wallets | WHERE wallet_id=$2 FOR UPDATE

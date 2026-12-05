@@ -10,6 +10,7 @@ participant ":DevicesController" as P4
 participant ":DevicesService" as P5
 participant ":DevicesRepository" as P6
 participant ":StoresController" as P7
+participant ":StoresService" as P9
 participant "db:PostgreSQL" as P8
 
 P1 -> P2 : Click Connect BLE Button
@@ -39,13 +40,15 @@ P6 --> P5 : claimedButton
 P5 --> P4 : buttonDto (invalidate caches)
 P4 --> P2 : 201 BLE Claimed (storeId)
 P2 -> P7 : GET /api/v1/stores/:storeId
-P7 -> P8 : SELECT store + ACTIVE products
+P7 -> P9 : getStoreById(storeId)
+P9 -> P8 : SELECT store + ACTIVE products
 P8 --> P7 : storeCatalog
 P7 --> P2 : 200 Store Product Cards
 P1 -> P2 : Select Product & Submit Save
 P2 -> P4 : PUT /api/v1/devices/:id/customer-config({ productId, buttonName, addressId })
 P4 -> P5 : customerUpdateConfig(id, body, req.user)
-P5 -> P8 : verify GPS addressId & set button_product
+P5 -> P6 : resolveCustomerOwnedAddress & quote5km & updateConfigTx
+P6 -> P8 : verify GPS addressId, 5km quote & set button_product
 P8 --> P5 : updatedButton
 P5 --> P4 : buttonDto
 P4 --> P2 : 200 Config Saved

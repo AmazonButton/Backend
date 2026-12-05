@@ -8,6 +8,7 @@ participant ":CustomerAddressesController" as P2
 participant ":CustomerStoresController" as P3
 participant ":OrdersController" as P4
 participant ":CustomerAddressesService" as P5
+participant ":OrdersService" as P10
 participant ":DeliveryEligibilityService" as P6
 participant ":DashboardCacheService" as P7
 participant "goong:GoongMatrixV2API" as P8
@@ -24,12 +25,13 @@ P3 -> P9 : StoreCustomersService -> StoreCustomersRepository.findCustomerStores(
 P9 --> P3 : eligibleStores[]
 P3 --> P1 : 200 Eligible Stores
 P1 -> P4 : POST /api/v1/orders/delivery-quote (or /delivery-eligibility/batch & /stores/delivery-eligibility/batch)
-P4 -> P6 : getDeliveryQuote / checkBatchEligibility(req.user.userId, dto)
+P4 -> P10 : getDeliveryQuote(body, req.user)
+P10 -> P6 : evaluateQuote(body, req.user)
 P6 -> P6 : checkQuoteRateLimit (30 req/min)
 P6 -> P9 : Load Store coords, Subscription eligibility & CustomerAddress coords
 P9 --> P6 : storeCoords, addrCoords
 alt Redis / Memory Cache Hit (15m TTL)
-  P6 -> P7 : get(goong:dist:{originLat},{originLng}:{destLat},{destLng}:v:bike)
+  P6 -> P7 : get(goong:dist:v2:s:{storeId}:a:{addressId}:o:{storeLat7},{storeLng7}:d:{addrLat7},{addrLng7}:v:{GOONG_VEHICLE})
   P7 --> P6 : cachedDistanceMeters | null
 else else: Cache Miss → Query Goong V2
   P6 -> P8 : GET https://rsapi.goong.io/v2/distancematrix (vehicle=bike, 6s timeout)

@@ -83,7 +83,7 @@ alt user exists and (!emailVerifiedAt || PENDING_VERIFICATION)
   P5 -> P6 : UPDATE auth_otps; INSERT auth_otps; UPDATE users
   P6 --> P5 : saved
   P5 --> P4 : saved
-  P4 ->> P8 : sendRegistrationConfirmationEmail(user.email, otpCode) [fire-and-forget]
+  P4 ->> P8 : sendRegistrationOtp(user.email, otpCode) [fire-and-forget]
 else else
   P4 -> P4 : dummy bcrypt.hash('dummy_resend_verification_salt', 12) [anti-timing]
 end

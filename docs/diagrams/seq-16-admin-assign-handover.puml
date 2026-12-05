@@ -1,9 +1,9 @@
 @startuml seq-16-admin-assign-handover
 !include style.iuml
 autonumber
-title [SEQ G5-03] Sequence Diagram [SEQ 16]: System Staff Phân công Cửa hàng/Thiết bị (assign-fulfillment) → Bàn giao & Kích hoạt (handoverRentalButtonsInTx)
+title [SEQ G5-03] Sequence Diagram [SEQ 16]: Admin / SystemAdmin Phân công Cửa hàng/Thiết bị (assign-fulfillment) → Bàn giao & Kích hoạt (handoverRentalButtonsInTx)
 
-actor "System Staff" as P1
+actor "Admin / SystemAdmin" as P1
 participant ":JwtAuthGuard" as P2
 participant ":RolesGuard" as P3
 participant ":AdminRentalsController" as P4
@@ -26,7 +26,7 @@ P6 --> P4 : 10. RentalResponseDto
 P4 --> P3 : 11. 201 OK
 P3 --> P2 : 12. 201 OK
 P2 --> P1 : 13. 201 Fulfillment & Devices | Assigned
-alt System Staff Handover: POST /api/v1/admin/rentals/:id/handover
+alt Admin / SystemAdmin Handover: POST /api/v1/admin/rentals/:id/handover
   P1 -> P2 : 14a. POST /api/v1/admin/rentals/ | :id/handover(note)
   P2 -> P3 : 14b. Roles('ADMIN','SYSTEM_ADMIN', | 'SUPER_ADMIN') ok
   P3 -> P4 : 14c. handoverRental(id, dto, req)
@@ -34,9 +34,9 @@ alt System Staff Handover: POST /api/v1/admin/rentals/:id/handover
   P6 -> P7 : 14e. handoverRentalButtonsTx( | rentalId, staffUser, note)
   P7 -> P8 : 14f. handoverRentalButtonsInTx(tx, | rentalId)
   P8 -> P9 : 14g. SQL: BEGIN; SELECT * FROM | iot_button WHERE rental_id=$1 | ORDER BY button_id ASC FOR UPDATE; | SELECT * FROM button_rentals WHERE | rental_id=$1 FOR UPDATE; | SELECT billing_charges JOIN | billing_charge_lines (verify PAID | DEPOSIT & calc trial + extensions)
-  P9 --> P8 : 14h. lockedButtons, lockedRental & | effectiveExpiry (+7d trial if | first-time)
-  P8 -> P8 : 14i. set paidThrough only if | policy=='LEGACY_CUSTOMER_RENT'
-  P8 -> P9 : 14j. SQL: UPDATE button_rentals | SET status='ACTIVE', start_date, | end_date, effective_expires_at; | UPDATE iot_button SET customer_id, | custody_store_id=NULL, | inventory_state= | 'IN_CUSTOMER_CUSTODY', | status='ACTIVE', can_order=true, | installed_at=NOW(); | INSERT device_movements(STORE→ | CUSTOMER), rental_audit_logs( | 'HANDOVER_RENTAL'); COMMIT
+  P9 --> P8 : 14h. lockedButtons & lockedRental (deposit-only model: no trial / no monthly expiry)
+  P8 -> P8 : 14i. Set endDate = null, paidThrough = null, effectiveExpiresAt = null
+  P8 -> P9 : 14j. SQL: UPDATE button_rentals | SET status='ACTIVE', start_date=NOW(), end_date=NULL, effective_expires_at=NULL; | UPDATE iot_button SET customer_id, | custody_store_id=NULL, | inventory_state= | 'IN_CUSTOMER_CUSTODY', | status='ACTIVE', can_order=true, | installed_at=NOW(); | INSERT device_movements(STORE→ | CUSTOMER), rental_audit_logs( | 'HANDOVER_RENTAL'); COMMIT
   P9 --> P8 : 14k. committed (ACTIVE & | can_order=true)
   P8 --> P7 : 14l. activeRental
   P7 --> P6 : 14m. activeRental
@@ -60,5 +60,5 @@ else Alt Route: POST /api/v1/rentals/:id/activate (@Roles('ADMIN','SYSTEM_ADMIN'
   P2 --> P1 : 15l. 201 Rental ACTIVE
 end
 
-caption [SEQ 16] System Staff Rental Assignment & Handover (9 lifelines, 43 messages)
+caption [SEQ G5-03] Admin / Store Rental Assignment & Deposit-Only Handover (also Store: POST /stores/:storeId/rentals/:rentalId/handover-activate)
 @enduml

@@ -11,15 +11,19 @@ participant ":ProductsService" as P5
 participant ":ProductDiscountsService" as P6
 participant ":ProductsRepository" as P7
 participant "cloud:Cloudinary" as P8
+participant ":MediaService" as P10
+participant ":StoreSubscriptionsService" as P11
+participant ":ProductDiscountsRepository" as P12
 participant "db:PostgreSQL" as P9
 
 P1 -> P2 : POST /api/v1/media/upload (image buffer ≤ 5MB)
-P2 -> P8 : validateImageMagicBytes() → upload_stream()
+P2 -> P10 : validateImageMagicBytes
+P10 -> P8 : upload_stream() → upload_stream()
 P8 --> P2 : { secureUrl, publicId }
 P2 --> P1 : 201 { url }
 P1 -> P3 : POST /api/v1/products (CreateProductDto)
 P3 -> P5 : create(storeId, dto, req.user)
-P5 -> P7 : StoreSubscriptionsService.validateStoreCanListProducts(storeId)
+P5 -> P11 : validateStoreCanListProducts(storeId)
 P7 -> P9 : SELECT * FROM store_subscriptions WHERE store_id=$1 AND status=ACTIVE
 P9 --> P7 : effectiveSub (else 403 STORE_SUBSCRIPTION_EXPIRED)
 P7 -> P9 : BEGIN; INSERT INTO product; INSERT INTO inventory; INSERT product_price_history; COMMIT
@@ -37,7 +41,8 @@ P5 --> P3 : inventoryDto
 P3 --> P1 : 200 Inventory Updated
 P1 -> P4 : POST /api/v1/products/:productId/discounts (CreateDiscountDto)
 P4 -> P6 : createDiscount(productId, dto, req.user)
-P6 -> P9 : verify ownership & non-overlapping campaign; INSERT product_discounts(ACTIVE)
+P6 -> P12 : createDiscountTx(storeId, dto)
+P12 -> P9 : verify ownership & non-overlapping campaign; INSERT product_discounts(ACTIVE)
 P9 --> P6 : createdDiscount
 P6 --> P4 : discountDto
 P4 --> P1 : 201 Discount Created

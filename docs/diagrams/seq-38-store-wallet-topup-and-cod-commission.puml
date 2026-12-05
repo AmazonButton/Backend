@@ -50,7 +50,7 @@ group Part B: COD Order Credit Limit (-100,000đ) & Commission Debit
   note over P10, P13
     1) Order Creation (createStorefrontOrderTx / createOrderFallbackTx):
        OrdersRepository.assertCodCreditLimitInTx(tx, storeId) checks store_wallets.balance;
-       if balance <= -100,000 VND -> throw 400/409 STORE_COD_CREDIT_LIMIT_EXCEEDED.
+       if balance <= -100,000 VND -> throw 400 BadRequestException (STORE_COD_CREDIT_LIMIT_EXCEEDED).
     2) Delivery/Completion (completeDeliveryAtomicTx / completeOrderAtomicTx for COD):
        OrdersRepository.debitCodCommissionInTx(tx, order) debits commissionAmount
        (type='COD_COMMISSION_DEBIT') respecting DB floor CHECK (balance >= -1000000).

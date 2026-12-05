@@ -7,6 +7,7 @@ actor "StoreOwner" as P1
 participant ":JwtAuthGuard" as P2
 participant ":RolesGuard" as P3
 participant ":DriversController" as P4
+participant ":DriversService" as P9
 participant ":DriverShiftsController" as P5
 participant ":StoreDriverShiftsController" as P6
 participant ":DriverShiftsService" as P7
@@ -14,7 +15,8 @@ participant "db:PostgreSQL" as P8
 
 P1 -> P2 : PATCH /api/v1/drivers/me/duty ({ status: ONLINE })
 P2 -> P4 : updateMyDuty(req.user, dto)
-P4 -> P8 : UPSERT driver_duties(status=ONLINE, store_id, last_seen_at)
+P4 -> P9 : updateMyDuty(req.user, dto)
+P9 -> P8 : prisma.driverDuty.upsert(status=ONLINE, store_id, last_seen_at)
 P8 --> P4 : dutyDto
 P4 --> P1 : 200 Duty ONLINE
 P1 -> P2 : POST /api/v1/driver-shifts/start (JWT)

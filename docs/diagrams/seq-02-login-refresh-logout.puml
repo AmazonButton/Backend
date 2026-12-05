@@ -29,8 +29,8 @@ P5 --> P4 : Access token (2h), refresh token (7 days) and user
 P4 --> P2 : 200 OK
 P2 --> P1 : 200 Login OK
 P1 -> P4 : POST /api/v1/auth/refresh(RefreshTokenDto, x-idempotency-key?) [No Guard]
-P4 -> P5 : refresh(refreshToken, ip, | userAgent)
-P5 -> P5 : tokenHash = sha256( | cleanToken)
+P4 -> P5 : refresh(refreshToken, ip, userAgent, idempotencyKey?)
+P5 -> P5 : tokenHash = sha256(cleanToken)
 P5 -> P7 : findRefreshToken(tokenHash)
 P7 -> P8 : Find refresh token and user by token hash
 P8 --> P7 : storedToken | NULL
@@ -40,11 +40,16 @@ alt storedToken found in refresh_tokens
   P7 -> P8 : Reload user, owned stores and platform roles
   P8 --> P7 : candidateUser
   P7 --> P5 : candidateUser
-  P5 -> P5 : verify !isRevoked, | unexpired, ACTIVE & | isTokenInvalidatedByTimestamps
-  P5 -> P7 : Rotate refresh token (7 days)
-  P7 -> P8 : Revoke old token once and store replacement atomically
-  P8 --> P7 : rotated count=1 -> 200 | replay within 30s + same idempotencyKey -> 200 cachedGrace | else -> 401
-  P7 --> P5 : newRefreshToken
+  alt storedToken.isRevoked && !expired && matching x-idempotency-key within 30s & valid user
+    P5 --> P4 : 200 cachedGrace (idempotent replay)
+  else !isRevoked && unexpired && ACTIVE && !isTokenInvalidatedByTimestamps
+    P5 -> P7 : Rotate refresh token (7 days)
+    P7 -> P8 : Revoke old token once and store replacement atomically
+    P8 --> P7 : rotated (count=1 -> new tokens | count=0 -> 401)
+    P7 --> P5 : newRefreshToken
+  else revoked / expired / invalidated
+    P5 --> P4 : 401 Unauthorized
+  end
 else else
   P5 -> P5 : jwtService.verify( | cleanToken) [tokenType== | 'REFRESH']
   P5 -> P7 : findById(userId) & createRefreshToken(newHash, +7 days)
@@ -61,16 +66,22 @@ P2 -> P3 : canActivate → | JwtStrategy.validate()
 P3 -> P3 : check JWT signature (allow | TokenExpiredError for logout | revoking)
 P3 -> P4 : logout(req, body)
 P4 -> P5 : logout(req.user, refreshToken, | accessToken, fcmToken)
-P5 -> P6 : revokeTokenAsync(accessToken, | ttl, userId)
-P6 -> P8 : Denylist access token until expiry, ignoring duplicates
+P5 -> P6 : TokenBlacklist.revokeTokenAsync(accessToken, ttl, verifiedUserId)
+P6 -> P8 : Denylist current access token until expiry, ignoring duplicates
 P8 --> P6 : revoked in memory + PostgreSQL
 P6 --> P5 : ok
-P5 -> P7 : [!isExpiredToken] Blacklist current access token; optional revokeRefreshToken & deactivateFcmToken | Advance session cutoff
-P7 -> P8 : Revoke user refresh tokens and FCM registrations; advance logout cutoff
-P8 --> P7 : all sessions & tokens | invalidated
-P7 --> P5 : done
-P5 -> P6 : TokenBlacklist.revokeTokenAsync(currentToken) | [update memory userLastLogout | cutoff]
-P6 --> P5 : ok
+opt refreshToken provided
+  P5 -> P7 : revokeRefreshToken(sha256(refreshToken))
+  P7 -> P8 : UPDATE refresh_tokens SET is_revoked = true WHERE token_hash = $1
+  P8 --> P7 : device refresh token revoked
+  P7 --> P5 : done
+end
+opt verifiedUserId && fcmToken provided
+  P5 -> P7 : deactivateUserFcmTokens(verifiedUserId, fcmToken)
+  P7 -> P8 : UPDATE user_fcm_tokens SET is_active = false WHERE user_id = $1 AND token = $2
+  P8 --> P7 : current device FCM deactivated
+  P7 --> P5 : done
+end
 P5 --> P4 : { success: true }
 P4 --> P3 : 200 OK
 P3 --> P2 : 200 OK

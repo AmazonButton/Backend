@@ -31,7 +31,11 @@ else Flow B: Subscribe / Renew via PayOS — POST /api/v1/store/subscriptions/re
   P2 -> P4 : 14. getPlanForCheckout(planId)
   P4 -> P5 : 15. findPlanById(planId)
   P5 -> P9 : 16. SQL: SELECT * FROM subscription_plans WHERE plan_id = $1
-  P9 --> P5 : 17. plan (≥ VND 2,000)
+  alt plan.price == 0 VND (Free Trial)
+    P9 --> P5 : 17a. free trial plan (0 VND) -> subscribeWithWallet (isTrial=true, no PayOS)
+  else paid plan >= 2,000 VND
+    P9 --> P5 : 17b. paid plan (>= VND 2,000) -> BillingChargesService & PayOS
+  end
   P5 --> P4 : 18. plan
   P4 --> P2 : 19. plan
   P2 -> P6 : 20. createStoreSubscriptionCharge(storeId, plan)
