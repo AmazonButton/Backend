@@ -59,7 +59,7 @@ opt paymentMethod == 'PAYOS'
   P9 -> P12 : SELECT * FROM billing_charges WHERE target_id=$1 AND purpose='RENTAL_INITIAL'
   P12 --> P9 : initialCharge
   P9 --> P6 : initialCharge
-  P6 -> P8 : debitStoreWalletForRentalTx(chargeId, req.user)
+  P6 -> P8 : collectCounterCashForStoreRentalTx(chargeId, req.user)
   alt checkoutUrl & qrCode already cached on PENDING charge
     P8 --> P6 : return existing paymentLink (no duplicate StoreWallet call)
   else create new StoreWallet link
@@ -79,7 +79,7 @@ opt paymentMethod == 'PAYOS'
   P3 --> P1 : 201 Checkout URL & QR
 
   P11 -> P5 : POST /api/v1/payments/payos/webhook(code, data, signature)
-  P5 -> P7 : settleInStoreRentalTx(body)
+  P5 -> P7 : collectCounterCashForStoreRentalTx(body)
   P7 -> P7 : verifyWebhookSignature(timingSafeEqual); miss in payment_transaction -> findChargeByOrderCode
   P7 -> P8 : settleCharge(chargeId, verifiedReceipt, SYSTEM)
   P8 -> P10 : settleChargeAtomicTx(chargeId) -> recordStoreWalletDebitInTx -> settleInitialRentalInTx

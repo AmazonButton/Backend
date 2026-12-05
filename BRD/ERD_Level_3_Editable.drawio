@@ -1,4 +1,4 @@
-<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.3.0 Chrome/140.0.7339.249 Electron/38.7.2 Safari/537.36" version="29.3.0" pages="139">
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.3.0 Chrome/140.0.7339.249 Electron/38.7.2 Safari/537.36" version="29.3.0" pages="145">
   <diagram id="ERD_Level_3_Optimized" name="[ERD Level 3] Physical Data Model (73 Tables)">
     <mxGraphModel dx="2194" dy="1358" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="7800" pageHeight="5150" math="0" shadow="0">
       <root>
@@ -40923,7 +40923,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="page_cls_g1_auth_account" name="[CLS G1] Group Overview — Auth &amp; Account">
-    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1960" pageHeight="2566" math="0" shadow="0">
+    <mxGraphModel dx="4339" dy="1261" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1960" pageHeight="2566" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -41159,7 +41159,7 @@
           <mxGeometry height="38" width="340" y="74" as="geometry" />
         </mxCell>
         <mxCell id="cls_User" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«entity»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;User&lt;/b&gt;" vertex="1">
-          <mxGeometry height="362" width="340" x="40" y="1734" as="geometry" />
+          <mxGeometry height="362" width="340" x="-160" y="1734" as="geometry" />
         </mxCell>
         <mxCell id="cls_User_attr" parent="cls_User" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="- userId : bigint&lt;br/&gt;- email : string?&lt;br/&gt;- username : string&lt;br/&gt;- passwordHash : string?&lt;br/&gt;- emailVerifiedAt : Date?&lt;br/&gt;- emailVerificationToken : string?&lt;br/&gt;- emailVerificationExpiresAt : Date?&lt;br/&gt;- status : string&lt;br/&gt;- passwordChangedAt : Date?&lt;br/&gt;- tokensInvalidBefore : Date?&lt;br/&gt;- authProvider : string?&lt;br/&gt;- passwordHash : string&lt;br/&gt;- lastLogoutAt : Date&lt;br/&gt;- role : string&lt;br/&gt;- phone : string&lt;br/&gt;- provider : AuthProvider" vertex="1">
           <mxGeometry height="234" width="340" y="40" as="geometry" />
@@ -41219,7 +41219,7 @@
           <mxGeometry height="38" width="340" y="100" as="geometry" />
         </mxCell>
         <mxCell id="cls_ResetTokenStatus" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«enumeration»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;ResetTokenStatus&lt;/b&gt;" vertex="1">
-          <mxGeometry height="140" width="340" x="40" y="2146" as="geometry" />
+          <mxGeometry height="140" width="340" x="2010" y="2146" as="geometry" />
         </mxCell>
         <mxCell id="cls_ResetTokenStatus_attr" parent="cls_ResetTokenStatus" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="PENDING&lt;br/&gt;CONSUMED&lt;br/&gt;EXPIRED&lt;br/&gt;SUPERSEDED" vertex="1">
           <mxGeometry height="66" width="340" y="40" as="geometry" />
@@ -41279,7 +41279,7 @@
           <mxGeometry height="26" width="340" y="100" as="geometry" />
         </mxCell>
         <mxCell id="cls_AuthProvider" parent="1" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=11;" value="&lt;i&gt;«enumeration»&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AuthProvider&lt;/b&gt;" vertex="1">
-          <mxGeometry height="112" width="340" x="40" y="2364" as="geometry" />
+          <mxGeometry height="112" width="340" x="-690" y="1859" as="geometry" />
         </mxCell>
         <mxCell id="cls_AuthProvider_attr" parent="cls_AuthProvider" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=4;spacingBottom=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontColor=#000000;fontSize=9.8;" value="LOCAL&lt;br/&gt;GOOGLE" vertex="1">
           <mxGeometry height="38" width="340" y="40" as="geometry" />
@@ -48686,7 +48686,7 @@
             <mxPoint x="2511" y="3299" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="OHIffkkLzQQ85dwugQGH-82" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="sendRegistrationOtp &amp;amp; sendWelcomeEmail(email) [STORE_REGISTERED]">
+        <mxCell id="OHIffkkLzQQ85dwugQGH-82" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="sendRegistrationConfirmationEmail(email) [async; OTP sent via /resend-verification]">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2511" y="3343" as="sourcePoint" />
@@ -48707,7 +48707,7 @@
             <mxPoint x="3849" y="3491" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="OHIffkkLzQQ85dwugQGH-85" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="{ user, store? } (email OTP required)">
+        <mxCell id="OHIffkkLzQQ85dwugQGH-85" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="{ user, store? } (User created ACTIVE)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2499" y="3549" as="sourcePoint" />
@@ -49265,7 +49265,7 @@
             <mxPoint x="841" y="1652" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="ZHw1DNNM2InMQPCP8w3R-67" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/auth/refresh(RefreshTokenDto) [No Guard]">
+        <mxCell id="ZHw1DNNM2InMQPCP8w3R-67" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/auth/refresh(RefreshTokenDto, x-idempotency-key?) [No Guard]">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="841" y="1724" as="sourcePoint" />
@@ -49346,7 +49346,7 @@
             <mxPoint x="1921" y="2380" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="ZHw1DNNM2InMQPCP8w3R-78" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="verify !isRevoked,&lt;br/&gt;unexpired, ACTIVE &amp;&lt;br/&gt;isTokenInvalidatedByTimestamps">
+        <mxCell id="ZHw1DNNM2InMQPCP8w3R-78" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="verify !isRevoked (or within 30s cachedGrace with matching x-idempotency-key &amp; valid user),&#xa;unexpired, ACTIVE &amp; isTokenInvalidatedByTimestamps">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="8" as="offset" />
             <Array as="points">
@@ -49371,7 +49371,7 @@
             <mxPoint x="2719" y="2708" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="ZHw1DNNM2InMQPCP8w3R-81" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="rotated (count=1 | 0 → 401)">
+        <mxCell id="ZHw1DNNM2InMQPCP8w3R-81" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="alt [rotated count=1 -&gt; 200 new tokens | replay within 30s + same idempotencyKey -&gt; 200 cachedGrace | else -&gt; 401]">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2719" y="2752" as="sourcePoint" />
@@ -49527,14 +49527,14 @@
             <mxPoint x="1921" y="4119" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="ZHw1DNNM2InMQPCP8w3R-101" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="[!isExpiredToken] Revoke all user refresh tokens and FCM registrations&lt;br&gt;Advance session cutoff">
+        <mxCell id="ZHw1DNNM2InMQPCP8w3R-101" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="[!isExpiredToken] Blacklist current access token; optional revokeRefreshToken(body.refreshToken) &amp; deactivateFcmToken(body.fcmToken)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1921" y="4179" as="sourcePoint" />
             <mxPoint x="2449" y="4179" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="ZHw1DNNM2InMQPCP8w3R-102" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="Revoke user refresh tokens and FCM registrations; advance logout cutoff">
+        <mxCell id="ZHw1DNNM2InMQPCP8w3R-102" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="Device-scoped logout: blacklist current access token; revoke provided refreshToken &amp; deactivate provided fcmToken (not all user sessions)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2461" y="4290" as="sourcePoint" />
@@ -49555,7 +49555,7 @@
             <mxPoint x="1921" y="4394" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="ZHw1DNNM2InMQPCP8w3R-105" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="revokeUser(verifiedUserId)&lt;br/&gt;[update memory userLastLogout&lt;br/&gt;cutoff]">
+        <mxCell id="ZHw1DNNM2InMQPCP8w3R-105" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="TokenBlacklist.revokeTokenAsync(currentToken)&#xa;[device-scoped access token revocation]">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1921" y="4471" as="sourcePoint" />
@@ -49897,7 +49897,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_03_forgot_reset_password_msg_66" value="9g. Direct SMTP sendMail (pool=true, timeout=15s; queue fallback only on error)" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_03_forgot_reset_password_msg_66" value="9g. MailService selects HTTPS/SMTP (or enqueues immediately if no HTTPS &amp; DISABLE_MAIL_WORKER=true; queue fallback on failure)" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="2040" y="1250" as="sourcePoint" />
             <mxPoint x="2304" y="1250" as="targetPoint" />
@@ -49929,14 +49929,14 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_03_forgot_reset_password_msg_70" value="13. 200 OK (same response &amp;&lt;br/&gt;timing)" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_03_forgot_reset_password_msg_70" value="13. 200 OK (uniform anti-enumeration response + dummy bcrypt timing pad)" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="414" y="1664" as="sourcePoint" />
             <mxPoint x="156" y="1664" as="targetPoint" />
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_03_forgot_reset_password_msg_71" value="14. POST /api/v1/auth/reset-&lt;br/&gt;password(ResetPasswordDto)" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_03_forgot_reset_password_msg_71" value="14. [Optional pre-check: POST /api/v1/auth/verify-reset-otp] -&gt; POST /api/v1/auth/reset-password(ResetPasswordDto)" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="156" y="1750" as="sourcePoint" />
             <mxPoint x="414" y="1750" as="targetPoint" />
@@ -50851,7 +50851,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="page_seq_08_pairing_config" name="[SEQ G3-02] Button Pairing &amp; Configuration">
-    <mxGraphModel dx="1665" dy="883" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2685" pageHeight="3353" math="0" shadow="0">
+    <mxGraphModel dx="2220" dy="1177" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2685" pageHeight="3353" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -50867,7 +50867,7 @@
         <mxCell id="page_seq_08_pairing_config_frame_4" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=1;collapsible=0;width=54;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;" value="opt" vertex="1">
           <mxGeometry height="407" width="756" x="1627" y="2678" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_08_pairing_config_guard_5" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" value="[body.buttonName OR body.productId provided]" vertex="1">
+        <mxCell id="page_seq_08_pairing_config_guard_5" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" value="[body.buttonName OR body.productId OR body.addressId provided]" vertex="1">
           <mxGeometry height="18" width="286" x="1637" y="2702" as="geometry" />
         </mxCell>
         <mxCell id="page_seq_08_pairing_config_actor_6" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontStyle=1;fontSize=11;" value="Customer" vertex="1">
@@ -51260,7 +51260,7 @@
             <mxPoint x="1746" y="2236" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_08_pairing_config_msg_82" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="32a. remapStore(buttonId,&lt;br/&gt;newStoreId, customerId)">
+        <mxCell id="page_seq_08_pairing_config_msg_82" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="32a. Validate ACTIVE, store/product, customer not blocked, GPS address &amp; 5km BEFORE remapStore(buttonId, newStoreId, customerId)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1746" y="2364" as="sourcePoint" />
@@ -51288,7 +51288,7 @@
             <mxPoint x="1746" y="2614" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_08_pairing_config_msg_86" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="33a. resolveCustomerOwnedAddress(GPS lat/lng),&lt;br/&gt;update(buttonName, addressId) &amp; setButtonProducts()">
+        <mxCell id="page_seq_08_pairing_config_msg_86" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="33a. resolveCustomerOwnedAddress(GPS lat/lng), update(buttonName?, addressId?) &amp; setButtonProducts(if productId)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1746" y="2795" as="sourcePoint" />
@@ -52169,7 +52169,7 @@
         <mxCell id="note_seq10_cod_20261202" value="&lt;b&gt;Cập nhật 02/12/2026 — Hạn mức nợ COD (-100.000đ)&lt;/b&gt;&lt;br/&gt;• assertCodCreditLimitInTx(tx, storeId, COD): nếu balance &lt;= -100.000đ -&gt; 400 STORE_COD_CREDIT_LIMIT_EXCEEDED.&lt;br/&gt;• Đơn PAYOS vẫn cho phép đặt bình thường để doanh thu online tự bù phần âm ví." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="90" width="520" height="66" as="geometry" />
         </mxCell>
-        <mxCell id="note-20261202-final-seq10" value="&lt;b&gt;Cập nhật 02/12/2026 (Cuối ngày): Chặn bán kính 5 km cho Storefront Checkout&lt;/b&gt;&lt;br/&gt;• DeliveryEligibilityService.verifyForStorefrontOrder kiểm tra &lt;= 5 km (Goong Distance Matrix).&lt;br/&gt;• Lỗi: 400 ADDRESS_COORDINATES_MISSING / STORE_COORDINATES_MISSING, 409 ADDRESS_OUTSIDE_DELIVERY_AREA." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="note-20261202-final-seq10" value="2026-12-06 Code Sync (seq-10)&#xa;• OrdersService gọi DeliveryEligibilityService.verifyForStorefrontOrder trước TX: cho phép đơn web ở mọi khoảng cách, GPS tùy chọn, kiểm tra BOLA nếu gửi addressId và lưu distance best-effort (không chặn 5km như IoT/quick reorder)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="90" width="580" height="70" as="geometry" />
         </mxCell>
       </root>
@@ -52192,10 +52192,10 @@
             <mxPoint x="2648" y="2587" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_11_payos_order_payment_guard_4" value="[code == &#39;00&#39; &amp;&amp; data.code == &#39;00&#39; &amp;&amp; tx.status != &#39;PAID&#39;]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="page_seq_11_payos_order_payment_guard_4" value="[signed data.code == '00' &amp; outer envelope consistent (duplicate PAID -&gt; idempotent receipt/excess)]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="1107" y="2073" width="370" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_11_payos_order_payment_guard_5" value="[else: webhook failure code]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="page_seq_11_payos_order_payment_guard_5" value="[else: webhook failure -&gt; CAS only when tx.status == 'PENDING']" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="1107" y="2591" width="190" height="18" as="geometry" />
         </mxCell>
         <mxCell id="page_seq_11_payos_order_payment_actor_6" value="Customer" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontStyle=1;fontSize=11;" vertex="1" parent="1">
@@ -52625,7 +52625,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_11_payos_order_payment_msg_85" value="31b. SQL: UPDATE payment_transaction SET status=&#39;FAILED&#39;" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_11_payos_order_payment_msg_85" value="31b. SQL: UPDATE payment_transaction SET status='FAILED' WHERE id=$1 AND status='PENDING'" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1746" y="2703" as="sourcePoint" />
             <mxPoint x="2264" y="2703" as="targetPoint" />
@@ -53364,7 +53364,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_77" value="18. 200 SHIPPING (Claimed)" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_77" value="18. 201 SHIPPING (Claimed)" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="684" y="1178" as="sourcePoint" />
             <mxPoint x="156" y="1178" as="targetPoint" />
@@ -53406,7 +53406,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_83" value="19f. 200 { imageUrl }" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_83" value="19f. 201 { imageUrl }" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="414" y="1550" as="sourcePoint" />
             <mxPoint x="156" y="1550" as="targetPoint" />
@@ -53448,7 +53448,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_89" value="20f. 200 Presigned URL → Direct&lt;br/&gt;PUT to R2/S3" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_89" value="20f. 201 Presigned URL → Direct&#xa;PUT to R2/S3" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="414" y="1929" as="sourcePoint" />
             <mxPoint x="156" y="1929" as="targetPoint" />
@@ -53511,7 +53511,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_98" value="21i. 200 DELIVERED" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_98" value="21i. 201 DELIVERED" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="684" y="2615" as="sourcePoint" />
             <mxPoint x="156" y="2615" as="targetPoint" />
@@ -53574,7 +53574,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_107" value="22i. 200 DELIVERY_FAILED" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_13_owner_process_deliver_pod_msg_107" value="22i. 201 DELIVERY_FAILED" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="684" y="3160" as="sourcePoint" />
             <mxPoint x="156" y="3160" as="targetPoint" />
@@ -53772,7 +53772,7 @@
         <mxCell id="page_seq_14_rental_register_payos_act_49" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
           <mxGeometry height="668" width="12" x="2529" y="2182" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_14_rental_register_payos_msg_50" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="1. POST /api/v1/rentals/order(&lt;br/&gt;packageId, quantity, policy?, X-&lt;br/&gt;Idempotency-Key)">
+        <mxCell id="page_seq_14_rental_register_payos_msg_50" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="1. POST /api/v1/rentals/order [CLOSED -&gt; 400 BadRequestException; use counter flow]">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="156" y="281" as="sourcePoint" />
@@ -53807,7 +53807,7 @@
             <mxPoint x="2794" y="479" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_14_rental_register_payos_msg_55" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="6. package &amp; priorCount (0 → +7 bonus trial days!)">
+        <mxCell id="page_seq_14_rental_register_payos_msg_55" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="6. Deposit-only package (monthlyPackagePrice=0, totalRentAmount=0, no trial)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2794" y="523" as="sourcePoint" />
@@ -53874,14 +53874,14 @@
             <mxPoint x="421" y="1003" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_14_rental_register_payos_msg_64" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="15. 201 Rental PENDING_PAYMENT">
+        <mxCell id="page_seq_14_rental_register_payos_msg_64" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="15. In-Store Flow: POST /api/v1/stores/:storeId/rentals -&gt; StoreCashReceiptsController.createStoreRental">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="409" y="1047" as="sourcePoint" />
             <mxPoint x="156" y="1047" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_14_rental_register_payos_msg_65" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="16. POST /api/v1/rentals/:id/&lt;br/&gt;payment-requests(X-Idempotency-&lt;br/&gt;Key)">
+        <mxCell id="page_seq_14_rental_register_payos_msg_65" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="16. POST /api/v1/rentals/:id/payment-requests [CLOSED -&gt; 400 BadRequestException]">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="156" y="1144" as="sourcePoint" />
@@ -53930,7 +53930,7 @@
             <mxPoint x="1216" y="1416" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_14_rental_register_payos_msg_72" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="23. debitStoreWalletForRentalTx(storeId, amount)">
+        <mxCell id="page_seq_14_rental_register_payos_msg_72" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="23. RentalsService.createStoreRental -&gt; RentalsRepository.createRental &amp; collectCounterCashForStoreRentalTx">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1216" y="1462" as="sourcePoint" />
@@ -53972,7 +53972,7 @@
             <mxPoint x="2529" y="1702" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_14_rental_register_payos_msg_78" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="29. { paymentLinkId, checkoutUrl, qrCode }">
+        <mxCell id="page_seq_14_rental_register_payos_msg_78" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="29. Return { rental, paymentMethod: 'CASH_STORE', qrCode: null, checkoutUrl: null }">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2529" y="1746" as="sourcePoint" />
@@ -54049,7 +54049,7 @@
             <mxPoint x="1469" y="2228" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_14_rental_register_payos_msg_89" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="40. verifyWebhookSignature(&lt;br/&gt;timingSafeEqual) &amp; miss in&lt;br/&gt;payment_transaction">
+        <mxCell id="page_seq_14_rental_register_payos_msg_89" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="40. Counter cash settled in StoreWallet TX (no PayOS webhook / no QR)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="8" as="offset" />
             <Array as="points">
@@ -54403,7 +54403,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_15_store_cash_collection_msg_59" value="18. POST /api/v1/stores/:storeId/&lt;br/&gt;cash-receipts(voucherToken,&lt;br/&gt;handover, buttonIds?)" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_15_store_cash_collection_msg_59" value="18. POST /api/v1/stores/:storeId/cash-receipts(rentalId, chargeId, voucherToken, handover, buttonIds?) [buttonIds required if IMMEDIATE]" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="453" y="1303" as="sourcePoint" />
             <mxPoint x="716" y="1303" as="targetPoint" />
@@ -54431,7 +54431,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_15_store_cash_collection_msg_63" value="22. SQL: BEGIN; LOCK users/store/store_staff FOR SHARE; LOCK store_wallets&lt;br/&gt;FOR UPDATE;&lt;br/&gt;LOCK billing_charges &amp; store_cash_vouchers(tokenHash) FOR UPDATE;&lt;br/&gt;verify wallet.balance ≥ amt; UPDATE store_wallets SET balance -= amt;&lt;br/&gt;INSERT wallet_transactions(RENTAL_CASH_COLLECTION_OFFSET); UPDATE voucher=&lt;br/&gt;&#39;CONSUMED&#39;;&lt;br/&gt;settleInitialRentalInTx(STORE_CASH_OFFSET) → PAID, rental_deposits,&lt;br/&gt;PENDING_HANDOVER;&lt;br/&gt;INSERT store_cash_receipts" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_15_store_cash_collection_msg_63" value="22. SQL: BEGIN; LOCK users/store/store_staff FOR SHARE; LOCK store_wallets, billing_charges, store_cash_vouchers FOR UPDATE;&#xa;LOCK iot_button (ORDER BY id ASC) &amp; button_rentals FOR UPDATE FIRST;&#xa;verify wallet.balance &gt;= amt; UPDATE store_wallets SET balance -= amt; INSERT wallet_transactions; UPDATE voucher='CONSUMED';&#xa;settleInitialRentalInTx(STORE_CASH_OFFSET); INSERT store_cash_receipts" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1828" y="1648" as="sourcePoint" />
             <mxPoint x="2366" y="1648" as="targetPoint" />
@@ -54445,7 +54445,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_15_store_cash_collection_msg_65" value="24a. SQL: LOCK iot_button ORDER BY id ASC FOR UPDATE &amp; button_rentals FOR&lt;br/&gt;UPDATE;&lt;br/&gt;handoverRentalButtonsInTx() → rental=&#39;ACTIVE&#39;, button=&lt;br/&gt;&#39;IN_CUSTOMER_CUSTODY&#39;, can_order=true" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_15_store_cash_collection_msg_65" value="24a. handoverRentalButtonsInTx(prelockedButtons, prelockedRental) → rental='ACTIVE', button='IN_CUSTOMER_CUSTODY', can_order=true" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1828" y="1854" as="sourcePoint" />
             <mxPoint x="2366" y="1854" as="targetPoint" />
@@ -54538,7 +54538,7 @@
         <mxCell id="page_seq_16_admin_assign_handover_guard_5" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" value="[Alt Route: POST /api/v1/rentals/:id/activate (@Roles(&#39;SYSTEM_STAFF&#39;))]" vertex="1">
           <mxGeometry height="18" width="496" x="47" y="2591" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_16_admin_assign_handover_actor_6" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontStyle=1;fontSize=11;" value="System Staff" vertex="1">
+        <mxCell id="page_seq_16_admin_assign_handover_actor_6" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontStyle=1;fontSize=11;" value="Admin / SystemAdmin" vertex="1">
           <mxGeometry height="48" width="34" x="133" y="94" as="geometry" />
         </mxCell>
         <mxCell id="page_seq_16_admin_assign_handover_ll_7" edge="1" parent="1" style="edgeStyle=none;endArrow=none;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;html=1;" value="">
@@ -54565,7 +54565,7 @@
             <mxPoint x="690" y="3289" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_16_admin_assign_handover_obj_12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.6;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;u&gt;:SystemStaffRentalsController&lt;/u&gt;" vertex="1">
+        <mxCell id="page_seq_16_admin_assign_handover_obj_12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.6;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value=":AdminRentalsController" vertex="1">
           <mxGeometry height="46" width="190" x="865" y="122" as="geometry" />
         </mxCell>
         <mxCell id="page_seq_16_admin_assign_handover_ll_13" edge="1" parent="1" style="edgeStyle=none;endArrow=none;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;html=1;" value="">
@@ -54688,7 +54688,7 @@
         <mxCell id="page_seq_16_admin_assign_handover_act_46" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
           <mxGeometry height="538" width="12" x="144" y="2671" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_16_admin_assign_handover_msg_47" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="1. POST /api/v1/staff/rentals/:id/&lt;br/&gt;assign-fulfillment(&lt;br/&gt;fulfillmentStoreId, buttonIds)">
+        <mxCell id="page_seq_16_admin_assign_handover_msg_47" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="1. POST /api/v1/admin/rentals/:id/assign-fulfillment (fulfillmentStoreId, buttonIds)&#xa;[or Store: POST /stores/:storeId/rentals/:rentalId/handover-activate]">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="156" y="281" as="sourcePoint" />
@@ -54709,7 +54709,7 @@
             <mxPoint x="954" y="387" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_16_admin_assign_handover_msg_50" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="4. assignFulfillmentAndDevicesStaff(rentalId, storeId, buttonIds)">
+        <mxCell id="page_seq_16_admin_assign_handover_msg_50" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="4. assignFulfillmentAndDevicesAdmin(rentalId, storeId, buttonIds)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="966" y="433" as="sourcePoint" />
@@ -54832,14 +54832,14 @@
             <mxPoint x="2304" y="1673" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_16_admin_assign_handover_msg_67" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="14h. lockedButtons, lockedRental &amp;&lt;br/&gt;effectiveExpiry (+7d trial if&lt;br/&gt;first-time)">
+        <mxCell id="page_seq_16_admin_assign_handover_msg_67" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="14h. lockedButtons &amp; lockedRental (deposit-only model: no trial / no monthly expiry)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2304" y="1750" as="sourcePoint" />
             <mxPoint x="2046" y="1750" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_16_admin_assign_handover_msg_68" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="14i. set paidThrough only if&lt;br/&gt;policy==&#39;LEGACY_CUSTOMER_RENT&#39;">
+        <mxCell id="page_seq_16_admin_assign_handover_msg_68" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="14i. Set endDate = null, paidThrough = null, effectiveExpiresAt = null">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="8" as="offset" />
             <Array as="points">
@@ -54850,7 +54850,7 @@
             <mxPoint x="2046" y="1830" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_16_admin_assign_handover_msg_69" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="14j. SQL: UPDATE button_rentals&lt;br/&gt;SET status=&#39;ACTIVE&#39;, start_date,&lt;br/&gt;end_date, effective_expires_at;&lt;br/&gt;UPDATE iot_button SET customer_id,&lt;br/&gt;custody_store_id=NULL,&lt;br/&gt;inventory_state=&lt;br/&gt;&#39;IN_CUSTOMER_CUSTODY&#39;,&lt;br/&gt;status=&#39;ACTIVE&#39;, can_order=true,&lt;br/&gt;installed_at=NOW();&lt;br/&gt;INSERT device_movements(STORE→&lt;br/&gt;CUSTOMER), rental_audit_logs(&lt;br/&gt;&#39;HANDOVER_RENTAL&#39;); COMMIT">
+        <mxCell id="page_seq_16_admin_assign_handover_msg_69" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="14j. SQL: UPDATE button_rentals SET status='ACTIVE', start_date=NOW(), end_date=NULL, effective_expires_at=NULL;&#xa;UPDATE iot_button SET customer_id, custody_store_id=NULL, inventory_state='IN_CUSTOMER_CUSTODY', status='ACTIVE', can_order=true, installed_at=NOW();&#xa;INSERT device_movements(STORE→CUSTOMER), rental_audit_logs('HANDOVER_RENTAL'); COMMIT">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2046" y="2086" as="sourcePoint" />
@@ -54924,7 +54924,7 @@
             <mxPoint x="414" y="2671" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_16_admin_assign_handover_msg_79" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="15b. Roles(&#39;SYSTEM_STAFF&#39;)&lt;br/&gt;ok">
+        <mxCell id="page_seq_16_admin_assign_handover_msg_79" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="15b. Roles('ADMIN','SYSTEM_ADMIN','SUPER_ADMIN') ok">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="426" y="2731" as="sourcePoint" />
@@ -55287,14 +55287,14 @@
             <mxPoint x="1999" y="781" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_18_return_inspect_refund_msg_67" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="12. SQL: BEGIN; SELECT * FROM rental_returns/iot_button/rental_deposits FOR UPDATE;&lt;br/&gt;UPDATE rental_returns SET status=&#39;RECEIVED&#39;; UPDATE iot_button SET inventory_state=&#39;IN_PLATFORM_WAREHOUSE&#39;,&lt;br/&gt;status=&#39;UNASSIGNED&#39;, custody_store_id=NULL;&lt;br/&gt;INSERT INTO device_movements(CUSTOMER→STORE); INSERT INTO deposit_refunds(PENDING_APPROVAL);&lt;br/&gt;opt (remaining=0) UPDATE button_rentals SET status=&#39;RETURNED&#39;; COMMIT">
+        <mxCell id="page_seq_18_return_inspect_refund_msg_67" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="12. SQL: BEGIN; SELECT rental_returns/iot_button/rental_deposits FOR UPDATE;&#xa;UPDATE rental_returns SET status='RECEIVED'; UPDATE iot_button SET inventory_state='IN_PLATFORM_WAREHOUSE', status='UNASSIGNED', custody_store_id=NULL;&#xa;INSERT device_movements(CUSTOMER→STORE); INSERT deposit_refunds(status='REFUNDED', method='CASH_AT_CUSTOMER_...');&#xa;UPDATE rental_deposits SET held_amount -= settle, refunded_amount += refund, deducted_amount += deduct;&#xa;opt (remaining=0) UPDATE button_rentals SET status='RETURNED'; COMMIT">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2011" y="892" as="sourcePoint" />
             <mxPoint x="2794" y="892" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_18_return_inspect_refund_msg_68" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="13. { button, depositRefund (PENDING_APPROVAL) }">
+        <mxCell id="page_seq_18_return_inspect_refund_msg_68" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="13. { button, depositRefund (REFUNDED immediately in TX) }">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2794" y="936" as="sourcePoint" />
@@ -55343,7 +55343,7 @@
             <mxPoint x="1999" y="1254" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_18_return_inspect_refund_msg_75" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="20. SQL: BEGIN; SELECT * FROM deposit_refunds WHERE refund_id=$1 FOR UPDATE;&lt;br/&gt;SELECT * FROM rental_deposits WHERE rental_id=$1 FOR UPDATE;&lt;br/&gt;UPDATE rental_deposits SET held_amount -= settle, refund_reserved_amount += refund WHERE held_amount ≥ settle;&lt;br/&gt;SELECT * FROM customer_bank_accounts FOR UPDATE; UPDATE deposit_refunds SET status=&#39;PENDING_PAYOUT&#39; + 5-field&lt;br/&gt;snapshot;&lt;br/&gt;INSERT outbox_events(&#39;DEPOSIT_REFUND_APPROVED&#39;); COMMIT">
+        <mxCell id="page_seq_18_return_inspect_refund_msg_75" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="[Legacy fallback only] approveDepositRefundTx -&gt; PENDING_PAYOUT + outbox_events('DEPOSIT_REFUND_APPROVED')">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2011" y="1382" as="sourcePoint" />
@@ -55403,7 +55403,7 @@
             <mxPoint x="2276" y="1830" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_18_return_inspect_refund_msg_83" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="25d. Disburse Cash Deposit Refund to Customer (CASH)">
+        <mxCell id="page_seq_18_return_inspect_refund_msg_83" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="25d. [Legacy PayOS only] OutboxConsumerService -&gt; PayOSPayoutAPI (not used for cash-at-customer return)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2276" y="1933" as="sourcePoint" />
@@ -55487,7 +55487,7 @@
             <mxPoint x="1746" y="2631" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_18_return_inspect_refund_msg_95" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="26g. Verify Cash Handover Receipt (CASH)">
+        <mxCell id="page_seq_18_return_inspect_refund_msg_95" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="26g. [Legacy PayOS only] verifyDepositRefundPayoutEvidence via PayOS GET /v1/payouts/{ref}">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1746" y="2677" as="sourcePoint" />
@@ -55546,7 +55546,7 @@
         <mxCell id="note-20261202-p2-seq18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" value="&lt;b&gt;2026-12-02 PM Sync: 2-Step Return + Condition + Auto-Payout&lt;/b&gt;&lt;br/&gt;• POST /rentals/returns/:returnId/confirm-receipt accepts condition &amp; deductionPercent,&lt;br/&gt;  calculates refundAmount vs deductionAmount, and auto-runs approveDepositRefundTx&lt;br/&gt;  (PENDING_PAYOUT -&gt; Cash Deposit Refund, or REFUNDED when 100% deducted)." vertex="1">
           <mxGeometry height="84" width="560" x="40" y="90" as="geometry" />
         </mxCell>
-        <mxCell id="note-20261203-seq18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" value="&lt;b&gt;2026-12-03 Code Sync (seq-18)&lt;/b&gt;&lt;br/&gt;• Luồng chính cập nhật quy trình 2 bước tự động autoPayout khi Staff confirm-receipt (fallback PENDING_APPROVAL nếu thiếu bank)." vertex="1">
+        <mxCell id="note-20261203-seq18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" value="2026-12-06 Code Sync (seq-18)&#xa;• Luồng chính: POST /rentals/returns/:returnId/confirm-receipt -&gt; confirmReturnReceiptTx chốt ngay depositRefund status='REFUNDED' (CASH_AT_CUSTOMER_...) trong cùng TX, không qua PENDING_APPROVAL hay Outbox." vertex="1">
           <mxGeometry height="54" width="620" x="40" y="90" as="geometry" />
         </mxCell>
       </root>
@@ -55572,7 +55572,7 @@
         <mxCell id="page_seq_20_store_subscription_guard_4" value="[Flow A: Subscribe via Store Wallet / Trial — POST /api/v1/store/subscriptions/subscribe]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="47" y="256" width="544" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_20_store_subscription_guard_5" value="[Flow B: Subscribe / Renew via PayOS — POST /api/v1/store/subscriptions/renew-charge + Webhook]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+        <mxCell id="page_seq_20_store_subscription_guard_5" value="[Flow B: Subscribe / Renew via PayOS (Paid Plans &gt;= 2,000 VND; 0 VND Free Trial skips PayOS &amp; activates via subscribeWithWallet)]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
           <mxGeometry x="47" y="998" width="556" height="18" as="geometry" />
         </mxCell>
         <mxCell id="page_seq_20_store_subscription_actor_6" value="StoreOwner" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontStyle=1;fontSize=11;" vertex="1" parent="1">
@@ -55846,7 +55846,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_20_store_subscription_msg_66" value="17. plan (≥ VND 2,000)" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_20_store_subscription_msg_66" value="17. plan (≥ VND 2,000 -&gt; BillingCharge/PayOS; or 0 VND trial -&gt; isTrial=true, no PayOS)" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="2304" y="1277" as="sourcePoint" />
             <mxPoint x="1236" y="1277" as="targetPoint" />
@@ -56238,7 +56238,7 @@
             <mxPoint x="8" y="0" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_23_store_request_withdrawal_msg_38" value="9. SQL: SELECT * FROM store_withdrawals WHERE store_id=$1 AND&lt;br/&gt;idempotency_key=$2;&lt;br/&gt;SELECT * FROM store_bank_accounts WHERE store_id=$1 AND&lt;br/&gt;verification_status=&#39;BANK_CONFIGURED (verify removed)&#39;" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_23_store_request_withdrawal_msg_38" value="9. SQL: SELECT * FROM store_withdrawals WHERE store_id=$1 AND idempotency_key=$2;&#xa;SELECT * FROM store_bank_accounts WHERE store_id=$1 (by id or default; penny verification removed)" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1531" y="859" as="sourcePoint" />
             <mxPoint x="2069" y="859" as="targetPoint" />
@@ -56661,7 +56661,7 @@
             <mxPoint x="2587" y="1385" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="Yj-rDlSr2Y6mUZkqCMBL-71" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="CAS PENDING → PROCESSING &amp; insert Outbox (Node-3)">
+        <mxCell id="Yj-rDlSr2Y6mUZkqCMBL-71" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="alt [PAYOS_PAYOUT_DELEGATE_TO_WORKER=true]: CAS PENDING → PROCESSING &amp; insert Outbox (Node-3 worker polls)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2599" y="1431" as="sourcePoint" />
@@ -56693,7 +56693,7 @@
             <mxPoint x="2334" y="1626" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="Yj-rDlSr2Y6mUZkqCMBL-75" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="Submit PayOS payout to verified destination with idempotency key">
+        <mxCell id="Yj-rDlSr2Y6mUZkqCMBL-75" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="[else direct dispatch]: CAS claim &amp; dispatchClaimedWithdrawalPayout inline -&gt; PayOS payout (idempotency key)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2334" y="1702" as="sourcePoint" />
@@ -57056,7 +57056,7 @@
         <mxCell id="page_seq_25_order_payment_refund_payout_sync_fguard2_1" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" value="[else: timeout / indeterminate]" vertex="1">
           <mxGeometry height="18" width="480" x="1182" y="876" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_25_order_payment_refund_payout_sync_actor_1" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontStyle=1;fontSize=11;" value="SuperAdmin" vertex="1">
+        <mxCell id="page_seq_25_order_payment_refund_payout_sync_actor_1" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontStyle=1;fontSize=11;" value="StoreOwner" vertex="1">
           <mxGeometry height="48" width="34" x="133" y="96" as="geometry" />
         </mxCell>
         <mxCell id="page_seq_25_order_payment_refund_payout_sync_ll_1" edge="1" parent="1" style="edgeStyle=none;endArrow=none;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;html=1;" value="">
@@ -57065,7 +57065,7 @@
             <mxPoint x="150" y="2450" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_25_order_payment_refund_payout_sync_obj_2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.6;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;u&gt;:AdminController&lt;/u&gt;" vertex="1">
+        <mxCell id="page_seq_25_order_payment_refund_payout_sync_obj_2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.6;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value=":StorePaymentRefundsController" vertex="1">
           <mxGeometry height="46" width="190" x="325" y="122" as="geometry" />
         </mxCell>
         <mxCell id="page_seq_25_order_payment_refund_payout_sync_ll_2" edge="1" parent="1" style="edgeStyle=none;endArrow=none;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;html=1;" value="">
@@ -57215,7 +57215,7 @@
         <mxCell id="page_seq_25_order_payment_refund_payout_sync_act_26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;" value="" vertex="1">
           <mxGeometry height="60" width="12" x="2304" y="2130" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_1" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/store/payment-refunds/obligations/:id/payout (@Roles(STORE_OWNER) · Escrow/Wallet)">
+        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_1" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/store/payment-refunds/obligations/:id/payout (@Roles('STORE_OWNER')) -&gt; initiateStoreOwnerObligationPayout">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="156" y="260" as="sourcePoint" />
@@ -57257,14 +57257,14 @@
             <mxPoint x="966" y="490" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_7" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="[Node-3 Worker] processOutboxDispatchBatch() / poll happens-before ≤ 12s">
+        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_7" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="[Async Timer] PaymentRefundWorkerService polls DB -&gt; calls PaymentRefundsService.dispatchClaimedAttempt()">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="966" y="540" as="sourcePoint" />
             <mxPoint x="1224" y="540" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_8" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST https://api-merchant.payos.vn/v1/payouts (x-idempotency-key)">
+        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_8" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="PaymentRefundsService -&gt; PayOSPayoutAPI: POST https://api-merchant.payos.vn/v1/payouts (x-idempotency-key)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1236" y="600" as="sourcePoint" />
@@ -57299,7 +57299,7 @@
             <mxPoint x="1506" y="820" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_13" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="emitToCustomer &amp; Redis PubSub (ORDER_REFUNDED)">
+        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_13" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="PaymentRefundsService (post-commit) -&gt; EventsGateway: emitToCustomer &amp; Redis PubSub (ORDER_REFUNDED)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1506" y="835" as="sourcePoint" />
@@ -57418,7 +57418,7 @@
             <mxPoint x="1764" y="1790" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_30" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/store/payment-refunds/obligations/:id/sync (Admin blocked on delegated ORDER_REFUND)">
+        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_30" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/store/payment-refunds/obligations/:id/sync (@Roles('STORE_OWNER')) -&gt; syncStoreOwnerObligationStatus">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="156" y="1890" as="sourcePoint" />
@@ -57474,7 +57474,7 @@
             <mxPoint x="1506" y="2190" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_38" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="emit ORDER_REFUNDED">
+        <mxCell id="page_seq_25_order_payment_refund_payout_sync_msg_38" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="PaymentRefundsService (post-commit) -&gt; EventsGateway: emit ORDER_REFUNDED">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1506" y="2210" as="sourcePoint" />
@@ -57670,14 +57670,14 @@
             <mxPoint x="414" y="250" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_26_driver_shift_cod_handover_msg_2" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="updateMyDuty(req.user, dto)">
+        <mxCell id="page_seq_26_driver_shift_cod_handover_msg_2" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="DriversController -&gt; DriversService.updateMyDuty(req.user, dto)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="426" y="285" as="sourcePoint" />
             <mxPoint x="954" y="285" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_26_driver_shift_cod_handover_msg_3" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="UPSERT driver_duties(status=ONLINE, store_id, last_seen_at)">
+        <mxCell id="page_seq_26_driver_shift_cod_handover_msg_3" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="DriversService -&gt; DB: prisma.driverDuty.upsert(status=ONLINE, store_id, last_seen_at)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="966" y="325" as="sourcePoint" />
@@ -58087,7 +58087,7 @@
             <mxPoint x="414" y="250" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_2" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="validateImageMagicBytes() → upload_stream()">
+        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_2" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="MediaController -&gt; MediaService -&gt; Cloudinary: validateImageMagicBytes() → upload_stream()">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="426" y="300" as="sourcePoint" />
@@ -58122,7 +58122,7 @@
             <mxPoint x="1224" y="570" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_7" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="assertStoreHasEffectiveSubscription(storeId)">
+        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_7" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="ProductsService -&gt; StoreSubscriptionsService: validateStoreCanListProducts(storeId)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1236" y="630" as="sourcePoint" />
@@ -58178,21 +58178,21 @@
             <mxPoint x="156" y="1090" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_15" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="PATCH /api/v1/products/:id/inventory (quantity)">
+        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_15" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="PATCH /api/v1/products/:id/inventory ({ availableStock, lowStockThreshold? })">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="156" y="1180" as="sourcePoint" />
             <mxPoint x="684" y="1180" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_16" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="updateInventory(id, dto, req.user)">
+        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_16" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="updateStock(id, dto, req.user)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="696" y="1230" as="sourcePoint" />
             <mxPoint x="1224" y="1230" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_17" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="updateInventoryAtomicTx(productId, storeId, qty)">
+        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_17" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="updateInventoryStock(productId, storeId, availableStock, lowStockThreshold?)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1236" y="1290" as="sourcePoint" />
@@ -58248,7 +58248,7 @@
             <mxPoint x="1494" y="1690" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_25" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="verify ownership &amp; non-overlapping campaign; INSERT product_discounts(ACTIVE)">
+        <mxCell id="page_seq_27_store_catalog_discount_inventory_msg_25" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="ProductDiscountsService -&gt; ProductDiscountsRepository -&gt; DB: verify ownership &amp; non-overlapping campaign; INSERT product_discounts(ACTIVE)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1506" y="1750" as="sourcePoint" />
@@ -58471,14 +58471,14 @@
             <mxPoint x="684" y="600" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_28_customer_address_5km_quote_msg_8" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="SELECT ACTIVE stores with active StoreSubscription &amp; store_customer access">
+        <mxCell id="page_seq_28_customer_address_5km_quote_msg_8" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="StoreCustomersService -&gt; StoreCustomersRepository: findCustomerStores(customerId) [joined stores with status; no ACTIVE/subscription filter]">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="696" y="650" as="sourcePoint" />
             <mxPoint x="2304" y="650" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_28_customer_address_5km_quote_msg_9" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="eligibleStores[]">
+        <mxCell id="page_seq_28_customer_address_5km_quote_msg_9" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="customerStores[]">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2304" y="760" as="sourcePoint" />
@@ -58499,7 +58499,7 @@
             <mxPoint x="954" y="900" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_28_customer_address_5km_quote_msg_12" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="getDeliveryQuote(req.user.userId, dto)">
+        <mxCell id="page_seq_28_customer_address_5km_quote_msg_12" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="OrdersController -&gt; OrdersService.getDeliveryQuote(body, req.user) -&gt; DeliveryEligibilityService.evaluateQuote(...)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="966" y="950" as="sourcePoint" />
@@ -58531,7 +58531,7 @@
             <mxPoint x="1506" y="1170" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_28_customer_address_5km_quote_msg_16" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="get(goong:dist:v2:s:{id}:a:{id}:bike)">
+        <mxCell id="page_seq_28_customer_address_5km_quote_msg_16" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="get(goong:dist:{originLat},{originLng}:{destLat},{destLng}:v:bike)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1506" y="1230" as="sourcePoint" />
@@ -58789,7 +58789,7 @@
             <mxPoint x="966" y="450" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_9" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="200 Device Identified">
+        <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_9" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="201 Device Identified">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="954" y="470" as="sourcePoint" />
@@ -58901,7 +58901,7 @@
             <mxPoint x="1764" y="1160" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_25" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="SELECT store + ACTIVE products">
+        <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_25" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="StoresController -&gt; StoresService.getStoreById(storeId) -&gt; DB: SELECT store + ACTIVE products">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1776" y="1190" as="sourcePoint" />
@@ -58943,7 +58943,7 @@
             <mxPoint x="1224" y="1360" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_31" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="verify GPS addressId &amp; set button_product">
+        <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_31" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="DevicesService -&gt; DevicesRepository -&gt; DB: verify GPS addressId, 5km quote &amp; set button_product">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1236" y="1390" as="sourcePoint" />
@@ -59272,28 +59272,28 @@
             <mxPoint x="1776" y="1060" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_31_iot_telemetry_notifications_msg_19" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="201 Token Registered">
+        <mxCell id="page_seq_31_iot_telemetry_notifications_msg_19" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="200 Token Registered">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1776" y="1090" as="sourcePoint" />
             <mxPoint x="2844" y="1090" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_31_iot_telemetry_notifications_msg_20" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="GET /api/v1/notifications -&gt; PATCH /:id/read -&gt; DELETE /fcm-token">
+        <mxCell id="page_seq_31_iot_telemetry_notifications_msg_20" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="GET /api/v1/notifications | PATCH /:id/read | DELETE /fcm-token">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2844" y="1200" as="sourcePoint" />
             <mxPoint x="1776" y="1200" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_31_iot_telemetry_notifications_msg_21" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="dispatchPush / list / markAsRead / unregisterFcmToken">
+        <mxCell id="page_seq_31_iot_telemetry_notifications_msg_21" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="list / markAsRead / unregisterFcmToken (no FCM push triggered here)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1776" y="1240" as="sourcePoint" />
             <mxPoint x="2034" y="1240" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_31_iot_telemetry_notifications_msg_22" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="sendPushToUser() -&gt; Firebase Multicast">
+        <mxCell id="page_seq_31_iot_telemetry_notifications_msg_22" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="[Separate Business Event] NotificationsService.sendPushToUser() -&gt; Firebase Multicast">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="2046" y="1290" as="sourcePoint" />
@@ -59521,7 +59521,7 @@
             <mxPoint x="414" y="250" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_33_phone_google_auth_media_msg_2" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="registerByPhone(dto)">
+        <mxCell id="page_seq_33_phone_google_auth_media_msg_2" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="POST /api/v1/auth/google-login(GoogleLoginDto.token)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="426" y="290" as="sourcePoint" />
@@ -59535,7 +59535,7 @@
             <mxPoint x="1224" y="320" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_33_phone_google_auth_media_msg_4" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="verifyFirebasePhoneToken(firebaseIdToken)">
+        <mxCell id="page_seq_33_phone_google_auth_media_msg_4" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="googleOAuthClient.verifyIdToken(token)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1236" y="350" as="sourcePoint" />
@@ -59584,7 +59584,7 @@
             <mxPoint x="696" y="530" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_33_phone_google_auth_media_msg_11" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="201 Phone Registered">
+        <mxCell id="page_seq_33_phone_google_auth_media_msg_11" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="200 { accessToken, refreshToken, user }">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="684" y="560" as="sourcePoint" />
@@ -59640,7 +59640,7 @@
             <mxPoint x="1236" y="790" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_33_phone_google_auth_media_msg_19" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="Find by firebaseUid OR phone [require phoneVerifiedAt != NULL]">
+        <mxCell id="page_seq_33_phone_google_auth_media_msg_19" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="Find or provision User by email/googleId (role=CUSTOMER, status=ACTIVE)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1236" y="810" as="sourcePoint" />
@@ -59794,7 +59794,7 @@
             <mxPoint x="954" y="1500" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_33_phone_google_auth_media_msg_41" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="uploadStoreLogo -&gt; uploadImageBuffer(stores/{id}/logo)">
+        <mxCell id="page_seq_33_phone_google_auth_media_msg_41" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="StoresController -&gt; StoresService.uploadStoreLogo(storeId, file, req.user) -&gt; MediaService.uploadImageBuffer(stores/{id}/logo)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="966" y="1520" as="sourcePoint" />
@@ -59903,7 +59903,7 @@
             <mxPoint x="355" y="165" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_38_store_wallet_topup_cod_credit_m_1" value="createTopupLink(storeId, amount)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+        <mxCell id="page_seq_38_store_wallet_topup_cod_credit_m_1" value="StoreWalletController (@Roles(STORE_OWNER/ADMIN)) -&gt; BillingChargesService.createStoreWalletTopupCharge &amp; createPayosPaymentRequestForCharge (purpose=STORE_WALLET_TOPUP)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="355" y="219" as="sourcePoint" />
             <mxPoint x="565" y="219" as="targetPoint" />
@@ -59915,25 +59915,25 @@
             <mxPoint x="985" y="273" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_38_store_wallet_topup_cod_credit_m_3" value="PayOS Webhook PAID -&gt; Credit StoreWallet (+amount)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+        <mxCell id="page_seq_38_store_wallet_topup_cod_credit_m_3" value="PaymentsController / BillingChargesService -&gt; BillingChargesRepository: PayOS Webhook PAID -&gt; Credit StoreWallet (+amount, ledger=WALLET_TOPUP)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="985" y="327" as="sourcePoint" />
             <mxPoint x="565" y="327" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_38_store_wallet_topup_cod_credit_m_4" value="Deliver COD Order -&gt; Settle COD_COMMISSION_DEBIT" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+        <mxCell id="page_seq_38_store_wallet_topup_cod_credit_m_4" value="[Checkout Gate] OrdersRepository.assertCodCreditLimitInTx(storeId) on new COD order: if balance &lt;= -100,000 VND -&gt; 400 STORE_COD_CREDIT_LIMIT_EXCEEDED" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="145" y="381" as="sourcePoint" />
             <mxPoint x="775" y="381" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_38_store_wallet_topup_cod_credit_m_5" value="Check StoreWallet &gt;= -100,000 VND credit limit (FOR UPDATE)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+        <mxCell id="page_seq_38_store_wallet_topup_cod_credit_m_5" value="[Delivery Settlement] At DELIVERED/COMPLETED -&gt; OrdersRepository.debitCodCommissionInTx(storeId, orderId)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="775" y="435" as="sourcePoint" />
             <mxPoint x="1195" y="435" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_38_store_wallet_topup_cod_credit_m_6" value="Commit WalletLedger or 409 Insufficient COD Credit" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=5 3;strokeColor=#000000;strokeWidth=1.3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+        <mxCell id="page_seq_38_store_wallet_topup_cod_credit_m_6" value="Idempotent WalletLedger (COD_COMMISSION_DEBIT) committed (existing order is NOT blocked by credit limit at delivery)" style="html=1;verticalAlign=bottom;endArrow=open;endFill=0;dashed=1;dashPattern=5 3;strokeColor=#000000;strokeWidth=1.3;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1195" y="489" as="sourcePoint" />
             <mxPoint x="145" y="489" as="targetPoint" />

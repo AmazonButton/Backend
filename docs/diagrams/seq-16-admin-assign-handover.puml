@@ -6,17 +6,17 @@ title [SEQ G5-03] Sequence Diagram [SEQ 16]: System Staff Phân công Cửa hàn
 actor "System Staff" as P1
 participant ":JwtAuthGuard" as P2
 participant ":RolesGuard" as P3
-participant ":SystemStaffRentalsController" as P4
+participant ":AdminRentalsController" as P4
 participant ":RentalsController" as P5
 participant ":RentalsService" as P6
 participant ":RentalsRepository" as P7
 participant ":RentalHandoverTx" as P8
 participant "db:PostgreSQL" as P9
 
-P1 -> P2 : 1. POST /api/v1/staff/rentals/:id/ | assign-fulfillment( | fulfillmentStoreId, buttonIds)
+P1 -> P2 : 1. POST /api/v1/admin/rentals/:id/ | assign-fulfillment( | fulfillmentStoreId, buttonIds)
 P2 -> P3 : 2. JWT ok → check @Roles('ADMIN', | 'SYSTEM_ADMIN','SUPER_ADMIN')
 P3 -> P4 : 3. assignFulfillment(id, dto, req)
-P4 -> P6 : 4. assignFulfillmentAndDevicesStaff(rentalId, storeId, buttonIds)
+P4 -> P6 : 4. assignFulfillmentAndDevicesAdmin(rentalId, storeId, buttonIds)
 P6 -> P7 : 5. assignFulfillmentAndDevices | AdminTx(...) [retry]
 P7 -> P9 : 6. SQL: BEGIN; SELECT * FROM button_rentals WHERE rental_id=$1 FOR UPDATE | (PENDING_HANDOVER); | verify store ACTIVE & count == button_quantity; | LOOP SELECT * FROM iot_button FOR UPDATE (ALLOCATED_TO_STORE, matching | custody_store_id); | UPDATE button_rentals SET fulfillment_store_id=$2; UPDATE iot_button SET | rental_id, ASSIGNED_TO_RENTAL; | INSERT device_movements(STORE→RENTAL), rental_audit_logs( | 'ASSIGN_FULFILLMENT_AND_DEVICES'); COMMIT
 P9 --> P7 : 7. assignedRental
@@ -26,8 +26,8 @@ P6 --> P4 : 10. RentalResponseDto
 P4 --> P3 : 11. 201 OK
 P3 --> P2 : 12. 201 OK
 P2 --> P1 : 13. 201 Fulfillment & Devices | Assigned
-alt System Staff Handover: POST /api/v1/staff/rentals/:id/handover
-  P1 -> P2 : 14a. POST /api/v1/staff/rentals/ | :id/handover(note)
+alt System Staff Handover: POST /api/v1/admin/rentals/:id/handover
+  P1 -> P2 : 14a. POST /api/v1/admin/rentals/ | :id/handover(note)
   P2 -> P3 : 14b. Roles('ADMIN','SYSTEM_ADMIN', | 'SUPER_ADMIN') ok
   P3 -> P4 : 14c. handoverRental(id, dto, req)
   P4 -> P6 : 14d. handoverRental(rentalId, staffUser, note)

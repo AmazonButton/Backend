@@ -4,10 +4,10 @@ autonumber
 title [SEQ G4-06] SEQ 25 — Store Owner / Admin Order Refund Payout, Hold/Debit & Reconciliation
 
 actor "StoreOwner" as P1
-actor "SuperAdmin" as P2
+actor "StoreOwner" as P2
 participant ":IdempotencyInterceptor" as P3
 participant ":StorePaymentRefundsController" as P4
-participant ":AdminController" as P5
+participant ":StorePaymentRefundsController" as P5
 participant ":PayoutWebhookController" as P6
 participant ":PaymentRefundsService" as P7
 participant "worker:PaymentRefundWorkerService" as P8

@@ -20,7 +20,7 @@ P4 -> P5 : lookupByCode(code)
 P5 -> P8 : SELECT * FROM iot_button WHERE device_id=$1 OR button_code=$1
 P8 --> P5 : button
 P5 --> P4 : { deviceId, buttonCode, status, isClaimed, canClaim }
-P4 --> P2 : 200 Device Identified
+P4 --> P2 : 201 Device Identified
 alt WIFI_CONNECTED (ip)
   P1 -> P2 : Enter 2.4GHz SSID & Password
   P2 -> P3 : write 0000FFF2({ ssid, pass }) & listen/poll 0000FFF3

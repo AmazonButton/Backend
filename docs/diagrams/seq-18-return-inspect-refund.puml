@@ -29,7 +29,7 @@ P2 -> P4 : POST /api/v1/rentals/returns/:returnId/confirm-receipt\n(@Roles('STOR
 P4 -> P7 : confirmReturnReceipt(returnId, req.user, inspectionNote, { condition, deductionPercent, autoPayout })
 P7 -> P7 : compute deductionPercent (GOOD=0%, MINOR_DAMAGE=30%, SEVERE_DAMAGE=70..100%)
 P7 -> P8 : confirmReturnReceiptTx(returnId, user, note, options)
-P8 -> P11 : BEGIN; lock rental_returns / iot_button / rental_deposits FOR UPDATE;\nUPDATE rental_returns(RECEIVED); UPDATE iot_button(IN_PLATFORM_WAREHOUSE, UNASSIGNED, custody_store_id=NULL);\nINSERT device_movements; INSERT deposit_refunds(PENDING_APPROVAL, amount, deduction_amount);\nopt (remaining=0) UPDATE button_rentals(RETURNED); COMMIT
+P8 -> P11 : BEGIN; lock rental_returns / iot_button / rental_deposits FOR UPDATE;\nUPDATE rental_returns(RECEIVED); UPDATE iot_button(IN_PLATFORM_WAREHOUSE, UNASSIGNED, custody_store_id=NULL);\nINSERT device_movements; INSERT deposit_refunds(REFUNDED (CASH_AT_CUSTOMER_... in confirmReturnReceiptTx), amount, deduction_amount);\nopt (remaining=0) UPDATE button_rentals(RETURNED); COMMIT
 P11 --> P8 : { button, depositRefund }
 P8 --> P7 : receiptResult
 
@@ -39,12 +39,12 @@ opt autoPayout !== false
     P8 -> P11 : BEGIN; lock deposit_refunds & rental_deposits FOR UPDATE;\nUPDATE rental_deposits(held -= settle, refund_reserved += refund, deducted += deduction);\nUPDATE deposit_refunds(PENDING_PAYOUT + bank snapshot, or REFUNDED if amount==0);\nINSERT outbox_events('DEPOSIT_REFUND_APPROVED'); COMMIT
     P11 --> P8 : autoApproved (PENDING_PAYOUT / REFUNDED)
   else no VERIFIED bank account
-    P7 --> P7 : graceful fallback: keep depositRefund in PENDING_APPROVAL
+    P7 --> P7 : graceful fallback: keep depositRefund in REFUNDED (CASH_AT_CUSTOMER_... in confirmReturnReceiptTx)
   end
 end
 P7 ->> P12 : emitToCustomer / emitToStore / emitToAdmin('RENTAL_RETURN_CONFIRMED')
 P7 --> P4 : receiptDto
-P4 --> P2 : 201 Return Confirmed (Auto-Payout Queued or Fallback PENDING_APPROVAL)
+P4 --> P2 : 201 Return Confirmed (Auto-Payout Queued or Fallback REFUNDED (CASH_AT_CUSTOMER_... in confirmReturnReceiptTx))
 
 opt Manual Fallback: POST /api/v1/rentals/refunds/:refundId/approve (@Roles('ADMIN','SYSTEM_ADMIN','SUPER_ADMIN'))
   P2 -> P4 : approveDepositRefund(refundId, req.user)

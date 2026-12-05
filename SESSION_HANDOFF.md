@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-06] Fix All 35 Sequence Diagram Findings (`S01`–`S35`) Against Backend Source
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Fixed all **7 `LỆCH LUỒNG CHÍNH`** Sequence Diagrams (`G1-02`, `G1-05`, `G4-06`, `G5-01`, `G5-03`, `G5-04`, `G6-03`) and **15 `MỘT PHẦN`** Sequence Diagrams (`S01`–`S35`) in `BRD/ERD_Level_3_Editable.drawio` and synced `docs/diagrams/seq-*.puml` per `docs/reviews/2026-12-06-all-sequence-backend-review.txt`.
+
 ### [2026-12-06] Rebuild `CLS G1`–`CLS G6` In Strict Black-and-White UML Style With Full Classes
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

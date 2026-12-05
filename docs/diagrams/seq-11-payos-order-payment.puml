@@ -53,7 +53,7 @@ alt code == '00' && data.code == '00' && tx.status != 'PAID'
   P5 -> P10 : 30f. emitToStore, opt Driver & Customer('ORDER_PAYMENT_CONFIRMED') + Push
 else else: webhook failure code
   P5 -> P7 : 31a. updateTransactionStatus(txId, 'FAILED')
-  P7 -> P9 : 31b. SQL: UPDATE payment_transaction SET status='FAILED'
+  P7 -> P9 : 31b. SQL: UPDATE payment_transaction SET status='FAILED' WHERE id=$1 AND status='PENDING'
   P9 --> P7 : 31c. updated
   P7 --> P5 : 31d. done
 end
