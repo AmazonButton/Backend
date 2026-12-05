@@ -23,7 +23,7 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 | 13 | `[ACT14] Order Cancellation, Payment Switch & Late Receipt` | `page_act14_order_cancel_switch_late_receipt` | Chính |
 | 14 | `[ACT10] Store Withdrawal & PayOS Payout` | `page_act10_store_withdrawal_payout` | Chính |
 | 15 | `[ACT11] Rental Contract Extension` | `page_act11_rental_extension` | Chính |
-| 16 | `[ACT12] Warranty Intake & Handling` | `page_act12_warranty_handling` | Chính |
+| 16 | `[ACT12] Warranty Intake & Handling` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 17 | `[ACT13] Button Return & Deposit Refund` | `page_act13_return_and_deposit_refund` | Chính |
 | 18 | `[ACT-SUP1] Didit eKYC Verification` *(Đã gỡ bỏ khỏi backend & Draw.io)* | `—` | Đã gỡ |
 | 19 | `[ACT-SUP2] Store Cash Voucher Collection` | `page_act_sup2_store_cash_collection` | Bổ trợ |
@@ -216,13 +216,8 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 
 ---
 
-### [ACT12] Tiếp nhận & Xử lý Bảo hành Nút bấm (`[ACT12] Warranty Intake & Handling`)
-* **Swimlanes**: `Owner / Customer` | `ADMIN / SYSTEM_STAFF` | `System`
-* **Luồng chạy**:
-  1. Chủ Store hoặc Nhân viên/Admin tạo phiếu bảo hành `WarrantyTicket ('PENDING')` cho nút hỏng (mỗi nút tối đa 1 phiếu `PENDING`).
-  2. `SYSTEM_STAFF / ADMIN` đánh giá nhóm lỗi (`GROUP_A/B`: 0% khấu trừ, `GROUP_C`: 30%, `GROUP_D`: 70–100%):
-     * **Đổi 1-1 (`approveSwapAtomicTx()`, chỉ `GROUP_A`)**: Đưa nút cũ sang `DEFECTIVE_RETURN / INACTIVE`, gắn nút mới cùng cấu hình sản phẩm vào hợp đồng hiện tại (`APPROVED_SWAP`, tác động tiền cọc = 0đ), tự động `REJECTED` các phiếu `PENDING` khác trên nút cũ.
-     * **Khóa nút hỏng (`lockDeviceAtomicTx()`)**: Chuyển nút sang `DISABLED / DEFECTIVE_RETURN`, tách khỏi hợp đồng, tạo bản ghi `DepositRefund ('PENDING_APPROVAL')` theo tỷ lệ khấu trừ tính từ `rental_deposits.held_amount`, đóng phiếu sang `'RESOLVED'`. (Nếu chỉ từ chối/đóng không đổi: `PATCH /reject` hoặc `/resolve`).
+### [ACT12] ~~Tiếp nhận & Xử lý Bảo hành Nút bấm~~ *(Đã gỡ bỏ)*
+> **[Cập nhật 05/12/2026]** Luồng bảo hành nút bấm (`[ACT12]`) đã được gỡ bỏ khỏi hệ thống và Draw.io.
 
 ---
 
@@ -230,8 +225,8 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 * **Swimlanes**: `Customer` | `Store Owner / SYSTEM_STAFF` | `ADMIN / SUPER_ADMIN` | `System`
 * **Luồng chạy**:
   1. Khách gửi yêu cầu trả nút (`POST /rentals/:id/return-requests`, chưa bắt buộc có TK NH xác minh ngay lúc gửi) -> `createReturnRequestTx()` tạo `RentalReturn ('PENDING_RECEIPT')` và khóa đặt hàng (`RETURN_IN_TRANSIT`, `canOrder=false`).
-  2. Chủ Store / `SYSTEM_STAFF` nhận nút vật lý, kiểm tra (`GOOD` 0%, `MINOR_DAMAGE` 30%, `SEVERE_DAMAGE` 70–100%) và xác nhận (`confirmReturnReceiptTx()`) -> `RentalReturn = 'RECEIVED'`, **factory-reset nút về kho trống hệ thống (`IN_PLATFORM_WAREHOUSE / UNASSIGNED`, xóa `custodyStoreId`)** để có thể cấp phát lại cho cửa hàng khác, đồng thời khởi tạo `DepositRefund ('PENDING_APPROVAL')` (hoặc đến từ nhánh khóa bảo hành ở `ACT12`).
-  3. **Tự động duyệt & Chi hoàn cọc (`autoPayout !== false`)**: Mặc định sau khi xác nhận nhận nút, hệ thống gọi ngay `approveDepositRefundTx()` (nếu `refundAmount > 0` mà Khách chưa có TK NH `VERIFIED`, giữ `DepositRefund` ở `PENDING_APPROVAL` để fallback cho Admin duyệt tay sau khi khách hoàn tất liên kết TK NH ở `ACT07A`).
+  2. Chủ Store / `SYSTEM_STAFF` nhận nút vật lý, kiểm tra (`GOOD` 0%, `MINOR_DAMAGE` 30%, `SEVERE_DAMAGE` 70–100%) và xác nhận (`confirmReturnReceiptTx()`) -> `RentalReturn = 'RECEIVED'`, **factory-reset nút về kho trống hệ thống (`IN_PLATFORM_WAREHOUSE / UNASSIGNED`, xóa `custodyStoreId`)** để có thể cấp phát lại cho cửa hàng khác, đồng thời khởi tạo `DepositRefund ('PENDING_APPROVAL')`.
+  3. **Tự động duyệt & Chi hoàn cọc (`autoPayout !== false`)**: Mặc định sau khi xác nhận nhận nút, hệ thống gọi ngay `approveDepositRefundTx()` (nếu `refundAmount > 0` mà Khách chưa có TK NH `VERIFIED`, giữ `DepositRefund` ở `PENDING_APPROVAL` để fallback cho Admin duyệt tay sau khi khách liên kết TK NH trong Hồ sơ cá nhân).
   4. **Duyệt Tài chính qua `ADMIN / SUPER_ADMIN` (`POST /rentals/refunds/:refundId/approve` — `SYSTEM_STAFF` bị chặn `403`)**:
      * Hệ thống thực hiện **một giao dịch nguyên tử duy nhất `approveDepositRefundTx()`**: khóa `deposit_refunds` & `rental_deposits FOR UPDATE`, chuyển `held_amount -> refund_reserved_amount`, rồi rẽ nhánh theo số tiền hoàn ròng:
        * **Nhánh khấu trừ 100% (`refundAmount == 0`)**: Vẫn **bắt buộc đi qua bước Admin duyệt ở trên**, nhưng bỏ qua kiểm tra TK ngân hàng và bỏ qua bước Outbox chuyển khoản; gán `status = 'REFUNDED'`, `providerReferenceId = 'WARRANTY_DEDUCTION_{id}'` ngay khi commit transaction!

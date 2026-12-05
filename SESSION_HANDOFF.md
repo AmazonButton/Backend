@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Remove ACT12 (Warranty Intake & Handling) From Draw.io & Mark Deprecated
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Removed Draw.io tab `page_act12_warranty_handling` (`ACT12`) from `BRD/ERD_Level_3_Editable.drawio`.
+  - Marked `docs/diagrams/act-12-warranty-handling.puml` as `[REMOVED / DEPRECATED]`, updated `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`ACT12` removed & `ACT13` cross-references cleaned up).
+
 ### [2026-12-05] Remove Rental Plan Check From ACT08B (Diagrams & Docs Only)
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

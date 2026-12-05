@@ -2,7 +2,7 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT12 — Warranty Intake & Handling
+title [REMOVED / DEPRECATED] ACT12 — Warranty Intake & Handling (Warranty flow removed)
 
 state "Store Owner / System Staff" as page_act12_warranty_handling_lane_0 {
   state "Create Warranty Ticket with Fault | Info" as a_open
