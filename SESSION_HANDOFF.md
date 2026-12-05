@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Remove Rental Plan Check From ACT08B (Diagrams & Docs Only)
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-08b-iot-button-order.puml`, Draw.io tab `page_act08b_iot_button_order`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT08B]`): replaced `Validate Button Custody & Rental` / `Button & Rental Eligible?` with `Validate Button Custody & Active Status` / `Button Active & Claimed?` (deposit-only button lifecycle, no rental-expiry check).
+
 ### [2026-12-05] Remove Goong 5km Re-Check From ACT08B Diagram (Diagrams & Docs Only)
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

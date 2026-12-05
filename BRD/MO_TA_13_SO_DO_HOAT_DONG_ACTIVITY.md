@@ -158,7 +158,7 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
   1. Nút ESP32-S3 gửi `POST /iot/events` kèm các header chữ ký `x-device-id`, `x-timestamp`, `x-nonce`, `x-signature`.
   2. `System` kiểm tra độ lệch thời gian (`|now - ts| <= 300s`), `button.status === 'ACTIVE'`, xác thực HMAC-SHA256 và ghi `device_nonces` chống replay (`401 / 403 / 409`).
   3. Phân nhánh `eventType`: `HEARTBEAT` hoặc `CANCEL` (`60s`) đi xử lý riêng; với nhấn đặt hàng (`PRESS`), kiểm tra `2.5s Debounce` & `30s Lease` (nếu trùng trả ngay `Return Debounce / Duplicate Status` và kết thúc).
-  4. Xác nhận trạng thái nút (`IN_CUSTOMER_CUSTODY`, `canOrder != false`, `ButtonRental ACTIVE` chưa hết hạn; không cần kiểm tra lại 5km vì đã kiểm tra lúc cài đặt nút ở `ACT06`), rồi chạy transaction kiểm tra **tồn kho sản phẩm (`Stock Available & Tx Valid?`)**, tăng `reserved_quantity`, tạo đơn `PENDING / UNPAID` và hoàn tất lease.
+  4. Xác nhận trạng thái nút (`IN_CUSTOMER_CUSTODY`, `ACTIVE`, `canOrder != false`; không cần kiểm tra gói thuê hay 5km), rồi chạy transaction kiểm tra **tồn kho sản phẩm (`Stock Available & Tx Valid?`)**, tăng `reserved_quantity`, tạo đơn `PENDING / UNPAID` và hoàn tất lease.
   5. Hết cửa sổ hủy 60 giây (`Await 60s Cancellation Window`), `System` tự động chốt `CONFIRMED` để chuyển sang `ACT09`.
 
 ---

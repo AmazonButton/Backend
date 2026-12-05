@@ -17,8 +17,8 @@ state "System" as page_act08b_iot_button_order_lane_1 {
   state "Check 2.5s Debounce & 30s Lease" as sys_lease
   state "Debounced or | Duplicate Press?" as dec_dup <<choice>>
   state "Return Debounce / Duplicate Status" as sys_ret_dup
-  state "Validate Button Custody & Rental" as sys_chk_btn
-  state "Button & Rental | Eligible?" as dec_btn_ok <<choice>>
+  state "Validate Button Custody & Active Status" as sys_chk_btn
+  state "Button Active & | Claimed?" as dec_btn_ok <<choice>>
   state "Mark Lease Failed" as sys_fail_lease
   state "Execute Atomic Button Order Tx" as sys_sp_ord
   state "Stock Available | & Tx Valid?" as dec_inv <<choice>>

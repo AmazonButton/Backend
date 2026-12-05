@@ -34975,10 +34975,10 @@
         <mxCell id="sys_ret_dup" parent="page_act08b_iot_button_order_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Return Debounce / Duplicate Status&lt;/b&gt;" vertex="1">
           <mxGeometry height="64" width="180" x="90" y="536" as="geometry" />
         </mxCell>
-        <mxCell id="sys_chk_btn" parent="page_act08b_iot_button_order_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Validate Button Custody &amp; Rental&lt;/b&gt;" vertex="1">
+        <mxCell id="sys_chk_btn" parent="page_act08b_iot_button_order_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Validate Button Custody &amp; Active Status&lt;/b&gt;" vertex="1">
           <mxGeometry height="74" width="350" x="333" y="634" as="geometry" />
         </mxCell>
-        <mxCell id="dec_btn_ok" parent="page_act08b_iot_button_order_lane_1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Button &amp; Rental&lt;br&gt;Eligible?&lt;/b&gt;" vertex="1">
+        <mxCell id="dec_btn_ok" parent="page_act08b_iot_button_order_lane_1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Button Active &amp;&lt;br&gt;Claimed?&lt;/b&gt;" vertex="1">
           <mxGeometry height="66" width="186" x="415" y="742" as="geometry" />
         </mxCell>
         <mxCell id="sys_fail_lease" parent="page_act08b_iot_button_order_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Mark Lease Failed&lt;/b&gt;" vertex="1">
@@ -34998,6 +34998,9 @@
         </mxCell>
         <mxCell id="sys_wk_conf" parent="page_act08b_iot_button_order_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Auto-Confirm Order After Window&lt;/b&gt;" vertex="1">
           <mxGeometry height="68" width="340" x="338" y="1282" as="geometry" />
+        </mxCell>
+        <mxCell id="page_act08b_iot_button_order_e17" edge="1" parent="page_act08b_iot_button_order_lane_1" source="dec_btn_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="sys_sp_ord" value="[true]">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_act08b_iot_button_order_lane_2" parent="page_act08b_iot_button_order_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Customer" vertex="1">
           <mxGeometry height="1580" width="420" x="1230" y="32" as="geometry" />
@@ -35068,9 +35071,6 @@
         <mxCell id="page_act08b_iot_button_order_e15" edge="1" parent="1" source="dec_btn_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="sys_fail_lease" value="[false]">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_act08b_iot_button_order_e17" edge="1" parent="1" source="dec_btn_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="sys_sp_ord" value="[true]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="page_act08b_iot_button_order_e22" edge="1" parent="1" source="sys_sp_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="dec_inv" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
@@ -35097,9 +35097,7 @@
         <mxCell id="page_act08b_iot_button_order_e28" edge="1" parent="1" source="cus_wait_win" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" target="sys_wk_conf" value="[not cancelled within 60s]">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1490" y="1406" />
-              <mxPoint x="1140" y="1406" />
-              <mxPoint x="1140" y="1434" />
+              <mxPoint x="1490" y="1434" />
             </Array>
             <mxPoint x="1490" y="1360" as="sourcePoint" />
           </mxGeometry>
