@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Simplify ACT20 (IoT Telemetry & Alerts) Into 3 Compact Swimlanes
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Compacted `docs/diagrams/act-20-iot-telemetry-notifications.puml`, Draw.io `page_act20_iot_telemetry_notifications`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT20]`) from 4 swimlanes to 3 swimlanes (`IoT Button (ESP32-S3)` | `System` | `Store Owner / Customer / Admin`), merging WebSocket broadcast into `Save Alert & Broadcast WebSocket`, removing the redundant final merge diamond, and replacing raw API/column labels with concise action verbs.
+
 ### [2026-12-05] Fix ACT19 Wi-Fi Test Order & Sync Simplified Flow With Draw.io
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

@@ -2,26 +2,22 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT20 — IoT Telemetry Ingestion, Fault Alert Broadcast & Notifications
+title ACT20 — IoT Telemetry, Fault Alert & Notifications
 
 state "IoT Button (ESP32-S3)" as page_act20_iot_telemetry_notifications_lane_0 {
-  state "Send POST /iot/telemetry (battery, voltage, rssi, ip, fw)" as page_act20_iot_telemetry_notifications_send_tel
-  state "Receive 201 Telemetry Ack" as page_act20_iot_telemetry_notifications_ack_ok
+  state "Send Device Telemetry" as page_act20_iot_telemetry_notifications_send_tel
+  state "Receive Telemetry Ack" as page_act20_iot_telemetry_notifications_ack_ok
 }
 state "System" as page_act20_iot_telemetry_notifications_lane_1 {
-  state "Verify HMAC-SHA256 & Device Nonce" as page_act20_iot_telemetry_notifications_hmac_chk
-  state "Valid HMAC & Fresh Nonce?" as page_act20_iot_telemetry_notifications_dec_hmac <<choice>>
-  state "Reject 401 / 409 Replay Error" as page_act20_iot_telemetry_notifications_rej_401
-  state "Update battery_level, ip_address, firmware_version in DB" as page_act20_iot_telemetry_notifications_upd_bat
-  state "Battery Below 20% or Fault Code?" as page_act20_iot_telemetry_notifications_dec_alert <<choice>>
-  state "Insert Notification (5m Idempotency Key)" as page_act20_iot_telemetry_notifications_save_notif
-}
-state "Realtime WebSocket" as page_act20_iot_telemetry_notifications_lane_2 {
-  state "Emit DEVICE_FAULT_ALERT (Admin / Store / Customer)" as page_act20_iot_telemetry_notifications_ws_emit
+  state "Verify Device Signature" as page_act20_iot_telemetry_notifications_hmac_chk
+  state "Valid Signature?" as page_act20_iot_telemetry_notifications_dec_hmac <<choice>>
+  state "Reject Telemetry Request" as page_act20_iot_telemetry_notifications_rej_401
+  state "Update Device Status" as page_act20_iot_telemetry_notifications_upd_bat
+  state "Low Battery (<20%) or Fault?" as page_act20_iot_telemetry_notifications_dec_alert <<choice>>
+  state "Save Alert & Broadcast WebSocket" as page_act20_iot_telemetry_notifications_save_notif
 }
 state "Store Owner / Customer / Admin" as page_act20_iot_telemetry_notifications_lane_3 {
-  state "View Alert & Mark Read (PATCH /notifications/:id/read)" as page_act20_iot_telemetry_notifications_read_notif
-  state "Telemetry Flow Complete" as page_act20_iot_telemetry_notifications_m_end <<choice>>
+  state "View Alert & Mark as Read" as page_act20_iot_telemetry_notifications_read_notif
 }
 
 [*] --> page_act20_iot_telemetry_notifications_send_tel
@@ -34,10 +30,8 @@ page_act20_iot_telemetry_notifications_upd_bat --> page_act20_iot_telemetry_noti
 page_act20_iot_telemetry_notifications_dec_alert --> page_act20_iot_telemetry_notifications_ack_ok : "[false]"
 page_act20_iot_telemetry_notifications_ack_ok --> [*]
 page_act20_iot_telemetry_notifications_dec_alert --> page_act20_iot_telemetry_notifications_save_notif : "[true]"
-page_act20_iot_telemetry_notifications_save_notif --> page_act20_iot_telemetry_notifications_ws_emit
-page_act20_iot_telemetry_notifications_ws_emit --> page_act20_iot_telemetry_notifications_read_notif
-page_act20_iot_telemetry_notifications_read_notif --> page_act20_iot_telemetry_notifications_m_end
-page_act20_iot_telemetry_notifications_m_end --> [*]
+page_act20_iot_telemetry_notifications_save_notif --> page_act20_iot_telemetry_notifications_read_notif
+page_act20_iot_telemetry_notifications_read_notif --> [*]
 
 caption [ACT20] Telemetry, Alerts & Notifications
 @enduml

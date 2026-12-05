@@ -296,15 +296,15 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 ---
 
 ### [ACT20] Thu thập Telemetry IoT, Cảnh báo Lỗi & Thông báo Realtime (`[ACT20] Telemetry, Alerts & Notifications`)
-* **Swimlanes**: `IoT Button (ESP32-S3)` | `System` | `Realtime WebSocket` | `Store Owner / Customer / Admin`
+* **Swimlanes**: `IoT Button (ESP32-S3)` | `System` | `Store Owner / Customer / Admin`
 * **Luồng chạy đúng theo sơ đồ**:
-  1. **(`IoT Button` → `System`)** Nút bấm gửi `POST /iot/telemetry` (`battery`, `voltage`, `rssi`, `ip`, `fw`).
-  2. **(`System` — Decision `Valid HMAC & Fresh Nonce?`)** Kiểm tra chữ ký `HMAC-SHA256` và `device_nonce`:
-     * `[false]`: Từ chối `401 / 409 Replay Error` → Kết thúc.
-     * `[true]`: Cập nhật `battery_level`, `ip_address`, `firmware_version` vào DB.
-  3. **(`System` — Decision `Battery Below 20% or Fault Code?`)**:
-     * `[false]`: Trả về `201 Telemetry Ack` cho **(`IoT Button`)** → Kết thúc.
-     * `[true]`: **(`System`)** Lưu `Notification` cho chủ cửa hàng (chống trùng 5 phút bằng Idempotency Key) → **(`Realtime WebSocket`)** phát sự kiện `DEVICE_FAULT_ALERT` tới `Admin / Store / Customer` → **(`Store Owner / Customer / Admin`)** xem cảnh báo và đánh dấu đã đọc (`PATCH /notifications/:id/read`) → Kết thúc.
+  1. **(`IoT Button` → `System`)** Nút bấm gửi dữ liệu telemetry (`Send Device Telemetry` — `POST /iot/telemetry`).
+  2. **(`System` — Decision `Valid Signature?`)** Kiểm tra chữ ký & nonce (`Verify Device Signature`):
+     * `[false]`: Từ chối yêu cầu (`Reject Telemetry Request`) → Kết thúc.
+     * `[true]`: Cập nhật trạng thái pin, IP, firmware (`Update Device Status`).
+  3. **(`System` — Decision `Low Battery (<20%) or Fault?`)**:
+     * `[false]`: **(`IoT Button`)** Nhận phản hồi thành công (`Receive Telemetry Ack`) → Kết thúc.
+     * `[true]`: **(`System`)** Lưu cảnh báo & phát WebSocket (`Save Alert & Broadcast WebSocket`) → **(`Store Owner / Customer / Admin`)** xem cảnh báo và đánh dấu đã đọc (`View Alert & Mark as Read`) → Kết thúc.
 
 ---
 
