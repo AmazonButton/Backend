@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Add `paths-ignore` For Docs & Diagrams In GitHub Actions CI/CD
+- **Status**: VERIFIED (edited `.github/workflows/ci-cd.yml` and checked YAML structure)
+- **Changes**:
+  - Updated [`ci-cd.yml`](file:///f:/Learning/SEM9-FPTu/backend/.github/workflows/ci-cd.yml) `on.push` and `on.pull_request` triggers with `paths-ignore` (`BRD/**`, `docs/**`, `Rules/**`, `Skills/**`, `project/**`, `**/*.md`, `**/*.drawio`, `**/*.puml`) while keeping `workflow_dispatch` manual runs enabled.
+  - Prevents doc/diagram-only commits from triggering redundant NestJS builds, CI DB test suites, and Render deploy-hook rollout races/timeouts.
+
 ### [2026-12-05] Remove ACT18 (Address Geocoding & 5km Quote) From Draw.io & Mark Deprecated
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

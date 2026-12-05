@@ -4,9 +4,27 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'BRD/**'
+      - 'docs/**'
+      - 'Rules/**'
+      - 'Skills/**'
+      - 'project/**'
+      - '**/*.md'
+      - '**/*.drawio'
+      - '**/*.puml'
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - 'BRD/**'
+      - 'docs/**'
+      - 'Rules/**'
+      - 'Skills/**'
+      - 'project/**'
+      - '**/*.md'
+      - '**/*.drawio'
+      - '**/*.puml'
   workflow_dispatch:
 
 permissions:
