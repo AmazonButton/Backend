@@ -35,12 +35,11 @@ group In-Store Counter Rental Flow (CASH_STORE, Deposit-Only, StoreWallet Offset
   P6 -> P7 : createRental({ paymentMethod: 'CASH_STORE', status: 'PENDING_PAYMENT', depositAmount })
   P7 -> P8 : BEGIN; INSERT button_rentals(PENDING_PAYMENT, CASH_STORE) & billing_charges(RENTAL_INITIAL, PENDING); COMMIT
   P8 --> P7 : { rental, initialCharge }
-  P6 -> P7 : collectCounterCashForStoreRentalTx(storeId, rentalId, chargeId, actorUserId)
-  P7 -> P8 : BEGIN; LOCK store_wallets, billing_charges, button_rentals FOR UPDATE;\nUPDATE store_wallets SET balance -= depositAmount;\nINSERT wallet_transactions(RENTAL_CASH_COLLECTION_OFFSET) & store_cash_receipts;\nsettleInitialRentalInTx -> rental='PENDING_HANDOVER' (or 'ACTIVE' if immediate handover); COMMIT
+  P6 -> P7 : collectCounterCashForStoreRentalTx(storeId, rentalId, actorUserId)
+  P7 -> P8 : BEGIN; LOCK store_wallets, billing_charges, button_rentals FOR UPDATE;\nUPDATE store_wallets SET balance -= depositAmount;\nINSERT wallet_transactions(RENTAL_CASH_COLLECTION_OFFSET) & store_cash_receipts;\nsettleInitialRentalInTx -> rental='PENDING_HANDOVER'; COMMIT
   P8 --> P7 : settled
   P7 --> P6 : settledResult
-  P6 ->> P9 : emitToCustomer / emitToStore('RENTAL_PAYMENT_CONFIRMED', payload)
-  P6 ->> P10 : dispatchRentalEventNotification(...)
+  P6 ->> P9 : emitToCustomer / emitToStore('RENTAL_CREATED' & 'RENTAL_PAID', payload)
   P6 --> P5 : { rental, paymentMethod: 'CASH_STORE', qrCode: null, checkoutUrl: null }
   P5 --> P2 : 201 Created (PAID / PENDING_HANDOVER, no QR / no PayOS webhook)
 end

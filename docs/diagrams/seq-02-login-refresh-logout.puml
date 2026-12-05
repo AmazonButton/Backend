@@ -41,25 +41,30 @@ alt storedToken found in refresh_tokens
   P8 --> P7 : candidateUser
   P7 --> P5 : candidateUser
   alt storedToken.isRevoked && !expired && matching x-idempotency-key within 30s & valid user
-    P5 --> P4 : 200 cachedGrace (idempotent replay)
+    P5 --> P4 : 200 cachedGrace (early return; no rotation or re-sign)
+    P4 --> P1 : 200 Refreshed (cachedGrace)
   else !isRevoked && unexpired && ACTIVE && !isTokenInvalidatedByTimestamps
     P5 -> P7 : Rotate refresh token (7 days)
     P7 -> P8 : Revoke old token once and store replacement atomically
     P8 --> P7 : rotated (count=1 -> new tokens | count=0 -> 401)
     P7 --> P5 : newRefreshToken
+    P5 -> P5 : resolveAuthority(user) & sign new 2h Access JWT
+    P5 --> P4 : Refreshed access and refresh tokens
+    P4 --> P1 : 200 Refreshed
   else revoked / expired / invalidated
-    P5 --> P4 : 401 Unauthorized
+    P5 --> P4 : 401 Unauthorized (early throw; no sign)
+    P4 --> P1 : 401 Unauthorized
   end
-else else
-  P5 -> P5 : jwtService.verify( | cleanToken) [tokenType== | 'REFRESH']
+else else (token not in refresh_tokens)
+  P5 -> P5 : jwtService.verify(cleanToken) [tokenType == 'REFRESH']
   P5 -> P7 : findById(userId) & createRefreshToken(newHash, +7 days)
   P7 -> P8 : Load user and issue refresh token
   P8 --> P7 : saved
   P7 --> P5 : user & newRefreshToken
+  P5 -> P5 : resolveAuthority(user) & sign new 2h Access JWT
+  P5 --> P4 : Refreshed access and refresh tokens
+  P4 --> P1 : 200 Refreshed
 end
-P5 -> P5 : resolveAuthority(user) & | sign new 2h Access JWT
-P5 --> P4 : Refreshed access and refresh tokens
-P4 --> P1 : 200 Refreshed
 P1 -> P2 : POST /api/v1/auth/logout (JWT; optional refresh and FCM tokens)
 P2 -> P2 : limit 20 req / 60 s per IP
 P2 -> P3 : canActivate → | JwtStrategy.validate()

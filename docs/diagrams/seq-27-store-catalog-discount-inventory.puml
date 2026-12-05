@@ -24,6 +24,7 @@ P2 --> P1 : 201 { url }
 P1 -> P3 : POST /api/v1/products (CreateProductDto)
 P3 -> P5 : create(storeId, dto, req.user)
 P5 -> P11 : validateStoreCanListProducts(storeId)
+P5 -> P7 : createProductTx(storeId, dto)
 P7 -> P9 : SELECT * FROM store_subscriptions WHERE store_id=$1 AND status=ACTIVE
 P9 --> P7 : effectiveSub (else 403 STORE_SUBSCRIPTION_EXPIRED)
 P7 -> P9 : BEGIN; INSERT INTO product; INSERT INTO inventory; INSERT product_price_history; COMMIT

@@ -47,8 +47,10 @@ P7 --> P2 : 200 Store Product Cards
 P1 -> P2 : Select Product & Submit Save
 P2 -> P4 : PUT /api/v1/devices/:id/customer-config({ productId, buttonName, addressId })
 P4 -> P5 : customerUpdateConfig(id, body, req.user)
-P5 -> P6 : resolveCustomerOwnedAddress & quote5km & updateConfigTx
-P6 -> P8 : verify GPS addressId, 5km quote & set button_product
+P5 -> P6 : resolveCustomerOwnedAddress(customerId, addressId)
+P5 -> P5 : DeliveryEligibilityService.evaluateQuote(storeId, addressId) [<= 5km]
+P5 -> P6 : update(buttonId, { buttonName, addressId }) & setButtonProducts(buttonId, productId, quantity)
+P6 -> P8 : UPDATE iot_button & button_product
 P8 --> P5 : updatedButton
 P5 --> P4 : buttonDto
 P4 --> P2 : 200 Config Saved

@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-06] Fix All 19 Remaining Round-2 Sequence Diagram Findings (`S03`–`S33`) Across Draw.io & PUML
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Fixed exact lifeline coordinates (`sourcePoint`/`targetPoint` X), added missing lifelines (`:PaymentsController`, `:BillingChargesRepository`), removed residual Phone Auth & PayOS/QR cells (`S06`, `S24–S25`), and synced PUML branches (`S03`, `S04`, `S05`, `S08`, `S10`, `S14`, `S25`, `S28`) per `docs/reviews/2026-12-06-sequence-fixes-recheck-round2.txt`.
+
 ### [2026-12-06] Resolve All 30 Remaining Sequence Diagram Recheck Findings (`S01`–`S35`) Across Draw.io & PUML
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

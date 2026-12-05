@@ -45,7 +45,7 @@ alt Admin / SystemAdmin Handover: POST /api/v1/admin/rentals/:id/handover
   P4 --> P3 : 14p. 201 OK
   P3 --> P2 : 14q. 201 OK
   P2 --> P1 : 14r. 201 Rental ACTIVE & Buttons | Enabled
-else Alt Route: POST /api/v1/rentals/:id/activate (@Roles('ADMIN','SYSTEM_ADMIN'))
+else Alt Route: POST /api/v1/rentals/:id/activate (@Roles('ADMIN','SYSTEM_ADMIN','SUPER_ADMIN'))
   P1 -> P2 : 15a. POST /api/v1/rentals/:id/ | activate(note)
   P2 -> P3 : 15b. Roles('ADMIN','SYSTEM_ADMIN') | ok
   P3 -> P5 : 15c. activateRental(id, dto, req)
@@ -61,4 +61,10 @@ else Alt Route: POST /api/v1/rentals/:id/activate (@Roles('ADMIN','SYSTEM_ADMIN'
 end
 
 caption [SEQ G5-03] Admin / Store Rental Assignment & Deposit-Only Handover (also Store: POST /stores/:storeId/rentals/:rentalId/handover-activate)
+
+alt Store Owner Handover: POST /api/v1/stores/:storeId/rentals/:rentalId/handover-activate (@Roles('STORE_OWNER'))
+  P1 -> P6 : StoreCashReceiptsController.handoverAndActivateStoreRental(storeId, rentalId, req.user)
+  P6 -> P8 : handoverRentalButtonsInTx(tx, rentalId) [endDate=null, paidThrough=null, effectiveExpiresAt=null]
+  P8 --> P1 : 201 Handover Activated
+end
 @enduml
