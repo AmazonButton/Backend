@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title [MERGED INTO CLS G4] UML Class Diagram – IoT Button 1-Click Order Placement ([SEQ 09])
+title [CLS G4-01] UML Class Diagram – IoT Button 1-Click Order Placement ([SEQ 09])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean

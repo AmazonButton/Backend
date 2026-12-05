@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title [MERGED INTO CLS G4] UML Class Diagram – Store Order Fulfillment, Delivery & POD ([SEQ 13])
+title [CLS G4-05] UML Class Diagram – Store Order Fulfillment, Delivery & POD ([SEQ 13])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean

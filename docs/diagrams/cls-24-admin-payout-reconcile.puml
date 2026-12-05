@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title [MERGED INTO CLS G6] UML Class Diagram – Automated PayOS Payout & Fail-Safe Refund ([SEQ 24])
+title [CLS G6-02] UML Class Diagram – Automated PayOS Payout & Fail-Safe Refund ([SEQ 24])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean

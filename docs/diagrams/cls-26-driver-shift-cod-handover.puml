@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title [MERGED INTO CLS G4] UML Class Diagram – Store Delivery Duty, Shift & COD Handover ([SEQ 26])
+title [CLS G4-07] UML Class Diagram – Store Delivery Duty, Shift & COD Handover ([SEQ 26])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean

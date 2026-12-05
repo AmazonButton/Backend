@@ -1,11 +1,5 @@
 # Project Handoff & Session Context
 
-### [2026-12-05] Consolidate 25 Per-Flow Class Diagrams Into 6 Compact Group Diagrams (`CLS G1`–`CLS G6`)
-- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
-- **Changes**:
-  - Replaced 25 redundant per-sequence `page_cls_*` tabs in `BRD/ERD_Level_3_Editable.drawio` with 6 clean, compact group Class Diagrams (`[CLS G1]`–`[CLS G6]`, 6–8 core classes each) reused across all 26 `SEQ G1..G6` diagrams (plus `[CLS 00]` Core Domain Model).
-  - Created `docs/diagrams/cls-g1-auth-account.puml` .. `cls-g6-store-wallet-payout.puml`, marked old `cls-01..cls-33` `.puml` files `[MERGED INTO CLS Gx]`, and updated `BRD/DANH_MUC_CLASS_VA_SEQUENCE_DIAGRAM.md`.
-
 ### [2026-12-05] Prune, Update & Group-Number CLS/SEQ Diagrams (`G1`–`G6`)
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

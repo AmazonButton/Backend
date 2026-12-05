@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title [MERGED INTO CLS G1] UML Class Diagram – Login, Refresh Rotation & Logout ([SEQ 02])
+title [CLS G1-02] UML Class Diagram – Login, Refresh Rotation & Logout ([SEQ 02])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean

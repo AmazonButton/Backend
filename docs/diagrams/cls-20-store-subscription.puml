@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title [MERGED INTO CLS G2] UML Class Diagram – Store Subscription Purchase & Renewal ([SEQ 20])
+title [CLS G2-01] UML Class Diagram – Store Subscription Purchase & Renewal ([SEQ 20])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean
