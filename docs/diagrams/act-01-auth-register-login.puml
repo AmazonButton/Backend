@@ -8,13 +8,11 @@ state "User (Web / Mobile)" as page_act01_auth_register_login_lane_0 {
   state "Submit Auth Request (Email / Google)" as page_act01_auth_register_login_submit
   state "Enter Resolved Role Workspace" as page_act01_auth_register_login_enter_ws
 }
-state "Edge & AuthRateLimitGuard" as page_act01_auth_register_login_lane_1 {
-  state "Extract X-Edge-Client-IP & Check Rate Limit" as page_act01_auth_register_login_unwrap_ip
+state "System" as page_act01_auth_register_login_lane_1 {
+  state "Extract Client IP & Check Rate Limit" as page_act01_auth_register_login_unwrap_ip
   state "Within Rate Buckets?" as page_act01_auth_register_login_dec_rl <<choice>>
   state "Return 429 RATE_LIMITED + Retry-After" as page_act01_auth_register_login_ret_429
   state "Return 401 / 403 Unauthorized" as page_act01_auth_register_login_ret_401
-}
-state "System (AuthService & PostgreSQL)" as page_act01_auth_register_login_lane_2 {
   state "Auth Channel?" as page_act01_auth_register_login_dec_chan <<choice>>
   state "Register User, Issue OTP & Welcome Email" as page_act01_auth_register_login_reg_email
   state "Verify Password & Account ACTIVE" as page_act01_auth_register_login_login_pwd
@@ -22,7 +20,7 @@ state "System (AuthService & PostgreSQL)" as page_act01_auth_register_login_lane
   state "Credentials & Account Status Valid?" as page_act01_auth_register_login_dec_valid <<choice>>
   state "Issue 2h JWT & 7d Refresh Token" as page_act01_auth_register_login_issue_jwt
 }
-state "Google OAuth / BullMQ Mail" as page_act01_auth_register_login_lane_3 {
+state "Google OAuth / Mail Service" as page_act01_auth_register_login_lane_3 {
   state "Enqueue Mail & Verify Email OTP" as page_act01_auth_register_login_mail_verify
   state "Verify Google ID / OAuth2 Token" as page_act01_auth_register_login_ext_verify
 }

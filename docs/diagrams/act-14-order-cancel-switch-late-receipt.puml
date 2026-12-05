@@ -17,7 +17,7 @@ state "Owner / Admin / SUPER_ADMIN" as page_act14_order_cancel_switch_late_recei
   state "Trigger Excess Refund (SUPER_ADMIN)" as own_ref_exc
   state "?" as m_ref_exec <<choice>>
 }
-state "System (Orders, Payments & Refunds)" as page_act14_order_cancel_switch_late_receipt_lane_2 {
+state "System" as page_act14_order_cancel_switch_late_receipt_lane_2 {
   state "Order Exception | Scenario?" as dec_trigger <<choice>>
   state "Lock Order & Validate Switch" as sys_sw_chk
   state "Switchable Status | & Unpaid?" as dec_sw_ok <<choice>>
@@ -43,7 +43,7 @@ state "System (Orders, Payments & Refunds)" as page_act14_order_cancel_switch_la
   state "Settle Verified Refund" as sys_settle
   state "?" as m_end14 <<choice>>
 }
-state "Node-3 Payout Worker & PayOS Gateway" as page_act14_order_cancel_switch_late_receipt_lane_3 {
+state "PayOS" as page_act14_order_cancel_switch_late_receipt_lane_3 {
   state "?" as m_canc_link <<choice>>
   state "Cancel Pending PayOS Link" as payos_canc_l
   state "Deliver Late / Duplicate Webhook" as payos_late_wh

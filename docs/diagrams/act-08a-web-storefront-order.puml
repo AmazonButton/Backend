@@ -11,7 +11,7 @@ state "Buyer (Web / Guest)" as page_act08a_web_storefront_order_lane_0 {
   state "Scan PayOS QR & Transfer" as buy_scan_qr
   state "Track Fulfillment & Delivery (ACT09)" as buy_to_act09
 }
-state "System (API, Idempotency & DB TX)" as page_act08a_web_storefront_order_lane_1 {
+state "System" as page_act08a_web_storefront_order_lane_1 {
   state "Check Idempotency Lease (30s)" as sys_idem_int
   state "Idempotency | Key Status?" as dec_idem_hit <<choice>>
   state "Return Replay or 409 Conflict" as sys_ret_cached
@@ -24,7 +24,7 @@ state "System (API, Idempotency & DB TX)" as page_act08a_web_storefront_order_la
   state "Reject 400 / 403 / 409 Insufficient Stock" as sys_rej_409
   state "Create Order (1% Fee) & Reserve Inventory" as sys_ins_ord
 }
-state "Payment Link, PayOS & Lifecycle Worker" as page_act08a_web_storefront_order_lane_2 {
+state "PayOS" as page_act08a_web_storefront_order_lane_2 {
   state "Monitor Pending COD Order" as cod_wait
   state "Create Pending Tx & PayOS Link" as sys_mk_link
   state "Process PayOS Webhook or Timeout" as payos_hook

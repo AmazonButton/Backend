@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Standardize Activity Diagram Swimlanes to Role | System | 3rd-Party Only
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - **Draw.io (`BRD/ERD_Level_3_Editable.drawio`) & PlantUML (`docs/diagrams/act-*.puml`)**:
+    - Merged internal technical lanes (`Edge & AuthRateLimitGuard`, `EventsGateway & Redis PubSub`, `BullMQ Mail & TokenBlacklist`) into `System` across `ACT01`, `ACT21`, `ACT22`, `ACT-SUP3`, and `ACT-SUP4` while preserving node positions without overlap.
+    - Renamed remaining Activity swimlanes across `ACT03`, `ACT06`, `ACT08A`, `ACT08B`, `ACT09`, `ACT10`, `ACT13`–`ACT20`, and `ACT23` to strictly show only Role, `System`, or 3rd-Party services (`PayOS`, `Google OAuth`, `Goong Map / API`, `Firebase FCM`), removing DB/Redis/Cloudflare/Worker lane clutter.
+  - **BRD (`BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md`)**: updated swimlane headers to match.
+
 ### [2026-12-05] Sync CLS, SEQ, ALG-03 & Activity Diagrams + Activity BRD Doc With Latest Backend
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

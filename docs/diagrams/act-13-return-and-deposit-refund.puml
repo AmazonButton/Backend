@@ -16,7 +16,7 @@ state "Store Owner / SYSTEM_STAFF" as page_act13_return_and_deposit_refund_lane_
 state "ADMIN / SUPER_ADMIN" as page_act13_return_and_deposit_refund_lane_2 {
   state "Approve Deposit Refund" as a_adm_app
 }
-state "System & Outbox Worker" as page_act13_return_and_deposit_refund_lane_3 {
+state "System" as page_act13_return_and_deposit_refund_lane_3 {
   state "Create Return & Lock Button Ordering" as a_db_ret
   state "Confirm Receipt & Create Refund" as a_db_rec
   state "Requires Verified | Customer Bank?" as d_need_bank <<choice>>

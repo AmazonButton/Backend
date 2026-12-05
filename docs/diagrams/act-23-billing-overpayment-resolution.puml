@@ -4,7 +4,7 @@ skinparam linetype ortho
 hide empty description
 title ACT23 — Store Billing Overpayment & Order Excess Payment Resolution
 
-state "PayOS Webhook / Payer" as page_act23_billing_overpayment_resolution_lane_0 {
+state "PayOS / Payer" as page_act23_billing_overpayment_resolution_lane_0 {
   state "Extra / Duplicate PayOS Receipt Received" as page_act23_billing_overpayment_resolution_rcv_extra
 }
 state "SUPER_ADMIN" as page_act23_billing_overpayment_resolution_lane_1 {
@@ -12,7 +12,7 @@ state "SUPER_ADMIN" as page_act23_billing_overpayment_resolution_lane_1 {
   state "POST /payments/transactions/:id/refund-excess" as page_act23_billing_overpayment_resolution_adm_exc
   state "Verify Settlement Status & Ledger" as page_act23_billing_overpayment_resolution_done_ui
 }
-state "System (StoreCash, Payments & PaymentRefunds)" as page_act23_billing_overpayment_resolution_lane_2 {
+state "System" as page_act23_billing_overpayment_resolution_lane_2 {
   state "Overpayment Kind?" as page_act23_billing_overpayment_resolution_dec_kind <<choice>>
   state "Create BillingOverpaymentObligation" as page_act23_billing_overpayment_resolution_crt_ovp
   state "Lock Obligation FOR UPDATE (status == OPEN)" as page_act23_billing_overpayment_resolution_lock_ovp

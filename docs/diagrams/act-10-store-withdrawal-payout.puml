@@ -12,7 +12,7 @@ state "SUPER_ADMIN" as page_act10_store_withdrawal_payout_lane_1 {
   state "SUPER_ADMIN | Decision?" as d_adm <<choice>>
   state "?" as m_before_view <<choice>>
 }
-state "System (Wallet & PayOS)" as page_act10_store_withdrawal_payout_lane_2 {
+state "System" as page_act10_store_withdrawal_payout_lane_2 {
   state "Verify Bank Ownership & Lock Wallet" as a_val
   state "Verified Bank & | Sufficient Balance?" as d_elig <<choice>>
   state "Reject Withdrawal Request" as a_err_req

@@ -17,7 +17,7 @@ state "ESP32-S3 (Web BLE GATT)" as page_act19_ble_device_setup_lane_1 {
   state "Write FFF2 & Poll/Notify FFF3 Status" as page_act19_ble_device_setup_verify_wifi
   state "Wi-Fi Connected?" as page_act19_ble_device_setup_dec_wifi <<choice>>
 }
-state "System (DevicesService, Stores & DB)" as page_act19_ble_device_setup_lane_2 {
+state "System" as page_act19_ble_device_setup_lane_2 {
   state "POST /devices/lookup-code -> { status, isClaimed }" as page_act19_ble_device_setup_lookup
   state "POST /devices/:id/ble-claim (Lock FOR UPDATE)" as page_act19_ble_device_setup_req_claim
   state "Store ACTIVE, Unrented & Not BLOCKED?" as page_act19_ble_device_setup_dec_elig <<choice>>

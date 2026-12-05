@@ -10,7 +10,7 @@ state "Store Owner" as page_act15_store_subscription_lane_0 {
   state "Subscription Active / Queued Ready" as own_unlocked
   state "Prompt Renewal to Resume Listing" as own_exp_notice
 }
-state "System (Subscriptions & Billing)" as page_act15_store_subscription_lane_1 {
+state "System" as page_act15_store_subscription_lane_1 {
   state "Validate Plan & Classify Trial / Paid" as sys_load_plan
   state "Plan / Payment | Path?" as dec_path <<choice>>
   state "Acquire Lock & Check Trial Eligibility" as sys_trial_chk
@@ -24,7 +24,7 @@ state "System (Subscriptions & Billing)" as page_act15_store_subscription_lane_1
   state "Insert Stacked StoreSubscription" as sys_stack_sub
   state "Block New Product Listings (403)" as sys_gate_403
 }
-state "Billing Settlement, PayOS & Expiry Cron" as page_act15_store_subscription_lane_2 {
+state "PayOS" as page_act15_store_subscription_lane_2 {
   state "Create Billing Charge & PayOS Link" as sys_mk_charge
   state "Receive & Verify PayOS Webhook" as payos_wh
   state "Valid HMAC & | Exact Amount?" as dec_wh_ok <<choice>>

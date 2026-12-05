@@ -10,7 +10,7 @@ state "Customer" as page_act16_order_payment_refund_payout_lane_0 {
 state "SUPER_ADMIN" as page_act16_order_payment_refund_payout_lane_1 {
   state "Trigger Order Refund Payout" as page_act16_order_payment_refund_payout_adm_go
 }
-state "System (PaymentRefunds & Webhook)" as page_act16_order_payment_refund_payout_lane_2 {
+state "System" as page_act16_order_payment_refund_payout_lane_2 {
   state "Queue PaymentRefundObligation" as page_act16_order_payment_refund_payout_queue
   state "Verified Recipient?" as page_act16_order_payment_refund_payout_dec_ver <<choice>>
   state "Hold PENDING_RECIPIENT_VERIFICATION" as page_act16_order_payment_refund_payout_hold_ver
@@ -21,7 +21,7 @@ state "System (PaymentRefunds & Webhook)" as page_act16_order_payment_refund_pay
   state "Mark FAILED & Reopen READY" as page_act16_order_payment_refund_payout_reopen
   state "Settle Atomic TX (Order REFUNDED)" as page_act16_order_payment_refund_payout_settle
 }
-state "Node-3 Worker & PayOS" as page_act16_order_payment_refund_payout_lane_3 {
+state "PayOS" as page_act16_order_payment_refund_payout_lane_3 {
   state "Node-3 Worker Dispatch PayOS Payout" as page_act16_order_payment_refund_payout_dispatch
   state "Reconcile via Inline / Webhook / Sync" as page_act16_order_payment_refund_payout_recon
 }

@@ -8,7 +8,7 @@ state "IoT Button (ESP32-S3)" as page_act08b_iot_button_order_lane_0 {
   state "Send HMAC-Signed Button Event" as iot_press
   state "Receive Order Created Response" as iot_ack
 }
-state "System (HmacAuth, Iot & Orders)" as page_act08b_iot_button_order_lane_1 {
+state "System" as page_act08b_iot_button_order_lane_1 {
   state "Verify HMAC Signature & Nonce" as sys_hmac
   state "Valid HMAC & | Fresh Nonce?" as dec_hmac <<choice>>
   state "Reject Event (401 / 403 / 409)" as sys_err_auth
@@ -26,7 +26,7 @@ state "System (HmacAuth, Iot & Orders)" as page_act08b_iot_button_order_lane_1 {
   state "Commit Order & Complete Lease" as sys_commit_ord
   state "Auto-Confirm Order After Window" as sys_wk_conf
 }
-state "Delivery Eligibility (Goong) & Cancel Window" as page_act08b_iot_button_order_lane_2 {
+state "Goong Map" as page_act08b_iot_button_order_lane_2 {
   state "Check Goong Delivery Radius (≤ 5km)" as goong_5km
   state "Within 5km | Radius?" as dec_goong <<choice>>
   state "Clear Lease & Notify Out of Range" as goong_fail

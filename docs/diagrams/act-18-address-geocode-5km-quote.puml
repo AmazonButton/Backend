@@ -9,14 +9,14 @@ state "Customer" as page_act18_address_geocode_5km_quote_lane_0 {
   state "Request Quote or Batch Eligibility (/delivery-eligibility/batch)" as page_act18_address_geocode_5km_quote_req_quote
   state "Proceed with Eligible Free Quote" as page_act18_address_geocode_5km_quote_ok_quote
 }
-state "System (Addresses & Delivery)" as page_act18_address_geocode_5km_quote_lane_1 {
+state "System" as page_act18_address_geocode_5km_quote_lane_1 {
   state "Validate Bounds & Set Default Flag" as page_act18_address_geocode_5km_quote_persist_addr
   state "Check Rate Limit & Store Active Sub" as page_act18_address_geocode_5km_quote_chk_sub
   state "?" as page_act18_address_geocode_5km_quote_m_dist <<choice>>
   state "Distance ≤ 5,000m?" as page_act18_address_geocode_5km_quote_dec_5km <<choice>>
   state "Return Out-of-Range Ineligible" as page_act18_address_geocode_5km_quote_out_range
 }
-state "Goong API & Redis Cache" as page_act18_address_geocode_5km_quote_lane_2 {
+state "Goong API" as page_act18_address_geocode_5km_quote_lane_2 {
   state "Lookup 15m Distance Cache" as page_act18_address_geocode_5km_quote_chk_cache
   state "Cache Hit?" as page_act18_address_geocode_5km_quote_dec_hit <<choice>>
   state "Query Goong Distance Matrix V2 (bike)" as page_act18_address_geocode_5km_quote_goong_call

@@ -41,7 +41,7 @@
 ---
 
 ### [ACT01] Đăng ký, Xác minh Email & Đăng nhập (`[ACT01] Register Verify & Login`)
-* **Swimlanes**: `User (Customer / Store Owner)` | `System`
+* **Swimlanes**: `User (Web / Mobile)` | `System` | `Google OAuth / Mail Service`
 * **Luồng chạy**:
   1. Người dùng gửi thông tin đăng ký (`POST /api/v1/auth/register`). Hệ thống kiểm tra DTO, băm mật khẩu bằng Argon2id và khởi tạo bản ghi `users(is_verified=false)`, đồng thời gửi email OTP xác minh bất đồng bộ.
   2. Người dùng gửi mã OTP (`POST /api/v1/auth/verify-email`). Nếu hợp lệ và còn hạn, hệ thống đánh dấu `users.is_verified = true`; ngược lại trả `400 Invalid Token`.
@@ -61,7 +61,7 @@
 ---
 
 ### [ACT15] Mua & Gia hạn Gói Dịch vụ Cửa hàng (`[ACT15] Store Subscription Purchase & Renewal`)
-* **Swimlanes**: `Store Owner` | `System (Subscriptions & Billing)` | `PayOS & Cron Worker`
+* **Swimlanes**: `Store Owner` | `System` | `PayOS`
 * **Luồng chạy**:
   1. Chủ Store chọn gói dịch vụ và hình thức đăng ký qua `POST /store/subscriptions/subscribe` (Ví/Trial) hoặc `POST /store/subscriptions/renew-charge` (PayOS/Trial).
   2. **Nhánh Gói dùng thử (Trial — `price == 0` hoặc `planCode` chứa `'TRIAL'`)**: System khóa tư vấn `pg_advisory_xact_lock('trial_sub_owner:' || ownerUserId)` và kiểm tra `hasUsedTrialSubscription()` trên toàn bộ Store của chủ sở hữu (mỗi `ownerUserId` chỉ được dùng 1 lần). Nếu hợp lệ thì cấp mới dòng `StoreSubscription`.
@@ -73,7 +73,7 @@
 ---
 
 ### [ACT03] Chuẩn bị Cửa hàng để Bán hàng (`[ACT03] Prepare Store for Selling`)
-* **Swimlanes**: `Store Owner` | `System (Stores & Products)`
+* **Swimlanes**: `Store Owner` | `System`
 * **Luồng chạy**:
   1. Song song (Fork/Join): Chủ cửa hàng cập nhật hồ sơ địa chỉ/tọa độ (`PATCH /store/me`) và đảm bảo có gói dịch vụ hiệu lực thông qua quy trình con `«callBehavior» ACT15`.
   2. Chủ cửa hàng tạo danh mục, sản phẩm và tồn kho (`POST /store/categories`, `POST /store/products`, `PATCH /products/:id`).
@@ -129,7 +129,7 @@
 ---
 
 ### [ACT08A] Đặt hàng Website Storefront (`[ACT08A] Website Storefront Order & Checkout`)
-* **Swimlanes**: `Buyer (Web / Guest)` | `System (API, Idempotency & DB TX)` | `PayOS & Lifecycle Worker`
+* **Swimlanes**: `Buyer (Web / Guest)` | `System` | `PayOS`
 * **Luồng chạy**:
   1. Khách gửi yêu cầu tạo đơn Web (`POST /api/v1/storefront/orders` kèm `Idempotency-Key`).
   2. `IdempotencyInterceptor` kiểm tra khóa 30s (`IdempotencyKey`): nếu đã `COMPLETED` trả lại kết quả cached; nếu còn lease đang xử lý trả `409 Conflict` (`Flow Final`).
@@ -144,7 +144,7 @@
 ---
 
 ### [ACT08B] Đặt hàng Một chạm Bằng Nút Bấm IoT (`[ACT08B] IoT Button Order Placement`)
-* **Swimlanes**: `IoT Button (ESP32-S3)` | `System (HmacAuth, Iot & Orders)` | `Goong Map / Customer App`
+* **Swimlanes**: `IoT Button (ESP32-S3)` | `System` | `Goong Map`
 * **Luồng chạy**:
   1. Nút ESP32-S3 gửi `POST /iot/events` kèm các header chữ ký `x-device-id`, `x-timestamp`, `x-nonce`, `x-signature`.
   2. `HmacAuthGuard` kiểm tra độ lệch thời gian (`|now - ts| <= 300s`), kiểm tra `button.status === 'ACTIVE'`, xác thực HMAC-SHA256 (`crypto.timingSafeEqual`) trước rồi mới ghi `device_nonces` (TTL 5 phút chống replay -> `409 REPLAY_DETECTED`).
@@ -157,7 +157,7 @@
 ---
 
 ### [ACT09] Xử lý Đơn hàng & Giao hàng Kèm Chứng từ POD (`[ACT09] Order Processing & Delivery POD`)
-* **Swimlanes**: `Store Owner / Admin` | `Customer` | `System (Orders, Inventory & StoreWallet)`
+* **Swimlanes**: `Store Owner / Admin` | `Customer` | `System`
 * **Luồng chạy**:
   1. `Store Owner / Admin` nhận đơn `PENDING (COD)` hoặc `CONFIRMED (PayOS/IoT)` hoặc từ chối (`POST /orders/:id/reject`, hoàn lại tồn kho giữ chỗ + đặt `Order.paymentStatus = REFUND_PENDING` nếu đơn đã `PAID`).
   2. `Store Owner / Admin` chuyển trạng thái tuần tự `CONFIRMED -> PREPARING -> READY_FOR_DELIVERY` (qua `PATCH /orders/:id/status`) rồi nhận giao `POST /orders/:id/claim` (`-> SHIPPING`, kiểm tra DB trigger `fn_validate_order_status_transition`).
@@ -169,7 +169,7 @@
 ---
 
 ### [ACT14] Hủy Đơn, Đổi Phương thức Thanh toán & Tiền Đến Muộn (`[ACT14] Order Cancellation, Payment Switch & Late Receipt`)
-* **Swimlanes**: `Customer` | `Owner / Admin / SUPER_ADMIN` | `System (Orders, Payments & Refunds)` | `PayOS Gateway` *(toàn bộ nhánh hội tụ đều đi qua nút UML Merge tương ứng trước action/decision kế tiếp)*
+* **Swimlanes**: `Customer` | `Owner / Admin / SUPER_ADMIN` | `System` | `PayOS` *(toàn bộ nhánh hội tụ đều đi qua nút UML Merge tương ứng trước action/decision kế tiếp)*
 * **Luồng chạy**:
   1. **Nhánh A — Đổi Phương thức Thanh toán (`POST /payments/orders/:id/payment-method`)**: Chỉ cho phép Khách sở hữu đơn hoặc Admin (Chủ Store bị cấm `403`). Yêu cầu `orderStatus == 'PENDING'` và `paymentStatus != 'PAID'`. Transaction `changePaymentMethodTx()` chuyển các `PaymentTransaction` đang `PENDING -> CANCELLED`, đổi `Order.paymentMethod (PAYOS <-> COD)`, và hợp lưu với nhánh hủy đơn qua Merge để gọi PayOS hủy link QR cũ hậu commit.
   2. **Nhánh B — Hủy Đơn (`POST /orders/:id/cancel` hoặc IoT `CANCEL`)**: Phân nhánh tác nhân (`Customer` vs `Store Owner / SystemAdmin / SuperAdmin`) rồi hội tụ qua Merge trước kiểm tra BOLA/idempotency/state (`ADMIN` bị áp giới hạn cửa sổ không đặc quyền; chặn hủy khi `SHIPPING`, `DELIVERED`, `COMPLETED`; kiểm tra 60s với IoT & `PENDING|CONFIRMED` với Web của Khách). Khi hợp lệ, `cancelOrderAtomicTx()` trả lại `reserved_quantity`, hợp lưu hủy link PayOS nếu còn `PENDING`, và nếu đơn đã `PAID` thì đặt `Order.paymentStatus -> REFUND_PENDING` đồng thời gọi `ensureOrderRefundObligationsForCancelledOrderInTx()` tạo sẵn `PaymentRefundObligation ('ORDER_REFUND')` từ sổ cái `PaymentOrderReceipt`.
@@ -181,7 +181,7 @@
 ---
 
 ### [ACT10] Rút tiền Cửa hàng & Đối soát PayOS Payout (`[ACT10] Store Withdrawal & PayOS Payout`)
-* **Swimlanes**: `Store Owner` | `SUPER_ADMIN` | `System (Wallet & PayOS)`
+* **Swimlanes**: `Store Owner` | `SUPER_ADMIN` | `System`
 * **Luồng chạy**:
   1. Chủ Store tạo lệnh rút (`>= 50,000 VND`, `Idempotency-Key`, TK `OWNERSHIP_VERIFIED`). System giải mã + đối chiếu hash TK, khóa `store_wallets FOR UPDATE`, chuyển `balance -> frozenBalance`, tạo `StoreWithdrawal ('PENDING')` và sổ cái `WITHDRAWAL_DEBIT`.
   2. `SUPER_ADMIN` xét duyệt (`POST /admin/withdrawals/:id/reject` vs `/payout`; đường `/transfer` thủ công bị vô hiệu hóa vĩnh viễn `MANUAL_TRANSFER_DEPRECATED`):
@@ -220,7 +220,7 @@
 ---
 
 ### [ACT13] Trả Nút, Kiểm tra Thiết bị & Hoàn Tiền Cọc (`[ACT13] Button Return & Deposit Refund`)
-* **Swimlanes**: `Customer` | `Store Owner / SYSTEM_STAFF` | `ADMIN / SUPER_ADMIN` | `System & Outbox Worker`
+* **Swimlanes**: `Customer` | `Store Owner / SYSTEM_STAFF` | `ADMIN / SUPER_ADMIN` | `System`
 * **Luồng chạy**:
   1. Khách gửi yêu cầu trả nút (`POST /rentals/:id/return-requests`, chưa bắt buộc có TK NH xác minh ngay lúc gửi) -> `createReturnRequestTx()` tạo `RentalReturn ('PENDING_RECEIPT')` và khóa đặt hàng (`RETURN_IN_TRANSIT`, `canOrder=false`).
   2. Chủ Store / `SYSTEM_STAFF` nhận nút vật lý, kiểm tra (`GOOD` 0%, `MINOR_DAMAGE` 30%, `SEVERE_DAMAGE` 70–100%) và xác nhận (`confirmReturnReceiptTx()`) -> `RentalReturn = 'RECEIVED'`, **factory-reset nút về kho trống hệ thống (`IN_PLATFORM_WAREHOUSE / UNASSIGNED`, xóa `custodyStoreId`)** để có thể cấp phát lại cho cửa hàng khác, đồng thời khởi tạo `DepositRefund ('PENDING_APPROVAL')` (hoặc đến từ nhánh khóa bảo hành ở `ACT12`).
@@ -250,7 +250,7 @@
 ---
 
 ### [ACT-SUP3] Admin Cấp/Thu hồi Quyền Platform & Khóa Tài khoản Realtime (`[ACT-SUP3] Admin RBAC Grant/Revoke & Account Lock`)
-* **Swimlanes**: `SUPER_ADMIN` | `System (AdminService & PostgreSQL)` | `EventsGateway & Redis PubSub` | `Target User (API & WS)`
+* **Swimlanes**: `SUPER_ADMIN` | `System` | `Target User`
 * **Luồng chạy**:
   1. `SUPER_ADMIN` thực hiện cấp vai trò platform (`POST /admin/users/:id/platform-role`), thu hồi vai trò (`DELETE /admin/users/:id/platform-role`), hoặc khóa/mở khóa tài khoản (`POST /admin/users/:id/toggle-status`).
   2. Hệ thống khóa dòng user (`lockUserForWatermark` `FOR UPDATE`) và kiểm tra xung đột bắt buộc:

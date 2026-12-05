@@ -10,7 +10,7 @@ state "Store Owner" as page_act03_store_preparation_lane_0 {
   state "Create Category, Product & Inventory" as a_cat_prod
   state "Store Catalog Ready for Orders" as a_ready
 }
-state "System (Stores & Products)" as page_act03_store_preparation_lane_1 {
+state "System" as page_act03_store_preparation_lane_1 {
   state "Validate Store Listing Eligibility" as sys_chk_sub
   state "Active Effective | Subscription?" as d_sub_valid <<choice>>
   state "Reject Product Listing (403)" as a_blk_403

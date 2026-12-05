@@ -13,7 +13,7 @@ state "Store Owner (Self-Delivery)" as page_act17_driver_shift_cod_handover_lane
   state "Confirm Handover (POST /:id/confirm-handover)" as page_act17_driver_shift_cod_handover_ho_req
   state "Settle Legacy Shippers (/legacy-handover/settle)" as page_act17_driver_shift_cod_handover_leg_req
 }
-state "System (DriverShifts, Drivers & PostgreSQL)" as page_act17_driver_shift_cod_handover_lane_1 {
+state "System" as page_act17_driver_shift_cod_handover_lane_1 {
   state "Open Shift Exists?" as page_act17_driver_shift_cod_handover_dec_open <<choice>>
   state "Return Existing OPEN Shift" as page_act17_driver_shift_cod_handover_reuse
   state "Insert OPEN Shift (HO-... Code)" as page_act17_driver_shift_cod_handover_create

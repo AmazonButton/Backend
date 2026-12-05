@@ -13,7 +13,7 @@ state "Customer (Web / App)" as page_act06_pairing_and_config_lane_0 {
 state "ESP32-S3 (BLE GATT / AP)" as page_act06_pairing_and_config_lane_1 {
   state "Read FFF1/FFF4 & Verify Wi-Fi (FFF2/FFF3)" as page_act06_pairing_and_config_ble_wifi
 }
-state "System (Provisioning, Devices & DB)" as page_act06_pairing_and_config_lane_2 {
+state "System" as page_act06_pairing_and_config_lane_2 {
   state "POST /devices/:id/ble-claim (claimViaBleAtomicTx)" as page_act06_pairing_and_config_ble_claim
   state "POST /provisioning/session (10m Token)" as page_act06_pairing_and_config_qr_sess
   state "POST /provisioning/sessions/:id/confirmation" as page_act06_pairing_and_config_qr_conf

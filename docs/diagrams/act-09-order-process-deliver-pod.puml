@@ -15,7 +15,7 @@ state "Store Owner / Admin" as page_act09_order_process_deliver_pod_lane_0 {
 state "Customer" as page_act09_order_process_deliver_pod_lane_1 {
   state "Receive Order & View POD" as a_cus_recv
 }
-state "System (Orders, Inventory & StoreWallet)" as page_act09_order_process_deliver_pod_lane_2 {
+state "System" as page_act09_order_process_deliver_pod_lane_2 {
   state "Mark REJECTED & Release Stock" as a_db_rej
   state "Validate Transition & Set SHIPPING" as a_db_ship
   state "Mark DELIVERY_FAILED & Release Stock" as a_db_fail

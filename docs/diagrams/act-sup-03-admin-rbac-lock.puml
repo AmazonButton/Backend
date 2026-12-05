@@ -7,7 +7,7 @@ title ACT-SUP3 — Platform RBAC Management & Real-Time Session Lock
 state "SUPER_ADMIN" as page_act_sup3_admin_rbac_lock_lane_0 {
   state "Submit Role or Account Status Action" as adm_req
 }
-state "System (AdminService & PostgreSQL)" as page_act_sup3_admin_rbac_lock_lane_1 {
+state "System" as page_act_sup3_admin_rbac_lock_lane_1 {
   state "Lock Target User Row" as sys_lock
   state "Conflict Check & | Action Type?" as dec_op <<choice>>
   state "Reject Conflicting Role Action" as sys_err_conf
@@ -18,11 +18,9 @@ state "System (AdminService & PostgreSQL)" as page_act_sup3_admin_rbac_lock_lane
   state "Commit Account Unlock (ACTIVE)" as sys_unlock_only
   state "Advance Watermark & Revoke Tokens" as sys_watermark
   state "Reject Stale Token (401)" as sys_reject_401
-}
-state "EventsGateway & Redis PubSub" as page_act_sup3_admin_rbac_lock_lane_2 {
   state "Broadcast Socket Revocation" as ws_kick
 }
-state "Target User (API & WS)" as page_act_sup3_admin_rbac_lock_lane_3 {
+state "Target User" as page_act_sup3_admin_rbac_lock_lane_3 {
   state "Disconnect Active WebSockets" as usr_ws_drop
   state "Attempt Request with Old Token" as usr_next_api
   state "Force Logout & Re-Authenticate" as usr_relogin
