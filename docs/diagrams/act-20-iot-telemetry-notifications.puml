@@ -2,19 +2,19 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT20 — IoT Telemetry, Fault Alert & Notifications
+title ACT20 — Device Status Check & Low Battery Alert
 
-state "IoT Button (ESP32-S3)" as page_act20_iot_telemetry_notifications_lane_0 {
-  state "Send Device Telemetry" as page_act20_iot_telemetry_notifications_send_tel
-  state "Receive Telemetry Ack" as page_act20_iot_telemetry_notifications_ack_ok
+state "IoT Button" as page_act20_iot_telemetry_notifications_lane_0 {
+  state "Send Device Status" as page_act20_iot_telemetry_notifications_send_tel
+  state "Receive Success Response" as page_act20_iot_telemetry_notifications_ack_ok
 }
 state "System" as page_act20_iot_telemetry_notifications_lane_1 {
-  state "Verify Device Signature" as page_act20_iot_telemetry_notifications_hmac_chk
-  state "Valid Signature?" as page_act20_iot_telemetry_notifications_dec_hmac <<choice>>
-  state "Reject Telemetry Request" as page_act20_iot_telemetry_notifications_rej_401
-  state "Update Device Status" as page_act20_iot_telemetry_notifications_upd_bat
-  state "Low Battery (<20%) or Fault?" as page_act20_iot_telemetry_notifications_dec_alert <<choice>>
-  state "Save Alert & Broadcast WebSocket" as page_act20_iot_telemetry_notifications_save_notif
+  state "Check Device & Security Key" as page_act20_iot_telemetry_notifications_hmac_chk
+  state "Valid Device?" as page_act20_iot_telemetry_notifications_dec_hmac <<choice>>
+  state "Reject Request" as page_act20_iot_telemetry_notifications_rej_401
+  state "Save Battery & Device Info" as page_act20_iot_telemetry_notifications_upd_bat
+  state "Low Battery (<20%) or Error?" as page_act20_iot_telemetry_notifications_dec_alert <<choice>>
+  state "Save & Send Alert" as page_act20_iot_telemetry_notifications_save_notif
 }
 state "Store Owner / Customer / Admin" as page_act20_iot_telemetry_notifications_lane_3 {
   state "View Alert & Mark as Read" as page_act20_iot_telemetry_notifications_read_notif
@@ -33,5 +33,5 @@ page_act20_iot_telemetry_notifications_dec_alert --> page_act20_iot_telemetry_no
 page_act20_iot_telemetry_notifications_save_notif --> page_act20_iot_telemetry_notifications_read_notif
 page_act20_iot_telemetry_notifications_read_notif --> [*]
 
-caption [ACT20] Telemetry, Alerts & Notifications
+caption [ACT20] Device Status Check & Low Battery Alert
 @enduml

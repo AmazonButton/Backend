@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Simplify ACT20 Labels Into Basic Everyday English
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-20-iot-telemetry-notifications.puml`, Draw.io `page_act20_iot_telemetry_notifications`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT20]`) to use plain basic English labels (`Send Device Status`, `Check Device & Security Key`, `Valid Device?`, `Reject Request`, `Save Battery & Device Info`, `Low Battery (<20%) or Error?`, `Receive Success Response`, `Save & Send Alert`, `View Alert & Mark as Read`).
+
 ### [2026-12-05] Simplify ACT20 (IoT Telemetry & Alerts) Into 3 Compact Swimlanes
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

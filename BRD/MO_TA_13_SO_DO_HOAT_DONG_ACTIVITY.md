@@ -295,16 +295,16 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 
 ---
 
-### [ACT20] Thu thập Telemetry IoT, Cảnh báo Lỗi & Thông báo Realtime (`[ACT20] Telemetry, Alerts & Notifications`)
-* **Swimlanes**: `IoT Button (ESP32-S3)` | `System` | `Store Owner / Customer / Admin`
+### [ACT20] Kiểm tra Trạng thái Thiết bị & Cảnh báo Pin yếu (`[ACT20] Device Status Check & Low Battery Alert`)
+* **Swimlanes**: `IoT Button` | `System` | `Store Owner / Customer / Admin`
 * **Luồng chạy đúng theo sơ đồ**:
-  1. **(`IoT Button` → `System`)** Nút bấm gửi dữ liệu telemetry (`Send Device Telemetry` — `POST /iot/telemetry`).
-  2. **(`System` — Decision `Valid Signature?`)** Kiểm tra chữ ký & nonce (`Verify Device Signature`):
-     * `[false]`: Từ chối yêu cầu (`Reject Telemetry Request`) → Kết thúc.
-     * `[true]`: Cập nhật trạng thái pin, IP, firmware (`Update Device Status`).
-  3. **(`System` — Decision `Low Battery (<20%) or Fault?`)**:
-     * `[false]`: **(`IoT Button`)** Nhận phản hồi thành công (`Receive Telemetry Ack`) → Kết thúc.
-     * `[true]`: **(`System`)** Lưu cảnh báo & phát WebSocket (`Save Alert & Broadcast WebSocket`) → **(`Store Owner / Customer / Admin`)** xem cảnh báo và đánh dấu đã đọc (`View Alert & Mark as Read`) → Kết thúc.
+  1. **(`IoT Button` → `System`)** Nút bấm gửi thông tin trạng thái (`Send Device Status` — `POST /iot/telemetry`).
+  2. **(`System` — Decision `Valid Device?`)** Kiểm tra thiết bị & khóa bảo mật (`Check Device & Security Key`):
+     * `[false]`: Từ chối yêu cầu (`Reject Request`) → Kết thúc.
+     * `[true]`: Lưu mức pin, IP, phiên bản thiết bị (`Save Battery & Device Info`).
+  3. **(`System` — Decision `Low Battery (<20%) or Error?`)**:
+     * `[false]`: **(`IoT Button`)** Nhận phản hồi thành công (`Receive Success Response`) → Kết thúc.
+     * `[true]`: **(`System`)** Lưu & gửi cảnh báo (`Save & Send Alert`) → **(`Store Owner / Customer / Admin`)** xem cảnh báo và đánh dấu đã đọc (`View Alert & Mark as Read`) → Kết thúc.
 
 ---
 
