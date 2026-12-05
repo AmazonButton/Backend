@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Rewrite ACT06 Nodes as Plain Business Actions Instead of API/Code Paths
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-06-pairing-and-config.puml`, Draw.io tab `page_act06_pairing_and_config`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT06]`): replaced endpoint/function labels (`POST /devices/:id/ble-claim`, `claimViaBleAtomicTx`, `FFF2/FFF3`, `PUT /devices/:id/customer-config`) with plain action names (`Send Wi-Fi Credentials & Start Connection via Bluetooth`, `Claim Device Ownership via Bluetooth`, `Create 10-Min QR Pairing Session`, `Confirm QR Pairing Ownership`, `Assign Button to Customer & Activate Rental`, `Validate Delivery Range & Save Button Config`).
+
 ### [2026-12-05] Update ACT06 to Reflect BLE Wi-Fi Setup & PENDING_HANDOVER Auto-Link
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

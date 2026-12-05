@@ -114,16 +114,16 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 
 ---
 
-### [ACT06] Ghép nối Wi-Fi (BLE Setup) & Cấu hình Sản phẩm Nút bấm (`[ACT06] Button Pairing & Configuration`)
-* **Swimlanes**: `Customer (Web / App)` | `ESP32-S3 (BLE GATT)` | `System`
+### [ACT06] Ghép nối Wi-Fi (Bluetooth Setup) & Cấu hình Sản phẩm Nút bấm (`[ACT06] Button Pairing & Configuration`)
+* **Swimlanes**: `Customer (Web / App)` | `ESP32-S3 (Bluetooth)` | `System`
 * **Luồng chạy đúng theo sơ đồ**:
   1. **(`Customer`)** Bắt đầu cài đặt nút (`Start Button Setup`) và chọn kênh ghép nối (`Setup Channel?`):
-     * **`[BLE Direct]`**: Kết nối Bluetooth (`ESP32-S3 BLE GATT`) **chỉ để gửi thông tin Wi-Fi bắt đầu setup kết nối cho nút** (`Send Wi-Fi Setup via BLE (FFF2/FFF3)`), sau đó gọi `POST /devices/:id/ble-claim` (`claimViaBleAtomicTx`) → qua nút **Merge**.
-     * **`[QR Pairing Session]`**: Tạo phiên ghép nối 10 phút (`POST /provisioning/session`) và xác nhận (`POST /provisioning/sessions/:id/confirmation`) → qua nút **Merge** *(vẫn có thể gửi Wi-Fi qua BLE trước hoặc sau bước này)*.
-  2. **(`System` — Decision `Eligible Custody & Store ACTIVE?`)**:
-     * **`[invalid / blocked]`**: Trả lỗi `400 / 403 / 409` → Kết thúc.
-     * **`[valid]`**: Chuyển quyền nắm giữ sang `IN_CUSTOMER_CUSTODY` (`custodyStoreId = NULL`) và **tự động liên kết hợp đồng thuê `PENDING_HANDOVER`** của khách (`Set IN_CUSTOMER_CUSTODY & Auto-Link PENDING_HANDOVER`).
-  3. **(`Customer` → `System`)** Khách chọn Store, sản phẩm, số lượng mặc định và địa chỉ GPS (`Select Store Product, Qty & GPS Address`) → `System` kiểm tra 8 điều kiện hợp lệ (gồm gói Store `ACTIVE`, sản phẩm `ACTIVE`, địa chỉ `<= 5km`) và lưu cấu hình (`PUT /devices/:id/customer-config`) → Nút sẵn sàng bấm đặt hàng (`Button Ready for One-Touch Orders`) → Kết thúc.
+     * **`[BLE Direct]`**: Kết nối Bluetooth với nút ESP32-S3 để gửi tên/mật khẩu Wi-Fi và khởi tạo kết nối (`Send Wi-Fi Credentials & Start Connection via Bluetooth`), sau đó yêu cầu hệ thống ghi nhận quyền sở hữu thiết bị (`Claim Device Ownership via Bluetooth`) → qua nút **Merge**.
+     * **`[QR Pairing Session]`**: Tạo phiên ghép nối QR có hiệu lực 10 phút (`Create 10-Min QR Pairing Session`) và xác nhận ghép nối (`Confirm QR Pairing Ownership`) → qua nút **Merge**.
+  2. **(`System` — Decision `Eligible Device & Store Active?`)**:
+     * **`[invalid / blocked]`**: Từ chối ghép nối và báo lỗi (`Reject Pairing & Show Error`) → Kết thúc.
+     * **`[valid]`**: Gán nút bấm cho khách hàng và kích hoạt hợp đồng thuê nếu đang chờ bàn giao (`Assign Button to Customer & Activate Rental`).
+  3. **(`Customer` → `System`)** Khách chọn cửa hàng, sản phẩm, số lượng mặc định và địa chỉ GPS (`Select Store Product, Qty & GPS Address`) → `System` kiểm tra phạm vi giao hàng (`<= 5km`), điều kiện cửa hàng/sản phẩm rồi lưu cấu hình nút (`Validate Delivery Range & Save Button Config`) → Nút sẵn sàng bấm đặt hàng một chạm (`Button Ready for One-Touch Orders`) → Kết thúc.
 
 ---
 

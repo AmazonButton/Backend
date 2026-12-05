@@ -34561,32 +34561,34 @@
         <mxCell id="page_act06_pairing_and_config_end" parent="page_act06_pairing_and_config_lane_0" style="ellipse;shape=endState;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
           <mxGeometry height="28" width="28" x="156" y="1372" as="geometry" />
         </mxCell>
-        <mxCell id="page_act06_pairing_and_config_lane_1" parent="page_act06_pairing_and_config_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="ESP32-S3 (BLE GATT)" vertex="1">
+        <mxCell id="page_act06_pairing_and_config_lane_1" parent="page_act06_pairing_and_config_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="ESP32-S3 (Bluetooth)" vertex="1">
           <mxGeometry height="1512" width="360" x="340" y="32" as="geometry" />
         </mxCell>
-        <mxCell id="page_act06_pairing_and_config_ble_wifi" parent="page_act06_pairing_and_config_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Send Wi-Fi Setup via BLE (FFF2/FFF3)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act06_pairing_and_config_ble_wifi" parent="page_act06_pairing_and_config_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Send Wi-Fi Credentials &amp; Start Connection via Bluetooth&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="290" x="35" y="182" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_lane_2" parent="page_act06_pairing_and_config_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="System" vertex="1">
           <mxGeometry height="1512" width="460" x="700" y="32" as="geometry" />
         </mxCell>
-        <mxCell id="page_act06_pairing_and_config_ble_claim" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;POST /devices/:id/ble-claim (claimViaBleAtomicTx)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act06_pairing_and_config_ble_claim" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Claim Device Ownership via Bluetooth&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="340" x="60" y="182" as="geometry" />
         </mxCell>
-        <mxCell id="page_act06_pairing_and_config_m_claim" parent="page_act06_pairing_and_config_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="" vertex="1">
-          <mxGeometry height="36" width="36" x="212" y="512" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_dec_elig" parent="page_act06_pairing_and_config_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Eligible Custody &amp; Store ACTIVE?&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act06_pairing_and_config_dec_elig" parent="page_act06_pairing_and_config_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Eligible Device &amp; Store Active?&lt;/b&gt;" vertex="1">
           <mxGeometry height="64" width="220" x="120" y="582" as="geometry" />
         </mxCell>
-        <mxCell id="page_act06_pairing_and_config_ret_err" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Return 400 / 403 / 409 Error&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act06_pairing_and_config_ret_err" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Reject Pairing &amp; Show Error&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="280" x="90" y="732" as="geometry" />
         </mxCell>
-        <mxCell id="page_act06_pairing_and_config_set_cust" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Set IN_CUSTOMER_CUSTODY &amp; Auto-Link PENDING_HANDOVER&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act06_pairing_and_config_set_cust" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Assign Button to Customer &amp; Activate Rental&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="340" x="60" y="862" as="geometry" />
         </mxCell>
-        <mxCell id="page_act06_pairing_and_config_save_cfg" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;PUT /devices/:id/customer-config (GPS Check)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act06_pairing_and_config_save_cfg" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Validate Delivery Range &amp; Save Button Config&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="340" x="70" y="1262" as="geometry" />
+        </mxCell>
+        <mxCell id="page_act06_pairing_and_config_e9" edge="1" parent="page_act06_pairing_and_config_lane_2" source="page_act06_pairing_and_config_ble_claim" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="page_act06_pairing_and_config_dec_elig" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="230" y="548" as="sourcePoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_e3" edge="1" parent="page_act06_pairing_and_config_pool" source="page_act06_pairing_and_config_choose" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.998;exitY=0.437;exitDx=0;exitDy=0;exitPerimeter=0;" target="page_act06_pairing_and_config_ble_wifi" value="[BLE Direct]">
           <mxGeometry relative="1" as="geometry">
@@ -34597,17 +34599,6 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_e4" edge="1" parent="1" source="page_act06_pairing_and_config_ble_wifi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_ble_claim" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_e5" edge="1" parent="1" source="page_act06_pairing_and_config_ble_claim" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;edgeStyle=orthogonalEdgeStyle;" target="page_act06_pairing_and_config_m_claim" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1170" y="328" />
-              <mxPoint x="1170" y="650" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_e9" edge="1" parent="1" source="page_act06_pairing_and_config_m_claim" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_dec_elig" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_e10" edge="1" parent="1" source="page_act06_pairing_and_config_dec_elig" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_ret_err" value="[invalid / blocked]">
