@@ -1,7 +1,7 @@
 @startuml seq-26-driver-shift-cod-handover
 !include style.iuml
 autonumber
-title [SEQ G4-07] SEQ 26 — Store Delivery Shift, Driver Duty, COD Handover & Legacy Settlement
+title [REMOVED / DEPRECATED] [SEQ G4-07] SEQ 26 — Store Delivery Shift, Driver Duty, COD Handover & Legacy Settlement
 
 actor "StoreOwner" as P1
 participant ":JwtAuthGuard" as P2

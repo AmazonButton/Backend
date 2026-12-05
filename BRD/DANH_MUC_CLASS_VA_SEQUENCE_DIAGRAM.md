@@ -12,7 +12,7 @@
 | `CLS G1` | `[CLS G1] Group Overview — Auth & Account` | [cls-g1-auth-account.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g1-auth-account.puml) | `SEQ G1-01`..`G1-05` |
 | `CLS G2` | `[CLS G2] Group Overview — Store, Catalog & Address` | [cls-g2-store-catalog-address.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g2-store-catalog-address.puml) | `SEQ G2-01`..`G2-03` |
 | `CLS G3` | `[CLS G3] Group Overview — IoT Devices, BLE & Telemetry` | [cls-g3-iot-devices-telemetry.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g3-iot-devices-telemetry.puml) | `SEQ G3-01`..`G3-04` |
-| `CLS G4` | `[CLS G4] Group Overview — Orders, PayOS & Delivery` | [cls-g4-orders-payment-delivery.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g4-orders-payment-delivery.puml) | `SEQ G4-01`..`G4-07` |
+| `CLS G4` | `[CLS G4] Group Overview — Orders, PayOS & Delivery` | [cls-g4-orders-payment-delivery.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g4-orders-payment-delivery.puml) | `SEQ G4-01`..`G4-06` |
 | `CLS G5` | `[CLS G5] Group Overview — Button Rental & Cash Refund` | [cls-g5-rentals-return-refund.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g5-rentals-return-refund.puml) | `SEQ G5-01`..`G5-03` |
 | `CLS G6` | `[CLS G6] Group Overview — Store Wallet & Payout` | [cls-g6-store-wallet-payout.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g6-store-wallet-payout.puml) | `SEQ G6-01`..`G6-03` |
 
@@ -56,7 +56,6 @@
 | `G4-04` | `12` | `[CLS G4-04]` ([cls-12](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-12-cancel-or-change-payment.puml)) | `[SEQ G4-04]` ([seq-12](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-12-cancel-or-change-payment.puml)) | Hủy đơn & đổi phương thức thanh toán |
 | `G4-05` | `13` | `[CLS G4-05]` ([cls-13](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-13-owner-process-deliver-pod.puml)) | `[SEQ G4-05]` ([seq-13](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-13-owner-process-deliver-pod.puml)) | Xử lý đơn, giao hàng & ảnh POD |
 | `G4-06` | `25` | `[CLS G4-06]` ([cls-25](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-25-order-payment-refund-payout-sync.puml)) | `[SEQ G4-06]` ([seq-25](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-25-order-payment-refund-payout-sync.puml)) | Chi trả & đối soát hoàn tiền đơn hàng |
-| `G4-07` | `26` | `[CLS G4-07]` ([cls-26](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-26-driver-shift-cod-handover.puml)) | `[SEQ G4-07]` ([seq-26](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-26-driver-shift-cod-handover.puml)) | Ca giao hàng & bàn giao COD |
 
 ## Nhóm 5 (`G5`) — Thuê nút & Hoàn cọc
 | Mã cặp | Mã cũ | Class Diagram chi tiết | Sequence Diagram | Mô tả |

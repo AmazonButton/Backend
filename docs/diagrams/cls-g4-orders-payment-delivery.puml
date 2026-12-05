@@ -1,6 +1,6 @@
 @startuml cls-g4-orders-payment-delivery
 !include style.iuml
-title UML Class Diagram – [CLS G4] Orders, PayOS Settlement, Delivery POD & Refunds
+title UML Class Diagram – [CLS G4] Orders, PayOS Settlement, Delivery POD & Refunds (SEQ G4-01 .. G4-06)
 
 interface CanActivate {
   + canActivate(ctx : ExecutionContext) : boolean
