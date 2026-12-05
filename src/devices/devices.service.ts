@@ -886,6 +886,11 @@ export class DevicesService {
     });
 
     await this.invalidateDeviceCaches(claimed?.storeId, claimed?.customer?.userId || user.userId);
+    if (claimed?.rentalId && this.cacheService && typeof this.cacheService.invalidatePrefix === 'function') {
+      try {
+        await this.cacheService.invalidatePrefix('rentals:');
+      } catch { /* Best effort */ }
+    }
     return this.formatButton(claimed);
   }
 

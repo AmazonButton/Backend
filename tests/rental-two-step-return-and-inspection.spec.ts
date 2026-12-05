@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { RentalsService } from '../src/rentals/rentals.service';
 import { RentalsRepository } from '../src/rentals/rentals.repository';
 import { RentalResponseDto } from '../src/rentals/dto/rental-response.dto';
+import { autoLinkPendingHandoverRentalInTx } from '../src/devices/auto-link-pending-rental.helper';
 
 async function runTests() {
   console.log('Running rental-two-step-return-and-inspection.spec.ts...');
@@ -433,6 +434,117 @@ async function runTests() {
     assert.equal(upsertCalled, false);
     assert.equal(pkgs.length, 1);
     console.log('✓ Standalone device return moves to IN_PLATFORM_WAREHOUSE & listAvailablePackages never hardcodes 1/3/5 packages');
+  }
+
+  // 7. BLE claim / QR pairing auto-links PENDING_HANDOVER rental at the same store & activates it cleanly (leaving standalone flow intact when none matches)
+  {
+    const noStoreRes = await autoLinkPendingHandoverRentalInTx({} as any, {
+      buttonId: BigInt(410),
+      customerId: BigInt(228),
+      storeId: null,
+      trigger: 'BLE_CLAIM',
+    });
+    assert.equal(noStoreRes, null);
+
+    // No pending rental -> preserves standalone (rental_id stays null)
+    const noMatchTx: any = {
+      $queryRawUnsafe: async () => [],
+      $executeRawUnsafe: async () => { throw new Error('Should not execute update when no pending rental matches'); },
+    };
+    const standaloneRes = await autoLinkPendingHandoverRentalInTx(noMatchTx, {
+      buttonId: BigInt(410),
+      customerId: BigInt(228),
+      storeId: BigInt(384),
+      actorUserId: BigInt(999),
+      trigger: 'BLE_CLAIM',
+    });
+    assert.equal(standaloneRes, null);
+
+    // Single-button PENDING_HANDOVER rental -> binds iot_button.rental_id, activates button_rentals, logs HANDOVER_RENTAL
+    const executedSqls: Array<{ sql: string; params: any[] }> = [];
+    const auditLogs: any[] = [];
+    const singleBtnTx: any = {
+      $queryRawUnsafe: async (sql: string) => {
+        if (sql.includes('FROM button_rentals')) {
+          return [{ rental_id: BigInt(75), rental_code: 'RNT-1796441304878-585', status: 'PENDING_HANDOVER', button_quantity: 1 }];
+        }
+        if (sql.includes('COUNT(*)::int AS bound_count') || sql.includes('FROM iot_button')) {
+          return [{ bound_count: 0 }];
+        }
+        return [];
+      },
+      $executeRawUnsafe: async (sql: string, ...params: any[]) => {
+        executedSqls.push({ sql, params });
+        return 1;
+      },
+      rentalAuditLog: {
+        create: async ({ data }: any) => {
+          auditLogs.push(data);
+          return data;
+        },
+      },
+    };
+    const linkedSingle = await autoLinkPendingHandoverRentalInTx(singleBtnTx, {
+      buttonId: BigInt(410),
+      customerId: BigInt(228),
+      storeId: BigInt(384),
+      actorUserId: BigInt(2280),
+      trigger: 'BLE_CLAIM',
+    });
+    assert.ok(linkedSingle);
+    assert.equal(linkedSingle.rentalId, BigInt(75));
+    assert.equal(linkedSingle.activated, true);
+    assert.equal(executedSqls.some((q) => q.sql.includes('UPDATE iot_button') && q.sql.includes('rental_id')), true);
+    const activateUpdate = executedSqls.find((q) => q.sql.includes('UPDATE button_rentals'));
+    assert.ok(activateUpdate);
+    assert.equal(activateUpdate.sql.includes("status = 'ACTIVE'"), true);
+    assert.equal(auditLogs.length, 1);
+    assert.equal(auditLogs[0].action, 'HANDOVER_RENTAL');
+    assert.equal(auditLogs[0].beforeState, 'PENDING_HANDOVER');
+    assert.equal(auditLogs[0].afterState, 'ACTIVE');
+
+    // Multi-button (2 buttons) package: 1st claim binds without premature activation; 2nd claim activates
+    const multiLogs: any[] = [];
+    const multiUpdates: string[] = [];
+    const multiBtnTx = (boundCount: number): any => ({
+      $queryRawUnsafe: async (sql: string) => {
+        if (sql.includes('FROM button_rentals')) {
+          return [{ rental_id: BigInt(80), rental_code: 'RNT-MULTI-2', status: 'PAID_PENDING_HANDOVER', button_quantity: 2 }];
+        }
+        if (sql.includes('COUNT(*)::int AS bound_count') || sql.includes('FROM iot_button')) {
+          return [{ bound_count: boundCount }];
+        }
+        return [];
+      },
+      $executeRawUnsafe: async (sql: string) => {
+        multiUpdates.push(sql);
+        return 1;
+      },
+      rentalAuditLog: {
+        create: async ({ data }: any) => {
+          multiLogs.push(data);
+          return data;
+        },
+      },
+    });
+    const firstClaim = await autoLinkPendingHandoverRentalInTx(multiBtnTx(0), {
+      buttonId: BigInt(501),
+      customerId: BigInt(228),
+      storeId: BigInt(384),
+      trigger: 'QR_PAIRING',
+    });
+    assert.equal(firstClaim?.activated, false);
+    assert.equal(multiLogs.length, 0);
+
+    const secondClaim = await autoLinkPendingHandoverRentalInTx(multiBtnTx(1), {
+      buttonId: BigInt(502),
+      customerId: BigInt(228),
+      storeId: BigInt(384),
+      trigger: 'QR_PAIRING',
+    });
+    assert.equal(secondClaim?.activated, true);
+    assert.equal(multiLogs.length, 1);
+    console.log('✓ autoLinkPendingHandoverRentalInTx binds PENDING_HANDOVER rental cleanly & preserves standalone pairing');
   }
 
   console.log('All rental-two-step-return-and-inspection tests passed!');

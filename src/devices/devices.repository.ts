@@ -1,5 +1,6 @@
 import { Injectable, Inject, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { autoLinkPendingHandoverRentalInTx } from './auto-link-pending-rental.helper';
 
 @Injectable()
 export class DevicesRepository {
@@ -752,6 +753,14 @@ export class DevicesRepository {
         params.customerId,
       );
 
+      const linkedRental = await autoLinkPendingHandoverRentalInTx(tx, {
+        buttonId: BigInt(button.button_id),
+        customerId: params.customerId,
+        storeId: button.custody_store_id ? BigInt(button.custody_store_id) : BigInt(button.store_id),
+        actorUserId: params.actorUserId ?? null,
+        trigger: 'BLE_CLAIM',
+      });
+
       const sourceStoreId = button.custody_store_id ? BigInt(button.custody_store_id) : BigInt(button.store_id);
       await tx.deviceMovement.create({
         data: {
@@ -759,8 +768,11 @@ export class DevicesRepository {
           sourceType: 'STORE',
           sourceStoreId,
           destType: 'CUSTOMER',
+          rentalId: linkedRental?.rentalId ?? null,
           actorUserId: params.actorUserId ?? null,
-          reason: 'Khách hàng ghép nối trực tiếp qua Bluetooth (BLE Claim)',
+          reason: linkedRental
+            ? 'Khách hàng ghép nối trực tiếp qua Bluetooth (BLE Claim) — tự động gắn hợp đồng thuê'
+            : 'Khách hàng ghép nối trực tiếp qua Bluetooth (BLE Claim)',
         },
       });
 

@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Auto-Link Pending Handover Rentals on BLE Claim & QR Pairing
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit` & `npm run build`: exit `0`; `tests/rental-two-step-return-and-inspection.spec.ts`: `7/7` passed; `tests/system-staff-devices-warranty.spec.ts`: `10/10` passed; `tests/iot-factory-reset-and-devices.spec.ts`: `6/6` passed; `tests/rental-renewal-receipt.spec.ts`: passed; `tests/store-rental-customer-lookup-sync.spec.ts`: passed; `tests/platform-button-rental-task4-return-and-deposit-refund.spec.ts`: `5/5` passed; `tests/audit-44-fixes-verification.spec.ts`: checks `1-12` passed before local-host `TEST-DB GUARD`; `tests/rentals-lifecycle-e2e.spec.ts` skipped/failed without live local server on port 3000)
+- **Changes**:
+  - **Backend ([`src/devices/auto-link-pending-rental.helper.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/auto-link-pending-rental.helper.ts), [`src/devices/devices.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.repository.ts), [`src/devices/provisioning.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/provisioning.repository.ts), [`src/devices/devices.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/devices/devices.service.ts), [`tests/rental-two-step-return-and-inspection.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/rental-two-step-return-and-inspection.spec.ts))**:
+    - Extracted shared transaction helper `autoLinkPendingHandoverRentalInTx` called inside `DevicesRepository.claimViaBleAtomicTx` (Bluetooth BLE claim) and `ProvisioningRepository.confirmPairingAtomicTx` (QR pairing when `device.rental_id == null`).
+    - When a customer claims/pairs an unclaimed button at a store where they have an unfulfilled `PENDING_HANDOVER` / `PAID_PENDING_HANDOVER` rental (`boundCount < button_quantity`), the button is bound (`iot_button.rental_id = rentalId`), `DeviceMovement` records `rentalId`, and once all required buttons in the contract are bound, `button_rentals` transitions atomically to `ACTIVE` with `HANDOVER_RENTAL` `RentalAuditLog`. When no pending rental matches, standalone pairing (`rentalId = null`) is preserved unchanged.
+    - Invalidated `rentals:` cache prefix in `DevicesService.claimViaBle` when `claimed?.rentalId` is present.
+
 ### [2026-12-05] Sync Package (PKG) & Screen Flow (SF 01–SF 04) Diagrams With Pulled Backend, Frontend & Mobile-2
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

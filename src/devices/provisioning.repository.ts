@@ -6,6 +6,7 @@ import {
   parsePositivePostgresBigInt,
 } from '../common/utils/validation.util';
 import { runWithTransactionRetry } from '../common/utils/transaction-retry.util';
+import { autoLinkPendingHandoverRentalInTx } from './auto-link-pending-rental.helper';
 
 @Injectable()
 export class ProvisioningRepository {
@@ -361,6 +362,15 @@ export class ProvisioningRepository {
         buttonName,
         device.button_id,
       );
+
+      if (device.rental_id == null) {
+        await autoLinkPendingHandoverRentalInTx(tx, {
+          buttonId: BigInt(device.button_id),
+          customerId,
+          storeId: targetStoreId != null ? BigInt(targetStoreId) : null,
+          trigger: 'QR_PAIRING',
+        });
+      }
 
       // 5. Upsert store_customer (preserve BLOCKED status)
       const blockedCheck: any[] = await tx.$queryRawUnsafe(
