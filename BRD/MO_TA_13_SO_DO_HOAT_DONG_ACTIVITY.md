@@ -42,11 +42,19 @@
 
 ### [ACT01] Đăng ký, Xác minh Email & Đăng nhập (`[ACT01] Register Verify & Login`)
 * **Swimlanes**: `User (Web / Mobile)` | `System` | `Google OAuth / Mail Service`
-* **Luồng chạy**:
-  1. Người dùng gửi thông tin đăng ký (`POST /api/v1/auth/register`). Hệ thống kiểm tra DTO, băm mật khẩu bằng Argon2id và khởi tạo bản ghi `users(is_verified=false)`, đồng thời gửi email OTP xác minh bất đồng bộ.
-  2. Người dùng gửi mã OTP (`POST /api/v1/auth/verify-email`). Nếu hợp lệ và còn hạn, hệ thống đánh dấu `users.is_verified = true`; ngược lại trả `400 Invalid Token`.
-  3. Khi đăng nhập bằng mật khẩu (`POST /api/v1/auth/login`) hoặc Google OAuth (`POST /api/v1/auth/google`), hệ thống xác thực thông tin và kiểm tra `user.status === 'ACTIVE'`.
-  4. Hệ thống phân giải quyền thông qua `resolveAuthority` (`authority.policy`), cấp cặp JWT + Refresh Token (`AuthSession`) và điều hướng về Workspace tương ứng (`Marketplace`, `/store/me`, hoặc cổng quản trị `SYSTEM_STAFF / ADMIN / SUPER_ADMIN`).
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`User` → `System`)** Người dùng gửi yêu cầu xác thực (`Submit Auth Request (Email / Google)` — đăng ký, xác minh OTP, hoặc đăng nhập).
+  2. **(`System` — `Extract Client IP & Check Rate Limit` → Decision `Within Rate Buckets?`)**:
+     * **Ý nghĩa**: Vì request đi qua Proxy/Cloudflare trước khi tới Backend, hệ thống trích xuất IP gốc của người dùng từ header `X-Edge-Client-IP` (thay vì lấy nhầm IP của proxy) rồi kiểm tra bộ đếm giới hạn tốc độ theo **2 xô (Dual-Bucket)** trong cửa sổ 60 giây: tối đa `40` lần/60s theo IP (hoặc `10` lần/60s nếu chưa có tài khoản) và tối đa `10` lần/60s theo cặp `IP + tài khoản` để chống spam và dò mật khẩu (brute-force).
+     * **`[exceeded]`**: Nếu vượt ngưỡng → dừng ngay tại cửa (không truy vấn DB), thực thi **`Return 429 RATE_LIMITED + Retry-After`** báo cho client biết cần chờ bao nhiêu giây trước khi thử lại → Kết thúc.
+     * **`[allowed]`**: Cho đi tiếp vào Decision `Auth Channel?`.
+  3. **(`System` — Decision `Auth Channel?`)** Phân nhánh theo kênh xác thực:
+     * **Nhánh `[Email Register]`**: `System` kiểm tra DTO, băm mật khẩu Argon2id, tạo bản ghi `users(is_verified=false)` (`Register User, Issue OTP & Welcome Email`) → chuyển sang **(`Google OAuth / Mail Service`)** để đẩy job gửi email & xác minh mã OTP (`Enqueue Mail & Verify Email OTP`, `POST /api/v1/auth/verify-email` đánh dấu `is_verified = true`) → Kết thúc.
+     * **Nhánh `[Password Login]`**: `System` kiểm tra mật khẩu và trạng thái tài khoản (`Verify Password & Account ACTIVE`) → đi tới nút **Merge**.
+     * **Nhánh `[Google OAuth]`**: Gọi sang **(`Google OAuth / Mail Service`)** để xác thực Google ID / OAuth2 Token (`Verify Google ID / OAuth2 Token`) → quay lại nút **Merge**.
+  4. **(`System` — Decision `Credentials & Account Status Valid?`)**:
+     * **`[invalid / locked]`**: Trả về **`Return 401 / 403 Unauthorized`** → Kết thúc.
+     * **`[valid]`**: Thực thi `Issue 2h JWT & 7d Refresh Token` (phân giải quyền qua `resolveAuthority` và lưu `AuthSession`) → **(`User`)** đi vào Workspace tương ứng theo vai trò (`Enter Resolved Role Workspace`: `Marketplace`, `/store/me`, hoặc cổng `SYSTEM_STAFF / ADMIN / SUPER_ADMIN`) → Kết thúc.
 
 ---
 
@@ -343,12 +351,13 @@
 * **Swimlanes**: `User (Web / Mobile)` | `System` | `Google OAuth`
 * **Luồng chạy đúng theo sơ đồ**:
   1. **(`User` → `System`)** Người dùng gửi yêu cầu đăng nhập kèm Google Token.
-  2. **(`System` — Decision `IP & Account Buckets OK?`)** Kiểm tra IP gốc và bộ đếm giới hạn tốc độ (`AuthRateLimitGuard`):
-     * `[exceeded]`: Trả ngay `429 RATE_LIMITED + Retry-After` → Kết thúc.
-     * `[allowed]`: Chuyển token sang **(`Google OAuth`)** để xác thực bằng `google-auth-library`.
+  2. **(`System` — `Check IP & Account Rate Limit` → Decision `IP & Account Buckets OK?`)**:
+     * **Ý nghĩa**: `AuthRateLimitGuard` đọc IP thật từ `X-Edge-Client-IP` (để không gom nhầm tất cả user vào IP của Proxy/Cloudflare) và kiểm tra đồng thời 2 bộ đếm trong cửa sổ 60s (`40` req/60s theo IP và `10` req/60s theo `IP + tài khoản`).
+     * **`[exceeded]`**: Chặn ngay lập tức, trả về **`Return 429 RATE_LIMITED + Retry-After`** (báo số giây phải chờ) mà không gọi sang Google hay chạm vào DB → Kết thúc.
+     * **`[allowed]`**: Chuyển token sang **(`Google OAuth`)** để xác thực bằng `google-auth-library` (`Verify Google ID / OAuth2 Token`).
   3. **(`System` — Decision `Account Verified & ACTIVE?`)** Tìm hoặc tạo mới tài khoản Google + hồ sơ người dùng (`Find or Provision Google User + Profile`), rồi kiểm tra trạng thái:
-     * `[false]`: Từ chối `401 ACCOUNT_DISABLED / Unverified` → Kết thúc.
-     * `[true]`: **(`User`)** nhận cặp `15m Access JWT + 7d Refresh Token` → Kết thúc.
+     * **`[false]`**: Từ chối `401 ACCOUNT_DISABLED / Unverified` → Kết thúc.
+     * **`[true]`**: **(`User`)** nhận cặp `15m Access JWT + 7d Refresh Token` → Kết thúc.
 
 ---
 

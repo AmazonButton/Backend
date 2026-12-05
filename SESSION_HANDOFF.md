@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Add Detailed Edge IP & Dual-Bucket Rate Limit Explanations to ACT01 & ACT21 in BRD Doc
+- **Status**: VERIFIED
+- **Changes**:
+  - Updated `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md`: expanded `ACT01` and `ACT21` with step-by-step explanations of `X-Edge-Client-IP` extraction, Dual-Bucket rate limiting (`40/60s` per IP, `10/60s` per IP+account), `429 RATE_LIMITED + Retry-After`, and every branch (`Email Register`, `Password Login`, `Google OAuth`).
+
 ### [2026-12-05] Expand Activity Diagram Walkthroughs (ACT16–ACT23, ACT-SUP4) in BRD Doc
 - **Status**: VERIFIED (all step-by-step walkthroughs verified directly against `docs/diagrams/act-16`..`act-23` and `act-sup-04`)
 - **Changes**:
