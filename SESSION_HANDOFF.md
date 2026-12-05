@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Remove Redundant `Already Owned by Customer?` Branch From ACT19
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Removed `Already Owned by Customer?` decision and merge diamond from `docs/diagrams/act-19-ble-device-setup.puml`, Draw.io `page_act19_ble_device_setup`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT19]`) so `Lookup Device Status & Ownership` flows directly into `Check Device & Store Eligibility`.
+
 ### [2026-12-05] Remove Rental Plan Check/Activation Wording From ACT19
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

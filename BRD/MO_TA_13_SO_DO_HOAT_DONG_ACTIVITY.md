@@ -286,16 +286,13 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 * **Swimlanes**: `Customer` | `ESP32-S3 (BLE)` | `System`
 * **Luồng chạy đúng theo sơ đồ**:
   1. **(`Customer` → `ESP32-S3`)** Khách kết nối nút bấm qua Bluetooth (`Connect Button via Bluetooth`) → nút bấm đọc thông tin thiết bị & quét Wi-Fi (`Read Device Info & Scan Wi-Fi`).
-  2. **(`System`)** Tra cứu trạng thái & quyền sở hữu thiết bị (`Lookup Device Status & Ownership` — `POST /devices/lookup-code`).
-  3. **(`Customer` — Decision `Already Owned by Customer?`)**:
-     * `[true]`: Đi thẳng qua nút **Merge** tới bước nhập Wi-Fi.
-     * `[false]`: **(`System`)** Kiểm tra điều kiện thiết bị & cửa hàng (`Check Device & Store Eligibility` — `POST /devices/:id/ble-claim`) → **Decision `Eligible to Claim?`**:
-       * `[false]`: Trả lỗi claim (`Return Claim Error`) → Kết thúc.
-       * `[true]`: Gắn thiết bị cho khách (`Bind Device to Customer`) → qua nút **Merge**.
-  4. **(`Customer` → `ESP32-S3` — Decision `Wi-Fi Connected?`)** Khách chọn Wi-Fi & nhập mật khẩu (`Select Wi-Fi & Enter Password`) → nút bấm kiểm tra kết nối Wi-Fi (`Test Wi-Fi Connection`):
+  2. **(`System`)** Tra cứu trạng thái & quyền sở hữu thiết bị (`Lookup Device Status & Ownership` — `POST /devices/lookup-code`) rồi kiểm tra điều kiện thiết bị & cửa hàng (`Check Device & Store Eligibility` — `POST /devices/:id/ble-claim`) → **Decision `Eligible to Claim?`**:
+     * `[false]`: Trả lỗi claim (`Return Claim Error`) → Kết thúc.
+     * `[true]`: Gắn thiết bị cho khách (`Bind Device to Customer`).
+  3. **(`Customer` → `ESP32-S3` — Decision `Wi-Fi Connected?`)** Khách chọn Wi-Fi & nhập mật khẩu (`Select Wi-Fi & Enter Password`) → nút bấm kiểm tra kết nối Wi-Fi (`Test Wi-Fi Connection`):
      * `[WIFI_FAIL]`: **(`Customer`)** Hiển thị lỗi Wi-Fi & cho phép nhập lại (`Show Wi-Fi Error & Retry`).
      * `[WIFI_CONNECTED]`: Đi tiếp tới bước chọn sản phẩm.
-  5. **(`Customer` → `System`)** Khách chọn sản phẩm & địa chỉ giao hàng (`Pick Product & Delivery Address`) → `System` kiểm tra bán kính 5km & lưu cấu hình (`Validate 5km Range & Save Config` — `PUT /devices/:id/customer-config`) → Kết thúc.
+  4. **(`Customer` → `System`)** Khách chọn sản phẩm & địa chỉ giao hàng (`Pick Product & Delivery Address`) → `System` kiểm tra bán kính 5km & lưu cấu hình (`Validate 5km Range & Save Config` — `PUT /devices/:id/customer-config`) → Kết thúc.
 
 ---
 

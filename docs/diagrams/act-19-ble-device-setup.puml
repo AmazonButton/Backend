@@ -6,8 +6,6 @@ title ACT19 — BLE Device Setup, Wi-Fi Verification & Product Binding
 
 state "Customer" as page_act19_ble_device_setup_lane_0 {
   state "Connect Button via Bluetooth" as page_act19_ble_device_setup_conn_ble
-  state "Already Owned by Customer?" as page_act19_ble_device_setup_dec_owned <<choice>>
-  state "?" as page_act19_ble_device_setup_m_cat <<choice>>
   state "Select Wi-Fi & Enter Password" as page_act19_ble_device_setup_send_wifi
   state "Show Wi-Fi Error & Retry" as page_act19_ble_device_setup_wifi_err
   state "Pick Product & Delivery Address" as page_act19_ble_device_setup_open_cat
@@ -29,15 +27,12 @@ state "System" as page_act19_ble_device_setup_lane_2 {
 [*] --> page_act19_ble_device_setup_conn_ble
 page_act19_ble_device_setup_conn_ble --> page_act19_ble_device_setup_read_ble
 page_act19_ble_device_setup_read_ble --> page_act19_ble_device_setup_lookup
-page_act19_ble_device_setup_lookup --> page_act19_ble_device_setup_dec_owned
-page_act19_ble_device_setup_dec_owned --> page_act19_ble_device_setup_m_cat : "[true]"
-page_act19_ble_device_setup_dec_owned --> page_act19_ble_device_setup_req_claim : "[false]"
+page_act19_ble_device_setup_lookup --> page_act19_ble_device_setup_req_claim
 page_act19_ble_device_setup_req_claim --> page_act19_ble_device_setup_dec_elig
 page_act19_ble_device_setup_dec_elig --> page_act19_ble_device_setup_rej_claim : "[false]"
 page_act19_ble_device_setup_rej_claim --> [*]
 page_act19_ble_device_setup_dec_elig --> page_act19_ble_device_setup_bind_db : "[true]"
-page_act19_ble_device_setup_bind_db --> page_act19_ble_device_setup_m_cat
-page_act19_ble_device_setup_m_cat --> page_act19_ble_device_setup_send_wifi
+page_act19_ble_device_setup_bind_db --> page_act19_ble_device_setup_send_wifi
 page_act19_ble_device_setup_send_wifi --> page_act19_ble_device_setup_verify_wifi
 page_act19_ble_device_setup_verify_wifi --> page_act19_ble_device_setup_dec_wifi
 page_act19_ble_device_setup_dec_wifi --> page_act19_ble_device_setup_wifi_err : "[WIFI_FAIL]"
