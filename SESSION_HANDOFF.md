@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Expand Activity Diagram Walkthroughs (ACT16–ACT23, ACT-SUP4) in BRD Doc
+- **Status**: VERIFIED (all step-by-step walkthroughs verified directly against `docs/diagrams/act-16`..`act-23` and `act-sup-04`)
+- **Changes**:
+  - Updated `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md`: added step-by-step lane/decision/merge walkthroughs for `ACT16`, `ACT17`, `ACT18`, `ACT19`, `ACT20`, `ACT21`, `ACT22`, `ACT23`, and `ACT-SUP4` matching the standardized `(Role | System | 3rd-Party)` swimlanes.
+
 ### [2026-12-05] Standardize Activity Diagram Swimlanes to Role | System | 3rd-Party Only
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

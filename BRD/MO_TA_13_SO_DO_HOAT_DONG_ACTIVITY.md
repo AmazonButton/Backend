@@ -1,6 +1,6 @@
-# TÀI LIỆU MÔ TẢ 20 SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY DIAGRAMS)
+# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY DIAGRAMS)
 
-> Tài liệu chuẩn hóa đồng bộ 100% mã, tên trang và luồng nghiệp vụ với file [`ERD_Level_3_Editable.drawio`](./ERD_Level_3_Editable.drawio) (`20` trang Activity: `17` luồng nghiệp vụ chính `[ACT01]..[ACT15]` gồm `ACT07A/B` & `ACT08A/B`, và `3` luồng bổ trợ `[ACT-SUP1]..[ACT-SUP3]`).
+> Tài liệu chuẩn hóa đồng bộ 100% mã, tên trang, swimlane `(Role | System | Bên thứ 3)` và luồng chạy từng bước đúng như sơ đồ vẽ trong [`ERD_Level_3_Editable.drawio`](./ERD_Level_3_Editable.drawio) và `docs/diagrams/act-*.puml`.
 
 ---
 
@@ -261,3 +261,129 @@
      * Trong cùng transaction DB: nâng cột `users.tokens_invalid_before = GREATEST(...)` và đánh dấu `refresh_tokens.is_revoked = true`, sau đó `COMMIT`.
      * Hậu commit: `EventsGateway.disconnectUserSockets(userId)` gửi sự kiện `'auth:revoked'` tới các kết nối hiện tại trên node cục bộ đồng thời phát qua Redis PubSub `'ws:auth:revoke'` để tất cả các instance backend khác đồng loạt ngắt WebSocket của người dùng đó.
   5. Lần gọi API / Refresh Token / kết nối WebSocket tiếp theo bị `JwtStrategy` và `AuthService.refresh` chặn `401 Unauthorized` (do `iat <= tokensInvalidBefore` hoặc `status != ACTIVE`), buộc Target User phải đăng nhập lại (`ACT01`) để nhận đúng quyền mới (nếu tài khoản đang mở).
+
+---
+
+### [ACT16] Hoàn tiền Đơn hàng & Đối soát PayOS (`[ACT16] Order Payment Refund & Node-3 Sync`)
+* **Swimlanes**: `Customer` | `SUPER_ADMIN` | `System` | `PayOS`
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`System`)** Khởi tạo nghĩa vụ hoàn tiền `PaymentRefundObligation` cho đơn hàng cần hoàn.
+  2. **(`System` — Decision `Verified Recipient?`)**:
+     * `[unverified]`: Giữ nghĩa vụ ở trạng thái `PENDING_RECIPIENT_VERIFICATION` rồi kết thúc nhánh chờ khách xác minh tài khoản nhận hoàn tiền (`Flow Final`).
+     * `[verified source / bank]`: Chuyển sang `READY_FOR_PAYOUT`.
+  3. **(`SUPER_ADMIN` → `System`)** `SUPER_ADMIN` bấm phát lệnh hoàn tiền (`Trigger Order Refund Payout`) → `System` giành quyền xử lý và ghi sự kiện Outbox (`Claim & Enqueue Outbox Event`). *(Lưu ý: với `ORDER_REFUND`, `STORE_OWNER` cũng có thể thực hiện qua `/store/payment-refunds/obligations`, tách biệt `PLATFORM_ESCROW` và `STORE_WALLET`).*
+  4. **(`PayOS`)** Worker gọi PayOS Payout API (`Dispatch PayOS Payout`) và đối soát kết quả qua phản hồi đồng bộ / Webhook / Sync (`Reconcile via Inline / Webhook / Sync`).
+  5. **(`System` — Decision `Payout Evidence?`)**:
+     * `[indeterminate]`: Giữ nguyên `PENDING_RECONCILIATION` chờ đối soát tiếp (`Flow Final`).
+     * `[REJECTED]`: Đánh dấu attempt `FAILED` và mở lại `READY_FOR_PAYOUT` (`Flow Final`).
+     * `[SUCCEEDED]`: Chạy transaction nguyên tử chốt đơn sang `REFUNDED` (`Settle Atomic TX`) → **(`Customer`)** nhận thông báo `ORDER_REFUNDED` và xem trạng thái hoàn tiền → Kết thúc.
+
+---
+
+### [ACT17] Ca Giao hàng, Trực tuyến & Bàn giao Tiền COD (`[ACT17] Delivery Shift & COD Handover`)
+* **Swimlanes**: `Store Owner (Self-Delivery)` | `System`
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`Store Owner` — Decision `Delivery Shift Flow?`)** Chọn một trong hai nhánh:
+     * **Nhánh `[Active Shift]`**:
+       1. `Store Owner` bật trạng thái sẵn sàng giao (`PATCH /drivers/me/duty` → `ONLINE`) và mở ca (`POST /driver-shifts/start`).
+       2. **(`System` — Decision `Open Shift Exists?`)**: Nếu `[true]` trả lại ca `OPEN` đang có; nếu `[false]` tạo ca `OPEN` mới với mã `HO-...` → hội tụ qua nút **Merge**.
+       3. **(`Store Owner` → `System`)** Giao các đơn hàng và thu tiền `COD / VietQR` → `System` tính thống kê thu tiền theo thời gian thực (`Compute Live Stats`, loại trừ các đơn đã trả `PAYOS` online).
+       4. `Store Owner` đóng ca (`POST /:id/close`) → `System` khóa dòng ca `FOR UPDATE` và chuyển `CAS OPEN -> CLOSED`.
+       5. `Store Owner` xác nhận bàn giao tiền mặt (`POST /:id/confirm-handover`) → `System` chuyển `CAS` sang `HANDED_OVER` → đi tới nút **Merge** kết thúc.
+     * **Nhánh `[Legacy Settle]`**:
+       1. `Store Owner` gọi `/legacy-handover/settle` → **(`System`)** tất toán toàn bộ ca `OPEN/CLOSED` tồn đọng, thu hồi đơn đang giữ và chuyển trạng thái trực về `OFFLINE` → đi tới nút **Merge** kết thúc.
+
+---
+
+### [ACT18] Định vị Địa chỉ Giao hàng & Báo giá Khoảng cách 5km (`[ACT18] Address Geocoding & 5km Quote`)
+* **Swimlanes**: `Customer` | `System` | `Goong API`
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`Customer` → `System`)** Khách lưu địa chỉ giao hàng kèm tọa độ → `System` kiểm tra giới hạn tọa độ hợp lệ và đặt cờ địa chỉ mặc định (`Validate Bounds & Set Default Flag`).
+  2. **(`Customer` → `System`)** Khách yêu cầu báo giá giao hàng hoặc kiểm tra hàng loạt (`/delivery-eligibility/batch`) → `System` kiểm tra rate limit và gói dịch vụ `ACTIVE` của cửa hàng.
+  3. **(`Goong API` — Decision `Cache Hit?`)** Tra cứu bộ nhớ đệm khoảng cách 15 phút:
+     * `[hit]`: Lấy ngay khoảng cách từ cache, đi thẳng tới nút **Merge**.
+     * `[miss]`: Gọi `Goong Distance Matrix V2 (bike)`, lưu kết quả vào cache (`L1 10s + Redis + Pub/Sub invalidation`) rồi qua nút **Merge**.
+  4. **(`System` — Decision `Distance <= 5,000m?`)**:
+     * `[false]`: Trả về không đủ điều kiện giao (`Return Out-of-Range Ineligible`) → Kết thúc.
+     * `[true]`: **(`Customer`)** nhận báo giá miễn phí hợp lệ (`Proceed with Eligible Free Quote`) → Kết thúc.
+
+---
+
+### [ACT19] Kết nối Web Bluetooth (BLE), Xác minh Wi-Fi & Tự động Gắn Sản phẩm (`[ACT19] BLE Claim & Wi-Fi Provisioning`)
+* **Swimlanes**: `Customer (Web Portal)` | `ESP32-S3 (Web BLE GATT)` | `System`
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`Customer` → `ESP32-S3`)** Khách mở trình duyệt kết nối BLE dịch vụ `0000FFF0` → ESP32-S3 đọc đặc tính `FFF1` (`deviceId`, pin, điện áp) và `FFF4` (danh sách Wi-Fi quét được).
+  2. **(`System`)** Frontend gọi `POST /devices/lookup-code` để lấy `{ status, isClaimed }`.
+  3. **(`Customer` → `ESP32-S3` — Decision `Wi-Fi Connected?`)** Khách chọn mạng Wi-Fi 2.4GHz và nhập mật khẩu → ESP32-S3 ghi vào `FFF2` và kiểm tra trạng thái `FFF3`:
+     * `[WIFI_FAIL]`: **(`Customer`)** hiển thị lỗi sai mật khẩu ngay trên form và quay lại bước nhập lại Wi-Fi.
+     * `[WIFI_CONNECTED]`: Đi tiếp tới bước kiểm tra quyền sở hữu.
+  4. **(`Customer` — Decision `Already Claimed by Customer?`)**:
+     * `[true]`: Đi thẳng qua nút **Merge** tới bước chọn sản phẩm.
+     * `[false]`: Gọi `POST /devices/:id/ble-claim` → **(`System` — Decision `Store ACTIVE, Unrented & Not BLOCKED?`)**:
+       * `[ineligible]`: Trả lỗi `400 / 403` → Kết thúc.
+       * `[eligible]`: Chuyển nút sang `IN_CUSTOMER_CUSTODY` (`custodyStoreId = NULL`, gắn tọa độ) và **tự động liên kết hợp đồng thuê `PENDING_HANDOVER` khớp với khách (`auto-link`)** sang `ACTIVE` → qua nút **Merge**.
+  5. **(`Customer` → `System`)** Khách chọn sản phẩm từ danh mục Store và lưu cấu hình (`PUT /devices/:id/customer-config`) → Kết thúc.
+
+---
+
+### [ACT20] Thu thập Telemetry IoT, Cảnh báo Lỗi & Thông báo FCM (`[ACT20] Telemetry, Alerts & Notifications`)
+* **Swimlanes**: `IoT Button (ESP32-S3)` | `System` | `Firebase FCM` | `Store Owner / Customer / Admin`
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`IoT Button` → `System`)** Nút bấm gửi `POST /iot/telemetry` (`battery`, `voltage`, `rssi`, `ip`, `fw`).
+  2. **(`System` — Decision `Valid HMAC & Fresh Nonce?`)** Kiểm tra chữ ký `HMAC-SHA256` và `device_nonce`:
+     * `[false]`: Từ chối `401 / 409 Replay Error` → Kết thúc.
+     * `[true]`: Cập nhật `battery_level`, `ip_address`, `firmware_version` vào DB.
+  3. **(`System` — Decision `Battery Below 20% or Fault Code?`)**:
+     * `[false]`: Trả về `201 Telemetry Ack` cho **(`IoT Button`)** → Kết thúc.
+     * `[true]`: **(`System`)** Lưu `Notification` (chống trùng 5 phút bằng Idempotency Key) → phát sự kiện WebSocket `DEVICE_FAULT_ALERT` và chuyển sang **(`Firebase FCM`)** đẩy thông báo multicast tới app → **(`Store Owner / Customer / Admin`)** xem cảnh báo và đánh dấu đã đọc (`PATCH /notifications/:id/read`) → Kết thúc.
+
+---
+
+### [ACT21] Đăng nhập Google OAuth & Chống Spam Đa Tầng (`[ACT21] Google Auth & Rate Limit`)
+* **Swimlanes**: `User (Web / Mobile)` | `System` | `Google OAuth`
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`User` → `System`)** Người dùng gửi yêu cầu đăng nhập kèm Google Token.
+  2. **(`System` — Decision `IP & Account Buckets OK?`)** Kiểm tra IP gốc và bộ đếm giới hạn tốc độ (`AuthRateLimitGuard`):
+     * `[exceeded]`: Trả ngay `429 RATE_LIMITED + Retry-After` → Kết thúc.
+     * `[allowed]`: Chuyển token sang **(`Google OAuth`)** để xác thực bằng `google-auth-library`.
+  3. **(`System` — Decision `Account Verified & ACTIVE?`)** Tìm hoặc tạo mới tài khoản Google + hồ sơ người dùng (`Find or Provision Google User + Profile`), rồi kiểm tra trạng thái:
+     * `[false]`: Từ chối `401 ACCOUNT_DISABLED / Unverified` → Kết thúc.
+     * `[true]`: **(`User`)** nhận cặp `15m Access JWT + 7d Refresh Token` → Kết thúc.
+
+---
+
+### [ACT22] Tạo Mẫu Thiết bị & Triển khai Hàng loạt (`[ACT22] Device Template & Batch Deploy`)
+* **Swimlanes**: `Store Owner / SYSTEM_STAFF / Admin` | `System`
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`Actor` → `System`)** Tạo mẫu cấu hình (`POST /device-templates`) → `System` kiểm tra phạm vi Store, `defaultProductId` đang `ACTIVE` và lưu `DeviceTemplate (TMPL-...)`.
+  2. **(`Actor` → `System`)** Kích hoạt triển khai (`POST /device-templates/:id/deploy`).
+  3. **(`System` — Decision `Exactly 1 Mode & Count <= 100?`)**:
+     * `[false]`: Trả `400 Invalid Mode / Limit > 100` → Kết thúc.
+     * `[true]`: Tách danh sách `deviceIds` duy nhất theo chế độ `Single | Multi | Range`, kiểm tra quyền sở hữu `custodyStoreId` (BOLA) & khớp sản phẩm thuộc Store, cập nhật cấu hình click/template/`ButtonProduct`, rồi phát WebSocket (`device:product_changed / configured / FACTORY_RESET`).
+  4. **(`Actor`)** Xem kết quả thành công/thất bại chi tiết cho từng thiết bị → Kết thúc.
+
+---
+
+### [ACT23] Xử lý Thanh toán Dư Gói Cước & Tiền Chuyển Thừa Đơn Hàng (`[ACT23] Overpayment & Excess Resolution`)
+* **Swimlanes**: `PayOS / Payer` | `SUPER_ADMIN` | `System`
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`PayOS / Payer` → `System`)** Ghi nhận một khoản tiền PayOS thừa hoặc chuyển trùng (`Extra / Duplicate PayOS Receipt Received`).
+  2. **(`System` — Decision `Overpayment Kind?`)** Phân loại thành 2 nhánh trước khi hội tụ về nút **Merge**:
+     * **Nhánh `[Billing Charge Overpayment]`**: `System` tạo `BillingOverpaymentObligation` → **`SUPER_ADMIN`** gọi `POST /admin/billing-overpayments/:id/resolve` → `System` khóa bản ghi `FOR UPDATE (status == OPEN)` và chốt `RESOLVED | REFUNDED | WRITTEN_OFF` + xóa cache → qua **Merge**.
+     * **Nhánh `[Order Excess Payment]`**: `System` tạo `PaymentRefundObligation (EXCESS_DUPLICATE)` → **`SUPER_ADMIN`** gọi `POST /payments/transactions/:id/refund-excess` → `System` gọi `PaymentRefundsService.initiateObligationPayout()` để chi trả lại phần thừa → qua **Merge**.
+  3. **(`SUPER_ADMIN`)** Kiểm tra lại trạng thái quyết toán và sổ cái (`Verify Settlement Status & Ledger`) → Kết thúc.
+
+---
+
+### [ACT-SUP4] Quên Mật khẩu & Đặt lại Mật khẩu Chống Dò Email (`[ACT-SUP4] Forgot & Reset Password`)
+* **Swimlanes**: `User` | `System`
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`User` → `System`)** Người dùng gửi email yêu cầu quên mật khẩu → `System` kiểm tra rate limit (`30/15m`) và tìm user.
+  2. **(`System` — Decision `User Exists & ACTIVE?`)**:
+     * `[false]`: Chạy bước đệm thời gian giả lập (`Run Dummy Bcrypt Timing Pad`) để tránh lộ email có tồn tại hay không → qua nút **Merge**.
+     * `[true]`: Lưu mã `OTP 6 chữ số HMAC-SHA256 (15 phút)` và đưa job gửi email vào hàng đợi (`Enqueue Reset OTP Email Job`) → qua nút **Merge**.
+  3. **(`System`)** Trả về cùng một phản hồi `200 OK` đồng nhất (`Return Uniform 200 OK Response`).
+  4. **(`User` → `System`)** Người dùng nhập mã OTP (`/verify-reset-otp`) và mật khẩu mới → `System` khóa dòng OTP chưa dùng `FOR UPDATE`.
+  5. **(`System` — Decision `OTP Valid & Unexpired?`)**:
+     * `[false]`: Tăng số lần thử sai và trả `400` → Kết thúc.
+     * `[true]`: Đánh dấu đã dùng OTP, cập nhật mật khẩu mới, thu hồi toàn bộ token cũ và đẩy mốc cắt `TokenBlacklist` của user (`Advance TokenBlacklist User Cutoff`) → **(`User`)** đăng nhập lại bằng mật khẩu mới → Kết thúc.
