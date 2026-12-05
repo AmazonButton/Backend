@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Rename ACT14B Pre-Dispatch Reject Node to Plain Language
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Renamed `Release or Quarantine Obligation` to `Unlock Refund for Retry or Hold for Review` in `docs/diagrams/act-14b-payos-order-cancel-refund.puml` and Draw.io tab `page_act14b_payos_order_cancel_refund`.
+
 ### [2026-12-05] Simplify ACT14B to Paid PayOS Order Cancellation & Sender-Bank Refund
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

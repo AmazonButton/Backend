@@ -21,7 +21,7 @@ state "System" as page_act14b_payos_order_cancel_refund_lane_2 {
   state "Cancel Paid PayOS Order & Release Stock" as sys_canc_tx
   state "Resolve Sender Bank Account from PayOS Receipt & Claim" as sys_chk_elig
   state "PayOS Payout | Verification?" as dec_verif <<choice>>
-  state "Release or Quarantine Obligation" as sys_pre_rej
+  state "Unlock Refund for Retry or Hold for Review" as sys_pre_rej
   state "Hold for Payout Reconciliation" as sys_recon
   state "Settle Verified Refund" as sys_settle
   state "?" as m_end14 <<choice>>
