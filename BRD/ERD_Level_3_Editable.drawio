@@ -1,4 +1,4 @@
-<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.3.0 Chrome/140.0.7339.249 Electron/38.7.2 Safari/537.36" version="29.3.0" pages="165">
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.3.0 Chrome/140.0.7339.249 Electron/38.7.2 Safari/537.36" version="29.3.0" pages="166">
   <diagram id="ERD_Level_3_Optimized" name="[ERD Level 3] Physical Data Model (73 Tables)">
     <mxGraphModel dx="2194" dy="1358" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="7800" pageHeight="5150" math="0" shadow="0">
       <root>
@@ -35477,7 +35477,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="page_act13_return_and_deposit_refund" name="[ACT13] Button Return &amp; Deposit Refund">
-    <mxGraphModel dx="1678" dy="1039" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1660" pageHeight="1746" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1660" pageHeight="1746" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -35539,8 +35539,8 @@
       </root>
     </mxGraphModel>
   </diagram>
-    <diagram id="page_act14a_cod_order_cancel" name="[ACT14A] COD Order Cancellation &amp; Stock Release">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="860" math="0" shadow="0">
+  <diagram id="page_act14a_cod_order_cancel" name="[ACT14A] COD Order Cancellation &amp; Stock Release">
+    <mxGraphModel dx="1426" dy="883" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="860" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -35625,15 +35625,15 @@
       </root>
     </mxGraphModel>
   </diagram>
-<diagram id="page_act14b_payos_order_cancel_refund" name="[ACT14B] PayOS Order Cancel, Late Receipt &amp; Refund">
-    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1760" pageHeight="2286" math="0" shadow="0">
+  <diagram id="page_act14b_payos_order_cancel_refund" name="[ACT14B] PayOS Order Cancel, Late Receipt &amp; Refund">
+    <mxGraphModel dx="1426" dy="883" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1760" pageHeight="2286" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_note" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11.5;fontColor=#000000;fillColor=#F8F9FA;strokeColor=#000000;strokeWidth=1.2;" value="&lt;b&gt;ACT14B — PayOS Order Cancellation, Late Receipt &amp; Sender-Bank Refund&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act14_order_cancel_switch_late_receipt_note" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11.5;fontColor=#000000;fillColor=#F8F9FA;strokeColor=#000000;strokeWidth=1.2;" value="&lt;b&gt;ACT14B — PayOS Order Cancellation &amp; Sender-Bank Refund&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="1680" x="40" y="18" as="geometry" />
         </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_pool" parent="1" style="swimlane;childLayout=stackLayout;horizontal=1;horizontalStack=1;startSize=32;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#000000;html=1;" value="ACT14B — PayOS Order Cancellation, Late Receipt &amp; Sender-Bank Refund" vertex="1">
+        <mxCell id="page_act14_order_cancel_switch_late_receipt_pool" parent="1" style="swimlane;childLayout=stackLayout;horizontal=1;horizontalStack=1;startSize=32;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#000000;html=1;" value="ACT14B — PayOS Order Cancellation &amp; Sender-Bank Refund" vertex="1">
           <mxGeometry height="2202" width="1680" x="40" y="86" as="geometry" />
         </mxCell>
         <mxCell id="page_act14_order_cancel_switch_late_receipt_lane_0" parent="page_act14_order_cancel_switch_late_receipt_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Customer" vertex="1">
@@ -35657,23 +35657,11 @@
         <mxCell id="own_man_ref" parent="page_act14_order_cancel_switch_late_receipt_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Queue Order Refund Obligation&lt;/b&gt;" vertex="1">
           <mxGeometry height="72" width="270" x="49" y="850" as="geometry" />
         </mxCell>
-        <mxCell id="m_ref_ord" parent="page_act14_order_cancel_switch_late_receipt_lane_1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
-          <mxGeometry height="32" width="32" x="168" y="1244" as="geometry" />
-        </mxCell>
         <mxCell id="own_ref_ord" parent="page_act14_order_cancel_switch_late_receipt_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Trigger Order Refund (SUPER_ADMIN)&lt;/b&gt;" vertex="1">
           <mxGeometry height="74" width="270" x="49" y="1326" as="geometry" />
         </mxCell>
-        <mxCell id="own_ref_exc" parent="page_act14_order_cancel_switch_late_receipt_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Trigger Excess Refund (SUPER_ADMIN)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="78" width="276" x="46" y="1456" as="geometry" />
-        </mxCell>
-        <mxCell id="m_ref_exec" parent="page_act14_order_cancel_switch_late_receipt_lane_1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
-          <mxGeometry height="32" width="32" x="168" y="1572" as="geometry" />
-        </mxCell>
         <mxCell id="page_act14_order_cancel_switch_late_receipt_lane_2" parent="page_act14_order_cancel_switch_late_receipt_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="System" vertex="1">
           <mxGeometry height="2170" width="720" x="640" y="32" as="geometry" />
-        </mxCell>
-        <mxCell id="dec_trigger" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;PayOS Exception&lt;br&gt;Scenario?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="68" width="210" x="385" y="108" as="geometry" />
         </mxCell>
         <mxCell id="m_req_canc" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
           <mxGeometry height="32" width="32" x="70" y="560" as="geometry" />
@@ -35689,24 +35677,6 @@
         </mxCell>
         <mxCell id="sys_canc_tx" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Cancel / Reject Order (failureNote) &amp;amp; Release Stock&lt;/b&gt;" vertex="1">
           <mxGeometry height="78" width="380" x="300" y="748" as="geometry" />
-        </mxCell>
-        <mxCell id="dec_was_paid" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Was Order&lt;br&gt;Paid via PayOS?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="64" width="186" x="397" y="854" as="geometry" />
-        </mxCell>
-        <mxCell id="sys_wh_cas" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Verify Signature &amp; Source Evidence&lt;/b&gt;" vertex="1">
-          <mxGeometry height="72" width="380" x="300" y="974" as="geometry" />
-        </mxCell>
-        <mxCell id="dec_wh_code" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Signed Webhook&lt;br&gt;Result?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="68" width="200" x="390" y="1082" as="geometry" />
-        </mxCell>
-        <mxCell id="sys_f3_fail" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Mark Pending Tx FAILED (CAS)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="66" width="170" x="73" y="1084" as="geometry" />
-        </mxCell>
-        <mxCell id="sys_f1_f2" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Reconcile Payment &amp; Receipt Ledger&lt;/b&gt;" vertex="1">
-          <mxGeometry height="88" width="410" x="285" y="1188" as="geometry" />
-        </mxCell>
-        <mxCell id="dec_excess" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Receipt Match&lt;br&gt;Classification?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="68" width="210" x="385" y="1306" as="geometry" />
         </mxCell>
         <mxCell id="sys_chk_elig" parent="page_act14_order_cancel_switch_late_receipt_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Resolve Sender Bank Account from PayOS Receipt &amp; Claim&lt;/b&gt;" vertex="1">
           <mxGeometry height="78" width="410" x="169" y="1548" as="geometry" />
@@ -35732,30 +35702,13 @@
         <mxCell id="page_act14_order_cancel_switch_late_receipt_lane_3" parent="page_act14_order_cancel_switch_late_receipt_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="PayOS" vertex="1">
           <mxGeometry height="2170" width="320" x="1360" y="32" as="geometry" />
         </mxCell>
-        <mxCell id="m_canc_link" parent="page_act14_order_cancel_switch_late_receipt_lane_3" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
-          <mxGeometry height="32" width="32" x="29" y="767" as="geometry" />
-        </mxCell>
-        <mxCell id="payos_canc_l" parent="page_act14_order_cancel_switch_late_receipt_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Cancel Pending PayOS Link&lt;/b&gt;" vertex="1">
-          <mxGeometry height="60" width="190" x="91" y="755" as="geometry" />
-        </mxCell>
-        <mxCell id="payos_late_wh" parent="page_act14_order_cancel_switch_late_receipt_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Deliver Late / Duplicate Webhook&lt;/b&gt;" vertex="1">
-          <mxGeometry height="68" width="240" x="34" y="976" as="geometry" />
-        </mxCell>
         <mxCell id="payos_payout" parent="page_act14_order_cancel_switch_late_receipt_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Run Preflight Check &amp; Dispatch Payout&lt;/b&gt;" vertex="1">
           <mxGeometry height="72" width="240" x="34" y="1654" as="geometry" />
         </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e1" edge="1" parent="1" source="init" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="dec_trigger" value="">
+        <mxCell id="page_act14_order_cancel_switch_late_receipt_e1" edge="1" parent="1" source="init" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="dec_canc_who" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1170" y="180" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e10" edge="1" parent="1" source="dec_trigger" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="dec_canc_who" value="[Cancel PayOS Order]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="65" y="260" />
-              <mxPoint x="65" y="644" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -35801,110 +35754,6 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="page_act14_order_cancel_switch_late_receipt_e19" edge="1" parent="1" source="dec_canc_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="sys_canc_tx" value="[true]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e20" edge="1" parent="1" source="sys_canc_tx" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="m_canc_link" value="[pending link exists]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e21" edge="1" parent="1" source="m_canc_link" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="payos_canc_l" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e22" edge="1" parent="1" source="payos_canc_l" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="end_14" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1702" y="903" />
-              <mxPoint x="1702" y="2240" />
-              <mxPoint x="1126" y="2240" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e23" edge="1" parent="1" source="sys_canc_tx" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="dec_was_paid" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e24" edge="1" parent="1" source="dec_was_paid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="end_14" value="[false: unpaid -&gt; stock restored]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1263" y="1000" />
-              <mxPoint x="1388" y="1000" />
-              <mxPoint x="1388" y="2181" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e25" edge="1" parent="1" source="dec_was_paid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="own_man_ref" value="[true: PayOS PAID -&gt; ORDER_REFUND]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e26" edge="1" parent="1" source="own_man_ref" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="m_ref_ord" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e27" edge="1" parent="1" source="dec_trigger" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="payos_late_wh" value="[Late / Duplicate Webhook]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1699" y="260" />
-              <mxPoint x="1699" y="1128" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e28" edge="1" parent="1" source="payos_late_wh" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="sys_wh_cas" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e29" edge="1" parent="1" source="sys_wh_cas" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="dec_wh_code" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e30" edge="1" parent="1" source="dec_wh_code" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="sys_f3_fail" value="[data.code != &#39;00&#39;]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e31" edge="1" parent="1" source="sys_f3_fail" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="end_14" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="690" y="1235" />
-              <mxPoint x="690" y="2181" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e32" edge="1" parent="1" source="dec_wh_code" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="sys_f1_f2" value="[data.code == &#39;00&#39;]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e33" edge="1" parent="1" source="sys_f1_f2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="dec_excess" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e34" edge="1" parent="1" source="dec_excess" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="end_14" value="[active -&gt; PAID]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1388" y="1458" />
-              <mxPoint x="1388" y="2181" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e35" edge="1" parent="1" source="dec_excess" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="m_ref_ord" value="[CANCELLED: ORDER_REFUND]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="674" y="1458" />
-              <mxPoint x="674" y="1378" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e36" edge="1" parent="1" source="dec_excess" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="own_ref_exc" value="[EXCESS_DUPLICATE]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1170" y="1613" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e37" edge="1" parent="1" source="m_ref_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="own_ref_ord" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e38" edge="1" parent="1" source="own_ref_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="m_ref_exec" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="349" y="1481" />
-              <mxPoint x="349" y="1706" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e39" edge="1" parent="1" source="own_ref_exc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="m_ref_exec" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act14_order_cancel_switch_late_receipt_e40" edge="1" parent="1" source="m_ref_exec" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="sys_chk_elig" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_act14_order_cancel_switch_late_receipt_e44" edge="1" parent="1" source="sys_chk_elig" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="payos_payout" value="[refund to PayOS sender bank]">
@@ -35962,6 +35811,16 @@
         </mxCell>
         <mxCell id="note_act14_notif_20261202" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" value="&lt;b&gt;Cập nhật 02/12/2026 — Thông báo hoàn tiền đúng chủ shop&lt;/b&gt;&lt;br/&gt;• Khi đơn chuyển CANCELLED &amp; paymentStatus=REFUND_PENDING: gửi Notification ORDER_REFUND_REQUIRED&lt;br/&gt;  duy nhất tới order.store.ownerUserId (không phát chéo sang shop khác hoặc Admin)." vertex="1">
           <mxGeometry height="66" width="520" x="40" y="2318" as="geometry" />
+        </mxCell>
+      
+        <mxCell id="page_act14b_e_canc_queue" edge="1" parent="1" source="sys_canc_tx" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="own_man_ref" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="page_act14b_e_queue_trig" edge="1" parent="1" source="own_man_ref" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="own_ref_ord" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="page_act14b_e_trig_elig" edge="1" parent="1" source="own_ref_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="sys_chk_elig" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

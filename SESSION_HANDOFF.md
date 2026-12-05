@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Simplify ACT14B to Paid PayOS Order Cancellation & Sender-Bank Refund
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-14b-payos-order-cancel-refund.puml`, Draw.io tab `page_act14b_payos_order_cancel_refund`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT14B]`): removed `PayOS Exception Scenario?` and late/duplicate webhook branches so `ACT14B` starts directly from Customer/Owner/Admin cancelling a paid PayOS order -> stock release -> sender-bank refund via PayOS Payout.
+
 ### [2026-12-05] Split ACT14 Into ACT14A (COD Cancel) & ACT14B (PayOS Cancel & Refund)
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:
