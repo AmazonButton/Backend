@@ -10,13 +10,13 @@ state "Store Owner" as page_act02_store_onboarding_approval_lane_0 {
   state "Enter Active Store Workspace" as a_enter_ws
 }
 state "ADMIN" as page_act02_store_onboarding_approval_lane_1 {
-  state "Inspect Pending Store Queue" as a_view_q
-  state "Approve Store?" as d_adm_dec <<choice>>
+  state "Inspect Store Status & Governance" as a_view_q
+  state "Admin Store | Decision?" as d_adm_dec <<choice>>
 }
 state "System" as page_act02_store_onboarding_approval_lane_2 {
-  state "Persist User & Store Record" as a_create_rec
-  state "Requires Pending | Review?" as d_pending <<choice>>
-  state "Set Store INACTIVE (Reject Pending)" as a_rej_db
+  state "Create User & Store (status = ACTIVE)" as a_create_rec
+  state "Admin Post-Check / | Governance?" as d_pending <<choice>>
+  state "Set Store INACTIVE (Suspended)" as a_rej_db
   state "Set Store ACTIVE" as a_app_db
   state "Activate Owner User & Clear Cache" as a_app_noti
 }
@@ -24,13 +24,13 @@ state "System" as page_act02_store_onboarding_approval_lane_2 {
 [*] --> a_reg_store
 a_reg_store --> a_create_rec
 a_create_rec --> d_pending
-d_pending --> a_direct : "[status == 'ACTIVE']"
+d_pending --> a_direct : "[No issue (ACTIVE)]"
 a_direct --> [*]
-d_pending --> a_view_q : "[status == 'PENDING']"
+d_pending --> a_view_q : "[Review / Moderate Store]"
 a_view_q --> d_adm_dec
-d_adm_dec --> a_rej_db : "[reject]"
+d_adm_dec --> a_rej_db : "[Deactivate / Suspend]"
 a_rej_db --> [*]
-d_adm_dec --> a_app_db : "[approve]"
+d_adm_dec --> a_app_db : "[Re-Activate]"
 a_app_db --> a_app_noti
 a_app_noti --> a_enter_ws
 a_enter_ws --> [*]

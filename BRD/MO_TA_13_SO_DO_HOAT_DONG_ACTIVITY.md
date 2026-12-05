@@ -58,13 +58,15 @@
 
 ---
 
-### [ACT02] Đăng ký Cửa hàng & Duyệt Hồ sơ (`[ACT02] Store Registration & Approval`)
+### [ACT02] Đăng ký Cửa hàng & Quản trị Trạng thái Store (`[ACT02] Store Registration & Approval`)
 * **Swimlanes**: `Store Owner` | `ADMIN` | `System`
-* **Luồng chạy**:
-  1. Chủ cửa hàng gửi hồ sơ đăng ký Store (tên, địa chỉ, số điện thoại). System tạo bản ghi `Store`: mặc định luồng đăng ký tự động tạo ở trạng thái `'ACTIVE'`, hoặc vào `'INACTIVE'` nếu qua hàng đợi duyệt.
-  2. Nếu Store vào hàng đợi duyệt (`GET /admin/stores/pending` truy vấn `status = 'INACTIVE'`), `SUPER_ADMIN` xem xét hồ sơ pháp lý:
-     * **Từ chối (`POST /admin/stores/:id/reject`)**: bắt buộc có lý do, cập nhật `Store.status = 'SUSPENDED'` và gửi thông báo từ chối.
-     * **Phê duyệt (`POST /admin/stores/:id/approve`)**: kích hoạt `Store.status = 'ACTIVE'` và `User.status = 'ACTIVE'`, thông báo cho chủ Store để bắt đầu chuẩn bị bán hàng (`ACT15` / `ACT03`).
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`Store Owner` → `System`)** Chủ cửa hàng gửi hồ sơ đăng ký Store (`Register Store Owner & Store Info`). `System` tạo bản ghi `User` và `Store` **mặc định ở trạng thái `'ACTIVE'` ngay lập tức** (`Create User & Store (status = ACTIVE)`).
+  2. **(`System` — Decision `Admin Post-Check / Governance?`)**:
+     * **`[No issue (ACTIVE)]`**: Luồng đăng ký bình thường — chủ cửa hàng đi thẳng vào **`Access Store Workspace Directly`** để bắt đầu chuẩn bị bán hàng (`ACT15` / `ACT03`).
+     * **`[Review / Moderate Store]`**: Khi cần hậu kiểm hoặc xử lý vi phạm/yêu cầu quản trị, luồng đi sang lane **`ADMIN`** (`Inspect Store Status & Governance` → Decision `Admin Store Decision?`):
+       * **`[Deactivate / Suspend]`**: `System` chuyển cửa hàng sang **`Set Store INACTIVE (Suspended)`** → Kết thúc.
+       * **`[Re-Activate]`**: `System` chạy song song **`Set Store ACTIVE`** + **`Activate Owner User & Clear Cache`**, rồi cho chủ cửa hàng vào **`Enter Active Store Workspace`** → Kết thúc.
 
 ---
 

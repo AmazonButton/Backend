@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Align ACT02 With Immediate ACTIVE Store Creation & Admin Post-Check Governance
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-02-store-onboarding-approval.puml`, Draw.io tab `page_act02_store_onboarding_approval`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT02]`): clarified that newly registered Stores start immediately as `ACTIVE`, and Admin moderation (`INACTIVE` suspend / `ACTIVE` re-activate) happens as post-creation governance.
+
 ### [2026-12-05] Add Detailed Edge IP & Dual-Bucket Rate Limit Explanations to ACT01 & ACT21 in BRD Doc
 - **Status**: VERIFIED
 - **Changes**:
