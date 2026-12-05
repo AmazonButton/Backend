@@ -1,7 +1,7 @@
 # Danh mục Class Diagram & Sequence Diagram (6 Nhóm Nghiệp vụ)
 
 > Bộ sơ đồ hiện có **cả 2 cấp độ** (không xoá/đè bản cũ):
-> 1. **6 Class Diagram Tổng quan Nhóm (`[CLS G1]`–`[CLS G6]`)**: Gọn, 6–8 class cốt lõi/hình để xem nhanh cấu trúc từng nhóm.
+> 1. **6 Class Diagram Tổng quan Nhóm (`[CLS G1]`–`[CLS G6]`)**: Vẽ trắng đen chuẩn UML 3 ngăn (`swimlane` + `stackLayout`), tổng hợp đầy đủ các class/thuộc tính/phương thức/quan hệ từ bộ 26 CLS chi tiết.
 > 2. **26 Class Diagram Chi tiết (`[CLS 00]` + `[CLS G1-01]`..`[CLS G6-02]`)** đi cặp 1-1 với **26 Sequence Diagram (`[SEQ G1-01]`..`[SEQ G6-03]`)**.
 
 ---

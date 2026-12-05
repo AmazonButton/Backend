@@ -1,67 +1,269 @@
 @startuml cls-g2-store-catalog-address
 !include style.iuml
-title [CLS G2] Store Subscription, Catalog & 5km Address Quote
+title UML Class Diagram – [CLS G2] Store Subscription, Catalog & 5km Address Quote
 
-class StoresController <<controller>> {
-  + renewSubscription(dto)
-  + createProduct(dto)
-  + updateInventory(id, dto)
-  + createDiscount(dto)
+interface CanActivate {
+  + canActivate(ctx : ExecutionContext) : boolean
 }
 
-class CustomerAddressesController <<controller>> {
-  + createAddress(dto)
-  + getDeliveryQuote(query)
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
 }
 
-class StoresService <<service>> {
-  + renewSubscription(storeId, dto)
-  + manageProduct(storeId, dto)
-  + checkDeliveryEligibility(addr)
+class StoreSubscriptionsController <<controller>> {
+  - subService : StoreSubscriptionsService
+  - billingChargesService : BillingChargesService?
+  --
+  + subscribe(body : SubscribePlanDto, req) : Promise<any>
+  + createRenewCharge(body : RenewSubscriptionChargeDto, req) : Promise<any>
+  + getCurrent(req) : Promise<any>
 }
 
-class GoongService <<service>> {
-  + geocodeAddress(text)
-  + calculateDistanceKm(a, b)
+class PaymentsController <<controller>> {
+  - paymentsService : PaymentsService
+  --
+  + handleWebhook(body : PayosWebhookDto) : Promise<any>
+}
+
+class PaymentsService <<service>> {
+  - billingChargesService : BillingChargesService?
+  --
+  + handlePayosWebhook(body : PayosWebhookDto) : Promise<any>
+}
+
+class StoreSubscriptionsService <<service>> {
+  - repo : StoreSubscriptionsRepository
+  - storeWalletService : StoreWalletService
+  - cacheService : DashboardCacheService?
+  --
+  + subscribeWithWallet(storeId : string, planId : string, idempotencyKey? : string) : Promise<any>
+  + hasUsedTrialSubscription(storeId : string) : Promise<boolean>
+  + validateStoreCanListProducts(storeId : string | bigint) : Promise<any>
+}
+
+class BillingChargesService <<service>> {
+  - billingRepo : BillingChargesRepository
+  --
+  + createStoreSubscriptionCharge(params) : Promise<any>
+  + createPayosPaymentRequestForCharge(chargeId, user) : Promise<any>
+  + settleCharge(chargeId, receipt, actor?) : Promise<any>
+  - settleAndInvalidate(chargeId, receipt, actor, charge) : Promise<any>
+}
+
+class StoreSubscriptionsRepository <<repository>> {
+  - prisma : PrismaService
+  --
+  + findPlanById(planId : bigint) : Promise<SubscriptionPlan | null>
+  + hasOwnerUsedTrial(ownerUserId : bigint) : Promise<boolean>
+  + subscribeWithWalletAtomicTx(params) : Promise<any>
 }
 
 class Store <<entity>> {
   - storeId : bigint
   - ownerUserId : bigint
-  - status : StoreStatus
-  - latitude : decimal
-  - longitude : decimal
+  - status : string
 }
 
 class StoreSubscription <<entity>> {
   - subscriptionId : bigint
   - storeId : bigint
+  - planId : bigint
+  - startDate : Date
+  - endDate : Date
+  - status : string
+  - paymentMethod : string
+}
+
+class SubscriptionPlan <<entity>> {
+  - planId : bigint
   - planCode : string
-  - status : SubStatus
-  - expiresAt : Date
+  - price : Decimal
+  - durationDays : int
+  - maxProducts : int
+  - isActive : boolean
+}
+
+class SubscriptionIdempotencyKey <<entity>> {
+  - id : bigint
+  - storeId : bigint
+  - idempotencyKey : string
+  - requestHash : string
+  - subscriptionId : bigint
+  - status : string
+}
+
+class ProductsController <<controller>> {
+  - prodService : ProductsService
+  --
+  + getStorefrontCatalog(storeId, query)
+  + create(dto, req)
+  + updateStock(id, dto, req)
+  + toggleVisibility(id, req)
+}
+
+class ProductDiscountsController <<controller>> {
+  - discService : ProductDiscountsService
+  --
+  + createDiscount(pid, dto, req)
+  + updateDiscount(pid, did, dto, req)
+}
+
+class ProductsService <<service>> {
+  - repo : ProductsRepository
+  --
+  + getStorefrontCatalog(storeId, query)
+  + create(storeId, dto)
+  + updateStock(id, delta, storeId)
+  - invalidateProductCaches(storeId)
+}
+
+class ProductDiscountsService <<service>> {
+  - repo : ProductDiscountsRepository
+  --
+  + validateProductAndStoreAccess(pid, uid)
+  + createDiscount(pid, dto, user)
+}
+
+class MediaService <<service>> {
+  + getUploadSignature(folder) : SigDto
+  + deleteAssetBestEffort(pubId)
+}
+
+class ProductsRepository <<repository>> {
+  - prisma : PrismaService
+  --
+  + findStoreProductById(pid, storeId)
+  + adjustInventoryTx(pid, delta)
 }
 
 class Product <<entity>> {
   - productId : bigint
   - storeId : bigint
-  - name : string
-  - basePrice : decimal
-  - stockQuantity : int
+  - basePrice : Decimal
+  - status : ProductStatus
+  --
+  + effectivePrice(now : Date) : Decimal
+  + setVisibility(active : boolean)
+}
+
+class Inventory <<entity>> {
+  - quantityOnHand : int
+  - reservedQuantity : int
+  --
+  + adjustOnHand(qty : int) : void
+}
+
+class ProductDiscount <<entity>> {
+  - discountPercent : Decimal
+  - startAt : Date
+  - endAt : Date
+  --
+  + isActiveInWindow(now : Date) : boolean
+}
+
+enum ProductStatus {
+  ACTIVE
+  HIDDEN
+  OUT_OF_STOCK
+  ARCHIVED
+}
+
+class JwtAuthGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+
+class CustomerAddressesController <<controller>> {
+  - addrService : CustomerAddressesService
+  --
+  + listAddresses(req)
+  + createAddress(dto, req)
+  + updateAddress(id, dto, req)
+}
+
+class CustomerStoresController <<controller>> {
+  - delivService : DeliveryEligibilityService
+  --
+  + checkDeliveryQuote(storeId, req)
+  + checkBatchEligibility(dto : BatchDeliveryEligibilityDto)
+}
+
+class CustomerAddressesService <<service>> {
+  - repo : CustomerAddressesRepository
+  --
+  + createAddress(dto, user) : AddrDto
+  + updateAddress(id, dto, user) : AddrDto
+  + deleteAddress(id, user) : void
+}
+
+class DeliveryEligibilityService <<service>> {
+  - MAX_ROAD_KM : float = 5.0
+  - cache : DashboardCacheService
+  --
+  + fetchGoongDistanceMeters(orig, dst) : int
+  + resolveAndCheckAddressDistance() : boolean
+  + checkBatchEligibility(dto) : BatchResult
+}
+
+class DashboardCacheService <<service>> {
+  - ttlSec : int
+  --
+  + getOrSet(key, ttl, loader)
+}
+
+class CustomerAddressesRepository <<repository>> {
+  - prisma : PrismaService
+  --
+  + setSingleDefaultAddressTx(custId, addrId)
+  + findDefaultWithCoords(custId)
+}
+
+class User <<entity>> {
+  - userId : bigint
+  --
+  + defaultDeliveryAddress() : CustomerAddress
 }
 
 class CustomerAddress <<entity>> {
   - addressId : bigint
-  - customerId : bigint
-  - fullAddress : string
-  - latitude : decimal
-  - longitude : decimal
+  - latitude : float
+  - longitude : float
+  - isDefault : boolean
+  --
+  + hasValidCoordinates() : boolean
+  + promoteToDefault() : void
 }
 
-StoresController --> StoresService : delegates
-CustomerAddressesController --> StoresService : quotes 5km
-CustomerAddressesController --> GoongService : geocodes
-StoresService --> Store : manages
-StoresService --> StoreSubscription : renews
-StoresService --> Product : updates
-GoongService --> CustomerAddress : saves GPS
+class DeliveryQuoteResult <<entity>> {
+  - distanceMeters : int
+  - eligible : boolean
+  - shippingFee : Decimal
+  --
+  + isWithin5Km() : boolean
+}
+
+RolesGuard ..|> CanActivate
+StoreSubscriptionsController --> StoreSubscriptionsService : 1
+StoreSubscriptionsController --> BillingChargesService : 0..1
+PaymentsController --> PaymentsService : 1
+PaymentsService --> BillingChargesService : 0..1
+StoreSubscriptionsService --> StoreSubscriptionsRepository : 1
+Store *-- StoreSubscription : subscriptions
+StoreSubscription --> SubscriptionPlan : plan
+StoreSubscription *-- SubscriptionIdempotencyKey : idempotencyKeys
+ProductsController --> ProductsService : 1
+ProductDiscountsController --> ProductDiscountsService : 1
+ProductsService --> ProductsRepository : 1
+ProductsService --> MediaService : 1
+ProductsService ..> Product
+Product *-- Inventory : inventory
+Product *-- ProductDiscount : discounts
+Product --> ProductStatus : status
+JwtAuthGuard ..|> CanActivate
+CustomerAddressesController --> CustomerAddressesService : 1
+CustomerStoresController --> DeliveryEligibilityService : 1
+CustomerAddressesService --> CustomerAddressesRepository : 1
+DeliveryEligibilityService --> DashboardCacheService : 1
+DeliveryEligibilityService ..> CustomerAddress
+DeliveryEligibilityService ..> DeliveryQuoteResult
+User *-- CustomerAddress : addresses
 @enduml

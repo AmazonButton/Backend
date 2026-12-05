@@ -1,69 +1,312 @@
 @startuml cls-g1-auth-account
 !include style.iuml
-title [CLS G1] Auth, Google OAuth & Account Management
+title UML Class Diagram – [CLS G1] Auth, Google OAuth & Account Management
 
-class AuthController <<controller>> {
-  + register(dto)
-  + verifyEmail(dto)
-  + login(dto)
-  + googleLogin(dto)
-  + refresh(dto)
-  + logout(req)
-  + forgotPassword(dto)
-  + resetPassword(dto)
+interface CanActivate {
+  + canActivate(ctx : ExecutionContext) : boolean
 }
 
-class AdminUsersController <<controller>> {
-  + grantRole(id, dto)
-  + revokeRole(id, dto)
-  + lockAccount(id, dto)
+interface OnModuleInit {
+  + onModuleInit() : void
+}
+
+class AuthRateLimitGuard <<guard>> {
+  - {static} limits : Map<string, RateLimitRecord>
+  - windowMs : number = 60000
+  --
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+
+class AuthController <<controller>> {
+  - authService : AuthService
+  --
+  + register(body : RegisterDto) : Promise<any>
+  + verifyEmail(body : VerifyEmailDto) : Promise<any>
+  + resendVerification(body : ResendVerificationDto) : Promise<any>
+  + login(body : LoginDto, req) : Promise<any>
+  + refresh(body, req) : Promise<any>
+  + logout(req, body?) : Promise<any>
+  + forgotPassword(dto) : UniformAck
+  + verifyResetOtp(dto) : VerifyOtpDto
+  + resetPassword(dto) : Ack
+  + googleLogin(dto, req)
 }
 
 class AuthService <<service>> {
-  - googleClient : OAuth2Client
+  - authRepo : AuthRepository
+  - mailService : MailService
+  - eventsGateway : EventsGateway?
   - jwtService : JwtService
-  + register(dto)
-  + login(dto)
-  + googleLogin(dto)
-  + refresh(token)
-  + logout(user)
-  + forgotPassword(dto)
-  + resetPassword(dto)
+  - cacheService : DashboardCacheService?
+  --
+  + register(body : RegisterDto) : Promise<any>
+  + verifyEmail(body : VerifyEmailDto) : Promise<any>
+  + resendVerification(body : ResendVerificationDto) : Promise<any>
+  - hashOtp(otpCode : string, purpose) : string
+  - getOtpPepper() : string
+  + login(body : LoginDto, ip?, ua?) : Promise<any>
+  + refresh(refreshToken : string, ip?, ua?) : Promise<any>
+  + logout(userContext?, refreshToken?, accessToken?, fcmToken?) : Promise<any>
+  + resolveUserRole(user) : RoleResolution
+  + forgotPassword(email : string) : Ack
+  + verifyResetOtp(email, otp) : VerifyOtpDto
+  + resetPassword(token, newPwd) : Ack
+  - hashOtp(code, purpose) : string
+  + googleLogin(dto, ip, ua)
 }
 
 class MailService <<service>> {
-  + sendVerifyOtp(email, otp)
-  + sendResetOtp(email, otp)
+  - queueService : QueueService?
+  - queueService : QueueService
+  --
+  + sendRegistrationConfirmationEmail(params) : Promise<boolean>
+  + sendRegistrationOtp(email : string, otp : string) : Promise<boolean>
+  + enqueueMail(options) : Promise<string>
+  + sendPasswordResetEmail(to, token) : void
+}
+
+class QueueService <<service>> {
+  - waitingQueues : Map<string, QueueJob[]>
+  - deadLetterStore : Map<string, DeadLetterJob>
+  - dlq : DeadLetterJob[]
+  --
+  + onModuleInit() : Promise<void>
+  + enqueueJob(queueName, jobName, data, opts?) : Promise<string>
+  + enqueue(jobType, payload, opts) : string
+}
+
+class EventsGateway <<service>> {
+  - server : SocketIOServer
+  --
+  + emitToAdmin(event : string, payload : any) : void
+  + publishAuthRevoked(userId : bigint)
+  - handleRemoteRevocationMessage(raw)
 }
 
 class AuthRepository <<repository>> {
-  + findByEmail(email)
-  + createUser(data)
-  + saveAuthOtp(data)
-  + saveRefreshToken(data)
-  + revokeUserTokens(userId)
+  - prisma : PrismaService
+  --
+  + findByEmail(email : string) : Promise<User | null>
+  + findByUsername(username : string) : Promise<User | null>
+  + registerCustomerTx(userData, addressData?) : Promise<any>
+  + registerStoreOwnerTx(userData, storeData, roleData) : Promise<any>
+  + createAuthOtp(data) : Promise<AuthOtp>
+  + invalidateUnconsumedOtps(userId : bigint, purpose : string) : Promise<any>
+  + verifyEmailAtomicTx(params) : Promise<any>
+  + findUserWithAuthRelations(identifier : string) : Promise<User | null>
+  + findById(userId : bigint) : Promise<User | null>
+  + rotateRefreshToken(oldTokenHash : string, newTokenData) : Promise<any>
+  + revokeAllUserRefreshTokens(userId : bigint) : Promise<any>
+  + updatePasswordChangedAt(userId : bigint) : Promise<any>
+  + saveResetTokenTx(userId, hash, exp)
+  + consumeResetTokenAndRevokeSessionsTx()
 }
 
 class User <<entity>> {
   - userId : bigint
+  - email : string?
+  - username : string
+  - passwordHash : string?
+  - emailVerifiedAt : Date?
+  - emailVerificationToken : string?
+  - emailVerificationExpiresAt : Date?
+  - status : string
+  - passwordChangedAt : Date?
+  - tokensInvalidBefore : Date?
+  - authProvider : string?
+  - passwordHash : string
+  - lastLogoutAt : Date
+  - role : string
+  - phone : string
+  - provider : AuthProvider
+  --
+  + updatePasswordHash(hash : string)
+  + revokeAllSessions(now : Date)
+  + suspendAccount() : void
+  + bumpSessionEpoch(now : Date)
+  + linkGoogleAccount(sub : string)
+}
+
+class AuthOtp <<entity>> {
+  - id : bigint
+  - userId : bigint?
   - email : string
-  - role : Role
-  - status : UserStatus
-  - emailVerifiedAt : Date
+  - purpose : string
+  - tokenHash : string
+  - attempts : int
+  - maxAttempts : int
+  - expiresAt : Date
+  - consumedAt : Date?
+}
+
+class LogoutJwtGuard <<guard>> {
+  + handleRequest(err, user, info) : any
+}
+
+class JwtService <<service>> {
+  + sign(payload, opts?) : string
+  + verifyAsync(token, opts?) : Promise<any>
+}
+
+class TokenBlacklist <<service>> {
+  - revokedTokenHashes : Map<string, number>
+  - userLastLogout : Map<string, number>
+  --
+  + {static} hashToken(token : string) : string
+  + revokeTokenAsync(token, expSec?, userId?) : Promise<void>
+  + revokeUser(userId) : void
+  + isRevoked(userId?, iat?, rawToken?) : boolean
 }
 
 class RefreshToken <<entity>> {
-  - tokenId : bigint
+  - id : bigint
   - userId : bigint
   - tokenHash : string
-  - expiresAt : Date
   - isRevoked : boolean
+  - expiresAt : Date
+  --
+  + issueTokenPair()
 }
 
-AuthController --> AuthService : delegates
-AdminUsersController --> AuthService : revokes
-AuthService --> MailService : sends OTP
-AuthService --> AuthRepository : persists
-AuthRepository --> User : manages
-AuthRepository --> RefreshToken : rotates
+class RevokedToken <<entity>> {
+  - id : bigint
+  - tokenHash : string
+  - userId : bigint?
+  - expiresAt : Date
+}
+
+class PasswordResetToken <<entity>> {
+  - tokenHash : string
+  - expiresAt : Date
+  - usedAt : Date
+  --
+  + isValid(now : Date) : boolean
+  + markUsed(now : Date) : void
+}
+
+enum ResetTokenStatus {
+  PENDING
+  CONSUMED
+  EXPIRED
+  SUPERSEDED
+}
+
+class RolesGuard <<guard>> {
+  - reflector : Reflector
+  --
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+
+class AdminController <<controller>> {
+  - adminService : AdminService
+  --
+  + updatePlatformRole(id, dto, req)
+  + lockUserAccount(id, dto, req)
+  + listAuditLogs(query) : PageDto
+}
+
+class AdminService <<service>> {
+  - adminRepo : AdminRepository
+  - gateway : EventsGateway
+  --
+  + updatePlatformRole(userId, dto, actor)
+  + updateUserStatus(userId, status, actor)
+  - assertNotSelfDemotion(actor, target)
+}
+
+class AdminRepository <<repository>> {
+  - prisma : PrismaService
+  --
+  + upsertPlatformMembershipTx(userId, role)
+  + revokeUserSessionsTx(userId : bigint)
+}
+
+class PlatformMembership <<entity>> {
+  - role : PlatformRole
+  - status : string
+  - grantedBy : bigint
+  --
+  + activate() : void
+  + revoke() : void
+}
+
+class RoleTransitionBatch <<entity>> {
+  - status : string
+  - affectedCount : int
+  --
+  + finalizeBatch() : void
+}
+
+enum PlatformRole {
+  CUSTOMER
+  STORE_OWNER
+  SYSTEM_STAFF
+  ADMIN
+  SYSTEM_ADMIN
+  SUPER_ADMIN
+}
+
+class StoresController <<controller>> {
+  - storesService : StoresService
+  --
+  + uploadStoreLogo(file, req)
+  + removeStoreLogo(req)
+}
+
+class MediaService <<service>> {
+  - MAX_SIZE_BYTES : int
+  --
+  + validateImageMagicBytes(buf) : string
+  + uploadImageBuffer(buf, folder)
+  + deleteAsset(publicId)
+}
+
+class ObjectStorageService <<service>> {
+  - bucketName : string
+  --
+  + generatePresignedUploadUrl(key)
+  + checkObjectExists(key) : boolean
+}
+
+class MediaAsset <<entity>> {
+  - publicId : string
+  - mimeType : string
+  - secureUrl : string
+  --
+  + validateSafeMime() : boolean
+}
+
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+}
+
+AuthRateLimitGuard ..|> CanActivate
+QueueService ..|> OnModuleInit
+AuthController --> AuthService : 1
+AuthService --> AuthRepository : 1
+AuthService --> MailService : 1
+AuthService --> EventsGateway : 0..1
+MailService --> QueueService : 0..1
+AuthService ..> User
+User *-- AuthOtp : authOtps
+LogoutJwtGuard ..|> CanActivate
+AuthService --> JwtService : 1
+AuthService ..> TokenBlacklist
+TokenBlacklist ..> RevokedToken
+User *-- RefreshToken : refreshTokens
+User *-- PasswordResetToken : resetTokens
+PasswordResetToken --> ResetTokenStatus : status
+RolesGuard ..|> CanActivate
+AdminController --> AdminService : 1
+AdminService --> AdminRepository : 1
+AdminService --> EventsGateway : 1
+AdminService ..> User
+User *-- PlatformMembership : memberships
+PlatformMembership ..> RoleTransitionBatch
+PlatformMembership --> PlatformRole : role
+StoresController ..> MediaService
+MediaService --> ObjectStorageService : 1
+MediaService ..> MediaAsset
+User --> AuthProvider : provider
 @enduml

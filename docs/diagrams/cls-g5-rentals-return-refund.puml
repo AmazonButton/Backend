@@ -1,58 +1,293 @@
 @startuml cls-g5-rentals-return-refund
 !include style.iuml
-title [CLS G5] In-Store Rental, System Staff Handover & Cash Deposit Refund
+title UML Class Diagram – [CLS G5] In-Store Rental, System Staff Handover & Cash Deposit Refund
 
-class RentalsController <<controller>> {
-  + createInStoreRental(dto)
-  + requestReturn(id, dto)
-  + confirmReturnReceipt(id, dto)
+interface NestInterceptor {
+  + intercept(ctx, next : CallHandler)
 }
 
-class SystemStaffRentalsController <<controller>> {
-  + assignFulfillment(id, dto)
-  + handoverRental(id, dto)
+class IdempotencyInterceptor <<interceptor>> {
+  - idempService : IdempotencyService
+  --
+  + intercept(ctx, next) : Observable
+}
+
+class RentalsController <<controller>> {
+  - rentalsService : RentalsService
+  --
+  + listPackages() : PackageDto[]
+  + createRentalContract(dto, req)
+  + createRentalPaymentRequest(id, req)
+  + confirmHandover(id, req) : RentalDto
+  + requestReturn(id : string, body : CreateReturnRequestDto, req) : Promise<any>
+  + confirmReturnReceipt(returnId : string, body : ConfirmReturnReceiptDto, req) : Promise<any>
+  + approveDepositRefund(refundId : string, req) : Promise<any>
+}
+
+class PaymentsController <<controller>> {
+  - paymentsService : PaymentsService
+  --
+  + handleWebhook(body, hdrs) : Ack
 }
 
 class RentalsService <<service>> {
-  + createInStoreRental(dto)
-  + assignAndHandover(id, staff)
-  + confirmReturnAndCashRefund()
+  - repo : RentalsRepository
+  - billing : BillingChargesService
+  - rentalsRepo : RentalsRepository
+  - payosPayoutService : CashPayoutService?
+  --
+  + createRentalContract(dto, user)
+  + createRentalPaymentRequest(id, user)
+  - verifyRentalOwnership(rental, user)
+  + assignFulfillment(rentalId, btnId, admin)
+  + confirmHandover(rentalId, actor) : RentalDto
+  + adjustRentalDurationStaff(id, days)
+  + createReturnRequest(rentalId, buttonId, user) : Promise<any>
+  + confirmReturnReceipt(returnId, user, inspectionNote?, options?) : Promise<any>
+  + approveDepositRefund(refundId, user) : Promise<any>
+  + confirmDepositRefundPayout(refundId, user, providerRef?) : Promise<any>
+  + processPayoutWebhook(data) : Promise<any>
+}
+
+class BillingChargesService <<service>> {
+  - billRepo : BillingChargesRepository
+  --
+  + createInitialRentalCharge(input)
+  + settleCharge(chargeId, meta)
+  + debitStoreWalletForRentalTx()
+}
+
+class PaymentsService <<service>> {
+  - billing : BillingChargesService
+  --
+  + settleInStoreCashRentalTx()
 }
 
 class RentalsRepository <<repository>> {
-  + debitStoreWalletRentalTx()
-  + handoverRentalButtonsTx()
-  + recordCashDepositRefundTx()
+  - prisma : PrismaService
+  --
+  + findPackageById(id : bigint)
+  + createRentalContractTx(data) : ButtonRental
+  + assignButtonAtomicTx(rentalId, btnId)
+  + confirmHandoverTx(rentalId, now)
+  + createReturnRequestTx(rentalId, buttonId, user) : Promise<any>
+  + confirmReturnReceiptTx(returnId, user, note?, options?) : Promise<any>
+  + approveDepositRefundTx(refundId, user) : Promise<any>
+  + confirmDepositRefundPayoutTx(refundId, ref, actor?) : Promise<any>
+  + failDepositRefundPayoutTx(refundId, reason) : Promise<any>
 }
 
 class ButtonRental <<entity>> {
   - rentalId : bigint
-  - customerId : bigint
-  - storeId : bigint
+  - depositAmount : Decimal
   - status : RentalStatus
-  - depositAmount : decimal
+  - storeId : bigint
+  - buttonId : bigint
+  - status : string
+  --
+  + markPaidPendingFulfillment() : void
+  + activateHandover(now : Date) : void
+  + activateViaCashCollection() : void
+  + bindHardwareButton(btnId : bigint)
+  + startLeasePeriod(startDate : Date)
+}
+
+class RentalPackage <<entity>> {
+  - monthlyFee : Decimal
+  - depositFee : Decimal
+  - minMonths : int
+  --
+  + computeInitialTotal(months : int) : Decimal
+}
+
+class BillingCharge <<entity>> {
+  - chargeId : bigint
+  - amount : Decimal
+  - status : BillingChargeStatus
+  - status : string
+  --
+  + settleAtomic(refCode : string) : void
+  + settleByCashVoucher() : void
+}
+
+enum RentalStatus {
+  PENDING_PAYMENT
+  PAID_PENDING_FULFILLMENT
+  ACTIVE
+  RETURN_REQUESTED
+  RETURNED
+  CANCELLED
+  ASSIGNED_FOR_HANDOVER
+  EXPIRED
+}
+
+class CustomerRentalsCashVoucherController <<controller>> {
+  - cashService : StoreCashService
+  --
+  + issueVoucher(rentalId, dto, req)
+}
+
+class StoreCashReceiptsController <<controller>> {
+  - cashService : StoreCashService
+  --
+  + collectCash(dto, req) : ReceiptDto
+  + getReceipt(id, req) : ReceiptDto
+}
+
+class StoreCashService <<service>> {
+  - repo : StoreCashRepository
+  --
+  + issueCashVoucher(rentalId, user) : VoucherDto
+  + collectCash(dto, storeOwner) : ReceiptDto
+  - invalidateAffectedCaches(storeId)
+}
+
+class StoreCashRepository <<repository>> {
+  - prisma : PrismaService
+  --
+  + lockVoucherForCollectTx(code) : Voucher
+  + recordCashReceiptAndSettleChargeTx()
+}
+
+class StoreCashVoucher <<entity>> {
+  - voucherCode : string
+  - amount : Decimal
+  - expiresAt : Date
+  - status : CashVoucherStatus
+  --
+  + isRedeemable(now : Date) : boolean
+  + redeem(collectorId : bigint) : void
+}
+
+enum CashVoucherStatus {
+  ISSUED
+  COLLECTED
+  EXPIRED
+  CANCELLED
+}
+
+interface CanActivate {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+
+class SystemStaffRentalsController <<controller>> {
+  - rentalsService : RentalsService
+  --
+  + assignFulfillment(id, dto, req)
+  + adjustDurationStaff(id, dto, req)
+}
+
+class IoTButton <<entity>> {
+  - buttonId : bigint
+  - customerId : bigint
+  - custodyStoreId : bigint
+  - inventoryState : string
+  --
+  + moveToCustomerCustody(custId : bigint)
+}
+
+class RentalAuditLog <<entity>> {
+  - beforeState : string
+  - afterState : string
+  --
+  + recordHandover(actorId : bigint)
+}
+
+class DeviceMovement <<entity>> {
+  - fromState : string
+  - toState : string
+  --
+  + logCustodyTransfer()
+}
+
+interface OnModuleInit {
+  + onModuleInit() : void
+}
+
+class AdminRentalsController <<controller>> {
+  - rentalsService : RentalsService
+  - outboxConsumer : OutboxConsumerService?
+  --
+  + confirmPayout(refundId : string, body : AdminConfirmPayoutDto, req) : Promise<any>
+  + processOutbox() : Promise<any>
+}
+
+class PayoutWebhookController <<controller>> {
+  - rentalsService : RentalsService?
+  --
+  + handlePayoutWebhook(body, req) : Promise<any>
+}
+
+class OutboxConsumerService <<worker>> {
+  - prisma : PrismaService
+  - rentalsRepo : RentalsRepository
+  - payosPayoutService : CashPayoutService
+  --
+  + onModuleInit() : void
+  + processBatch() : Promise<void>
+  + reconcilePendingDepositRefundPayouts() : Promise<void>
 }
 
 class RentalReturn <<entity>> {
   - returnId : bigint
+  - returnCode : string
   - rentalId : bigint
-  - status : ReturnStatus
-  - condition : string
-  - deductionAmount : decimal
+  - buttonId : bigint
+  - status : string
+  - inspectionNote : string?
 }
 
 class DepositRefund <<entity>> {
   - refundId : bigint
+  - refundCode : string
+  - returnId : bigint?
   - rentalId : bigint
-  - refundAmount : decimal
-  - method : CASH
-  - status : RefundStatus
+  - amount : Decimal
+  - deductionAmount : Decimal
+  - status : DepositRefundStatus
 }
 
-RentalsController --> RentalsService : delegates
-SystemStaffRentalsController --> RentalsService : SYSTEM_STAFF
-RentalsService --> RentalsRepository : atomic TX
-RentalsRepository --> ButtonRental : activates
-RentalsRepository --> RentalReturn : inspects
-RentalsRepository --> DepositRefund : refunds CASH
+enum DepositRefundStatus {
+  PENDING_APPROVAL
+  PENDING_PAYOUT
+  REFUNDED
+  FAILED
+}
+
+IdempotencyInterceptor ..|> NestInterceptor
+RentalsController --> RentalsService : 1
+PaymentsController --> PaymentsService : 1
+RentalsService --> RentalsRepository : 1
+RentalsService --> BillingChargesService : 1
+PaymentsService --> BillingChargesService : 1
+RentalsService ..> ButtonRental
+ButtonRental --> RentalPackage : package
+ButtonRental *-- BillingCharge : charges
+ButtonRental --> RentalStatus : status
+CustomerRentalsCashVoucherController --> StoreCashService : 1
+StoreCashReceiptsController --> StoreCashService : 1
+StoreCashService --> StoreCashRepository : 1
+StoreCashService ..> StoreCashVoucher
+ButtonRental *-- StoreCashVoucher : cashVouchers
+StoreCashVoucher --> BillingCharge : settles
+StoreCashVoucher --> CashVoucherStatus : status
+RolesGuard ..|> CanActivate
+SystemStaffRentalsController --> RentalsService : 1
+ButtonRental o-- IoTButton : assignedButton
+ButtonRental *-- RentalAuditLog : auditLogs
+IoTButton *-- DeviceMovement : movements
+OutboxConsumerService ..|> OnModuleInit
+AdminRentalsController --> RentalsService : 1
+AdminRentalsController --> OutboxConsumerService : 0..1
+PayoutWebhookController --> RentalsService : 0..1
+OutboxConsumerService --> RentalsRepository : 1
+OutboxConsumerService ..> DepositRefund
+ButtonRental *-- RentalReturn : returns
+ButtonRental *-- DepositRefund : refunds
+RentalReturn o-- DepositRefund : depositRefund
+DepositRefund --> DepositRefundStatus : status
 @enduml

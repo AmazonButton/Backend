@@ -1,47 +1,179 @@
 @startuml cls-g6-store-wallet-payout
 !include style.iuml
-title [CLS G6] Store Wallet Top-up, COD Credit & Withdrawal Payout
+title UML Class Diagram – [CLS G6] Store Wallet Top-up, COD Credit & Withdrawal Payout
 
-class StoreWalletController <<controller>> {
-  + getWallet(req)
-  + createTopupLink(dto)
-  + requestWithdrawal(dto)
+interface NestInterceptor {
+  + intercept(ctx, next : CallHandler)
 }
 
-class AdminPayoutsController <<controller>> {
-  + approvePayout(id)
-  + reconcileWithdrawal(id)
+class IdempotencyInterceptor <<interceptor>> {
+  + intercept(ctx, next) : Observable
+}
+
+class StoreWalletController <<controller>> {
+  - walletService : StoreWalletService
+  --
+  + getWallet(req) : WalletDto
+  + requestWithdrawal(dto, req) : WithdrawalDto
+  + listTransactions(req) : PageDto
 }
 
 class StoreWalletService <<service>> {
-  + createTopupLink(storeId, amt)
-  + requestWithdrawal(storeId, amt)
-  + deductCodCommission(storeId)
+  - prisma : PrismaService
+  - repo : StoreWalletRepository
+  - payosPayoutService : PayOSPayoutService?
+  --
+  + requestWithdrawal(storeId, dto, user)
+  + getWalletResponse(storeId : bigint)
+  - invalidateWalletCaches(storeId)
+  + processPayoutWebhook(data, desc?) : Promise<any>
+  + refundFailedWithdrawal(withdrawalId, reason) : Promise<any>
+  + syncWithdrawalPayoutStatus(storeId, withdrawalId) : Promise<any>
 }
 
-class PayOSPayoutService <<service>> {
-  + createPayout(withdrawal)
-  + getPayoutStatus(refId)
+class CryptoService <<service>> {
+  + decryptAesGcm(enc : string) : string
+}
+
+class StoreWalletRepository <<repository>> {
+  - prisma : PrismaService
+  --
+  + getOrCreateStoreWallet(storeId)
+  + findVerifiedBankAccount(storeId)
+  + findWithdrawalByCodeOrRef(refId : string) : Promise<any>
+  + finalizePayoutSuccessTx(withdrawalId, providerPayoutId) : Promise<any>
 }
 
 class StoreWallet <<entity>> {
   - walletId : bigint
-  - storeId : bigint
-  - balance : decimal
-  - lockedBalance : decimal
+  - availableBalance : Decimal
+  - pendingBalance : Decimal
+  - asOf : Date
+  - ledgerNote : string
+  - balance : Decimal
+  - frozenBalance : Decimal
+  --
+  + deductAvailableForPayout(amt : Decimal)
+  + refundFailedPayout(amt : Decimal)
+}
+
+class StoreBankAccount <<entity>> {
+  - bankAccountMasked : string
+  - verificationStatus : string
+  --
+  + assertVerified() : void
 }
 
 class StoreWithdrawal <<entity>> {
   - withdrawalId : bigint
-  - storeId : bigint
-  - amount : decimal
+  - amount : Decimal
   - status : WithdrawalStatus
-  - providerRef : string
+  - withdrawalCode : string
+  - providerPayoutId : string?
+  - providerReferenceId : string?
+  --
+  + submitPendingReview() : void
 }
 
-StoreWalletController --> StoreWalletService : delegates
-AdminPayoutsController --> PayOSPayoutService : SUPER_ADMIN
-StoreWalletService --> StoreWallet : FOR UPDATE
-StoreWalletService --> StoreWithdrawal : locks & creates
-PayOSPayoutService --> StoreWithdrawal : reconciles
+class StoreWalletTransaction <<entity>> {
+  - balanceAfter : Decimal
+  - type : string
+  --
+  + recordDebit(amt : Decimal)
+}
+
+enum WithdrawalStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REJECTED
+  PENDING_RECONCILIATION
+  SUCCEEDED
+}
+
+interface CanActivate {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+
+interface OnModuleInit {
+  + onModuleInit() : void
+}
+
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+
+class AdminController <<controller>> {
+  - adminService : AdminService
+  --
+  + payoutViaPayOS(id : string, req) : Promise<any>
+  + syncPayoutStatus(id : string) : Promise<any>
+  + confirmTransfer(id : string, body, req) : Promise<any>
+  + rejectWithdrawal(id : string, reason : string, req) : Promise<any>
+  + createBatchPayout(dto : CreatePayosBatchPayoutDto, req) : Promise<any>
+}
+
+class PayoutWebhookController <<controller>> {
+  - walletService : StoreWalletService
+  --
+  + handlePayoutWebhook(body, req) : Promise<any>
+}
+
+class AdminService <<service>> {
+  - adminRepo : AdminRepository
+  - payosPayoutService : PayOSPayoutService?
+  --
+  + executePayOSPayout(id, actorUserId) : Promise<any>
+  + dispatchClaimedWithdrawalPayout(withdrawalId, actorUserId, opts?) : Promise<any>
+  + syncPayoutStatus(id) : Promise<any>
+  + rejectWithdrawal(id, reason, adminUser) : Promise<any>
+  + confirmWithdrawalTransfer() : never
+}
+
+class PayOSPayoutService <<service>> {
+  - baseUrl : string = "https://api-merchant.payos.vn"
+  --
+  + createPayout(params) : Promise<any>
+  + getPayout(payoutId : string) : Promise<any>
+  + getPayouts(query) : Promise<any>
+  + createBatchPayout(params) : Promise<any>
+}
+
+class StoreWithdrawalPayoutWorkerService <<worker>> {
+  - adminService : AdminService
+  - prisma : PrismaService
+  --
+  + onModuleInit() : void
+  + runTick() : Promise<void>
+  + processOutboxDispatchBatch(limit : number) : Promise<number>
+}
+
+class AdminRepository <<repository>> {
+  - prisma : PrismaService
+  --
+  + findWithdrawalById(id : bigint) : Promise<any>
+  + claimPendingWithdrawal(...) : Promise<number>
+  + enqueueWithdrawalPayoutOutbox(...) : Promise<any>
+  + finalizeSucceededWithdrawalTransaction(id, payoutId) : Promise<any>
+  + refundFailedWithdrawalTransaction(id, reason) : Promise<any>
+}
+
+IdempotencyInterceptor ..|> NestInterceptor
+StoreWalletController --> StoreWalletService : 1
+StoreWalletService --> StoreWalletRepository : 1
+StoreWalletService --> CryptoService : 1
+StoreWalletService ..> StoreWallet
+StoreWallet *-- StoreWithdrawal : withdrawals
+StoreWallet *-- StoreWalletTransaction : transactions
+StoreWithdrawal --> StoreBankAccount : destination
+StoreWithdrawal --> WithdrawalStatus : status
+RolesGuard ..|> CanActivate
+StoreWithdrawalPayoutWorkerService ..|> OnModuleInit
+AdminController --> AdminService : 1
+AdminService --> AdminRepository : 1
+AdminService --> PayOSPayoutService : 0..1
+StoreWithdrawalPayoutWorkerService --> AdminService : 1
+PayoutWebhookController --> StoreWalletService : 1
+StoreWalletService --> PayOSPayoutService : 0..1
 @enduml

@@ -1,61 +1,479 @@
 @startuml cls-g4-orders-payment-delivery
 !include style.iuml
-title [CLS G4] Orders, PayOS Settlement, Delivery POD & Refunds
+title UML Class Diagram – [CLS G4] Orders, PayOS Settlement, Delivery POD & Refunds
 
-class OrdersController <<controller>> {
-  + createStorefrontOrder(dto)
-  + cancelOrder(id, dto)
-  + changePayment(id, dto)
-  + claimDelivery(id)
-  + completeWithPod(id, dto)
+interface CanActivate {
+  + canActivate(ctx : ExecutionContext) : boolean
 }
 
-class PaymentsController <<controller>> {
-  + createPaymentLink(dto)
-  + handlePayosWebhook(raw)
-  + refundExcess(id, dto)
+class HmacAuthGuard <<guard>> {
+  - CLOCK_DRIFT_SEC : int = 300
+  --
+  + canActivate(ctx : ExecutionContext) : boolean
+  - verifyHmac(secret, sig) : boolean
+}
+
+class IotController <<controller>> {
+  - iotService : IotService
+  --
+  + handleEvent(req, body) : EventAck
+}
+
+class IotService <<service>> {
+  - DEBOUNCE_MS : int = 2500
+  - LEASE_TTL_MS : int = 30000
+  --
+  + handleEvent(button, body) : EventAck
+  - acquireFencingLease(reqKey) : Lease
 }
 
 class OrdersService <<service>> {
-  + placeIotOrder(device, dto)
-  + createStorefrontOrder(dto)
-  + cancelOrder(id, user)
-  + completeDeliveryPod(id, dto)
+  - ordersRepo : OrdersRepository
+  - gateway : EventsGateway
+  - eventsGateway : EventsGateway?
+  - notificationsService : NotificationsService?
+  - paymentsService : PaymentsService?
+  --
+  + handleButtonEvent(btn, body) : OrderDto
+  - assertButtonStoreAndCustomerEligible()
+  + createStorefrontOrder(dto, user) : OrderDto
+  - calculateServerShippingFee(dist) : Decimal
+  + cancelOrder(id, reason, user) : OrderDto
+  + cancelFromButtonWindow(btnId) : void
+  + claimOrder(orderId, user) : Promise<any>
+  + deliverOrder(orderId, user, dto : DeliverOrderDto) : Promise<any>
+  + failDelivery(orderId, user, dto : DeliveryFailureDto) : Promise<any>
+  + updateOrderStatus(orderId, newStatus, user?, reason?) : Promise<any>
 }
 
-class PaymentsService <<service>> {
-  + createOrderPaymentLink(id)
-  + handlePayosWebhook(raw)
-  + initiateRefundPayout(id)
+class DeliveryEligibilityService <<service>> {
+  - MAX_ROAD_M : int = 5000
+  --
+  + fetchGoongDistanceMeters(orig, dst) : int
+  + evaluateQuote(storeId, addrId) : Quote
+  + resolveAndCheckAddressDistance() : boolean
+}
+
+class EventsGateway <<service>> {
+  - server : SocketIOServer
+  --
+  + emitStoreNewOrder(storeId, order) : void
+  + emitStoreNewOrder(storeId, order)
+  + emitToStore(storeId, event, payload) : void
+  + emitToCustomer(customerId, event, payload) : void
 }
 
 class OrdersRepository <<repository>> {
-  + createOrderAtomicTx(data)
-  + cancelReleaseStockTx(id)
-  + settleOrderWalletTx(id)
+  - prisma : PrismaService
+  --
+  + createOrderFallbackTx(dto) : Order
+  + findButtonByDeviceId(id : string) : IoTButton
+  + lockInventoriesAscendingTx(ids) : Inventory[]
+  + cancelOrderReleaseStockTx(orderId, reason)
+  + claimOrderAtomicTx(orderId, user) : Promise<any>
+  + completeDeliveryAtomicTx(orderId, user, dto) : Promise<any>
+  + failDeliveryAtomicTx(orderId, user, dto) : Promise<any>
+  + completeOrderAtomicTx(orderId, userId, reason?) : Promise<any>
+  + debitCodCommissionInTx(tx, order) : Promise<void>
 }
 
 class Order <<entity>> {
   - orderId : bigint
-  - customerId : bigint
+  - orderStatus : OrderStatus
+  - totalAmount : Decimal
+  - paymentMethod : string
+  - orderCode : string
+  - orderStatus : string
+  - paymentStatus : string
+  - commissionAmount : Decimal?
+  - netAmount : Decimal?
+  - failureReasonCode : string
+  - failureNote : text
   - storeId : bigint
-  - status : OrderStatus
-  - paymentMethod : Method
-  - totalAmount : decimal
+  - podImageUrl : string?
+  - failureReasonCode : string?
+  - failureNote : string?
+  - codAmount : Decimal
+  --
+  + placeFromIotButton() : void
+  + markCompleted() : void
+  + assertMinimumOrderAmount(minAmt) : void
+  + submit() : void
+  + cancel(reason : string) : void
+  + switchPaymentMethod(method : string)
+  + attachToShift(shiftId : bigint)
+}
+
+class IotIdempotencyKey <<entity>> {
+  - requestKey : string
+  - leaseToken : string
+  - status : string
+  --
+  + markCompleted(leaseTok, orderId)
+  + releaseOnFailure() : void
+}
+
+class OrderItem <<entity>> {
+  - productId : bigint
+  - quantity : int
+  --
+  + lineTotal() : Decimal
+  + computeLineTotal() : Decimal
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  SHIPPING
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  READY_FOR_DELIVERY
+  DELIVERY_FAILED
+  REJECTED
+}
+
+interface NestInterceptor {
+  + intercept(ctx, next : CallHandler)
+}
+
+class IdempotencyInterceptor <<interceptor>> {
+  - idempService : IdempotencyService
+  - idempotencyService : IdempotencyService
+  --
+  + intercept(ctx, next) : Observable
+  + intercept(ctx, next) : Promise<Observable>
+}
+
+class StorefrontController <<controller>> {
+  - ordersService : OrdersService
+  --
+  + createStorefrontOrder(dto, req) : OrderDto
+  + listPublicStores(query) : PageDto
+}
+
+class Inventory <<entity>> {
+  - quantityOnHand : int
+  - reservedQuantity : int
+  --
+  + reserveStock(qty : int) : void
+  + availableQuantity() : int
+}
+
+class PaymentsController <<controller>> {
+  - paymentsService : PaymentsService
+  --
+  + createLink(body : CreatePaymentLinkDto, req) : Promise<any>
+  + handleWebhook(body : PayosWebhookDto) : Promise<any>
+  + changePaymentMethod(id, dto, req)
+  + cancelPaymentLink(code, req)
+}
+
+class PaymentsService <<service>> {
+  - paymentsRepo : PaymentsRepository
+  - eventsGateway : EventsGateway?
+  - notificationsService : NotificationsService?
+  - billingChargesService : BillingChargesService?
+  - paymentRefundsService : PaymentRefundsService?
+  - payRepo : PaymentsRepository
+  --
+  + createPayosPaymentLink(dto : CreatePaymentLinkDto, user) : Promise<any>
+  + handlePayosWebhook(body : PayosWebhookDto) : Promise<any>
+  - persistLinkOrCancelOnRace(params) : Promise<any>
+  + changeOrderPaymentMethod(id, dto, user)
+  + cancelRemotePayosLinksBestEffort(links)
+}
+
+class PaymentsRepository <<repository>> {
+  - prisma : PrismaService
+  --
+  + createPendingTransactionCheckedTx(params) : Promise<any>
+  + findTransactionByCode(code : string) : Promise<PaymentTransaction | null>
+  + confirmPaymentAtomicTx(paymentTransactionId : bigint, inbound?, options?) : Promise<any>
+  + markTransactionFailedIfPendingAtomicTx(paymentTransactionId : bigint) : Promise<any>
 }
 
 class PaymentTransaction <<entity>> {
-  - transactionId : bigint
-  - orderId : bigint
-  - payosOrderCode : bigint
-  - status : TxStatus
-  - amount : decimal
+  - paymentTransactionId : bigint
+  - orderId : bigint?
+  - rentalId : bigint?
+  - provider : string
+  - transactionCode : string?
+  - paymentLinkId : string?
+  - checkoutUrl : string?
+  - qrCode : string?
+  - amount : Decimal
+  - status : string
+  - paidAt : Date?
 }
 
-OrdersController --> OrdersService : delegates
-PaymentsController --> PaymentsService : delegates
-OrdersService --> OrdersRepository : TX
-PaymentsService --> OrdersRepository : settles
-OrdersRepository --> Order : updates
-OrdersRepository --> PaymentTransaction : records
+class PaymentOrderReceipt <<entity>> {
+  - receiptId : bigint
+  - orderId : bigint
+  - paymentTransactionId : bigint?
+  - providerTransactionRef : string
+  - amount : Decimal
+  - classification : string
+  - sourceEvidenceStatus : string
+  --
+  + flagLatePaidCancelledOrder() : void
+}
+
+class JwtAuthGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+
+class OrdersController <<controller>> {
+  - ordersService : OrdersService
+  --
+  + cancelOrder(id, dto, req) : OrderDto
+  + claimOrder(id : string, req) : Promise<any>
+  + takeoverDelivery(id : string, req) : Promise<any>
+  + deliverOrder(id : string, body : DeliverOrderDto, req) : Promise<any>
+  + failDelivery(id : string, body : DeliveryFailureDto, req) : Promise<any>
+  + updateStatus(id : string, body : UpdateOrderStatusDto, req) : Promise<any>
+}
+
+class PaymentRefundsService <<service>> {
+  - refRepo : PaymentRefundsRepository
+  - repo : PaymentRefundsRepository
+  - payosPayoutService : PayOSPayoutService?
+  - notificationsService : NotificationsService?
+  - eventsGateway : EventsGateway?
+  --
+  + ensureOrderRefundObligations(orderId)
+  + initiateStoreOwnerObligationPayout(id, body, user) : Promise<any>
+  + initiateObligationPayout(id, body, user) : Promise<any>
+  + syncStoreOwnerObligationStatus(id, user) : Promise<any>
+  + syncObligationStatus(id) : Promise<any>
+  + dispatchClaimedAttempt(attemptId, actorUserId?) : Promise<any>
+  + processSignedPayoutWebhook(data, desc?) : Promise<any>
+}
+
+class OrderStatusHistory <<entity>> {
+  - oldStatus : string
+  - newStatus : string
+  - historyId : bigint
+  - oldStatus : string?
+  - reason : string?
+  --
+  + recordTransition(actorId : bigint)
+}
+
+class RolesGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+
+class MediaController <<controller>> {
+  - mediaService : MediaService
+  - objectStorageService : ObjectStorageService
+  - prisma : PrismaService
+  --
+  + uploadPodImage(req, file, body) : Promise<any>
+  + getPodPresignedUpload(req, body) : Promise<any>
+}
+
+class MediaService <<service>> {
+  + validateImageMagicBytes(buffer : Buffer) : MagicResult
+  + uploadImageBuffer(file, options?) : Promise<any>
+}
+
+class ObjectStorageService <<service>> {
+  + generatePresignedUploadUrl(objectKey : string, contentType?, expiresIn?) : Promise<any>
+}
+
+class WalletTransaction <<entity>> {
+  - transactionId : bigint
+  - walletId : bigint
+  - type : string
+  - amount : Decimal
+}
+
+interface OnModuleInit {
+  + onModuleInit() : void
+}
+
+class StorePaymentRefundsController <<controller>> {
+  - paymentRefundsService : PaymentRefundsService
+  --
+  + listObligations(query, req) : Promise<any>
+  + getObligation(id : string, req) : Promise<any>
+  + initiatePayout(id : string, body : StoreInitiatePaymentRefundPayoutDto, req) : Promise<any>
+  + syncObligation(id : string, req) : Promise<any>
+}
+
+class AdminController <<controller>> {
+  - paymentRefundsService : PaymentRefundsService?
+  --
+  + listPaymentRefundObligations(query) : Promise<any>
+  + getPaymentRefundObligation(id : string) : Promise<any>
+  + initiatePaymentRefundPayout(id : string, body, req) : Promise<any>
+  + syncPaymentRefundObligation(id : string) : Promise<any>
+}
+
+class PayoutWebhookController <<controller>> {
+  - paymentRefundsService : PaymentRefundsService?
+  --
+  + handlePayoutWebhook(body, req) : Promise<any>
+}
+
+class PaymentRefundWorkerService <<worker>> {
+  - prisma : PrismaService
+  - repo : PaymentRefundsRepository
+  - refundsService : PaymentRefundsService
+  --
+  + onModuleInit() : void
+  + processOutboxDispatchBatch() : Promise<void>
+  + reconcilePendingAttemptsBatch() : Promise<void>
+}
+
+class PaymentRefundsRepository <<repository>> {
+  - prisma : PrismaService
+  --
+  + claimObligationForPayoutTx(obligationId, actorUserId, options?) : Promise<any>
+  + authorizeAttemptPreflightTx(attemptId) : Promise<any>
+  + commitAttemptDispatchingTx(attemptId, ref) : Promise<any>
+  + settleRefundSuccessAtomicTx(obligationId, attemptId, voucher) : Promise<any>
+  + markAttemptPendingReconciliationTx(attemptId, err) : Promise<any>
+  + markAttemptFailedAndReleaseTx(attemptId, reason) : Promise<any>
+  + getObligationFundingSummary(obligation) : Promise<any>
+}
+
+class PaymentRefundObligation <<entity>> {
+  - obligationId : bigint
+  - orderId : bigint
+  - obligationType : string
+  - refundAmount : Decimal
+  - recipientVerificationStatus : string
+  - status : RefundObligationStatus
+}
+
+class PaymentRefundPayoutAttempt <<entity>> {
+  - attemptId : bigint
+  - obligationId : bigint
+  - payoutReference : string
+  - providerPayoutId : string?
+  - status : string
+}
+
+class PaymentRefundVerifiedVoucher <<entity>> {
+  - voucherId : bigint
+  - obligationId : bigint
+  - attemptId : bigint
+  - verifiedAmount : Decimal
+  - providerTransactionId : string
+}
+
+enum RefundObligationStatus {
+  PENDING_RECIPIENT_VERIFICATION
+  READY_FOR_PAYOUT
+  PROCESSING_PAYOUT
+  PENDING_RECONCILIATION
+  REFUNDED
+  CANCELLED
+}
+
+class DriversController <<controller>> {
+  - driversService : DriversService
+  --
+  + updateMyDuty(dto, req)
+  + getMyDeliverySummary(req)
+}
+
+class DriverShiftsController <<controller>> {
+  - shiftsService : DriverShiftsService
+  --
+  + startShift(req)
+  + closeShift(dto, req)
+  + confirmHandover(id, dto, req)
+}
+
+class DriversService <<service>> {
+  - prisma : PrismaService
+  --
+  + updateMyDuty(user, dto) : DutyDto
+  + getMyDuty(user) : DutyDto
+}
+
+class DriverShiftsService <<service>> {
+  - prisma : PrismaService
+  --
+  + startShift(user) : ShiftDto
+  + closeShift(user, dto) : ShiftDto
+  + confirmHandover(shiftId, dto, owner)
+  - computeLiveShiftStats(shiftId)
+}
+
+class DriverDuty <<entity>> {
+  - userId : bigint
+  - storeId : bigint
+  - status : string
+  --
+  + goOnline() : void
+  + goOffline() : void
+}
+
+class DriverShift <<entity>> {
+  - shiftId : bigint
+  - expectedCodAmount : Decimal
+  - collectedCodAmount : Decimal
+  - status : DriverShiftStatus
+  --
+  + close(collected : Decimal)
+  + markHandedOver(verifierId : bigint)
+}
+
+enum DriverShiftStatus {
+  OPEN
+  CLOSED
+  HANDED_OVER
+}
+
+HmacAuthGuard ..|> CanActivate
+IotController --> IotService : 1
+IotService --> OrdersService : 1
+OrdersService --> DeliveryEligibilityService : 1
+OrdersService --> OrdersRepository : 1
+OrdersService --> EventsGateway : 1
+OrdersService ..> Order
+IotService ..> IotIdempotencyKey
+Order *-- OrderItem : items
+Order --> OrderStatus : orderStatus
+IdempotencyInterceptor ..|> NestInterceptor
+StorefrontController --> OrdersService : 1
+OrderItem ..> Inventory
+PaymentsController --> PaymentsService : 1
+PaymentsService --> PaymentsRepository : 1
+PaymentsService ..> Order
+Order *-- PaymentTransaction : paymentTransactions
+Order *-- PaymentOrderReceipt : paymentOrderReceipts
+PaymentTransaction o-- PaymentOrderReceipt : orderReceipts
+JwtAuthGuard ..|> CanActivate
+OrdersController --> OrdersService : 1
+PaymentsService --> PaymentRefundsService : 1
+Order *-- OrderStatusHistory : statusHistories
+RolesGuard ..|> CanActivate
+MediaController --> MediaService : 1
+MediaController --> ObjectStorageService : 1
+OrdersRepository ..> WalletTransaction
+PaymentRefundWorkerService ..|> OnModuleInit
+StorePaymentRefundsController --> PaymentRefundsService : 1
+AdminController --> PaymentRefundsService : 0..1
+PayoutWebhookController --> PaymentRefundsService : 0..1
+PaymentRefundWorkerService --> PaymentRefundsService : 1
+PaymentRefundWorkerService --> PaymentRefundsRepository : 1
+PaymentRefundsService --> PaymentRefundsRepository : 1
+PaymentRefundsService ..> PaymentRefundObligation
+PaymentOrderReceipt o-- PaymentRefundObligation : refundObligation
+PaymentRefundObligation *-- PaymentRefundPayoutAttempt : payoutAttempts
+PaymentRefundObligation o-- PaymentRefundVerifiedVoucher : verifiedVoucher
+PaymentRefundPayoutAttempt o-- PaymentRefundVerifiedVoucher : verifiedVoucher
+PaymentRefundObligation --> RefundObligationStatus : status
+DriversController --> DriversService : 1
+DriverShiftsController --> DriverShiftsService : 1
+DriversService ..> DriverDuty
+DriverShiftsService ..> DriverShift
+DriverShift o-- Order : deliveredOrders
+DriverShift --> DriverShiftStatus : status
 @enduml

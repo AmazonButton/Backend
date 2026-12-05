@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-06] Rebuild `CLS G1`–`CLS G6` In Strict Black-and-White UML Style With Full Classes
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Rebuilt `[CLS G1]`–`[CLS G6]` in `BRD/ERD_Level_3_Editable.drawio` and `docs/diagrams/cls-g1-*.puml` .. `cls-g6-*.puml` using strict black-and-white 3-compartment UML `swimlane` + `stackLayout` (`#FFFFFF` / `#000000`) matching existing CLS diagrams, merging all classes, attributes, methods, and relationships from the 25 detailed CLS files (`G1`: 30 classes, `G2`: 32, `G3`: 28, `G4`: 47, `G5`: 31, `G6`: 20).
+
 ### [2026-12-06] Add 6 Group Overview Class Diagrams (`CLS G1`–`CLS G6`) Alongside Existing 26 Detailed CLS Diagrams
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

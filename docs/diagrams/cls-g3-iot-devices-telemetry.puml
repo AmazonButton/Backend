@@ -1,58 +1,260 @@
 @startuml cls-g3-iot-devices-telemetry
 !include style.iuml
-title [CLS G3] IoT Device Allocation, Pairing, BLE Setup & Telemetry
+title UML Class Diagram – [CLS G3] IoT Device Allocation, Pairing, BLE Setup & Telemetry
 
-class DevicesController <<controller>> {
-  + allocateToStore(dto)
-  + pairDevice(dto)
-  + bleClaim(id, dto)
-  + customerUpdateConfig(id, dto)
+interface CanActivate {
+  + canActivate(ctx : ExecutionContext) : boolean
 }
 
-class IotController <<controller>> {
-  + handleTelemetry(req, dto)
-  + handleEvent(req, dto)
+class RolesGuard <<guard>> {
+  - reflector : Reflector
+  --
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+
+class DevicesController <<controller>> {
+  - devicesService : DevicesService
+  - service : DevicesService
+  --
+  + registerDevice(dto, req) : ButtonDto
+  + batchGenerateBlank(dto, req) : BatchResult
+  + bulkImport(dto, req) : ImportResult
+  + allocateBatch(dto, req) : BatchResult
+  + getCredentials(id, req) : CredentialsDto
+  + list(query, req) : PageDto
+  + customerUpdateConfig(id, dto, req)
+  + switchStore(id, dto, req) : ButtonDto
+  + bleClaimDevice(id, dto, req) : ButtonDto
+  + lookupByCode(dto) : PublicSummary
 }
 
 class DevicesService <<service>> {
-  + allocateBatch(dto)
-  + claimViaBle(id, user)
-  + customerUpdateConfig(id, dto)
+  - devicesRepo : DevicesRepository
+  - gateway : EventsGateway
+  - repo : DevicesRepository
+  --
+  + registerDevice(dto, actor) : ButtonDto
+  + batchGenerateBlankDevices(prefix, model)
+  + bulkImport(rows) : ImportResult
+  + allocateToStore(dto, actor) : Ack
+  - generateNextDeviceId() : string
+  - buildDeviceScope(user) : WhereClause
+  - assertDeviceAccess(btn, user) : void
+  + customerUpdateConfig(id, dto, user)
+  + switchAssignedStore(id, storeId, user)
+  + claimViaBle(id, dto, user) : ButtonDto
 }
 
-class IotService <<service>> {
-  - gateway : EventsGateway
-  + handleTelemetry(device, dto)
-  + checkAndDispatchAlerts()
+class EventsGateway <<service>> {
+  - server : SocketIOServer
+  --
+  + emitStoreDeviceAllocated(storeId, dto)
+  + emitStoreDeviceTelemetry(storeId, data)
 }
 
 class DevicesRepository <<repository>> {
-  + allocateButtonsTx(ids, storeId)
-  + claimViaBleAtomicTx(params)
-  + consumeDeviceNonce(id, nonce)
+  - prisma : PrismaService
+  --
+  + lockUnassignedButtonsForUpdate(ids)
+  + allocateDevicesToStoreTx(ids, targetStoreId)
+  + recordAllocationMovementTx(ids, storeId)
+  + claimViaBleAtomicTx(id, custId, addrId)
+  + autoLinkPendingHandoverRentalTx(btn, custId)
 }
 
 class IoTButton <<entity>> {
   - buttonId : bigint
   - deviceId : string
+  - inventoryState : IoTInventoryState
+  - custodyStoreId : bigint
+  - customerId : bigint
+  - assignedStoreId : bigint
+  - batteryLevel : int
+  - lastVoltage : float
+  - rssi : int
+  - ipAddress : string
+  - firmwareVersion : string
+  --
+  + allocateToStore(storeId : bigint) : void
+  + returnToWarehouse() : void
+  + claimForCustomer(custId, addrId)
+  + remapStore(newStoreId : bigint)
+  + bindToCustomerViaBle(custId : bigint)
+  + assertClaimable() : void
+  + updateTelemetry(bat, volt, rssi, ip, fw)
+  + isLowBattery() : boolean
+}
+
+class DeviceMovement <<entity>> {
+  - fromState : string
+  - toState : string
+  - actorUserId : bigint
+  - movementType : string
+  --
+  + buildAuditRecord() : DeviceMovement
+  + logBleClaimMovement() : void
+}
+
+enum IoTInventoryState {
+  UNASSIGNED
+  IN_WAREHOUSE
+  ALLOCATED_TO_STORE
+  IN_CUSTOMER_CUSTODY
+  DEFECTIVE_LOCKED
+}
+
+class JwtAuthGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+
+class ProvisioningController <<controller>> {
+  - service : ProvisioningService
+  --
+  + createSession(dto, req) : SessionDto
+  + claim(dto, req) : ClaimResult
+}
+
+class ProvisioningService <<service>> {
+  - repo : ProvisioningRepository
+  --
+  + createSession(dto, user) : SessionDto
+  + verifySession(dto) : Ack
+  + claim(dto, user) : ButtonDto
+}
+
+class ProvisioningRepository <<repository>> {
+  - prisma : PrismaService
+  --
+  + createPairingTokenTx(btnId, ttl)
+  + consumeTokenAndClaimTx(tok, custId)
+}
+
+class ButtonProduct <<entity>> {
+  - productId : bigint
+  - clickAction : string
+  - quantity : int
+  --
+  + updateMapping(skuId, qty) : void
+}
+
+class PairingToken <<entity>> {
+  - tokenHash : string
+  - status : PairingTokenStatus
+  --
+  + consume() : void
+}
+
+enum PairingTokenStatus {
+  PENDING
+  CONSUMED
+  EXPIRED
+  REVOKED
+}
+
+class StoresController <<controller>> {
+  - storesService : StoresService
+  --
+  + listNearbyEligibleStores(req)
+}
+
+class StoreCustomer <<entity>> {
   - storeId : bigint
   - customerId : bigint
-  - inventoryState : State
-  - batteryLevel : int
+  --
+  + ensureMembership() : void
+}
+
+class HmacAuthGuard <<guard>> {
+  + canActivate(ctx : ExecutionContext) : boolean
+}
+
+class IotController <<controller>> {
+  - iotService : IotService
+  --
+  + handleTelemetry(req, dto : IotTelemetryDto)
+}
+
+class NotificationsController <<controller>> {
+  - notifService : NotificationsService
+  --
+  + registerFcmToken(dto, req)
+  + getNotifications(req, query)
+}
+
+class IotService <<service>> {
+  - LOW_BATTERY_PCT : int = 20
+  --
+  + handleTelemetry(btn, dto) : TelemetryAck
+  + checkAndDispatchDeviceAlerts(btn, dto)
+}
+
+class NotificationsService <<service>> {
+  - firebase : FirebaseService
+  - repo : NotificationsRepository
+  --
+  + sendPushToUser(uid, payload)
+  + sendOrderStatusChanged(order, reason)
+  + registerFcmToken(uid, token)
+  + deactivateTokensOnLogout(uid)
+}
+
+class FirebaseService <<service>> {
+  - messaging : Messaging
+  --
+  + sendMulticast(tokens, msg) : BatchResult
+}
+
+class NotificationsRepository <<repository>> {
+  - prisma : PrismaService
+  --
+  + saveNotification(data)
+  + findActiveTokens(userId)
 }
 
 class Notification <<entity>> {
-  - notificationId : bigint
-  - userId : bigint
-  - type : string
-  - title : string
+  - type : NotificationType
   - isRead : boolean
+  --
+  + markAsRead() : void
 }
 
-DevicesController --> DevicesService : delegates
-IotController --> IotService : HMAC verified
-DevicesService --> DevicesRepository : persists
-IotService --> DevicesRepository : updates
-DevicesRepository --> IoTButton : locks & saves
-IotService --> Notification : alerts <20%
+class FcmToken <<entity>> {
+  - token : string
+  - isActive : boolean
+  --
+  + deactivate() : void
+}
+
+enum NotificationType {
+  LOW_BATTERY
+  ORDER_CREATED
+  ORDER_STATUS
+  WARRANTY_ALERT
+}
+
+RolesGuard ..|> CanActivate
+DevicesController --> DevicesService : 1
+DevicesService --> DevicesRepository : 1
+DevicesService --> EventsGateway : 1
+DevicesService ..> IoTButton
+IoTButton *-- DeviceMovement : movements
+IoTButton --> IoTInventoryState : inventoryState
+JwtAuthGuard ..|> CanActivate
+ProvisioningController --> ProvisioningService : 1
+ProvisioningService --> ProvisioningRepository : 1
+ProvisioningService ..> IoTButton
+IoTButton *-- ButtonProduct : products
+IoTButton *-- PairingToken : tokens
+PairingToken --> PairingTokenStatus : status
+IoTButton ..> StoreCustomer
+HmacAuthGuard ..|> CanActivate
+IotController --> IotService : 1
+NotificationsController --> NotificationsService : 1
+IotService --> NotificationsService : 1
+IotService --> EventsGateway : 1
+NotificationsService --> FirebaseService : 1
+NotificationsService --> NotificationsRepository : 1
+IotService ..> IoTButton
+Notification ..> FcmToken
+Notification --> NotificationType : type
 @enduml
