@@ -1,7 +1,7 @@
 @startuml seq-27-store-catalog-discount-inventory
 !include style.iuml
 autonumber
-title [SEQ G2-02] SEQ 27 — Store Catalog Creation, Discounts & Inventory Management
+title [REMOVED / DEPRECATED] [SEQ G2-02] SEQ 27 — Store Catalog Creation, Discounts & Inventory Management
 
 actor "StoreOwner" as P1
 participant ":MediaController" as P2

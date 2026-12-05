@@ -1,6 +1,6 @@
 @startuml cls-g2-store-catalog-address
 !include style.iuml
-title UML Class Diagram – [CLS G2] Store Subscription, Catalog & 5km Address Quote
+title UML Class Diagram – [CLS G2] Store Subscription, Catalog & 5km Address Quote (SEQ G2-01)
 
 interface CanActivate {
   + canActivate(ctx : ExecutionContext) : boolean

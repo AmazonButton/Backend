@@ -10,7 +10,7 @@
 | Mã nhóm | Tab Draw.io | File PlantUML | Dùng chung cho các SEQ |
 |---|---|---|---|
 | `CLS G1` | `[CLS G1] Group Overview — Auth & Account` | [cls-g1-auth-account.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g1-auth-account.puml) | `SEQ G1-01`..`G1-05` |
-| `CLS G2` | `[CLS G2] Group Overview — Store, Catalog & Address` | [cls-g2-store-catalog-address.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g2-store-catalog-address.puml) | `SEQ G2-01`..`G2-03` |
+| `CLS G2` | `[CLS G2] Group Overview — Store, Catalog & Address` | [cls-g2-store-catalog-address.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g2-store-catalog-address.puml) | `SEQ G2-01` |
 | `CLS G3` | `[CLS G3] Group Overview — IoT Devices, BLE & Telemetry` | [cls-g3-iot-devices-telemetry.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g3-iot-devices-telemetry.puml) | `SEQ G3-01`..`G3-04` |
 | `CLS G4` | `[CLS G4] Group Overview — Orders, PayOS & Delivery` | [cls-g4-orders-payment-delivery.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g4-orders-payment-delivery.puml) | `SEQ G4-01`..`G4-06` |
 | `CLS G5` | `[CLS G5] Group Overview — Button Rental & Cash Refund` | [cls-g5-rentals-return-refund.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g5-rentals-return-refund.puml) | `SEQ G5-01`..`G5-03` |
@@ -36,8 +36,6 @@
 | Mã cặp | Mã cũ | Class Diagram chi tiết | Sequence Diagram | Mô tả |
 |---|---|---|---|---|
 | `G2-01` | `20` | `[CLS G2-01]` ([cls-20](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-20-store-subscription.puml)) | `[SEQ G2-01]` ([seq-20](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-20-store-subscription.puml)) | Mua / gia hạn gói dịch vụ cửa hàng |
-| `G2-02` | `27` | `[CLS G2-02]` ([cls-27](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-27-store-catalog-discount-inventory.puml)) | `[SEQ G2-02]` ([seq-27](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-27-store-catalog-discount-inventory.puml)) | Danh mục sản phẩm, giảm giá & tồn kho |
-| `G2-03` | `28` | `[CLS G2-03]` ([cls-28](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-28-customer-address-5km-quote.puml)) | `[SEQ G2-03]` ([seq-28](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-28-customer-address-5km-quote.puml)) | Địa chỉ giao hàng & tính phí ≤ 5km |
 
 ## Nhóm 3 (`G3`) — Thiết bị IoT, BLE & Telemetry
 | Mã cặp | Mã cũ | Class Diagram chi tiết | Sequence Diagram | Mô tả |
