@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Revert ACT02 to Single-Flow Decision Version (ae56161)
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Restored `docs/diagrams/act-02-store-onboarding-approval.puml`, Draw.io tab `page_act02_store_onboarding_approval`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT02]`) to `ae56161` (single-flow `Admin Post-Check / Governance?` Decision with `[No issue (ACTIVE)]` direct path and `[Review / Moderate Store]` Admin branch).
+
 ### [2026-12-05] Separate Store Registration & Admin Post-Check Into Independent Flows in ACT02
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:
