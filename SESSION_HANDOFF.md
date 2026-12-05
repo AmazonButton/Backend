@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Redraw ACT05 to Store-First CASH_STORE Rental & Handover Flow
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-05-rental-and-handover.puml`, Draw.io tab `page_act05_rental_and_handover`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT05]`): removed legacy customer remote order & PayOS online deposit branches; moved start node `n_init` into `Store Owner` lane (`Select Rental Plan, Customer, Button & Collect Cash (CASH_STORE)` -> `Validate Store Wallet Balance & Debit Deposit Offset` -> `Create PENDING_HANDOVER Rental & Assign Button` -> `Hand Over Physical Button to Customer` -> `IN_CUSTOMER_CUSTODY` / `Receive Button Ready for Pairing (ACT06)`).
+
 ### [2026-12-05] Remove Non-Existent Hardware QC / MAINTENANCE Step From ACT04
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

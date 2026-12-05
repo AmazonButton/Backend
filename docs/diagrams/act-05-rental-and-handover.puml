@@ -5,39 +5,24 @@ hide empty description
 title ACT05 — Rent IoT Button & Handover
 
 state "Customer" as page_act05_rental_and_handover_lane_0 {
-  state "Choose Rental Plan, Qty & Store (pickupStoreId)" as a_pick_pkg
-  state "Pay Online or | In-Store Cash?" as d_pay_mode <<choice>>
-  state "Complete Online PayOS Payment" as a_cus_pay
   state "Receive Button Ready for Pairing | (ACT06)" as a_take_btn
 }
-state "ADMIN / Store Owner" as page_act05_rental_and_handover_lane_1 {
-  state "Assign Fulfillment Devices" as a_adm_assign
-  state "Collect Counter Cash (CASH_STORE / ACT-SUP2)" as a_cash_col
-  state "Ready for Handover" as m_handover <<choice>>
+state "Store Owner" as page_act05_rental_and_handover_lane_1 {
+  state "Select Rental Plan, Customer, Button & Collect Cash (CASH_STORE)" as a_cash_col
   state "Hand Over Physical Button to | Customer" as a_handover
 }
 state "System" as page_act05_rental_and_handover_lane_2 {
-  state "Quote Fees & Create Rental Drafts" as a_ins_draft
-  state "Create PayOS Link (PaymentTx | PENDING)" as a_mk_link
-  state "Settle Initial Rental on Webhook" as a_wh_settle
-  state "Settle Cash Offset & Activate Rental" as a_cash_db
+  state "Validate Store Wallet Balance & Debit Deposit Offset" as a_ins_draft
+  state "Create PENDING_HANDOVER Rental & Assign Button" as a_cash_db
   state "Set Button | IN_CUSTOMER_CUSTODY" as a_db_active
   state "Record Contract Term & | Deposit" as a_rec_cust
   state "Active ButtonRental | [IN_CUSTOMER_CUSTODY, | canOrder=true]" as o_rental
 }
 
-[*] --> a_pick_pkg
-a_pick_pkg --> a_ins_draft
-a_ins_draft --> d_pay_mode
-d_pay_mode --> a_mk_link : "[PayOS Online]"
-a_mk_link --> a_cus_pay
-a_cus_pay --> a_wh_settle
-a_wh_settle --> a_adm_assign
-a_adm_assign --> m_handover
-d_pay_mode --> a_cash_col : "[In-Store Cash]"
-a_cash_col --> a_cash_db
-a_cash_db --> m_handover
-m_handover --> a_handover
+[*] --> a_cash_col
+a_cash_col --> a_ins_draft
+a_ins_draft --> a_cash_db
+a_cash_db --> a_handover
 a_handover --> a_db_active
 a_db_active --> a_rec_cust
 a_rec_cust --> o_rental

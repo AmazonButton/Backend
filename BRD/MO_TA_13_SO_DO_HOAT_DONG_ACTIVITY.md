@@ -102,12 +102,15 @@
 
 ---
 
-### [ACT05] Thuê Nút bấm IoT & Bàn giao Khách hàng (`[ACT05] Rent IoT Button & Handover`)
-* **Swimlanes**: `Customer` | `ADMIN / Store Owner` | `System`
-* **Luồng chạy**:
-  1. **[Cập nhật 05/12/2026]** Luồng khách tự đặt thuê từ xa (`POST /rentals/order`) và khởi tạo PayOS deposit từ xa đã đóng (`400 BadRequestException`). Hợp đồng thuê được tạo trực tiếp tại cửa hàng (`CASH_STORE` bởi `STORE_OWNER`), tạo `ButtonRental ('PENDING_HANDOVER' / 'PENDING_PAYMENT')` và `BillingCharge`.
-  2. Khách nộp tiền thuê + tiền cọc bằng tiền mặt tại quầy qua `CASH_STORE` / `StoreCashVoucher` (`ACT-SUP2`, `STORE_CASH_OFFSET`).
-  3. `ADMIN / Store Owner` gán thiết bị vào hợp đồng (`assign-fulfillment` -> `ASSIGNED_TO_RENTAL`) và xác nhận bàn giao vật lý (`handoverRentalButtonsInTx()`), hoặc khách tự BLE Claim / QR Pairing tự động kích hoạt hợp đồng `PENDING_HANDOVER`, đưa nút sang `IN_CUSTOMER_CUSTODY`, `status = 'ACTIVE'`, `canOrder = true`, ghi sổ tiền cọc và thời hạn hợp đồng (`startDate`, `endDate`).
+### [ACT05] Thuê Nút bấm IoT Tại Cửa hàng & Bàn giao Khách hàng (`[ACT05] Rent IoT Button & Handover`)
+* **Swimlanes**: `Customer` | `Store Owner` | `System`
+* **Luồng chạy đúng theo sơ đồ** *(bắt đầu từ `Store Owner` — luồng khách tự đặt từ xa & PayOS deposit đã đóng)*:
+  1. **(`Store Owner` → `System`)** Chủ cửa hàng chọn gói thuê, tìm khách hàng, chọn nút trong kho Store và thu tiền thuê/cọc tại quầy (`Select Rental Plan, Customer, Button & Collect Cash (CASH_STORE)`).
+  2. **(`System`)** Kiểm tra số dư khả dụng ví cửa hàng và cấn trừ tiền cọc (`Validate Store Wallet Balance & Debit Deposit Offset`), sau đó tạo hợp đồng thuê `PENDING_HANDOVER` & gán nút (`Create PENDING_HANDOVER Rental & Assign Button`).
+  3. **(`Store Owner` → `System`)** Chủ cửa hàng bàn giao nút vật lý cho khách (`Hand Over Physical Button to Customer`) → `System` chạy song song (`Fork/Join`):
+     * Chuyển nút sang `IN_CUSTOMER_CUSTODY` (`Set Button IN_CUSTOMER_CUSTODY`).
+     * Ghi nhận thời hạn hợp đồng & tiền cọc (`Record Contract Term & Deposit`), kích hoạt `ButtonRental ACTIVE` (`canOrder = true`) — *(hoặc khách tự BLE Claim / QR Pairing để tự động liên kết hợp đồng `PENDING_HANDOVER`)*.
+  4. **(`Customer`)** Nhận nút sẵn sàng ghép nối Wi-Fi & cấu hình sản phẩm (`Receive Button Ready for Pairing (ACT06)`) → Kết thúc.
 
 ---
 
