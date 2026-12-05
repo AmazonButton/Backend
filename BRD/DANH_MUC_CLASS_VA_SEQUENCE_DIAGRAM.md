@@ -1,18 +1,30 @@
 # Danh mục Class Diagram & Sequence Diagram (6 Nhóm Nghiệp vụ)
 
-> Quy ước đánh mã đồng bộ trên `BRD/ERD_Level_3_Editable.drawio` và `docs/diagrams/*.puml`:
-> - **`G1`–`G6`** là mã **Nhóm chức năng**.
-> - **`CLS Gx-yy`** luôn đi cặp 1-1 với **`SEQ Gx-yy`** (cùng nhóm, cùng số thứ tự).
+> Bộ sơ đồ hiện có **cả 2 cấp độ** (không xoá/đè bản cũ):
+> 1. **6 Class Diagram Tổng quan Nhóm (`[CLS G1]`–`[CLS G6]`)**: Gọn, 6–8 class cốt lõi/hình để xem nhanh cấu trúc từng nhóm.
+> 2. **26 Class Diagram Chi tiết (`[CLS 00]` + `[CLS G1-01]`..`[CLS G6-02]`)** đi cặp 1-1 với **26 Sequence Diagram (`[SEQ G1-01]`..`[SEQ G6-03]`)**.
 
 ---
 
-## Nhóm 0 — Tổng quan
+## Tổng quan 6 Class Diagram Theo Nhóm (`CLS G1`–`CLS G6`)
+| Mã nhóm | Tab Draw.io | File PlantUML | Dùng chung cho các SEQ |
+|---|---|---|---|
+| `CLS G1` | `[CLS G1] Group Overview — Auth & Account` | [cls-g1-auth-account.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g1-auth-account.puml) | `SEQ G1-01`..`G1-05` |
+| `CLS G2` | `[CLS G2] Group Overview — Store, Catalog & Address` | [cls-g2-store-catalog-address.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g2-store-catalog-address.puml) | `SEQ G2-01`..`G2-03` |
+| `CLS G3` | `[CLS G3] Group Overview — IoT Devices, BLE & Telemetry` | [cls-g3-iot-devices-telemetry.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g3-iot-devices-telemetry.puml) | `SEQ G3-01`..`G3-04` |
+| `CLS G4` | `[CLS G4] Group Overview — Orders, PayOS & Delivery` | [cls-g4-orders-payment-delivery.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g4-orders-payment-delivery.puml) | `SEQ G4-01`..`G4-07` |
+| `CLS G5` | `[CLS G5] Group Overview — Button Rental & Cash Refund` | [cls-g5-rentals-return-refund.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g5-rentals-return-refund.puml) | `SEQ G5-01`..`G5-04` |
+| `CLS G6` | `[CLS G6] Group Overview — Store Wallet & Payout` | [cls-g6-store-wallet-payout.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g6-store-wallet-payout.puml) | `SEQ G6-01`..`G6-03` |
+
+---
+
+## Nhóm 0 — Tổng quan (`1 CLS`)
 | Mã mới | Mã cũ | Tab Draw.io | File PlantUML | Mô tả |
 |---|---|---|---|---|
 | `CLS 00` | `CLS 00` | `[CLS 00] Core Domain Model` | [cls-00-core-domain.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-00-core-domain.puml) | Mô hình Domain tổng thể Smart Order Button |
 
 ## Nhóm 1 (`G1`) — Xác thực & Tài khoản
-| Mã cặp | Mã cũ | Class Diagram | Sequence Diagram | Mô tả |
+| Mã cặp | Mã cũ | Class Diagram chi tiết | Sequence Diagram | Mô tả |
 |---|---|---|---|---|
 | `G1-01` | `01` | `[CLS G1-01]` ([cls-01](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-01-register-verify-email.puml)) | `[SEQ G1-01]` ([seq-01](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-01-register-verify-email.puml)) | Đăng ký & xác minh Email OTP |
 | `G1-02` | `02` | `[CLS G1-02]` ([cls-02](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-02-login-refresh-logout.puml)) | `[SEQ G1-02]` ([seq-02](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-02-login-refresh-logout.puml)) | Đăng nhập, Refresh Rotation & Đăng xuất |
@@ -21,14 +33,14 @@
 | `G1-05` | `33` | `[CLS G1-05]` ([cls-33](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-33-phone-google-auth-media.puml)) | `[SEQ G1-05]` ([seq-33](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-33-phone-google-auth-media.puml)) | Đăng nhập Google OAuth & Upload Avatar/Logo |
 
 ## Nhóm 2 (`G2`) — Cửa hàng, Sản phẩm & Địa chỉ
-| Mã cặp | Mã cũ | Class Diagram | Sequence Diagram | Mô tả |
+| Mã cặp | Mã cũ | Class Diagram chi tiết | Sequence Diagram | Mô tả |
 |---|---|---|---|---|
 | `G2-01` | `20` | `[CLS G2-01]` ([cls-20](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-20-store-subscription.puml)) | `[SEQ G2-01]` ([seq-20](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-20-store-subscription.puml)) | Mua / gia hạn gói dịch vụ cửa hàng |
 | `G2-02` | `27` | `[CLS G2-02]` ([cls-27](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-27-store-catalog-discount-inventory.puml)) | `[SEQ G2-02]` ([seq-27](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-27-store-catalog-discount-inventory.puml)) | Danh mục sản phẩm, giảm giá & tồn kho |
 | `G2-03` | `28` | `[CLS G2-03]` ([cls-28](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-28-customer-address-5km-quote.puml)) | `[SEQ G2-03]` ([seq-28](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-28-customer-address-5km-quote.puml)) | Địa chỉ giao hàng & tính phí ≤ 5km |
 
 ## Nhóm 3 (`G3`) — Thiết bị IoT, BLE & Telemetry
-| Mã cặp | Mã cũ | Class Diagram | Sequence Diagram | Mô tả |
+| Mã cặp | Mã cũ | Class Diagram chi tiết | Sequence Diagram | Mô tả |
 |---|---|---|---|---|
 | `G3-01` | `07` | `[CLS G3-01]` ([cls-07](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-07-allocate-devices.puml)) | `[SEQ G3-01]` ([seq-07](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-07-allocate-devices.puml)) | System Staff cấp phát nút bấm về cửa hàng |
 | `G3-02` | `08` | `[CLS G3-02]` ([cls-08](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-08-pairing-config.puml)) | `[SEQ G3-02]` ([seq-08](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-08-pairing-config.puml)) | Ghép nối nút bấm & cấu hình sản phẩm |
@@ -36,7 +48,7 @@
 | `G3-04` | `31` | `[CLS G3-04]` ([cls-31](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-31-iot-telemetry-notifications.puml)) | `[SEQ G3-04]` ([seq-31](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-31-iot-telemetry-notifications.puml)) | Telemetry pin/trạng thái & thông báo cảnh báo |
 
 ## Nhóm 4 (`G4`) — Đặt hàng, Thanh toán & Giao hàng
-| Mã cặp | Mã cũ | Class Diagram | Sequence Diagram | Mô tả |
+| Mã cặp | Mã cũ | Class Diagram chi tiết | Sequence Diagram | Mô tả |
 |---|---|---|---|---|
 | `G4-01` | `09` | `[CLS G4-01]` ([cls-09](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-09-iot-order.puml)) | `[SEQ G4-01]` ([seq-09](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-09-iot-order.puml)) | Đặt hàng 1 chạm qua nút bấm IoT |
 | `G4-02` | `10` | `[CLS G4-02]` ([cls-10](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-10-storefront-order.puml)) | `[SEQ G4-02]` ([seq-10](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-10-storefront-order.puml)) | Đặt hàng trên Website Storefront |
@@ -47,21 +59,16 @@
 | `G4-07` | `26` | `[CLS G4-07]` ([cls-26](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-26-driver-shift-cod-handover.puml)) | `[SEQ G4-07]` ([seq-26](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-26-driver-shift-cod-handover.puml)) | Ca giao hàng & bàn giao COD |
 
 ## Nhóm 5 (`G5`) — Thuê nút & Hoàn cọc
-| Mã cặp | Mã cũ | Class Diagram | Sequence Diagram | Mô tả |
+| Mã cặp | Mã cũ | Class Diagram chi tiết | Sequence Diagram | Mô tả |
 |---|---|---|---|---|
 | `G5-01` | `14` | `[CLS G5-01]` ([cls-14](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-14-rental-register-payos.puml)) | `[SEQ G5-01]` ([seq-14](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-14-rental-register-payos.puml)) | Thuê nút tại cửa hàng & trừ ví `StoreWallet` *(đã bỏ PayOS)* |
 | `G5-02` | `15` | `[CLS G5-02]` ([cls-15](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-15-store-cash-collection.puml)) | `[SEQ G5-02]` ([seq-15](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-15-store-cash-collection.puml)) | Thu tiền mặt tại quầy cấn trừ `StoreWallet` |
-| `G5-03` | `16` | `[CLS G5-03]` ([cls-16](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-16-admin-assign-handover.puml)) | `[SEQ G5-03]` ([seq-16](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-16-admin-assign-handover.puml)) | `System Staff` phân công & bàn giao nút thuê *(đã đổi Admin → System Staff)* |
+| `G5-03` | `16` | `[CLS G5-03]` ([cls-16](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-16-admin-assign-handover.puml)) | `[SEQ G5-03]` ([seq-16](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-16-admin-assign-handover.puml)) | `System Staff` phân công & bàn giao nút thuê |
 | `G5-04` | `18` | `[CLS G5-04]` ([cls-18](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-18-return-inspect-refund.puml)) | `[SEQ G5-04]` ([seq-18](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-18-return-inspect-refund.puml)) | Trả nút, kiểm định & hoàn cọc tiền mặt *(đã bỏ PayOS Payout API)* |
 
 ## Nhóm 6 (`G6`) — Ví Cửa hàng & Rút tiền
-| Mã cặp | Mã cũ | Class Diagram | Sequence Diagram | Mô tả |
+| Mã cặp | Mã cũ | Class Diagram chi tiết | Sequence Diagram | Mô tả |
 |---|---|---|---|---|
 | `G6-01` | `23` | `[CLS G6-01]` ([cls-23](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-23-store-request-withdrawal.puml)) | `[SEQ G6-01]` ([seq-23](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-23-store-request-withdrawal.puml)) | Cửa hàng tạo yêu cầu rút tiền ví |
 | `G6-02` | `24` | `[CLS G6-02]` ([cls-24](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-24-admin-payout-reconcile.puml)) | `[SEQ G6-02]` ([seq-24](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-24-admin-payout-reconcile.puml)) | Admin duyệt chi PayOS Payout & đối soát |
-| `G6-03` | `38` | *Chưa có CLS* | `[SEQ G6-03]` ([seq-38](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-38-store-wallet-topup-and-cod-commission.puml)) | Nạp tiền ví `StoreWallet` qua PayOS & giới hạn nợ COD `-100k` |
-
----
-
-## Các sơ đồ đã gỡ bỏ khỏi Draw.io & đánh dấu `[REMOVED / DEPRECATED]`
-- `04` (eKYC Didit), `05` (Store Approval), `19` (Warranty Tickets), `21` (Customer Bank Penny 2k), `22` (Store Bank Verify), `29` (Analytics Dashboard Cache), `32` (Worker Failover & Rate Limit), `34` (Quick Reorder & Workers), `35` (Device Template & Batch Deploy), `36` (Legacy Handover & Overpayment), `37` (Pre-Handover Rental Cancel), `39` (Store Order Refund Escrow / WebSocket Auth).
+| `G6-03` | `38` | *Xem `CLS G6`* | `[SEQ G6-03]` ([seq-38](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-38-store-wallet-topup-and-cod-commission.puml)) | Nạp tiền ví `StoreWallet` qua PayOS & giới hạn nợ COD `-100k` |

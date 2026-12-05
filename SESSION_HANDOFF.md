@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-06] Add 6 Group Overview Class Diagrams (`CLS G1`–`CLS G6`) Alongside Existing 26 Detailed CLS Diagrams
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Added 6 new compact group overview Class Diagrams (`page_cls_g1_auth_account` .. `page_cls_g6_store_wallet_payout`, 6–8 core classes each) to `BRD/ERD_Level_3_Editable.drawio` and `docs/diagrams/cls-g1-*.puml` .. `cls-g6-*.puml` **without** removing or overwriting any of the 26 existing detailed 1-to-1 CLS diagrams.
+  - Updated `BRD/DANH_MUC_CLASS_VA_SEQUENCE_DIAGRAM.md` to index both the 6 Group Overview CLS diagrams and the 26 detailed CLS/SEQ pairs.
+
 ### [2026-12-05] Prune, Update & Group-Number CLS/SEQ Diagrams (`G1`–`G6`)
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

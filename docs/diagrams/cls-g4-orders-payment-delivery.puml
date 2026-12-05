@@ -1,0 +1,61 @@
+@startuml cls-g4-orders-payment-delivery
+!include style.iuml
+title [CLS G4] Orders, PayOS Settlement, Delivery POD & Refunds
+
+class OrdersController <<controller>> {
+  + createStorefrontOrder(dto)
+  + cancelOrder(id, dto)
+  + changePayment(id, dto)
+  + claimDelivery(id)
+  + completeWithPod(id, dto)
+}
+
+class PaymentsController <<controller>> {
+  + createPaymentLink(dto)
+  + handlePayosWebhook(raw)
+  + refundExcess(id, dto)
+}
+
+class OrdersService <<service>> {
+  + placeIotOrder(device, dto)
+  + createStorefrontOrder(dto)
+  + cancelOrder(id, user)
+  + completeDeliveryPod(id, dto)
+}
+
+class PaymentsService <<service>> {
+  + createOrderPaymentLink(id)
+  + handlePayosWebhook(raw)
+  + initiateRefundPayout(id)
+}
+
+class OrdersRepository <<repository>> {
+  + createOrderAtomicTx(data)
+  + cancelReleaseStockTx(id)
+  + settleOrderWalletTx(id)
+}
+
+class Order <<entity>> {
+  - orderId : bigint
+  - customerId : bigint
+  - storeId : bigint
+  - status : OrderStatus
+  - paymentMethod : Method
+  - totalAmount : decimal
+}
+
+class PaymentTransaction <<entity>> {
+  - transactionId : bigint
+  - orderId : bigint
+  - payosOrderCode : bigint
+  - status : TxStatus
+  - amount : decimal
+}
+
+OrdersController --> OrdersService : delegates
+PaymentsController --> PaymentsService : delegates
+OrdersService --> OrdersRepository : TX
+PaymentsService --> OrdersRepository : settles
+OrdersRepository --> Order : updates
+OrdersRepository --> PaymentTransaction : records
+@enduml
