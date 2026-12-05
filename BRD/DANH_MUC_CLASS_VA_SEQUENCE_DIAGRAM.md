@@ -9,7 +9,7 @@
 ## Tổng quan 6 Class Diagram Theo Nhóm (`CLS G1`–`CLS G6`)
 | Mã nhóm | Tab Draw.io | File PlantUML | Dùng chung cho các SEQ |
 |---|---|---|---|
-| `CLS G1` | `[CLS G1] Group Overview — Auth & Account` | [cls-g1-auth-account.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g1-auth-account.puml) | `SEQ G1-01`..`G1-05` |
+| `CLS G1` | `[CLS G1] Group Overview — Auth & Account` | [cls-g1-auth-account.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g1-auth-account.puml) | `SEQ G1-01`..`G1-04` |
 | `CLS G2` | `[CLS G2] Group Overview — Store, Catalog & Address` | [cls-g2-store-catalog-address.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g2-store-catalog-address.puml) | `SEQ G2-01` |
 | `CLS G3` | `[CLS G3] Group Overview — IoT Devices, BLE & Telemetry` | [cls-g3-iot-devices-telemetry.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g3-iot-devices-telemetry.puml) | `SEQ G3-01`..`G3-04` |
 | `CLS G4` | `[CLS G4] Group Overview — Orders, PayOS & Delivery` | [cls-g4-orders-payment-delivery.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g4-orders-payment-delivery.puml) | `SEQ G4-01`..`G4-06` |
@@ -30,7 +30,6 @@
 | `G1-02` | `02` | `[CLS G1-02]` ([cls-02](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-02-login-refresh-logout.puml)) | `[SEQ G1-02]` ([seq-02](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-02-login-refresh-logout.puml)) | Đăng nhập, Refresh Rotation & Đăng xuất |
 | `G1-03` | `03` | `[CLS G1-03]` ([cls-03](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-03-forgot-reset-password.puml)) | `[SEQ G1-03]` ([seq-03](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-03-forgot-reset-password.puml)) | Quên mật khẩu & Đặt lại mật khẩu |
 | `G1-04` | `06` | `[CLS G1-04]` ([cls-06](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-06-admin-rbac-lock.puml)) | `[SEQ G1-04]` ([seq-06](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-06-admin-rbac-lock.puml)) | Admin phân quyền RBAC & khóa tài khoản |
-| `G1-05` | `33` | `[CLS G1-05]` ([cls-33](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-33-phone-google-auth-media.puml)) | `[SEQ G1-05]` ([seq-33](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-33-phone-google-auth-media.puml)) | Đăng nhập Google OAuth & Upload Avatar/Logo |
 
 ## Nhóm 2 (`G2`) — Cửa hàng, Sản phẩm & Địa chỉ
 | Mã cặp | Mã cũ | Class Diagram chi tiết | Sequence Diagram | Mô tả |
