@@ -1,0 +1,58 @@
+@startuml cls-g3-iot-devices-telemetry
+!include style.iuml
+title [CLS G3] IoT Device Allocation, Pairing, BLE Setup & Telemetry
+
+class DevicesController <<controller>> {
+  + allocateToStore(dto)
+  + pairDevice(dto)
+  + bleClaim(id, dto)
+  + customerUpdateConfig(id, dto)
+}
+
+class IotController <<controller>> {
+  + handleTelemetry(req, dto)
+  + handleEvent(req, dto)
+}
+
+class DevicesService <<service>> {
+  + allocateBatch(dto)
+  + claimViaBle(id, user)
+  + customerUpdateConfig(id, dto)
+}
+
+class IotService <<service>> {
+  - gateway : EventsGateway
+  + handleTelemetry(device, dto)
+  + checkAndDispatchAlerts()
+}
+
+class DevicesRepository <<repository>> {
+  + allocateButtonsTx(ids, storeId)
+  + claimViaBleAtomicTx(params)
+  + consumeDeviceNonce(id, nonce)
+}
+
+class IoTButton <<entity>> {
+  - buttonId : bigint
+  - deviceId : string
+  - storeId : bigint
+  - customerId : bigint
+  - inventoryState : State
+  - batteryLevel : int
+}
+
+class Notification <<entity>> {
+  - notificationId : bigint
+  - userId : bigint
+  - type : string
+  - title : string
+  - isRead : boolean
+}
+
+DevicesController --> DevicesService : delegates
+IotController --> IotService : HMAC verified
+DevicesService --> DevicesRepository : persists
+IotService --> DevicesRepository : updates
+DevicesRepository --> IoTButton : locks & saves
+IotService --> Notification : alerts <20%
+@enduml

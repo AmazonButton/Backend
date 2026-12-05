@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title [CLS G6-01] UML Class Diagram – Store Wallet Withdrawal Request Phase-1 Lock ([SEQ 23])
+title [MERGED INTO CLS G6] UML Class Diagram – Store Wallet Withdrawal Request Phase-1 Lock ([SEQ 23])
 
 interface NestInterceptor <<interface>> {
   + intercept(ctx, next : CallHandler)

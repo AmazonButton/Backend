@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title [CLS G5-03] UML Class Diagram – Rental Device Fulfillment Assignment & Handover ([SEQ 16])
+title [MERGED INTO CLS G5] UML Class Diagram – Rental Device Fulfillment Assignment & Handover ([SEQ 16])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean

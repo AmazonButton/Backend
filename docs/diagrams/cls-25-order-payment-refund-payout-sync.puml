@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title [CLS G4-06] UML Class Diagram – Order Payment Refund Payout & Reconciliation ([SEQ 25])
+title [MERGED INTO CLS G4] UML Class Diagram – Order Payment Refund Payout & Reconciliation ([SEQ 25])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean

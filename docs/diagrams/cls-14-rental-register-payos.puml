@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title [CLS G5-01] UML Class Diagram – In-Store Button Rental & StoreWallet Deduction ([SEQ 14])
+title [MERGED INTO CLS G5] UML Class Diagram – In-Store Button Rental & StoreWallet Deduction ([SEQ 14])
 
 interface NestInterceptor <<interface>> {
   + intercept(ctx, next : CallHandler)

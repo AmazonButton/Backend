@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title [CLS G3-03] UML Class Diagram – Direct Web BLE Claim & Wi-Fi Setup ([SEQ 30])
+title [MERGED INTO CLS G3] UML Class Diagram – Direct Web BLE Claim & Wi-Fi Setup ([SEQ 30])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean
