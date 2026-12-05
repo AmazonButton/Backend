@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Simplify ACT19 (BLE Device Setup) Labels Into Clean Action Verbs
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Simplified `docs/diagrams/act-19-ble-device-setup.puml`, Draw.io `page_act19_ble_device_setup`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT19]`) from raw GATT UUIDs/API paths to concise action-based labels while preserving the verified execution order (`Connect BLE` -> `Lookup` -> `Claim if unowned` -> `Wi-Fi Provisioning` -> `Pick Product & Save Config <= 5km`).
+
 ### [2026-12-05] Sync ACT19–ACT21 Diagrams & BRD With Codebase (ACT22–ACT23 Verified)
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

@@ -283,19 +283,19 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 ---
 
 ### [ACT19] Kết nối Web Bluetooth (BLE), Xác minh Wi-Fi & Tự động Gắn Sản phẩm (`[ACT19] BLE Claim & Wi-Fi Provisioning`)
-* **Swimlanes**: `Customer (Web Portal)` | `ESP32-S3 (Web BLE GATT)` | `System`
+* **Swimlanes**: `Customer` | `ESP32-S3 (BLE)` | `System`
 * **Luồng chạy đúng theo sơ đồ**:
-  1. **(`Customer` → `ESP32-S3`)** Khách mở trình duyệt kết nối BLE dịch vụ `0000FFF0` → ESP32-S3 đọc đặc tính `FFF1` (`deviceId`, pin, điện áp) và `FFF4` (danh sách Wi-Fi quét được).
-  2. **(`System`)** Frontend gọi `POST /devices/lookup-code` để lấy `{ status, isClaimed }`.
-  3. **(`Customer` — Decision `Already Claimed by Customer?`)**:
-     * `[true]`: Đi thẳng qua nút **Merge** tới bước cấu hình Wi-Fi.
-     * `[false]`: Gọi `POST /devices/:id/ble-claim` → **(`System` — Decision `Store ACTIVE, Unrented & Not BLOCKED?`)**:
-       * `[ineligible]`: Trả lỗi `400 / 403` → Kết thúc.
-       * `[eligible]`: Chuyển nút sang `IN_CUSTOMER_CUSTODY` (`custodyStoreId = NULL`, gắn tọa độ) và **tự động liên kết hợp đồng thuê `PENDING_HANDOVER` khớp với khách (`auto-link`)** sang `ACTIVE` → qua nút **Merge**.
-  4. **(`Customer` → `ESP32-S3` — Decision `Wi-Fi Connected?`)** Khách chọn mạng Wi-Fi 2.4GHz và nhập mật khẩu → ESP32-S3 ghi vào `FFF2` và kiểm tra trạng thái `FFF3`:
-     * `[WIFI_FAIL]`: **(`Customer`)** hiển thị lỗi sai mật khẩu ngay trên form và quay lại bước nhập lại Wi-Fi.
+  1. **(`Customer` → `ESP32-S3`)** Khách kết nối nút bấm qua Bluetooth (`Connect Button via Bluetooth`) → nút bấm đọc thông tin thiết bị & quét Wi-Fi (`Read Device Info & Scan Wi-Fi`).
+  2. **(`System`)** Tra cứu trạng thái & quyền sở hữu thiết bị (`Lookup Device Status & Ownership` — `POST /devices/lookup-code`).
+  3. **(`Customer` — Decision `Already Owned by Customer?`)**:
+     * `[true]`: Đi thẳng qua nút **Merge** tới bước nhập Wi-Fi.
+     * `[false]`: **(`System`)** Kiểm tra điều kiện thiết bị & cửa hàng (`Check Device & Store Eligibility` — `POST /devices/:id/ble-claim`) → **Decision `Eligible to Claim?`**:
+       * `[false]`: Trả lỗi claim (`Return Claim Error`) → Kết thúc.
+       * `[true]`: Gắn thiết bị cho khách & tự động kích hoạt hợp đồng thuê (`Bind Device & Activate Rental`) → qua nút **Merge**.
+  4. **(`Customer` → `ESP32-S3` — Decision `Wi-Fi Connected?`)** Khách chọn Wi-Fi & nhập mật khẩu (`Select Wi-Fi & Enter Password`) → nút bấm kiểm tra kết nối Wi-Fi (`Test Wi-Fi Connection`):
+     * `[WIFI_FAIL]`: **(`Customer`)** Hiển thị lỗi Wi-Fi & cho phép nhập lại (`Show Wi-Fi Error & Retry`).
      * `[WIFI_CONNECTED]`: Đi tiếp tới bước chọn sản phẩm.
-  5. **(`Customer` → `System`)** Khách chọn sản phẩm từ danh mục Store và địa chỉ giao hàng có GPS (`PUT /devices/:id/customer-config` — System kiểm tra bán kính ≤ 5km và lưu cấu hình) → Kết thúc.
+  5. **(`Customer` → `System`)** Khách chọn sản phẩm & địa chỉ giao hàng (`Pick Product & Delivery Address`) → `System` kiểm tra bán kính 5km & lưu cấu hình (`Validate 5km Range & Save Config` — `PUT /devices/:id/customer-config`) → Kết thúc.
 
 ---
 
