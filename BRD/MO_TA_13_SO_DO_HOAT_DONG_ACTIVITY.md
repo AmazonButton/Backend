@@ -1,4 +1,4 @@
-# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY DIAGRAMS)
+tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY DIAGRAMS)
 
 > Tài liệu chuẩn hóa đồng bộ 100% mã, tên trang, swimlane `(Role | System | Bên thứ 3)` và luồng chạy từng bước đúng như sơ đồ vẽ trong [`ERD_Level_3_Editable.drawio`](./ERD_Level_3_Editable.drawio) và `docs/diagrams/act-*.puml`.
 
@@ -114,12 +114,16 @@
 
 ---
 
-### [ACT06] Ghép nối Wi-Fi & Cấu hình Sản phẩm Nút bấm (`[ACT06] Button Pairing & Configuration`)
-* **Swimlanes**: `Customer` | `System`
-* **Luồng chạy**:
-  1. Khách đánh thức chế độ AP của nút bấm, quét mã QR/serial để Claim (`confirmPairingAtomicTx()`). Hệ thống kiểm tra phiên, quyền sở hữu, hợp đồng `ACTIVE` và chuyển quyền nắm giữ `IN_CUSTOMER_CUSTODY`.
-  2. Khách cấu hình Store, sản phẩm, số lượng mặc định, địa chỉ giao và cửa sổ hủy (`cancelWindowSeconds` mặc định 60 giây).
-  3. Hệ thống kiểm tra gói Store + tồn kho sản phẩm hợp lệ, tăng `configVersion`, lưu cấu hình binding và đồng bộ profile runtime Wi-Fi/MQTT; nút đạt trạng thái sẵn sàng bấm đặt hàng (`ACT08B`).
+### [ACT06] Ghép nối Wi-Fi (BLE Setup) & Cấu hình Sản phẩm Nút bấm (`[ACT06] Button Pairing & Configuration`)
+* **Swimlanes**: `Customer (Web / App)` | `ESP32-S3 (BLE GATT)` | `System`
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`Customer`)** Bắt đầu cài đặt nút (`Start Button Setup`) và chọn kênh ghép nối (`Setup Channel?`):
+     * **`[BLE Direct]`**: Kết nối Bluetooth (`ESP32-S3 BLE GATT`) **chỉ để gửi thông tin Wi-Fi bắt đầu setup kết nối cho nút** (`Send Wi-Fi Setup via BLE (FFF2/FFF3)`), sau đó gọi `POST /devices/:id/ble-claim` (`claimViaBleAtomicTx`) → qua nút **Merge**.
+     * **`[QR Pairing Session]`**: Tạo phiên ghép nối 10 phút (`POST /provisioning/session`) và xác nhận (`POST /provisioning/sessions/:id/confirmation`) → qua nút **Merge** *(vẫn có thể gửi Wi-Fi qua BLE trước hoặc sau bước này)*.
+  2. **(`System` — Decision `Eligible Custody & Store ACTIVE?`)**:
+     * **`[invalid / blocked]`**: Trả lỗi `400 / 403 / 409` → Kết thúc.
+     * **`[valid]`**: Chuyển quyền nắm giữ sang `IN_CUSTOMER_CUSTODY` (`custodyStoreId = NULL`) và **tự động liên kết hợp đồng thuê `PENDING_HANDOVER`** của khách (`Set IN_CUSTOMER_CUSTODY & Auto-Link PENDING_HANDOVER`).
+  3. **(`Customer` → `System`)** Khách chọn Store, sản phẩm, số lượng mặc định và địa chỉ GPS (`Select Store Product, Qty & GPS Address`) → `System` kiểm tra 8 điều kiện hợp lệ (gồm gói Store `ACTIVE`, sản phẩm `ACTIVE`, địa chỉ `<= 5km`) và lưu cấu hình (`PUT /devices/:id/customer-config`) → Nút sẵn sàng bấm đặt hàng (`Button Ready for One-Touch Orders`) → Kết thúc.
 
 ---
 

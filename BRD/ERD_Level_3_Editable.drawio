@@ -34427,7 +34427,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="page_act05_rental_and_handover" name="[ACT05] Rent IoT Button &amp; Handover">
-    <mxGraphModel dx="1678" dy="1039" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1370" pageHeight="1868" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1370" pageHeight="1868" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -34440,9 +34440,6 @@
         <mxCell id="page_act05_rental_and_handover_lane_0" parent="page_act05_rental_and_handover_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Customer" vertex="1">
           <mxGeometry height="1822" width="430" y="32" as="geometry" />
         </mxCell>
-        <mxCell id="n_init" parent="page_act05_rental_and_handover_lane_1" style="ellipse;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
-          <mxGeometry height="28" width="28" x="156" y="90" as="geometry" />
-        </mxCell>
         <mxCell id="a_take_btn" parent="page_act05_rental_and_handover_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Receive Button Ready for Pairing&lt;br&gt;(ACT06)&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="260" x="85" y="1612" as="geometry" />
         </mxCell>
@@ -34452,20 +34449,23 @@
         <mxCell id="page_act05_rental_and_handover_lane_1" parent="page_act05_rental_and_handover_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Store Owner" vertex="1">
           <mxGeometry height="1822" width="430" x="430" y="32" as="geometry" />
         </mxCell>
+        <mxCell id="n_init" parent="page_act05_rental_and_handover_lane_1" style="ellipse;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="156" y="90" as="geometry" />
+        </mxCell>
         <mxCell id="a_cash_col" parent="page_act05_rental_and_handover_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Select Rental Plan, Customer, Button &amp; Collect Cash (CASH_STORE)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="78" width="260" x="70" y="402" as="geometry" />
+          <mxGeometry height="78" width="260" x="40" y="402" as="geometry" />
         </mxCell>
         <mxCell id="a_handover" parent="page_act05_rental_and_handover_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Hand Over Physical Button to&lt;br&gt;Customer&lt;/b&gt;" vertex="1">
-          <mxGeometry height="63" width="260" x="85" y="1212" as="geometry" />
+          <mxGeometry height="63" width="255" x="85" y="1212" as="geometry" />
         </mxCell>
         <mxCell id="page_act05_rental_and_handover_lane_2" parent="page_act05_rental_and_handover_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="System" vertex="1">
           <mxGeometry height="1822" width="430" x="860" y="32" as="geometry" />
         </mxCell>
         <mxCell id="a_ins_draft" parent="page_act05_rental_and_handover_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Validate Store Wallet Balance &amp; Debit Deposit Offset&lt;/b&gt;" vertex="1">
-          <mxGeometry height="63" width="276" x="77" y="242" as="geometry" />
+          <mxGeometry height="63" width="276" x="73" y="592" as="geometry" />
         </mxCell>
         <mxCell id="a_cash_db" parent="page_act05_rental_and_handover_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Create PENDING_HANDOVER Rental &amp; Assign Button&lt;/b&gt;" vertex="1">
-          <mxGeometry height="63" width="268" x="77" y="812" as="geometry" />
+          <mxGeometry height="63" width="268" x="77" y="802" as="geometry" />
         </mxCell>
         <mxCell id="f_ho" parent="page_act05_rental_and_handover_lane_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="376" x="27" y="1302" as="geometry" />
@@ -34479,8 +34479,20 @@
         <mxCell id="j_ho" parent="page_act05_rental_and_handover_lane_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
           <mxGeometry height="8" width="376" x="27" y="1482" as="geometry" />
         </mxCell>
-        <mxCell id="o_rental" parent="page_act05_rental_and_handover_lane_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F4F6F8;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Active ButtonRental&lt;br&gt;[IN_CUSTOMER_CUSTODY,&lt;br&gt;canOrder=true]&lt;/b&gt;" vertex="1">
-          <mxGeometry height="61" width="240" x="95" y="1532" as="geometry" />
+        <mxCell id="6ZRwQlvAByl9e0CeI-el-1" parent="page_act05_rental_and_handover_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&quot;font-size: 10px;&quot;&gt;ButtonRental&lt;/b&gt;" vertex="1">
+          <mxGeometry height="54" width="260" x="100" y="1612" as="geometry" />
+        </mxCell>
+        <mxCell id="6ZRwQlvAByl9e0CeI-el-2" edge="1" parent="page_act05_rental_and_handover_lane_2" source="j_ho" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.513;exitY=0.661;exitDx=0;exitDy=0;entryX=0.465;entryY=0.003;entryDx=0;entryDy=0;entryPerimeter=0;exitPerimeter=0;" target="6ZRwQlvAByl9e0CeI-el-1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="220" y="1522" as="sourcePoint" />
+            <mxPoint x="220" y="1564" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6ZRwQlvAByl9e0CeI-el-3" edge="1" parent="page_act05_rental_and_handover_pool" source="6ZRwQlvAByl9e0CeI-el-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="a_take_btn" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="670" y="1684" as="sourcePoint" />
+            <mxPoint x="670" y="1726" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="page_act05_rental_and_handover_e1" edge="1" parent="1" source="n_init" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="a_cash_col" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -34488,9 +34500,8 @@
         <mxCell id="page_act05_rental_and_handover_e10" edge="1" parent="1" source="a_cash_col" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="a_ins_draft" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1290" y="559" />
-              <mxPoint x="1290" y="910" />
-              <mxPoint x="1111" y="910" />
+              <mxPoint x="1111" y="559" />
+              <mxPoint x="1111" y="680" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -34509,30 +34520,20 @@
         <mxCell id="page_act05_rental_and_handover_e17" edge="1" parent="1" source="a_rec_cust" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.75;entryY=0.0;entryDx=0;entryDy=0;" target="j_ho" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_act05_rental_and_handover_e18" edge="1" parent="1" source="j_ho" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;" target="o_rental" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act05_rental_and_handover_e19" edge="1" parent="1" source="o_rental" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="a_take_btn" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="page_act05_rental_and_handover_e20" edge="1" parent="1" source="a_take_btn" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="n_end" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="note-20261202-final-act05" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" value="&lt;b&gt;Cập nhật 02/12/2026 (Cuối ngày): Gộp Tiền thuê + Cọc &amp; Kích hoạt khi bàn giao&lt;/b&gt;&lt;br/&gt;• Luồng khách tự đặt từ xa (/rentals/order) &amp; PayOS deposit đã đóng; tạo đơn tại quầy (CASH_STORE) gồm Tiền thuê + Cọc (RENTAL_INITIAL).&lt;br/&gt;• Hủy trước khi nhận nút (PENDING_HANDOVER) -&gt; hoàn 100% Tiền cọc + Tiền thuê.&lt;br/&gt;• Khi bàn giao nút (handoverRental): kích hoạt gói ACTIVE &amp; gửi WS + Notif RENTAL_ACTIVATED." vertex="1">
-          <mxGeometry height="86" width="580" x="40" y="1970" as="geometry" />
-        </mxCell>
-      
         <mxCell id="page_act05_rental_and_handover_e_draft_cash" edge="1" parent="1" source="a_ins_draft" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="a_cash_db" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_act05_rental_and_handover_e_cash_ho" edge="1" parent="1" source="a_cash_db" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" target="a_handover" value="">
+        <mxCell id="page_act05_rental_and_handover_e_cash_ho" edge="1" parent="1" source="a_cash_db" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="a_handover" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="page_act06_pairing_and_config" name="[ACT06] Button Pairing &amp; Configuration">
-    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1240" pageHeight="1112" math="0" shadow="0">
+    <mxGraphModel dx="1426" dy="883" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1240" pageHeight="1112" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -34548,11 +34549,8 @@
         <mxCell id="page_act06_pairing_and_config_init" parent="page_act06_pairing_and_config_lane_0" style="ellipse;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
           <mxGeometry height="28" width="28" x="156" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="page_act06_pairing_and_config_choose" parent="page_act06_pairing_and_config_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Start Button Setup on Portal&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act06_pairing_and_config_choose" parent="page_act06_pairing_and_config_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Start Button Setup&amp;nbsp;&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="270" x="35" y="96" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_dec_mode" parent="page_act06_pairing_and_config_lane_0" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Setup Channel?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="64" width="190" x="75" y="178" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_pick_cfg" parent="page_act06_pairing_and_config_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Select Store Product, Qty &amp; GPS Address&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="270" x="40" y="1082" as="geometry" />
@@ -34563,10 +34561,10 @@
         <mxCell id="page_act06_pairing_and_config_end" parent="page_act06_pairing_and_config_lane_0" style="ellipse;shape=endState;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
           <mxGeometry height="28" width="28" x="156" y="1372" as="geometry" />
         </mxCell>
-        <mxCell id="page_act06_pairing_and_config_lane_1" parent="page_act06_pairing_and_config_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="ESP32-S3 (BLE GATT / AP)" vertex="1">
+        <mxCell id="page_act06_pairing_and_config_lane_1" parent="page_act06_pairing_and_config_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="ESP32-S3 (BLE GATT)" vertex="1">
           <mxGeometry height="1512" width="360" x="340" y="32" as="geometry" />
         </mxCell>
-        <mxCell id="page_act06_pairing_and_config_ble_wifi" parent="page_act06_pairing_and_config_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Read FFF1/FFF4 &amp; Verify Wi-Fi (FFF2/FFF3)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act06_pairing_and_config_ble_wifi" parent="page_act06_pairing_and_config_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Send Wi-Fi Setup via BLE (FFF2/FFF3)&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="290" x="35" y="182" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_lane_2" parent="page_act06_pairing_and_config_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="System" vertex="1">
@@ -34574,12 +34572,6 @@
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_ble_claim" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;POST /devices/:id/ble-claim (claimViaBleAtomicTx)&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="340" x="60" y="182" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_qr_sess" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;POST /provisioning/session (10m Token)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="340" x="60" y="276" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_qr_conf" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;POST /provisioning/sessions/:id/confirmation&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="340" x="60" y="356" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_m_claim" parent="page_act06_pairing_and_config_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="" vertex="1">
           <mxGeometry height="36" width="36" x="212" y="512" as="geometry" />
@@ -34590,19 +34582,18 @@
         <mxCell id="page_act06_pairing_and_config_ret_err" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Return 400 / 403 / 409 Error&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="280" x="90" y="732" as="geometry" />
         </mxCell>
-        <mxCell id="page_act06_pairing_and_config_set_cust" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Set IN_CUSTOMER_CUSTODY (custodyStoreId=NULL)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act06_pairing_and_config_set_cust" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Set IN_CUSTOMER_CUSTODY &amp; Auto-Link PENDING_HANDOVER&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="340" x="60" y="862" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_save_cfg" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;PUT /devices/:id/customer-config (GPS Check)&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="340" x="70" y="1262" as="geometry" />
         </mxCell>
+        <mxCell id="page_act06_pairing_and_config_e3" edge="1" parent="page_act06_pairing_and_config_pool" source="page_act06_pairing_and_config_choose" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.998;exitY=0.437;exitDx=0;exitDy=0;exitPerimeter=0;" target="page_act06_pairing_and_config_ble_wifi" value="[BLE Direct]">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="265" y="242" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
         <mxCell id="page_act06_pairing_and_config_e1" edge="1" parent="1" source="page_act06_pairing_and_config_init" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_choose" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_e2" edge="1" parent="1" source="page_act06_pairing_and_config_choose" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_dec_mode" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_e3" edge="1" parent="1" source="page_act06_pairing_and_config_dec_mode" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_ble_wifi" value="[BLE Direct]">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_e4" edge="1" parent="1" source="page_act06_pairing_and_config_ble_wifi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_ble_claim" value="">
@@ -34615,19 +34606,6 @@
               <mxPoint x="1170" y="650" />
             </Array>
           </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_e6" edge="1" parent="1" source="page_act06_pairing_and_config_dec_mode" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_qr_sess" value="[QR Pairing Session]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="210" y="303" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_e7" edge="1" parent="1" source="page_act06_pairing_and_config_qr_sess" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_qr_conf" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_e8" edge="1" parent="1" source="page_act06_pairing_and_config_qr_conf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_m_claim" value="">
-          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_e9" edge="1" parent="1" source="page_act06_pairing_and_config_m_claim" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_dec_elig" value="">
           <mxGeometry relative="1" as="geometry" />

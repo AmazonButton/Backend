@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Update ACT06 to Reflect BLE Wi-Fi Setup & PENDING_HANDOVER Auto-Link
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-06-pairing-and-config.puml`, Draw.io tab `page_act06_pairing_and_config`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT06]`): clarified that `ESP32-S3 (BLE GATT)` sends Wi-Fi setup credentials (`FFF2/FFF3`) to initialize connectivity (removed `/ AP`), and `System` auto-links `PENDING_HANDOVER` rentals when setting `IN_CUSTOMER_CUSTODY`.
+
 ### [2026-12-05] Redraw ACT05 to Store-First CASH_STORE Rental & Handover Flow
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

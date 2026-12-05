@@ -10,8 +10,8 @@ state "Customer (Web / App)" as page_act06_pairing_and_config_lane_0 {
   state "Select Store Product, Qty & GPS Address" as page_act06_pairing_and_config_pick_cfg
   state "Button Ready for One-Touch Orders" as page_act06_pairing_and_config_ready
 }
-state "ESP32-S3 (BLE GATT / AP)" as page_act06_pairing_and_config_lane_1 {
-  state "Read FFF1/FFF4 & Verify Wi-Fi (FFF2/FFF3)" as page_act06_pairing_and_config_ble_wifi
+state "ESP32-S3 (BLE GATT)" as page_act06_pairing_and_config_lane_1 {
+  state "Send Wi-Fi Setup via BLE (FFF2/FFF3)" as page_act06_pairing_and_config_ble_wifi
 }
 state "System" as page_act06_pairing_and_config_lane_2 {
   state "POST /devices/:id/ble-claim (claimViaBleAtomicTx)" as page_act06_pairing_and_config_ble_claim
@@ -20,7 +20,7 @@ state "System" as page_act06_pairing_and_config_lane_2 {
   state "?" as page_act06_pairing_and_config_m_claim <<choice>>
   state "Eligible Custody & Store ACTIVE?" as page_act06_pairing_and_config_dec_elig <<choice>>
   state "Return 400 / 403 / 409 Error" as page_act06_pairing_and_config_ret_err
-  state "Set IN_CUSTOMER_CUSTODY (custodyStoreId=NULL)" as page_act06_pairing_and_config_set_cust
+  state "Set IN_CUSTOMER_CUSTODY & Auto-Link PENDING_HANDOVER" as page_act06_pairing_and_config_set_cust
   state "PUT /devices/:id/customer-config (GPS Check)" as page_act06_pairing_and_config_save_cfg
 }
 
