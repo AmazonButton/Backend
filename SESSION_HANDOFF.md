@@ -1,5 +1,19 @@
 # Project Handoff & Session Context
 
+### [2026-12-06] Re-layout Detailed Class Diagrams CLS G1-01–G1-05
+- **Status**: COMPLETED — preserved all 54 class boxes and 48 connectors (including five business-rule note links), their text and UML relationship markers.
+- **Changes**: Repositioned the five detailed G1 tabs, routed orthogonal connectors, moved captions below the diagrams, and expanded attribute/method compartments to show previously clipped lines. Reattached the detached source of G1-02 `rel_6_AuthSvc_User` to its original `AuthSvc` class.
+- **Files**: `BRD/ERD_Level_3_Editable.drawio`; five previews `docs/diagrams/previews/cls-g1-01-layout.png` through `cls-g1-05-layout.png`; evidence `docs/reviews/2026-12-06-cls-g1-01-to-05-layout-validation.json`. Full backup: `BRD/backups/ERD_Level_3_Editable.before-cls-g1-sub-layout-20261206-015014.drawio`.
+- **Verification**: Ran `prepare.py`, `node layout.cjs`, `apply_layout.py`, `check_crossings.py`, and `publish.py` in the task temp directory. Zero node overlaps, edge/node collisions, label collisions, shared collinear segments or perpendicular edge crossings. Validated XML IDs/references, preserved all cell text and UML arrow markers, and confirmed 140 other tabs byte-identical. Exported and visually inspected all five final PNG previews with local draw.io CLI.
+- **Remaining**: None for the requested layout work. Backend semantics and existing diagram text were outside this visual-layout task.
+
+### [2026-12-06] Re-layout CLS G1–G6 and Route Relationships Around Classes
+- **Status**: COMPLETED — visual layout only; 188 classes and 173 class-level relationships preserved.
+- **Changes**: Repositioned the six `page_cls_g*` overview tabs, routed orthogonal connectors with separate ports/waypoints, and enabled arc jumps at perpendicular crossings. Attached member-compartment endpoints to their enclosing class boundaries; restored the detached source of `rel_8_AuthService_User` to `AuthService`.
+- **Files**: `BRD/ERD_Level_3_Editable.drawio`; six embedded-diagram PNG previews in `docs/diagrams/previews/cls-g*-layout.png`; validation evidence in `docs/reviews/2026-12-06-cls-g1-g6-layout-validation.json`. Full original backup: `BRD/backups/ERD_Level_3_Editable.before-cls-layout-20261206-013740.drawio`.
+- **Verification**: Ran `prepare.py`, `node layout.cjs`, `apply_layout.py`, and `publish.py` in the task temp directory. Geometry checks: zero class overlaps, edge crossings through unrelated classes, label/class collisions, label/other-edge collisions, or collinear edge overlaps. XML IDs/references and UML arrow markers validated; 139 other tabs preserved byte-for-byte. Exported all six previews with local draw.io CLI and visually inspected them.
+- **Remaining**: 12 perpendicular connector crossings use arc jumps; no backend behavior review or tests were part of this layout task.
+
 ### [2026-12-06] Fix All 19 Remaining Round-2 Sequence Diagram Findings (`S03`–`S33`) Across Draw.io & PUML
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

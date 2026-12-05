@@ -1,7 +1,7 @@
 @startuml seq-18-return-inspect-refund
 !include style.iuml
 autonumber
-title [SEQ G5-04] SEQ 18 — 2-Step Button Return, Condition Inspection & Cash Deposit Refund
+title [REMOVED / DEPRECATED] [SEQ G5-04] SEQ 18 — 2-Step Button Return, Condition Inspection & Cash Deposit Refund
 
 actor "Customer" as P1
 actor "Staff / StoreOwner / Admin" as P2

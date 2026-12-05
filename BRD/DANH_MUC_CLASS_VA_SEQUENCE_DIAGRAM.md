@@ -13,7 +13,7 @@
 | `CLS G2` | `[CLS G2] Group Overview — Store, Catalog & Address` | [cls-g2-store-catalog-address.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g2-store-catalog-address.puml) | `SEQ G2-01`..`G2-03` |
 | `CLS G3` | `[CLS G3] Group Overview — IoT Devices, BLE & Telemetry` | [cls-g3-iot-devices-telemetry.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g3-iot-devices-telemetry.puml) | `SEQ G3-01`..`G3-04` |
 | `CLS G4` | `[CLS G4] Group Overview — Orders, PayOS & Delivery` | [cls-g4-orders-payment-delivery.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g4-orders-payment-delivery.puml) | `SEQ G4-01`..`G4-07` |
-| `CLS G5` | `[CLS G5] Group Overview — Button Rental & Cash Refund` | [cls-g5-rentals-return-refund.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g5-rentals-return-refund.puml) | `SEQ G5-01`..`G5-04` |
+| `CLS G5` | `[CLS G5] Group Overview — Button Rental & Cash Refund` | [cls-g5-rentals-return-refund.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g5-rentals-return-refund.puml) | `SEQ G5-01`..`G5-03` |
 | `CLS G6` | `[CLS G6] Group Overview — Store Wallet & Payout` | [cls-g6-store-wallet-payout.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g6-store-wallet-payout.puml) | `SEQ G6-01`..`G6-03` |
 
 ---
@@ -63,8 +63,7 @@
 |---|---|---|---|---|
 | `G5-01` | `14` | `[CLS G5-01]` ([cls-14](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-14-rental-register-payos.puml)) | `[SEQ G5-01]` ([seq-14](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-14-rental-register-payos.puml)) | Thuê nút tại cửa hàng & trừ ví `StoreWallet` *(đã bỏ PayOS)* |
 | `G5-02` | `15` | `[CLS G5-02]` ([cls-15](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-15-store-cash-collection.puml)) | `[SEQ G5-02]` ([seq-15](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-15-store-cash-collection.puml)) | Thu tiền mặt tại quầy cấn trừ `StoreWallet` |
-| `G5-03` | `16` | `[CLS G5-03]` ([cls-16](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-16-admin-assign-handover.puml)) | `[SEQ G5-03]` ([seq-16](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-16-admin-assign-handover.puml)) | `System Staff` phân công & bàn giao nút thuê |
-| `G5-04` | `18` | `[CLS G5-04]` ([cls-18](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-18-return-inspect-refund.puml)) | `[SEQ G5-04]` ([seq-18](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-18-return-inspect-refund.puml)) | Trả nút, kiểm định & hoàn cọc tiền mặt *(đã bỏ PayOS Payout API)* |
+| `G5-03` | `16` | `[CLS G5-03]` ([cls-16](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-16-admin-assign-handover.puml)) | `[SEQ G5-03]` ([seq-16](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-16-admin-assign-handover.puml)) | `Admin / Store` phân công & bàn giao nút thuê |
 
 ## Nhóm 6 (`G6`) — Ví Cửa hàng & Rút tiền
 | Mã cặp | Mã cũ | Class Diagram chi tiết | Sequence Diagram | Mô tả |

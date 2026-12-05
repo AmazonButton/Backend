@@ -1,6 +1,6 @@
 @startuml cls-g5-rentals-return-refund
 !include style.iuml
-title UML Class Diagram – [CLS G5] In-Store Rental, System Staff Handover & Cash Deposit Refund
+title UML Class Diagram – [CLS G5] In-Store Rental, System Staff Handover & Cash Deposit Refund (SEQ G5-01 .. G5-03)
 
 interface NestInterceptor {
   + intercept(ctx, next : CallHandler)
