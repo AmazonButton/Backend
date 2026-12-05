@@ -1,4 +1,4 @@
-<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.3.0 Chrome/140.0.7339.249 Electron/38.7.2 Safari/537.36" version="29.3.0" pages="163">
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.3.0 Chrome/140.0.7339.249 Electron/38.7.2 Safari/537.36" version="29.3.0" pages="162">
   <diagram id="ERD_Level_3_Optimized" name="[ERD Level 3] Physical Data Model (73 Tables)">
     <mxGraphModel dx="2194" dy="1358" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="7800" pageHeight="5150" math="0" shadow="0">
       <root>
@@ -35964,13 +35964,13 @@
         <mxCell id="page_act_sup4_forgot_reset_password_lane_1" parent="page_act_sup4_forgot_reset_password_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="System" vertex="1">
           <mxGeometry height="1318" width="1130" x="340" y="32" as="geometry" />
         </mxCell>
-        <mxCell id="page_act_sup4_forgot_reset_password_rate_lookup" parent="page_act_sup4_forgot_reset_password_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Check Rate Limit (30/15m) &amp; Find User&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act_sup4_forgot_reset_password_rate_lookup" parent="page_act_sup4_forgot_reset_password_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Find User&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="280" x="90" y="108" as="geometry" />
         </mxCell>
         <mxCell id="page_act_sup4_forgot_reset_password_dec_user" parent="page_act_sup4_forgot_reset_password_lane_1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;User Exists &amp; ACTIVE?&lt;/b&gt;" vertex="1">
           <mxGeometry height="64" width="200" x="130" y="192" as="geometry" />
         </mxCell>
-        <mxCell id="page_act_sup4_forgot_reset_password_dummy" parent="page_act_sup4_forgot_reset_password_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Run Dummy Bcrypt Timing Pad&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act_sup4_forgot_reset_password_dummy" parent="page_act_sup4_forgot_reset_password_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;span style=&quot;white-space-collapse: preserve;&quot;&gt;&lt;b&gt;Simulate Processing Delay (Hide Email Status)&lt;/b&gt;&lt;/span&gt;" vertex="1">
           <mxGeometry height="54" width="280" x="90" y="372" as="geometry" />
         </mxCell>
         <mxCell id="page_act_sup4_forgot_reset_password_save_otp" parent="page_act_sup4_forgot_reset_password_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Save HMAC-SHA256 6-Digit OTP (15m)&lt;/b&gt;" vertex="1">
@@ -35998,7 +35998,7 @@
           <mxGeometry height="54" width="280" x="800" y="376" as="geometry" />
         </mxCell>
         <mxCell id="page_act_sup4_forgot_reset_password_cut_off" parent="page_act_sup4_forgot_reset_password_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Advance TokenBlacklist User Cutoff&lt;/b&gt;" vertex="1">
-          <mxGeometry height="58" width="280" x="78" y="1040" as="geometry" />
+          <mxGeometry height="58" width="280" x="80" y="1040" as="geometry" />
         </mxCell>
         <mxCell id="page_act_sup4_forgot_reset_password_e14" edge="1" parent="page_act_sup4_forgot_reset_password_lane_1" source="page_act_sup4_forgot_reset_password_inc_fail" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act_sup4_forgot_reset_password_end" value="">
           <mxGeometry relative="1" as="geometry">
@@ -36026,7 +36026,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_act_sup4_forgot_reset_password_e6" edge="1" parent="1" source="page_act_sup4_forgot_reset_password_dec_user" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act_sup4_forgot_reset_password_save_otp" value="[true]">
+        <mxCell id="page_act_sup4_forgot_reset_password_e6" edge="1" parent="1" source="page_act_sup4_forgot_reset_password_dec_user" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.341;entryY=0.042;entryDx=0;entryDy=0;entryPerimeter=0;" target="page_act_sup4_forgot_reset_password_save_otp" value="[true]">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_act_sup4_forgot_reset_password_e7" edge="1" parent="1" source="page_act_sup4_forgot_reset_password_save_otp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act_sup4_forgot_reset_password_enq_mail" value="">
@@ -36074,14 +36074,11 @@
         <mxCell id="page_act_sup4_forgot_reset_password_e18" edge="1" parent="1" source="page_act_sup4_forgot_reset_password_done_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act_sup4_forgot_reset_password_end" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="note_actsup4_direct_otp_20261202" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" value="&lt;b&gt;Cập nhật 02/12/2026 — Gửi OTP Quên mật khẩu tức thì&lt;/b&gt;&lt;br/&gt;• AuthService.forgotPassword await MailService.sendPasswordResetOtp -&gt; gọi trực tiếp sendMail (SMTP pool: true, 15s timeout).&lt;br/&gt;• Chỉ fallback sang mail-queue nếu gửi trực tiếp thất bại; giữ nguyên anti-enumeration response." vertex="1">
-          <mxGeometry height="66" width="520" x="40" y="1466" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="page_act19_ble_device_setup" name="[ACT19] BLE Claim &amp; Wi-Fi Provisioning">
-    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1280" pageHeight="1070" math="0" shadow="0">
+    <mxGraphModel dx="1426" dy="883" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="1070" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -36091,13 +36088,13 @@
         <mxCell id="page_act19_ble_device_setup_pool" parent="1" style="swimlane;childLayout=stackLayout;horizontal=1;horizontalStack=1;startSize=32;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#000000;html=1;" value="ACT19 — Web Bluetooth (BLE) Device Claim, Wi-Fi Verification &amp; Auto Product Binding" vertex="1">
           <mxGeometry height="1370" width="1720" x="40" y="86" as="geometry" />
         </mxCell>
-        <mxCell id="page_act19_ble_device_setup_lane_0" parent="page_act19_ble_device_setup_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Customer (Web Portal)" vertex="1">
+        <mxCell id="page_act19_ble_device_setup_lane_0" parent="page_act19_ble_device_setup_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Customer&amp;nbsp;" vertex="1">
           <mxGeometry height="1338" width="500" y="32" as="geometry" />
         </mxCell>
         <mxCell id="page_act19_ble_device_setup_init" parent="page_act19_ble_device_setup_lane_0" style="ellipse;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
           <mxGeometry height="28" width="28" x="166" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="page_act19_ble_device_setup_conn_ble" parent="page_act19_ble_device_setup_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Request Web BLE Device (0000FFF0)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act19_ble_device_setup_conn_ble" parent="page_act19_ble_device_setup_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Request BLE Device (0000FFF0)&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="280" x="40" y="96" as="geometry" />
         </mxCell>
         <mxCell id="page_act19_ble_device_setup_send_wifi" parent="page_act19_ble_device_setup_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Select 2.4GHz SSID &amp; Write Password&lt;/b&gt;" vertex="1">
@@ -36112,13 +36109,13 @@
         <mxCell id="page_act19_ble_device_setup_m_cat" parent="page_act19_ble_device_setup_lane_0" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="" vertex="1">
           <mxGeometry height="36" width="36" x="162" y="932" as="geometry" />
         </mxCell>
-        <mxCell id="page_act19_ble_device_setup_open_cat" parent="page_act19_ble_device_setup_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Open Store Catalog &amp; Pick Product&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act19_ble_device_setup_open_cat" parent="page_act19_ble_device_setup_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Pick Store Product &amp; Delivery Address (GPS)&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="280" x="40" y="1142" as="geometry" />
         </mxCell>
         <mxCell id="page_act19_ble_device_setup_end" parent="page_act19_ble_device_setup_lane_0" style="ellipse;shape=endState;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
           <mxGeometry height="28" width="28" x="166" y="1252" as="geometry" />
         </mxCell>
-        <mxCell id="page_act19_ble_device_setup_lane_1" parent="page_act19_ble_device_setup_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="ESP32-S3 (Web BLE GATT)" vertex="1">
+        <mxCell id="page_act19_ble_device_setup_lane_1" parent="page_act19_ble_device_setup_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="ESP32-S3&amp;nbsp;" vertex="1">
           <mxGeometry height="1338" width="380" x="500" y="32" as="geometry" />
         </mxCell>
         <mxCell id="page_act19_ble_device_setup_read_ble" parent="page_act19_ble_device_setup_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Read FFF1 (deviceId, battery, voltage) &amp; FFF4 (SSIDs)&lt;/b&gt;" vertex="1">
@@ -36148,7 +36145,7 @@
         <mxCell id="page_act19_ble_device_setup_bind_db" parent="page_act19_ble_device_setup_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Set IN_CUSTOMER_CUSTODY &amp; Auto-Link PENDING_HANDOVER Rental&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="350" x="55" y="922" as="geometry" />
         </mxCell>
-        <mxCell id="page_act19_ble_device_setup_save_cfg" parent="page_act19_ble_device_setup_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;PUT /devices/:id/customer-config -&gt; Save Product&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act19_ble_device_setup_save_cfg" parent="page_act19_ble_device_setup_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;PUT /devices/:id/customer-config (Check &lt;= 5km &amp; Save)&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="330" x="60" y="1142" as="geometry" />
         </mxCell>
         <mxCell id="page_act19_ble_device_setup_e1" edge="1" parent="1" source="page_act19_ble_device_setup_init" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act19_ble_device_setup_conn_ble" value="">
@@ -36160,7 +36157,7 @@
         <mxCell id="page_act19_ble_device_setup_e3" edge="1" parent="1" source="page_act19_ble_device_setup_read_ble" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act19_ble_device_setup_lookup" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_act19_ble_device_setup_e4" edge="1" parent="1" source="page_act19_ble_device_setup_lookup" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act19_ble_device_setup_send_wifi" value="">
+        <mxCell id="page_act19_ble_device_setup_e4" edge="1" parent="1" source="page_act19_ble_device_setup_lookup" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act19_ble_device_setup_dec_owned" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="220" y="340" />
@@ -36184,7 +36181,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_act19_ble_device_setup_e9" edge="1" parent="1" source="page_act19_ble_device_setup_dec_wifi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="page_act19_ble_device_setup_dec_owned" value="[WIFI_CONNECTED]">
+        <mxCell id="page_act19_ble_device_setup_e9" edge="1" parent="1" source="page_act19_ble_device_setup_dec_wifi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="page_act19_ble_device_setup_open_cat" value="[WIFI_CONNECTED]">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="730" y="700" />
@@ -36220,7 +36217,7 @@
         <mxCell id="page_act19_ble_device_setup_e16" edge="1" parent="1" source="page_act19_ble_device_setup_bind_db" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act19_ble_device_setup_m_cat" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_act19_ble_device_setup_e17" edge="1" parent="1" source="page_act19_ble_device_setup_m_cat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act19_ble_device_setup_open_cat" value="">
+        <mxCell id="page_act19_ble_device_setup_e17" edge="1" parent="1" source="page_act19_ble_device_setup_m_cat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act19_ble_device_setup_send_wifi" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_act19_ble_device_setup_e18" edge="1" parent="1" source="page_act19_ble_device_setup_open_cat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act19_ble_device_setup_save_cfg" value="">
@@ -36241,10 +36238,10 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="page_act20_iot_telemetry_notifications_note" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11.5;fontColor=#000000;fillColor=#F8F9FA;strokeColor=#000000;strokeWidth=1.2;" value="&lt;b&gt;ACT20 — IoT Telemetry Ingestion, Fault Alert Broadcast &amp; FCM Push Notifications&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act20_iot_telemetry_notifications_note" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11.5;fontColor=#000000;fillColor=#F8F9FA;strokeColor=#000000;strokeWidth=1.2;" value="&lt;b&gt;ACT20 — IoT Telemetry Ingestion, Fault Alert Broadcast &amp; Notifications&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="1460" x="40" y="18" as="geometry" />
         </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_pool" parent="1" style="swimlane;childLayout=stackLayout;horizontal=1;horizontalStack=1;startSize=32;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#000000;html=1;" value="ACT20 — IoT Telemetry Ingestion, Fault Alert Broadcast &amp; FCM Push Notifications" vertex="1">
+        <mxCell id="page_act20_iot_telemetry_notifications_pool" parent="1" style="swimlane;childLayout=stackLayout;horizontal=1;horizontalStack=1;startSize=32;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#000000;html=1;" value="ACT20 — IoT Telemetry Ingestion, Fault Alert Broadcast &amp; Notifications" vertex="1">
           <mxGeometry height="1254" width="2000" x="40" y="86" as="geometry" />
         </mxCell>
         <mxCell id="page_act20_iot_telemetry_notifications_lane_0" parent="page_act20_iot_telemetry_notifications_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="IoT Button (ESP32-S3)" vertex="1">
@@ -36280,20 +36277,11 @@
         <mxCell id="page_act20_iot_telemetry_notifications_save_notif" parent="page_act20_iot_telemetry_notifications_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Insert Notification (5m Idempotency Key)&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="300" x="20" y="535" as="geometry" />
         </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_lane_2" parent="page_act20_iot_telemetry_notifications_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Firebase FCM" vertex="1">
+        <mxCell id="page_act20_iot_telemetry_notifications_lane_2" parent="page_act20_iot_telemetry_notifications_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Realtime WebSocket" vertex="1">
           <mxGeometry height="1222" width="670" x="1010" y="32" as="geometry" />
         </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_f_disp" parent="page_act20_iot_telemetry_notifications_lane_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="8" width="440" x="100" y="622" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_ws_emit" parent="page_act20_iot_telemetry_notifications_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Broadcast DEVICE_FAULT_ALERT (ws:events:broadcast)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act20_iot_telemetry_notifications_ws_emit" parent="page_act20_iot_telemetry_notifications_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Emit DEVICE_FAULT_ALERT (Admin / Store / Customer)&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="290" x="360" y="732" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_fcm_push" parent="page_act20_iot_telemetry_notifications_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Dispatch Firebase FCM Multicast Push&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="290" x="30" y="733" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_j_disp" parent="page_act20_iot_telemetry_notifications_lane_2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="8" width="450" x="100" y="912" as="geometry" />
         </mxCell>
         <mxCell id="page_act20_iot_telemetry_notifications_lane_3" parent="page_act20_iot_telemetry_notifications_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Store Owner / Customer / Admin" vertex="1">
           <mxGeometry height="1222" width="320" x="1680" y="32" as="geometry" />
@@ -36346,35 +36334,14 @@
         <mxCell id="page_act20_iot_telemetry_notifications_e10" edge="1" parent="1" source="page_act20_iot_telemetry_notifications_dec_alert" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act20_iot_telemetry_notifications_save_notif" value="[true]">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_e11" edge="1" parent="1" source="page_act20_iot_telemetry_notifications_save_notif" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act20_iot_telemetry_notifications_f_disp" value="">
+        <mxCell id="page_act20_iot_telemetry_notifications_e11" edge="1" parent="1" source="page_act20_iot_telemetry_notifications_save_notif" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act20_iot_telemetry_notifications_ws_emit" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_e12" edge="1" parent="1" source="page_act20_iot_telemetry_notifications_f_disp" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.918;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;" target="page_act20_iot_telemetry_notifications_ws_emit" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_e13" edge="1" parent="1" source="page_act20_iot_telemetry_notifications_f_disp" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.175;exitY=1.625;exitDx=0;exitDy=0;exitPerimeter=0;" target="page_act20_iot_telemetry_notifications_fcm_push" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_e14" edge="1" parent="1" source="page_act20_iot_telemetry_notifications_ws_emit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act20_iot_telemetry_notifications_j_disp" value="">
+        <mxCell id="page_act20_iot_telemetry_notifications_e14" edge="1" parent="1" source="page_act20_iot_telemetry_notifications_ws_emit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act20_iot_telemetry_notifications_read_notif" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1555" y="1000" />
               <mxPoint x="1555" y="1000" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_e15" edge="1" parent="1" source="page_act20_iot_telemetry_notifications_fcm_push" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act20_iot_telemetry_notifications_j_disp" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1225" y="1000" />
-              <mxPoint x="1225" y="1000" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act20_iot_telemetry_notifications_e16" edge="1" parent="1" source="page_act20_iot_telemetry_notifications_j_disp" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;edgeStyle=orthogonalEdgeStyle;" target="page_act20_iot_telemetry_notifications_read_notif" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1390" y="1100" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -36404,7 +36371,7 @@
         <mxCell id="page_act21_phone_google_auth_init" parent="page_act21_phone_google_auth_lane_0" style="ellipse;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
           <mxGeometry height="28" width="28" x="146" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="page_act21_phone_google_auth_sub_req" parent="page_act21_phone_google_auth_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Submit Phone OTP or Google Token&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act21_phone_google_auth_sub_req" parent="page_act21_phone_google_auth_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Submit Google ID / OAuth2 Token&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="270" x="25" y="96" as="geometry" />
         </mxCell>
         <mxCell id="page_act21_phone_google_auth_issue_tok" parent="page_act21_phone_google_auth_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Receive 15m Access JWT + 7d Refresh Token&lt;/b&gt;" vertex="1">
@@ -36425,17 +36392,8 @@
         <mxCell id="page_act21_phone_google_auth_ret_429" parent="page_act21_phone_google_auth_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Return 429 RATE_LIMITED + Retry-After&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="280" x="40" y="462" as="geometry" />
         </mxCell>
-        <mxCell id="page_act21_phone_google_auth_dec_fb" parent="page_act21_phone_google_auth_lane_1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Phone Auth Action?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="64" width="200" x="870" y="282" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act21_phone_google_auth_lgn_ph" parent="page_act21_phone_google_auth_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Check phoneVerifiedAt != NULL (Anti-Takeover)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="350" x="800" y="474" as="geometry" />
-        </mxCell>
         <mxCell id="page_act21_phone_google_auth_gg_sync" parent="page_act21_phone_google_auth_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Find or Provision Google User + Profile&lt;/b&gt;" vertex="1">
           <mxGeometry height="54" width="350" x="405" y="474" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act21_phone_google_auth_m_id" parent="page_act21_phone_google_auth_lane_1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="" vertex="1">
-          <mxGeometry height="36" width="36" x="957" y="898" as="geometry" />
         </mxCell>
         <mxCell id="page_act21_phone_google_auth_dec_act" parent="page_act21_phone_google_auth_lane_1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Account Verified &amp; ACTIVE?&lt;/b&gt;" vertex="1">
           <mxGeometry height="64" width="210" x="475" y="1062" as="geometry" />
@@ -36443,32 +36401,8 @@
         <mxCell id="page_act21_phone_google_auth_ret_401" parent="page_act21_phone_google_auth_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Reject 401 ACCOUNT_DISABLED / Unverified&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="320" x="420" y="1208" as="geometry" />
         </mxCell>
-        <mxCell id="page_act21_phone_google_auth_reg_ph" parent="page_act21_phone_google_auth_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;googleLogin (CUSTOMER, phoneVerifiedAt)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="350" x="1220" y="474" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act21_phone_google_auth_e9" edge="1" parent="page_act21_phone_google_auth_lane_1" source="page_act21_phone_google_auth_dec_fb" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;edgeStyle=orthogonalEdgeStyle;" target="page_act21_phone_google_auth_reg_ph" value="[google-login (deprecated phone removed)]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act21_phone_google_auth_e11" edge="1" parent="page_act21_phone_google_auth_lane_1" source="page_act21_phone_google_auth_reg_ph" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=1;entryY=0.5;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" target="page_act21_phone_google_auth_m_id" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1395" y="916" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act21_phone_google_auth_e12" edge="1" parent="page_act21_phone_google_auth_lane_1" source="page_act21_phone_google_auth_lgn_ph" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="page_act21_phone_google_auth_m_id" value="">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="970" y="838" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="page_act21_phone_google_auth_lane_2" parent="page_act21_phone_google_auth_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Google OAuth" vertex="1">
           <mxGeometry height="1338" width="630" x="1950" y="32" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act21_phone_google_auth_dec_prov" parent="page_act21_phone_google_auth_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Identity Provider?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="64" width="190" x="60" y="178" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act21_phone_google_auth_v_fb" parent="page_act21_phone_google_auth_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Verify Google ID Token (google-auth-library)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="52" width="270" x="340" y="184" as="geometry" />
         </mxCell>
         <mxCell id="page_act21_phone_google_auth_v_gg" parent="page_act21_phone_google_auth_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Verify Google ID / OAuth2 Token&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="270" x="20" y="468" as="geometry" />
@@ -36493,19 +36427,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_act21_phone_google_auth_e6" edge="1" parent="1" source="page_act21_phone_google_auth_dec_rl" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act21_phone_google_auth_dec_prov" value="[allowed]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act21_phone_google_auth_e7" edge="1" parent="1" source="page_act21_phone_google_auth_dec_prov" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act21_phone_google_auth_v_fb" value="[Firebase Phone]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act21_phone_google_auth_e8" edge="1" parent="1" source="page_act21_phone_google_auth_v_fb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act21_phone_google_auth_dec_fb" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act21_phone_google_auth_e10" edge="1" parent="1" source="page_act21_phone_google_auth_dec_fb" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="page_act21_phone_google_auth_lgn_ph" value="[google-login (deprecated phone removed) | verify]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act21_phone_google_auth_e13" edge="1" parent="1" source="page_act21_phone_google_auth_dec_prov" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act21_phone_google_auth_v_gg" value="[Google Login]">
+        <mxCell id="page_act21_phone_google_auth_e6" edge="1" parent="1" source="page_act21_phone_google_auth_dec_rl" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act21_phone_google_auth_v_gg" value="[allowed]">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_act21_phone_google_auth_e14" edge="1" parent="1" source="page_act21_phone_google_auth_v_gg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act21_phone_google_auth_gg_sync" value="">
@@ -36515,18 +36437,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_act21_phone_google_auth_e15" edge="1" parent="1" source="page_act21_phone_google_auth_gg_sync" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="page_act21_phone_google_auth_m_id" value="">
+        <mxCell id="page_act21_phone_google_auth_e15" edge="1" parent="1" source="page_act21_phone_google_auth_gg_sync" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="page_act21_phone_google_auth_dec_act" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1600" y="1108" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act21_phone_google_auth_e16" edge="1" parent="1" source="page_act21_phone_google_auth_m_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act21_phone_google_auth_dec_act" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1935" y="1180" />
-              <mxPoint x="1540" y="1180" />
             </Array>
           </mxGeometry>
         </mxCell>

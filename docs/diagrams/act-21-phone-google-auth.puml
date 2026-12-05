@@ -2,10 +2,10 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT21 — Firebase Phone OTP, Google OAuth & Dual-Bucket Rate Limit Protection
+title ACT21 — Google OAuth & Dual-Bucket Rate Limit Protection
 
 state "User (Web / Mobile)" as page_act21_phone_google_auth_lane_0 {
-  state "Submit Phone OTP or Google Token" as page_act21_phone_google_auth_sub_req
+  state "Submit Google ID / OAuth2 Token" as page_act21_phone_google_auth_sub_req
   state "Receive 15m Access JWT + 7d Refresh Token" as page_act21_phone_google_auth_issue_tok
 }
 state "System" as page_act21_phone_google_auth_lane_1 {

@@ -287,20 +287,20 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 * **Luồng chạy đúng theo sơ đồ**:
   1. **(`Customer` → `ESP32-S3`)** Khách mở trình duyệt kết nối BLE dịch vụ `0000FFF0` → ESP32-S3 đọc đặc tính `FFF1` (`deviceId`, pin, điện áp) và `FFF4` (danh sách Wi-Fi quét được).
   2. **(`System`)** Frontend gọi `POST /devices/lookup-code` để lấy `{ status, isClaimed }`.
-  3. **(`Customer` → `ESP32-S3` — Decision `Wi-Fi Connected?`)** Khách chọn mạng Wi-Fi 2.4GHz và nhập mật khẩu → ESP32-S3 ghi vào `FFF2` và kiểm tra trạng thái `FFF3`:
-     * `[WIFI_FAIL]`: **(`Customer`)** hiển thị lỗi sai mật khẩu ngay trên form và quay lại bước nhập lại Wi-Fi.
-     * `[WIFI_CONNECTED]`: Đi tiếp tới bước kiểm tra quyền sở hữu.
-  4. **(`Customer` — Decision `Already Claimed by Customer?`)**:
-     * `[true]`: Đi thẳng qua nút **Merge** tới bước chọn sản phẩm.
+  3. **(`Customer` — Decision `Already Claimed by Customer?`)**:
+     * `[true]`: Đi thẳng qua nút **Merge** tới bước cấu hình Wi-Fi.
      * `[false]`: Gọi `POST /devices/:id/ble-claim` → **(`System` — Decision `Store ACTIVE, Unrented & Not BLOCKED?`)**:
        * `[ineligible]`: Trả lỗi `400 / 403` → Kết thúc.
        * `[eligible]`: Chuyển nút sang `IN_CUSTOMER_CUSTODY` (`custodyStoreId = NULL`, gắn tọa độ) và **tự động liên kết hợp đồng thuê `PENDING_HANDOVER` khớp với khách (`auto-link`)** sang `ACTIVE` → qua nút **Merge**.
-  5. **(`Customer` → `System`)** Khách chọn sản phẩm từ danh mục Store và lưu cấu hình (`PUT /devices/:id/customer-config`) → Kết thúc.
+  4. **(`Customer` → `ESP32-S3` — Decision `Wi-Fi Connected?`)** Khách chọn mạng Wi-Fi 2.4GHz và nhập mật khẩu → ESP32-S3 ghi vào `FFF2` và kiểm tra trạng thái `FFF3`:
+     * `[WIFI_FAIL]`: **(`Customer`)** hiển thị lỗi sai mật khẩu ngay trên form và quay lại bước nhập lại Wi-Fi.
+     * `[WIFI_CONNECTED]`: Đi tiếp tới bước chọn sản phẩm.
+  5. **(`Customer` → `System`)** Khách chọn sản phẩm từ danh mục Store và địa chỉ giao hàng có GPS (`PUT /devices/:id/customer-config` — System kiểm tra bán kính ≤ 5km và lưu cấu hình) → Kết thúc.
 
 ---
 
-### [ACT20] Thu thập Telemetry IoT, Cảnh báo Lỗi & Thông báo FCM (`[ACT20] Telemetry, Alerts & Notifications`)
-* **Swimlanes**: `IoT Button (ESP32-S3)` | `System` | `Firebase FCM` | `Store Owner / Customer / Admin`
+### [ACT20] Thu thập Telemetry IoT, Cảnh báo Lỗi & Thông báo Realtime (`[ACT20] Telemetry, Alerts & Notifications`)
+* **Swimlanes**: `IoT Button (ESP32-S3)` | `System` | `Realtime WebSocket` | `Store Owner / Customer / Admin`
 * **Luồng chạy đúng theo sơ đồ**:
   1. **(`IoT Button` → `System`)** Nút bấm gửi `POST /iot/telemetry` (`battery`, `voltage`, `rssi`, `ip`, `fw`).
   2. **(`System` — Decision `Valid HMAC & Fresh Nonce?`)** Kiểm tra chữ ký `HMAC-SHA256` và `device_nonce`:
@@ -308,7 +308,7 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
      * `[true]`: Cập nhật `battery_level`, `ip_address`, `firmware_version` vào DB.
   3. **(`System` — Decision `Battery Below 20% or Fault Code?`)**:
      * `[false]`: Trả về `201 Telemetry Ack` cho **(`IoT Button`)** → Kết thúc.
-     * `[true]`: **(`System`)** Lưu `Notification` (chống trùng 5 phút bằng Idempotency Key) → phát sự kiện WebSocket `DEVICE_FAULT_ALERT` và chuyển sang **(`Firebase FCM`)** đẩy thông báo multicast tới app → **(`Store Owner / Customer / Admin`)** xem cảnh báo và đánh dấu đã đọc (`PATCH /notifications/:id/read`) → Kết thúc.
+     * `[true]`: **(`System`)** Lưu `Notification` cho chủ cửa hàng (chống trùng 5 phút bằng Idempotency Key) → **(`Realtime WebSocket`)** phát sự kiện `DEVICE_FAULT_ALERT` tới `Admin / Store / Customer` → **(`Store Owner / Customer / Admin`)** xem cảnh báo và đánh dấu đã đọc (`PATCH /notifications/:id/read`) → Kết thúc.
 
 ---
 

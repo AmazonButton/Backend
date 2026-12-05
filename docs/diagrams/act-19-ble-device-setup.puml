@@ -6,11 +6,11 @@ title ACT19 — Web Bluetooth (BLE) Device Claim, Wi-Fi Verification & Auto Prod
 
 state "Customer (Web Portal)" as page_act19_ble_device_setup_lane_0 {
   state "Request Web BLE Device (0000FFF0)" as page_act19_ble_device_setup_conn_ble
-  state "Select 2.4GHz SSID & Write Password" as page_act19_ble_device_setup_send_wifi
-  state "Show Inline Password Error & Retry" as page_act19_ble_device_setup_wifi_err
   state "Already Claimed by Customer?" as page_act19_ble_device_setup_dec_owned <<choice>>
   state "?" as page_act19_ble_device_setup_m_cat <<choice>>
-  state "Open Store Catalog & Pick Product" as page_act19_ble_device_setup_open_cat
+  state "Select 2.4GHz SSID & Write Password" as page_act19_ble_device_setup_send_wifi
+  state "Show Inline Password Error & Retry" as page_act19_ble_device_setup_wifi_err
+  state "Pick Store Product & Delivery Address (GPS)" as page_act19_ble_device_setup_open_cat
 }
 state "ESP32-S3 (Web BLE GATT)" as page_act19_ble_device_setup_lane_1 {
   state "Read FFF1 (deviceId, battery, voltage) & FFF4 (SSIDs)" as page_act19_ble_device_setup_read_ble
@@ -23,18 +23,13 @@ state "System" as page_act19_ble_device_setup_lane_2 {
   state "Store ACTIVE, Unrented & Not BLOCKED?" as page_act19_ble_device_setup_dec_elig <<choice>>
   state "Reject 400 / 403 Claim Error" as page_act19_ble_device_setup_rej_claim
   state "Set IN_CUSTOMER_CUSTODY & Auto-Link PENDING_HANDOVER Rental" as page_act19_ble_device_setup_bind_db
-  state "PUT /devices/:id/customer-config -> Save Product" as page_act19_ble_device_setup_save_cfg
+  state "PUT /devices/:id/customer-config (Check <= 5km & Save)" as page_act19_ble_device_setup_save_cfg
 }
 
 [*] --> page_act19_ble_device_setup_conn_ble
 page_act19_ble_device_setup_conn_ble --> page_act19_ble_device_setup_read_ble
 page_act19_ble_device_setup_read_ble --> page_act19_ble_device_setup_lookup
-page_act19_ble_device_setup_lookup --> page_act19_ble_device_setup_send_wifi
-page_act19_ble_device_setup_send_wifi --> page_act19_ble_device_setup_verify_wifi
-page_act19_ble_device_setup_verify_wifi --> page_act19_ble_device_setup_dec_wifi
-page_act19_ble_device_setup_dec_wifi --> page_act19_ble_device_setup_wifi_err : "[WIFI_FAIL]"
-page_act19_ble_device_setup_wifi_err --> page_act19_ble_device_setup_send_wifi
-page_act19_ble_device_setup_dec_wifi --> page_act19_ble_device_setup_dec_owned : "[WIFI_CONNECTED]"
+page_act19_ble_device_setup_lookup --> page_act19_ble_device_setup_dec_owned
 page_act19_ble_device_setup_dec_owned --> page_act19_ble_device_setup_m_cat : "[true]"
 page_act19_ble_device_setup_dec_owned --> page_act19_ble_device_setup_req_claim : "[false]"
 page_act19_ble_device_setup_req_claim --> page_act19_ble_device_setup_dec_elig
@@ -42,7 +37,12 @@ page_act19_ble_device_setup_dec_elig --> page_act19_ble_device_setup_rej_claim :
 page_act19_ble_device_setup_rej_claim --> [*]
 page_act19_ble_device_setup_dec_elig --> page_act19_ble_device_setup_bind_db : "[eligible]"
 page_act19_ble_device_setup_bind_db --> page_act19_ble_device_setup_m_cat
-page_act19_ble_device_setup_m_cat --> page_act19_ble_device_setup_open_cat
+page_act19_ble_device_setup_m_cat --> page_act19_ble_device_setup_send_wifi
+page_act19_ble_device_setup_send_wifi --> page_act19_ble_device_setup_verify_wifi
+page_act19_ble_device_setup_verify_wifi --> page_act19_ble_device_setup_dec_wifi
+page_act19_ble_device_setup_dec_wifi --> page_act19_ble_device_setup_wifi_err : "[WIFI_FAIL]"
+page_act19_ble_device_setup_wifi_err --> page_act19_ble_device_setup_send_wifi
+page_act19_ble_device_setup_dec_wifi --> page_act19_ble_device_setup_open_cat : "[WIFI_CONNECTED]"
 page_act19_ble_device_setup_open_cat --> page_act19_ble_device_setup_save_cfg
 page_act19_ble_device_setup_save_cfg --> [*]
 

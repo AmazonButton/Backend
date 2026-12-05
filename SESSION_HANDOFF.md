@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Sync ACT19–ACT21 Diagrams & BRD With Codebase (ACT22–ACT23 Verified)
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - **ACT19** (`docs/diagrams/act-19-ble-device-setup.puml`, Draw.io `page_act19_ble_device_setup`, `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md`): reordered `Already Claimed?` + `POST /devices/:id/ble-claim` before Wi-Fi provisioning to match `WhiteDeviceAirPodsModal.tsx`, and added GPS address / ≤5km check in `PUT /devices/:id/customer-config`.
+  - **ACT20** (`docs/diagrams/act-20-iot-telemetry-notifications.puml`, Draw.io `page_act20_iot_telemetry_notifications`, `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md`): replaced non-existent Firebase FCM push in `POST /iot/telemetry` with `Realtime WebSocket` `DEVICE_FAULT_ALERT` (`emitToAdmin`/`emitToStore`/`emitToCustomer`) matching `src/iot/iot.service.ts`.
+  - **ACT21** (`docs/diagrams/act-21-phone-google-auth.puml`, Draw.io `page_act21_phone_google_auth`): removed stale Firebase Phone OTP nodes/edges in Draw.io and updated `Submit Google ID / OAuth2 Token` to match `src/auth/auth.controller.ts`.
+  - **ACT22 & ACT23**: verified against `src/devices/device-templates.service.ts`, `src/store-cash/store-cash.controller.ts`, and `src/payments/payments.controller.ts` (already accurate).
+
 ### [2026-12-05] Add `paths-ignore` For Docs & Diagrams In GitHub Actions CI/CD
 - **Status**: VERIFIED (edited `.github/workflows/ci-cd.yml` and checked YAML structure)
 - **Changes**:
