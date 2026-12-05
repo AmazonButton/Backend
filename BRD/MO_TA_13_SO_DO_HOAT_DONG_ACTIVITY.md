@@ -286,13 +286,12 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 * **Swimlanes**: `Customer` | `ESP32-S3 (BLE)` | `System`
 * **Luồng chạy đúng theo sơ đồ**:
   1. **(`Customer` → `ESP32-S3`)** Khách kết nối nút bấm qua Bluetooth (`Connect Button via Bluetooth`) → nút bấm đọc thông tin thiết bị & quét Wi-Fi (`Read Device Info & Scan Wi-Fi`).
-  2. **(`System`)** Tra cứu trạng thái & quyền sở hữu thiết bị (`Lookup Device Status & Ownership` — `POST /devices/lookup-code`) rồi kiểm tra điều kiện thiết bị & cửa hàng (`Check Device & Store Eligibility` — `POST /devices/:id/ble-claim`) → **Decision `Eligible to Claim?`**:
-     * `[false]`: Trả lỗi claim (`Return Claim Error`) → Kết thúc.
-     * `[true]`: Gắn thiết bị cho khách (`Bind Device to Customer`).
-  3. **(`Customer` → `ESP32-S3` — Decision `Wi-Fi Connected?`)** Khách chọn Wi-Fi & nhập mật khẩu (`Select Wi-Fi & Enter Password`) → nút bấm kiểm tra kết nối Wi-Fi (`Test Wi-Fi Connection`):
+  2. **(`Customer` → `ESP32-S3`)** Khách chọn Wi-Fi & nhập mật khẩu (`Select Wi-Fi & Enter Password`) → nút bấm kiểm tra kết nối Wi-Fi (`Test Wi-Fi Connection`) → **Decision `Wi-Fi Connected?`**:
      * `[WIFI_FAIL]`: **(`Customer`)** Hiển thị lỗi Wi-Fi & cho phép nhập lại (`Show Wi-Fi Error & Retry`).
-     * `[WIFI_CONNECTED]`: Đi tiếp tới bước chọn sản phẩm.
-  4. **(`Customer` → `System`)** Khách chọn sản phẩm & địa chỉ giao hàng (`Pick Product & Delivery Address`) → `System` kiểm tra bán kính 5km & lưu cấu hình (`Validate 5km Range & Save Config` — `PUT /devices/:id/customer-config`) → Kết thúc.
+     * `[WIFI_CONNECTED]`: Đi tiếp tới bước chọn sản phẩm & địa chỉ.
+  3. **(`Customer` → `System`)** Khách chọn sản phẩm & địa chỉ giao hàng (`Pick Product & Delivery Address`) → `System` kiểm tra bán kính 5km (`Validate 5km Range`) → **Decision `Distance <= 5km?`**:
+     * `[False]`: Quay lại `Pick Product & Delivery Address` để chọn địa chỉ/cửa hàng khác trong phạm vi.
+     * `[True]`: Gắn thiết bị & lưu cấu hình (`Bind Device & Save Config` — `POST /devices/:id/ble-claim` & `PUT /devices/:id/customer-config`) → Kết thúc.
 
 ---
 

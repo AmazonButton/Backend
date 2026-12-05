@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Fix ACT19 Wi-Fi Test Order & Sync Simplified Flow With Draw.io
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated Draw.io `page_act19_ble_device_setup` to swap `Test Wi-Fi Connection` before `Wi-Fi Connected?`, remove duplicate `[WIFI_SUCCESS]`, clarify `Distance <= 5km?`, and label final step `Bind Device & Save Config`.
+  - Synced `docs/diagrams/act-19-ble-device-setup.puml` and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT19]`) with the simplified Draw.io flow.
+
 ### [2026-12-05] Remove Redundant `Already Owned by Customer?` Branch From ACT19
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

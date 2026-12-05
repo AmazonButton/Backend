@@ -16,30 +16,24 @@ state "ESP32-S3 (BLE)" as page_act19_ble_device_setup_lane_1 {
   state "Wi-Fi Connected?" as page_act19_ble_device_setup_dec_wifi <<choice>>
 }
 state "System" as page_act19_ble_device_setup_lane_2 {
-  state "Lookup Device Status & Ownership" as page_act19_ble_device_setup_lookup
-  state "Check Device & Store Eligibility" as page_act19_ble_device_setup_req_claim
-  state "Eligible to Claim?" as page_act19_ble_device_setup_dec_elig <<choice>>
-  state "Return Claim Error" as page_act19_ble_device_setup_rej_claim
-  state "Bind Device to Customer" as page_act19_ble_device_setup_bind_db
-  state "Validate 5km Range & Save Config" as page_act19_ble_device_setup_save_cfg
+  state "Validate 5km Range" as page_act19_ble_device_setup_save_cfg
+  state "Distance <= 5km?" as page_act19_ble_device_setup_dec_5km <<choice>>
+  state "Bind Device & Save Config" as page_act19_ble_device_setup_bind_save
 }
 
 [*] --> page_act19_ble_device_setup_conn_ble
 page_act19_ble_device_setup_conn_ble --> page_act19_ble_device_setup_read_ble
-page_act19_ble_device_setup_read_ble --> page_act19_ble_device_setup_lookup
-page_act19_ble_device_setup_lookup --> page_act19_ble_device_setup_req_claim
-page_act19_ble_device_setup_req_claim --> page_act19_ble_device_setup_dec_elig
-page_act19_ble_device_setup_dec_elig --> page_act19_ble_device_setup_rej_claim : "[false]"
-page_act19_ble_device_setup_rej_claim --> [*]
-page_act19_ble_device_setup_dec_elig --> page_act19_ble_device_setup_bind_db : "[true]"
-page_act19_ble_device_setup_bind_db --> page_act19_ble_device_setup_send_wifi
+page_act19_ble_device_setup_read_ble --> page_act19_ble_device_setup_send_wifi
 page_act19_ble_device_setup_send_wifi --> page_act19_ble_device_setup_verify_wifi
 page_act19_ble_device_setup_verify_wifi --> page_act19_ble_device_setup_dec_wifi
 page_act19_ble_device_setup_dec_wifi --> page_act19_ble_device_setup_wifi_err : "[WIFI_FAIL]"
 page_act19_ble_device_setup_wifi_err --> page_act19_ble_device_setup_send_wifi
 page_act19_ble_device_setup_dec_wifi --> page_act19_ble_device_setup_open_cat : "[WIFI_CONNECTED]"
 page_act19_ble_device_setup_open_cat --> page_act19_ble_device_setup_save_cfg
-page_act19_ble_device_setup_save_cfg --> [*]
+page_act19_ble_device_setup_save_cfg --> page_act19_ble_device_setup_dec_5km
+page_act19_ble_device_setup_dec_5km --> page_act19_ble_device_setup_open_cat : "[False]"
+page_act19_ble_device_setup_dec_5km --> page_act19_ble_device_setup_bind_save : "[True]"
+page_act19_ble_device_setup_bind_save --> [*]
 
 caption [ACT19] BLE Claim & Wi-Fi Provisioning
 @enduml
