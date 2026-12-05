@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Remove Goong 5km Re-Check From ACT08B Diagram (Diagrams & Docs Only)
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-08b-iot-button-order.puml`, Draw.io tab `page_act08b_iot_button_order`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT08B]`): removed `Check Goong Delivery Radius (<= 5km)`, `Within 5km Radius?`, and `Clear Lease & Notify Out of Range` so `Button & Rental Eligible? [true]` goes directly to `Execute Atomic Button Order Tx` (`Stock Available & Tx Valid?`), and renamed `lane_2` to `Customer`. (Source code untouched.)
+
 ### [2026-12-05] Remove ACT07A & ACT07B (2,000 VND Bank Verification) From Draw.io & Mark Deprecated
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

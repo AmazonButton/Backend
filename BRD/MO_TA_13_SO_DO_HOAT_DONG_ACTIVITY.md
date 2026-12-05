@@ -153,15 +153,13 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 ---
 
 ### [ACT08B] Đặt hàng Một chạm Bằng Nút Bấm IoT (`[ACT08B] IoT Button Order Placement`)
-* **Swimlanes**: `IoT Button (ESP32-S3)` | `System` | `Goong Map`
-* **Luồng chạy**:
+* **Swimlanes**: `IoT Button (ESP32-S3)` | `System` | `Customer`
+* **Luồng chạy đúng theo sơ đồ**:
   1. Nút ESP32-S3 gửi `POST /iot/events` kèm các header chữ ký `x-device-id`, `x-timestamp`, `x-nonce`, `x-signature`.
-  2. `HmacAuthGuard` kiểm tra độ lệch thời gian (`|now - ts| <= 300s`), kiểm tra `button.status === 'ACTIVE'`, xác thực HMAC-SHA256 (`crypto.timingSafeEqual`) trước rồi mới ghi `device_nonces` (TTL 5 phút chống replay -> `409 REPLAY_DETECTED`).
-  3. Phân nhánh `eventType`: `HEARTBEAT` trả `DEVICE_HEARTBEAT_ACK` + kiểm tra pin yếu `< 20%`; `CANCEL` kiểm tra cửa sổ hủy `cancelWindowSeconds (60s)` và gọi quy trình hủy `ACT14`.
-  4. Với nhấn đặt hàng (`SINGLE_PRESS` / `DOUBLE_PRESS` / `LONG_PRESS`): kiểm tra `debounce 2,500ms` và giành lease 30s trên `iot_idempotency_keys`; nếu trùng `COMPLETED` trả `isDuplicate: true`.
-  5. Xác nhận trạng thái nút (`status='ACTIVE'`, `inventoryState='IN_CUSTOMER_CUSTODY'`, `canOrder != false`, `ButtonRental ACTIVE` chưa hết hạn, tổng tiền `>= 2,000 VND`) và kiểm tra khoảng cách giao hàng qua **Goong Distance Matrix <= 5,000m** (nếu ngoài phạm vi giao: gửi thông báo `DELIVERY_INELIGIBLE` và **xóa sạch** cooldown + `iot_idempotency_keys` để không kẹt nút).
-  6. Chạy `sp_create_order_from_button` (hoặc fallback TX `createOrderFallbackTx`) khóa `iot_button -> button_rentals -> product -> inventory`, tăng `reserved_quantity`, tạo đơn `PENDING / UNPAID`, đánh dấu lease `COMPLETED`, phát WebSocket `BUTTON_PRESSING` / `ORDER_CREATED` + FCM Push và trả JSON ACK (backend không trả payload điều khiển LED phần cứng).
-  7. Hết cửa sổ hủy `cancelWindowSeconds` (mặc định 60s), `OrdersLifecycleWorker (5s)` tự động chuyển `PENDING -> CONFIRMED` để sang `ACT09`.
+  2. `System` kiểm tra độ lệch thời gian (`|now - ts| <= 300s`), `button.status === 'ACTIVE'`, xác thực HMAC-SHA256 và ghi `device_nonces` chống replay (`401 / 403 / 409`).
+  3. Phân nhánh `eventType`: `HEARTBEAT` hoặc `CANCEL` (`60s`) đi xử lý riêng; với nhấn đặt hàng (`PRESS`), kiểm tra `2.5s Debounce` & `30s Lease` (nếu trùng trả ngay `Return Debounce / Duplicate Status` và kết thúc).
+  4. Xác nhận trạng thái nút (`IN_CUSTOMER_CUSTODY`, `canOrder != false`, `ButtonRental ACTIVE` chưa hết hạn; không cần kiểm tra lại 5km vì đã kiểm tra lúc cài đặt nút ở `ACT06`), rồi chạy transaction kiểm tra **tồn kho sản phẩm (`Stock Available & Tx Valid?`)**, tăng `reserved_quantity`, tạo đơn `PENDING / UNPAID` và hoàn tất lease.
+  5. Hết cửa sổ hủy 60 giây (`Await 60s Cancellation Window`), `System` tự động chốt `CONFIRMED` để chuyển sang `ACT09`.
 
 ---
 

@@ -26,10 +26,7 @@ state "System" as page_act08b_iot_button_order_lane_1 {
   state "Commit Order & Complete Lease" as sys_commit_ord
   state "Auto-Confirm Order After Window" as sys_wk_conf
 }
-state "Goong Map" as page_act08b_iot_button_order_lane_2 {
-  state "Check Goong Delivery Radius (≤ 5km)" as goong_5km
-  state "Within 5km | Radius?" as dec_goong <<choice>>
-  state "Clear Lease & Notify Out of Range" as goong_fail
+state "Customer" as page_act08b_iot_button_order_lane_2 {
   state "Await 60s Cancellation Window" as cus_wait_win
   state "Proceed to Delivery (ACT09)" as cus_to_act09
 }
@@ -50,11 +47,7 @@ dec_dup --> sys_chk_btn : "[acquired lease]"
 sys_chk_btn --> dec_btn_ok
 dec_btn_ok --> sys_fail_lease : "[false]"
 sys_fail_lease --> [*]
-dec_btn_ok --> goong_5km : "[true]"
-goong_5km --> dec_goong
-dec_goong --> goong_fail : "[false]"
-goong_fail --> [*]
-dec_goong --> sys_sp_ord : "[true ≤ 5km]"
+dec_btn_ok --> sys_sp_ord : "[true]"
 sys_sp_ord --> dec_inv
 dec_inv --> sys_inv_fail : "[false]"
 sys_inv_fail --> [*]
