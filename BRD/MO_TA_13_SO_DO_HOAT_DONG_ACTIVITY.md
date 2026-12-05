@@ -31,7 +31,7 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 | 20 | `[ACT-SUP3] Admin RBAC Grant/Revoke & Account Lock` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 21 | `[ACT16] Order Payment Refund & Node-3 Sync` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 22 | `[ACT17] Store Self-Delivery, 300m GPS & POD` | `page_act17_driver_shift_cod_handover` | Mở rộng |
-| 23 | `[ACT18] Address Geocoding & 5km Quote` | `page_act18_address_geocode_5km_quote` | Mở rộng |
+| 23 | `[ACT18] Address Geocoding & 5km Quote` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 24 | `[ACT19] BLE Claim & Wi-Fi Provisioning` | `page_act19_ble_device_setup` | Mở rộng |
 | 25 | `[ACT20] Telemetry, Alerts & Notifications` | `page_act20_iot_telemetry_notifications` | Mở rộng |
 | 26 | `[ACT21] Google Auth & Rate Limit` | `page_act21_phone_google_auth` | Mở rộng |
@@ -277,17 +277,8 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 
 ---
 
-### [ACT18] Định vị Địa chỉ Giao hàng & Báo giá Khoảng cách 5km (`[ACT18] Address Geocoding & 5km Quote`)
-* **Swimlanes**: `Customer` | `System` | `Goong API`
-* **Luồng chạy đúng theo sơ đồ**:
-  1. **(`Customer` → `System`)** Khách lưu địa chỉ giao hàng kèm tọa độ → `System` kiểm tra giới hạn tọa độ hợp lệ và đặt cờ địa chỉ mặc định (`Validate Bounds & Set Default Flag`).
-  2. **(`Customer` → `System`)** Khách yêu cầu báo giá giao hàng hoặc kiểm tra hàng loạt (`/delivery-eligibility/batch`) → `System` kiểm tra rate limit và gói dịch vụ `ACTIVE` của cửa hàng.
-  3. **(`Goong API` — Decision `Cache Hit?`)** Tra cứu bộ nhớ đệm khoảng cách 15 phút:
-     * `[hit]`: Lấy ngay khoảng cách từ cache, đi thẳng tới nút **Merge**.
-     * `[miss]`: Gọi `Goong Distance Matrix V2 (bike)`, lưu kết quả vào cache (`L1 10s + Redis + Pub/Sub invalidation`) rồi qua nút **Merge**.
-  4. **(`System` — Decision `Distance <= 5,000m?`)**:
-     * `[false]`: Trả về không đủ điều kiện giao (`Return Out-of-Range Ineligible`) → Kết thúc.
-     * `[true]`: **(`Customer`)** nhận báo giá miễn phí hợp lệ (`Proceed with Eligible Free Quote`) → Kết thúc.
+### [ACT18] ~~Định vị Địa chỉ Giao hàng & Báo giá Khoảng cách 5km~~ *(Đã gỡ bỏ)*
+> **[Cập nhật 05/12/2026]** Sơ đồ `[ACT18]` đã được gỡ bỏ khỏi Draw.io và tài liệu theo cấu trúc báo cáo mới.
 
 ---
 

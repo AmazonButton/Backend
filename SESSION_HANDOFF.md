@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Remove ACT18 (Address Geocoding & 5km Quote) From Draw.io & Mark Deprecated
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Removed Draw.io tab `page_act18_address_geocode_5km_quote` (`ACT18`) from `BRD/ERD_Level_3_Editable.drawio`.
+  - Marked `docs/diagrams/act-18-address-geocode-5km-quote.puml` as `[REMOVED / DEPRECATED]` and updated `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md`.
+
 ### [2026-12-05] Remove ACT16 & Redraw ACT17 (Store Self-Delivery, 300m GPS Check & POD Photo)
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

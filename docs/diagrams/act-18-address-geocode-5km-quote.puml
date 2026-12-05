@@ -2,7 +2,7 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT18 — Customer Address Geocoding & 5km Store Eligibility
+title [REMOVED / DEPRECATED] ACT18 — Customer Address Geocoding & 5km Store Eligibility
 
 state "Customer" as page_act18_address_geocode_5km_quote_lane_0 {
   state "Save Delivery Address & Coordinates" as page_act18_address_geocode_5km_quote_save_addr
