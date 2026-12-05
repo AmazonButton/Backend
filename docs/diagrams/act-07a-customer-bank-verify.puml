@@ -2,7 +2,7 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT07A — Customer Bank Verification (2,000 VND)
+title [REMOVED / DEPRECATED] ACT07A — Customer Bank Verification (2,000 VND)
 
 state "Customer" as page_act07a_customer_bank_verify_lane_0 {
   state "Submit Bank BIN & Account Number" as a_input_bank

@@ -15,8 +15,8 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 | 5 | `[ACT04] Warehouse Intake & Button Allocation` | `page_act04_warehouse_allocate_buttons` | Chính |
 | 6 | `[ACT05] Rent IoT Button & Handover` | `page_act05_rental_and_handover` | Chính |
 | 7 | `[ACT06] Button Pairing & Configuration` | `page_act06_pairing_and_config` | Chính |
-| 8 | `[ACT07A] Customer Bank Verification` | `page_act07a_customer_bank_verify` | Chính |
-| 9 | `[ACT07B] Store Bank Verification` | `page_act07b_store_bank_verify` | Chính |
+| 8 | `[ACT07A] Customer Bank Verification` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
+| 9 | `[ACT07B] Store Bank Verification` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 10 | `[ACT08A] Website Storefront Order & Checkout` | `page_act08a_web_storefront_order` | Chính |
 | 11 | `[ACT08B] IoT Button Order Placement` | `page_act08b_iot_button_order` | Chính |
 | 12 | `[ACT09] Order Processing & Delivery POD` | `page_act09_order_process_deliver_pod` | Chính |
@@ -127,22 +127,13 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 
 ---
 
-### [ACT07A] Xác minh Tài khoản Ngân hàng Khách hàng 2.000đ (`[ACT07A] Customer Bank Verification`)
-* **Swimlanes**: `Customer` | `System`
-* **Luồng chạy**:
-  1. Khách gửi BIN ngân hàng và số tài khoản nhận hoàn cọc. System mã hóa AES-256-GCM, băm SHA-256, lưu mask `******1234` ở trạng thái `PENDING` và mở phiên `CustomerBankVerificationProof (ACTIVE, TTL 15 phút)`.
-  2. Khách chuyển khoản 2.000đ kèm mã tham chiếu (`memo ref`).
-  3. Khi nhận webhook hoặc poll (với grace period webhook 5m vs `/verify` 0m), hệ thống đối chiếu số tiền, mã BIN, hash STK nguồn và mức độ che dấu (`unmasked sender`). Nếu thiếu dữ liệu đánh dấu `PENDING_SOURCE_EVIDENCE` / `FAILED_MISMATCH`.
-  4. Khi khớp hợp lệ, CAS phiên chứng minh sang `CONSUMED / VERIFIED`, nâng `CustomerBankAccount` sang `'VERIFIED'` và tạo `CustomerBankRefundObligation ('PENDING_REFUND')` kèm thời gian chờ 12h (cool-off) để hoàn trả lại 2.000đ cho khách.
+### [ACT07A] ~~Xác minh Tài khoản Ngân hàng Khách hàng 2.000đ~~ *(Đã gỡ bỏ)*
+> **[Cập nhật 05/12/2026]** Luồng xác minh chuyển khoản 2.000đ (`[ACT07A]`) đã được gỡ bỏ khỏi Draw.io và giao diện; khách hàng liên kết trực tiếp tài khoản ngân hàng nhận hoàn cọc trong mục Hồ sơ cá nhân (`/customer/profile#banking`).
 
 ---
 
-### [ACT07B] Xác minh Tài khoản Ngân hàng Cửa hàng (`[ACT07B] Store Bank Verification`)
-* **Swimlanes**: `Store Owner` | `System`
-* **Luồng chạy**:
-  1. Chủ Store khai báo tài khoản nhận tiền (`PUT /store/wallet/bank-account`). System mã hóa AES-256-GCM + hash + mask, đặt `StoreBankAccount = 'PENDING'` và khởi tạo `BankAccountVerificationTransaction ('PENDING', TTL 30 phút)`.
-  2. Chủ quán có thể hủy phiên (`USER_CANCELLED -> EXPIRED`) hoặc chuyển 2.000đ để xác minh.
-  3. Khi nhận webhook trong cửa sổ 30 phút, unmasked và khớp toàn phần BIN/STK/số tiền, hệ thống cập nhật tài khoản Store sang `'OWNERSHIP_VERIFIED'` (mở khóa rút tiền ở `ACT10`), ghi nhận giao dịch `'VERIFIED'` và kích hoạt hoàn 2.000đ thông qua `StoreBankRefundObligation` (60s lease -> `PENDING_RECONCILIATION -> REFUNDED`).
+### [ACT07B] ~~Xác minh Tài khoản Ngân hàng Cửa hàng 2.000đ~~ *(Đã gỡ bỏ)*
+> **[Cập nhật 05/12/2026]** Luồng xác minh chuyển khoản 2.000đ cho Store (`[ACT07B]`) đã được gỡ bỏ khỏi Draw.io và giao diện; chủ cửa hàng khai báo trực tiếp tài khoản ngân hàng trong phần Tài chính Store (`/store/finance`).
 
 ---
 

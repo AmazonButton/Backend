@@ -34541,10 +34541,10 @@
           <mxGeometry height="54" width="1160" x="40" y="18" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_pool" parent="1" style="swimlane;childLayout=stackLayout;horizontal=1;horizontalStack=1;startSize=32;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#000000;html=1;" value="ACT06 — Button Pairing (BLE Claim / QR Session) &amp; Product Configuration" vertex="1">
-          <mxGeometry height="1544" width="1160" x="40" y="86" as="geometry" />
+          <mxGeometry height="1230" width="1160" x="40" y="86" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_lane_0" parent="page_act06_pairing_and_config_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Customer (Web / App)" vertex="1">
-          <mxGeometry height="1512" width="340" y="32" as="geometry" />
+          <mxGeometry height="1198" width="340" y="32" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_init" parent="page_act06_pairing_and_config_lane_0" style="ellipse;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
           <mxGeometry height="28" width="28" x="156" y="40" as="geometry" />
@@ -34553,37 +34553,34 @@
           <mxGeometry height="52" width="270" x="35" y="96" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_pick_cfg" parent="page_act06_pairing_and_config_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Select Store Product, Qty &amp; GPS Address&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="270" x="40" y="1082" as="geometry" />
+          <mxGeometry height="54" width="270" x="40" y="712" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_ready" parent="page_act06_pairing_and_config_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Button Ready for One-Touch Orders&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="270" x="35" y="1262" as="geometry" />
+          <mxGeometry height="54" width="270" x="35" y="842" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_end" parent="page_act06_pairing_and_config_lane_0" style="ellipse;shape=endState;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
-          <mxGeometry height="28" width="28" x="156" y="1372" as="geometry" />
+          <mxGeometry height="28" width="28" x="156" y="1082" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_lane_1" parent="page_act06_pairing_and_config_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="ESP32-S3 (Bluetooth)" vertex="1">
-          <mxGeometry height="1512" width="360" x="340" y="32" as="geometry" />
+          <mxGeometry height="1198" width="360" x="340" y="32" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_ble_wifi" parent="page_act06_pairing_and_config_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Send Wi-Fi Credentials &amp; Start Connection via Bluetooth&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="290" x="35" y="182" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_lane_2" parent="page_act06_pairing_and_config_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="System" vertex="1">
-          <mxGeometry height="1512" width="460" x="700" y="32" as="geometry" />
+          <mxGeometry height="1198" width="460" x="700" y="32" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_ble_claim" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Claim Device Ownership via Bluetooth&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="340" x="60" y="182" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_dec_elig" parent="page_act06_pairing_and_config_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Eligible Device &amp; Store Active?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="64" width="220" x="120" y="582" as="geometry" />
+          <mxGeometry height="64" width="220" x="120" y="412" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_ret_err" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Reject Pairing &amp; Show Error&lt;/b&gt;" vertex="1">
-          <mxGeometry height="52" width="280" x="90" y="732" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_set_cust" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Assign Button to Customer &amp; Activate Rental&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="340" x="60" y="862" as="geometry" />
+          <mxGeometry height="52" width="280" x="90" y="562" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_save_cfg" parent="page_act06_pairing_and_config_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Validate Delivery Range &amp; Save Button Config&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="340" x="70" y="1262" as="geometry" />
+          <mxGeometry height="54" width="340" x="70" y="712" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_e9" edge="1" parent="page_act06_pairing_and_config_lane_2" source="page_act06_pairing_and_config_ble_claim" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="page_act06_pairing_and_config_dec_elig" value="">
           <mxGeometry relative="1" as="geometry">
@@ -34593,6 +34590,14 @@
         <mxCell id="page_act06_pairing_and_config_e3" edge="1" parent="page_act06_pairing_and_config_pool" source="page_act06_pairing_and_config_choose" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;exitX=0.998;exitY=0.437;exitDx=0;exitDy=0;exitPerimeter=0;" target="page_act06_pairing_and_config_ble_wifi" value="[BLE Direct]">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="265" y="242" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="page_act06_pairing_and_config_e12" edge="1" parent="page_act06_pairing_and_config_pool" source="page_act06_pairing_and_config_dec_elig" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="page_act06_pairing_and_config_pick_cfg" value="[valid]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="175" y="476" />
+            </Array>
+            <mxPoint x="780" y="894" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_e1" edge="1" parent="1" source="page_act06_pairing_and_config_init" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_choose" value="">
@@ -34607,332 +34612,22 @@
         <mxCell id="page_act06_pairing_and_config_e11" edge="1" parent="1" source="page_act06_pairing_and_config_ret_err" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_end" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1170" y="876" />
-              <mxPoint x="1170" y="1504" />
+              <mxPoint x="1170" y="706" />
+              <mxPoint x="1170" y="1214" />
             </Array>
           </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_e12" edge="1" parent="1" source="page_act06_pairing_and_config_dec_elig" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_set_cust" value="[valid]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="820" y="732" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act06_pairing_and_config_e13" edge="1" parent="1" source="page_act06_pairing_and_config_set_cust" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_pick_cfg" value="">
-          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_e14" edge="1" parent="1" source="page_act06_pairing_and_config_pick_cfg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_save_cfg" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_act06_pairing_and_config_e15" edge="1" parent="1" source="page_act06_pairing_and_config_save_cfg" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_ready" value="">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="page_act06_pairing_and_config_e15" edge="1" parent="1" source="page_act06_pairing_and_config_save_cfg" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;edgeStyle=orthogonalEdgeStyle;" target="page_act06_pairing_and_config_ready" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="980" y="987" />
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="page_act06_pairing_and_config_e16" edge="1" parent="1" source="page_act06_pairing_and_config_ready" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;endArrow=open;endFill=0;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle" target="page_act06_pairing_and_config_end" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="note-20261202-p2-act06" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" value="&lt;b&gt;2026-12-02 PM Sync: Per-Button Store, Product &amp; Address Constraints&lt;/b&gt;&lt;br/&gt;• PUT /devices/:id/customer-config validates 8 pre-mutation invariants:&lt;br/&gt;  1) CUSTOMER ownership, 2) button.status === ACTIVE (DEVICE_NOT_ACTIVE),&lt;br/&gt;  3) storeId change requires productId (PRODUCT_REQUIRED_ON_STORE_CHANGE),&lt;br/&gt;  4) target Store ACTIVE &amp; customer not blocked, 5) product ACTIVE in target store,&lt;br/&gt;  6) addressId ownership + GPS + &lt;= 5km radius (ADDRESS_OUTSIDE_DELIVERY_AREA)." vertex="1">
-          <mxGeometry height="116" width="560" x="40" y="1660" as="geometry" />
-        </mxCell>
-      </root>
-    </mxGraphModel>
-  </diagram>
-  <diagram id="page_act07a_customer_bank_verify" name="[ACT07A] Customer Bank Verification">
-    <mxGraphModel dx="2037" dy="1261" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="1641" math="0" shadow="0">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-        <mxCell id="page_act07a_customer_bank_verify_note" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11.5;fontColor=#000000;fillColor=#F8F9FA;strokeColor=#000000;strokeWidth=1.2;" value="&lt;b&gt;ACT07A — Customer Bank Verification (2,000 VND)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="960" x="40" y="18" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_pool" parent="1" style="swimlane;childLayout=stackLayout;horizontal=1;horizontalStack=1;startSize=32;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#000000;html=1;" value="ACT07A — Customer Bank Verification (2,000 VND)" vertex="1">
-          <mxGeometry height="1511" width="960" x="40" y="86" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_lane_0" parent="page_act07a_customer_bank_verify_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Customer" vertex="1">
-          <mxGeometry height="1479" width="480" y="32" as="geometry" />
-        </mxCell>
-        <mxCell id="n_init" parent="page_act07a_customer_bank_verify_lane_0" style="ellipse;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
-          <mxGeometry height="28" width="28" x="226" y="60" as="geometry" />
-        </mxCell>
-        <mxCell id="a_input_bank" parent="page_act07a_customer_bank_verify_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Submit Bank BIN &amp; Account Number&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="264" x="108" y="138" as="geometry" />
-        </mxCell>
-        <mxCell id="a_xfer_2k" parent="page_act07a_customer_bank_verify_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Transfer 2,000 VND with Memo Ref&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="264" x="108" y="355" as="geometry" />
-        </mxCell>
-        <mxCell id="a_ver_done" parent="page_act07a_customer_bank_verify_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Bank Verified (Eligible for&lt;br&gt;Refunds)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="264" x="108" y="1261" as="geometry" />
-        </mxCell>
-        <mxCell id="n_end" parent="page_act07a_customer_bank_verify_lane_0" style="ellipse;shape=endState;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
-          <mxGeometry height="34" width="34" x="223" y="1365" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_lane_1" parent="page_act07a_customer_bank_verify_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="System" vertex="1">
-          <mxGeometry height="1479" width="480" x="480" y="32" as="geometry" />
-        </mxCell>
-        <mxCell id="a_mk_proof" parent="page_act07a_customer_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Encrypt, Save PENDING &amp; Create Proof&lt;/b&gt;" vertex="1">
-          <mxGeometry height="63" width="282" x="99" y="242" as="geometry" />
-        </mxCell>
-        <mxCell id="a_wh_in" parent="page_act07a_customer_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Process Bank Webhook / Poll Tx&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="268" x="106" y="459" as="geometry" />
-        </mxCell>
-        <mxCell id="d_ref_mask" parent="page_act07a_customer_bank_verify_lane_1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Memo Ref &amp; Unmasked&lt;br&gt;Sender?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="64" width="166" x="157" y="563" as="geometry" />
-        </mxCell>
-        <mxCell id="a_unref" parent="page_act07a_customer_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Record Unmatched / Masked Source&lt;/b&gt;" vertex="1">
-          <mxGeometry height="78" width="186" x="45" y="677" as="geometry" />
-        </mxCell>
-        <mxCell id="a_compare" parent="page_act07a_customer_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Match Amt, BIN &amp; Hash&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="186" x="249" y="689" as="geometry" />
-        </mxCell>
-        <mxCell id="d_outcome" parent="page_act07a_customer_bank_verify_lane_1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Verification Match&lt;br&gt;Outcome?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="64" width="166" x="157" y="805" as="geometry" />
-        </mxCell>
-        <mxCell id="a_mismatch" parent="page_act07a_customer_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Mark Verification Mismatch&lt;/b&gt;" vertex="1">
-          <mxGeometry height="63" width="264" x="108" y="919" as="geometry" />
-        </mxCell>
-        <mxCell id="f_ver" parent="page_act07a_customer_bank_verify_lane_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="8" width="408" x="36" y="1032" as="geometry" />
-        </mxCell>
-        <mxCell id="a_cas_ver" parent="page_act07a_customer_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Verify Proof &amp; Account&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="186" x="45" y="1094" as="geometry" />
-        </mxCell>
-        <mxCell id="a_mk_obl" parent="page_act07a_customer_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Queue Penny Refund &amp; Unlock Order Refunds&lt;/b&gt;" vertex="1">
-          <mxGeometry height="63" width="186" x="249" y="1090" as="geometry" />
-        </mxCell>
-        <mxCell id="j_ver" parent="page_act07a_customer_bank_verify_lane_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="8" width="408" x="36" y="1203" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e10" edge="1" parent="page_act07a_customer_bank_verify_lane_1" source="d_outcome" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="a_mismatch" value="[mismatch / insufficient]">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="240" y="872" as="sourcePoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e1" edge="1" parent="1" source="n_init" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="a_input_bank" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e2" edge="1" parent="1" source="a_input_bank" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="a_mk_proof" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="280" y="335" />
-              <mxPoint x="760" y="335" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e3" edge="1" parent="1" source="a_mk_proof" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="a_xfer_2k" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="280" y="391" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e4" edge="1" parent="1" source="a_xfer_2k" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="a_wh_in" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="280" y="552" />
-              <mxPoint x="760" y="552" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e5" edge="1" parent="1" source="a_wh_in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="d_ref_mask" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e6" edge="1" parent="1" source="d_ref_mask" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.457;entryY=0;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;entryPerimeter=0;" target="a_unref" value="[missingRef / masked]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e7" edge="1" parent="1" source="a_unref" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="n_end" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="58" y="834" />
-              <mxPoint x="58" y="1500" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e8" edge="1" parent="1" source="d_ref_mask" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.546;entryY=0.003;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;entryPerimeter=0;" target="a_compare" value="[ref &amp; unmasked]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e9" edge="1" parent="1" source="a_compare" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="d_outcome" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e11" edge="1" parent="1" source="a_mismatch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" target="n_end" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="538" y="1068" />
-              <mxPoint x="538" y="1500" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e12" edge="1" parent="1" source="d_outcome" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="f_ver" value="[verified match]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="940" y="955" />
-              <mxPoint x="940" y="1130" />
-              <mxPoint x="760" y="1130" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e13" edge="1" parent="1" source="f_ver" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.25;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="a_cas_ver" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e14" edge="1" parent="1" source="f_ver" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.75;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="a_mk_obl" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e15" edge="1" parent="1" source="a_cas_ver" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.25;entryY=0.0;entryDx=0;entryDy=0;" target="j_ver" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e16" edge="1" parent="1" source="a_mk_obl" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.75;entryY=0.0;entryDx=0;entryDy=0;" target="j_ver" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e17" edge="1" parent="1" source="j_ver" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" target="a_ver_done" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="750" y="1325" />
-              <mxPoint x="750" y="1406" />
-            </Array>
-            <mxPoint x="750" y="1330" as="sourcePoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07a_customer_bank_verify_e18" edge="1" parent="1" source="a_ver_done" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="n_end" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-      </root>
-    </mxGraphModel>
-  </diagram>
-  <diagram id="page_act07b_store_bank_verify" name="[ACT07B] Store Bank Verification">
-    <mxGraphModel dx="1426" dy="883" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="1546" math="0" shadow="0">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-        <mxCell id="page_act07b_store_bank_verify_note" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=10;fontSize=11.5;fontColor=#000000;fillColor=#F8F9FA;strokeColor=#000000;strokeWidth=1.2;" value="&lt;b&gt;ACT07B — Store Bank Verification&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="960" x="40" y="18" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_pool" parent="1" style="swimlane;childLayout=stackLayout;horizontal=1;horizontalStack=1;startSize=32;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontStyle=1;fontSize=12;fontColor=#000000;html=1;" value="ACT07B — Store Bank Verification" vertex="1">
-          <mxGeometry height="1416" width="960" x="40" y="86" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_lane_0" parent="page_act07b_store_bank_verify_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Store Owner" vertex="1">
-          <mxGeometry height="1384" width="480" y="32" as="geometry" />
-        </mxCell>
-        <mxCell id="n_init" parent="page_act07b_store_bank_verify_lane_0" style="ellipse;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
-          <mxGeometry height="28" width="28" x="226" y="60" as="geometry" />
-        </mxCell>
-        <mxCell id="a_put_bank" parent="page_act07b_store_bank_verify_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Save Store Bank Account&lt;/b&gt;" vertex="1">
-          <mxGeometry height="63" width="264" x="108" y="138" as="geometry" />
-        </mxCell>
-        <mxCell id="d_act" parent="page_act07b_store_bank_verify_lane_0" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Cancel Session or&lt;br&gt;Transfer Fee?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="64" width="166" x="157" y="364" as="geometry" />
-        </mxCell>
-        <mxCell id="a_done_ui" parent="page_act07b_store_bank_verify_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Store Bank Ready for Withdrawals&lt;br&gt;(ACT10)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="264" x="108" y="1166" as="geometry" />
-        </mxCell>
-        <mxCell id="n_end" parent="page_act07b_store_bank_verify_lane_0" style="ellipse;shape=endState;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
-          <mxGeometry height="34" width="34" x="223" y="1270" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_lane_1" parent="page_act07b_store_bank_verify_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="System" vertex="1">
-          <mxGeometry height="1384" width="480" x="480" y="32" as="geometry" />
-        </mxCell>
-        <mxCell id="a_start_tx" parent="page_act07b_store_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Upsert Account &amp; Start 30m Session&lt;/b&gt;" vertex="1">
-          <mxGeometry height="63" width="282" x="99" y="251" as="geometry" />
-        </mxCell>
-        <mxCell id="a_cancel" parent="page_act07b_store_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Cancel Verification Session&lt;/b&gt;" vertex="1">
-          <mxGeometry height="54" width="268" x="106" y="478" as="geometry" />
-        </mxCell>
-        <mxCell id="a_chk_in" parent="page_act07b_store_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Validate Webhook Window, Unmasked &amp;&lt;br&gt;Match&lt;/b&gt;" vertex="1">
-          <mxGeometry height="78" width="282" x="99" y="582" as="geometry" />
-        </mxCell>
-        <mxCell id="d_chk" parent="page_act07b_store_bank_verify_lane_1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Inbound Check&lt;br&gt;Outcome?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="64" width="166" x="157" y="710" as="geometry" />
-        </mxCell>
-        <mxCell id="a_fail" parent="page_act07b_store_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Mark Tx EXPIRED or FAILED&lt;/b&gt;" vertex="1">
-          <mxGeometry height="63" width="276" x="102" y="824" as="geometry" />
-        </mxCell>
-        <mxCell id="f_sb" parent="page_act07b_store_bank_verify_lane_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="8" width="408" x="36" y="937" as="geometry" />
-        </mxCell>
-        <mxCell id="a_own_ok" parent="page_act07b_store_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Set BANK_CONFIGURED (verify removed)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="63" width="186" x="45" y="995" as="geometry" />
-        </mxCell>
-        <mxCell id="a_disp_ref" parent="page_act07b_store_bank_verify_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Trigger Auto-Refund &amp;amp; Reconciliation Metrics&lt;/b&gt;" vertex="1">
-          <mxGeometry height="63" width="186" x="249" y="995" as="geometry" />
-        </mxCell>
-        <mxCell id="j_sb" parent="page_act07b_store_bank_verify_lane_1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="8" width="408" x="36" y="1108" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e4" edge="1" parent="page_act07b_store_bank_verify_pool" source="d_act" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="a_cancel" value="[cancel (/cancel)]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="240" y="484" />
-              <mxPoint x="720" y="484" />
-            </Array>
-            <mxPoint x="240" y="454" as="sourcePoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e1" edge="1" parent="1" source="n_init" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="a_put_bank" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e2" edge="1" parent="1" source="a_put_bank" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="a_start_tx" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="280" y="344" />
-              <mxPoint x="760" y="344" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e3" edge="1" parent="1" source="a_start_tx" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" target="d_act" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e5" edge="1" parent="1" source="a_cancel" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;" target="n_end" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="982" y="623" />
-              <mxPoint x="982" y="1438" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e6" edge="1" parent="1" source="d_act" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="a_chk_in" value="[transfer fee]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="58" y="514" />
-              <mxPoint x="58" y="739" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e7" edge="1" parent="1" source="a_chk_in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="d_chk" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e8" edge="1" parent="1" source="d_chk" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="a_fail" value="[expired / failed]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e9" edge="1" parent="1" source="a_fail" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" target="n_end" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="538" y="973" />
-              <mxPoint x="538" y="1405" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e10" edge="1" parent="1" source="d_chk" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="f_sb" value="[verified]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="970" y="860" />
-              <mxPoint x="970" y="1039" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e11" edge="1" parent="1" source="f_sb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.25;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="a_own_ok" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e12" edge="1" parent="1" source="f_sb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.75;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="a_disp_ref" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e13" edge="1" parent="1" source="a_own_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.25;entryY=0.0;entryDx=0;entryDy=0;" target="j_sb" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e14" edge="1" parent="1" source="a_disp_ref" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.75;entryY=0.0;entryDx=0;entryDy=0;" target="j_sb" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e15" edge="1" parent="1" source="j_sb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" target="a_done_ui" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act07b_store_bank_verify_e16" edge="1" parent="1" source="a_done_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="n_end" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

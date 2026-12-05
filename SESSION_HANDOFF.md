@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Remove ACT07A & ACT07B (2,000 VND Bank Verification) From Draw.io & Mark Deprecated
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Removed Draw.io tabs `page_act07a_customer_bank_verify` (`ACT07A`) and `page_act07b_store_bank_verify` (`ACT07B`) from `BRD/ERD_Level_3_Editable.drawio`.
+  - Marked `docs/diagrams/act-07a-customer-bank-verify.puml` & `act-07b-store-bank-verify.puml` as `[REMOVED / DEPRECATED]`, and updated `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` accordingly.
+
 ### [2026-12-05] Rewrite ACT06 Nodes as Plain Business Actions Instead of API/Code Paths
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

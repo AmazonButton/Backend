@@ -2,7 +2,7 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT07B — Store Bank Verification
+title [REMOVED / DEPRECATED] ACT07B — Store Bank Verification (2,000 VND)
 
 state "Store Owner" as page_act07b_store_bank_verify_lane_0 {
   state "Save Store Bank Account" as a_put_bank
