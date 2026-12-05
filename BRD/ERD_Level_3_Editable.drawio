@@ -1,4 +1,4 @@
-<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.3.0 Chrome/140.0.7339.249 Electron/38.7.2 Safari/537.36" version="29.3.0" pages="143">
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.3.0 Chrome/140.0.7339.249 Electron/38.7.2 Safari/537.36" version="29.3.0" pages="137">
   <diagram id="ERD_Level_3_Optimized" name="[ERD Level 3] Physical Data Model (73 Tables)">
     <mxGraphModel dx="2194" dy="1358" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="7800" pageHeight="5150" math="0" shadow="0">
       <root>
@@ -42451,7 +42451,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="page_cls_g4_orders_payment_delivery" name="[CLS G4] Group Overview — Orders, PayOS &amp; Delivery">
-    <mxGraphModel dx="1426" dy="883" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="7250" pageHeight="4397" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="7250" pageHeight="4397" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -56530,7 +56530,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="page_seq_30_ble_claim_wifi_setup" name="[SEQ G3-03] Web BLE Claim &amp; Wi-Fi Setup">
-    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="2220" pageHeight="1750" math="0" shadow="0">
+    <mxGraphModel dx="2194" dy="1358" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2220" pageHeight="1750" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -56540,17 +56540,17 @@
         <mxCell id="page_seq_30_ble_claim_wifi_setup_frame_1" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=1;collapsible=0;width=54;height=22;fillColor=none;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;" value="alt" vertex="1">
           <mxGeometry height="200" width="420" x="360" y="500" as="geometry" />
         </mxCell>
-        <mxCell id="page_seq_30_ble_claim_wifi_setup_fguard1_1" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" value="[WIFI_CONNECTED (ip)]" vertex="1">
-          <mxGeometry height="18" width="480" x="420" y="502" as="geometry" />
+        <mxCell id="page_seq_30_ble_claim_wifi_setup_fguard2_1" parent="page_seq_30_ble_claim_wifi_setup_frame_1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" value="[else: WIFI_FAIL -&gt; inline password error]" vertex="1">
+          <mxGeometry height="18" width="198" x="80" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="page_seq_30_ble_claim_wifi_setup_fguard1_1" parent="page_seq_30_ble_claim_wifi_setup_frame_1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" value="[WIFI_CONNECTED (ip)]" vertex="1">
+          <mxGeometry height="18" width="260" x="90" as="geometry" />
         </mxCell>
         <mxCell id="page_seq_30_ble_claim_wifi_setup_fdiv_1" edge="1" parent="1" style="edgeStyle=none;endArrow=none;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1.2;html=1;" value="">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="360" y="600" as="sourcePoint" />
             <mxPoint x="780" y="600" as="targetPoint" />
           </mxGeometry>
-        </mxCell>
-        <mxCell id="page_seq_30_ble_claim_wifi_setup_fguard2_1" parent="1" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontColor=#000000;fontSize=9.5;fontStyle=1;spacingLeft=4;spacingRight=4;" value="[else: WIFI_FAIL -&gt; inline password error]" vertex="1">
-          <mxGeometry height="18" width="480" x="372" y="606" as="geometry" />
         </mxCell>
         <mxCell id="page_seq_30_ble_claim_wifi_setup_actor_1" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontStyle=1;fontSize=11;" value="Customer" vertex="1">
           <mxGeometry height="48" width="34" x="133" y="96" as="geometry" />
@@ -56743,8 +56743,8 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_11" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="write 0000FFF2({ ssid, pass }) &amp; listen/poll 0000FFF3">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint y="-8" as="offset" />
+          <mxGeometry relative="1" x="0.0388" y="-10" as="geometry">
+            <mxPoint as="offset" />
             <mxPoint x="426" y="530" as="sourcePoint" />
             <mxPoint x="684" y="530" as="targetPoint" />
           </mxGeometry>
@@ -56840,18 +56840,11 @@
             <mxPoint x="1764" y="1160" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_25" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="getStoreById(storeId)">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint y="-8" as="offset" />
-            <mxPoint x="1770" y="1190" as="sourcePoint" />
-            <mxPoint x="1080" y="1190" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_26" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="storeCatalog">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint y="-8" as="offset" />
-            <mxPoint x="2034" y="1245" as="sourcePoint" />
-            <mxPoint x="1776" y="1245" as="targetPoint" />
+            <mxPoint y="1245" as="offset" />
+            <mxPoint x="2040" y="1245" as="sourcePoint" />
+            <mxPoint x="1080" y="1245" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_27" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="200 Store Product Cards">
@@ -56891,9 +56884,9 @@
         </mxCell>
         <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_32" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="updatedButton">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint y="-8" as="offset" />
-            <mxPoint x="2034" y="1465" as="sourcePoint" />
-            <mxPoint x="1236" y="1465" as="targetPoint" />
+            <mxPoint y="1460" as="offset" />
+            <mxPoint x="2040" y="1460" as="sourcePoint" />
+            <mxPoint x="1500" y="1460" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_33" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="buttonDto">
@@ -56917,25 +56910,24 @@
             <mxPoint x="156" y="1550" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_30_obj_stores_svc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=10.5;" value=":StoresService" vertex="1">
-          <mxGeometry height="40" width="120" x="1020" y="96" as="geometry" />
-        </mxCell>
-        <mxCell id="page_seq_30_obj_stores_svc_line" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#64748B;strokeWidth=1;" value="">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1080" y="136" as="sourcePoint" />
-            <mxPoint x="1080" y="1200" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_seq_30_msg_25b" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;strokeColor=#000000;fontSize=10;" value="SELECT store + ACTIVE products">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1080" y="815" as="sourcePoint" />
-            <mxPoint x="2040" y="815" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="page_seq_30_msg_31b" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;rounded=0;strokeColor=#000000;fontSize=10;" value="UPDATE iot_button &amp; button_product">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="1500" y="1020" as="sourcePoint" />
-            <mxPoint x="2040" y="1020" as="targetPoint" />
+            <mxPoint x="1500" y="1425" as="sourcePoint" />
+            <mxPoint x="2040" y="1425" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      
+        <mxCell id="page_seq_30_msg_26b" value="storeCatalog" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;rounded=0;strokeColor=#000000;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1080" y="1265" as="sourcePoint" />
+            <mxPoint x="1770" y="1265" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      
+        <mxCell id="page_seq_30_msg_32b" value="updatedButton" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;rounded=0;strokeColor=#000000;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1500" y="1485" as="sourcePoint" />
+            <mxPoint x="1230" y="1485" as="targetPoint" />
           </mxGeometry>
         </mxCell>
       </root>
