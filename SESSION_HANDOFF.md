@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Simplify ACT13 to Direct Return, Damage Inspection & Deposit Refund
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-13-return-and-deposit-refund.puml`, Draw.io tab `page_act13_return_and_deposit_refund`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT13]`): removed `ADMIN / SUPER_ADMIN` approval lane, `ACT07A` bank verification prompt, and multi-step Outbox/DLQ retry chain; simplified to Customer return request -> Staff inspect damage & confirm receipt -> System factory-reset button & refund deposit directly.
+
 ### [2026-12-05] Remove ACT12 (Warranty Intake & Handling) From Draw.io & Mark Deprecated
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

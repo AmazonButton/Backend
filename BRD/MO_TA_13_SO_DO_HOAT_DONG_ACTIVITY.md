@@ -221,19 +221,15 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 
 ---
 
-### [ACT13] Trả Nút, Kiểm tra Thiết bị & Hoàn Tiền Cọc (`[ACT13] Button Return & Deposit Refund`)
-* **Swimlanes**: `Customer` | `Store Owner / SYSTEM_STAFF` | `ADMIN / SUPER_ADMIN` | `System`
-* **Luồng chạy**:
-  1. Khách gửi yêu cầu trả nút (`POST /rentals/:id/return-requests`, chưa bắt buộc có TK NH xác minh ngay lúc gửi) -> `createReturnRequestTx()` tạo `RentalReturn ('PENDING_RECEIPT')` và khóa đặt hàng (`RETURN_IN_TRANSIT`, `canOrder=false`).
-  2. Chủ Store / `SYSTEM_STAFF` nhận nút vật lý, kiểm tra (`GOOD` 0%, `MINOR_DAMAGE` 30%, `SEVERE_DAMAGE` 70–100%) và xác nhận (`confirmReturnReceiptTx()`) -> `RentalReturn = 'RECEIVED'`, **factory-reset nút về kho trống hệ thống (`IN_PLATFORM_WAREHOUSE / UNASSIGNED`, xóa `custodyStoreId`)** để có thể cấp phát lại cho cửa hàng khác, đồng thời khởi tạo `DepositRefund ('PENDING_APPROVAL')`.
-  3. **Tự động duyệt & Chi hoàn cọc (`autoPayout !== false`)**: Mặc định sau khi xác nhận nhận nút, hệ thống gọi ngay `approveDepositRefundTx()` (nếu `refundAmount > 0` mà Khách chưa có TK NH `VERIFIED`, giữ `DepositRefund` ở `PENDING_APPROVAL` để fallback cho Admin duyệt tay sau khi khách liên kết TK NH trong Hồ sơ cá nhân).
-  4. **Duyệt Tài chính qua `ADMIN / SUPER_ADMIN` (`POST /rentals/refunds/:refundId/approve` — `SYSTEM_STAFF` bị chặn `403`)**:
-     * Hệ thống thực hiện **một giao dịch nguyên tử duy nhất `approveDepositRefundTx()`**: khóa `deposit_refunds` & `rental_deposits FOR UPDATE`, chuyển `held_amount -> refund_reserved_amount`, rồi rẽ nhánh theo số tiền hoàn ròng:
-       * **Nhánh khấu trừ 100% (`refundAmount == 0`)**: Vẫn **bắt buộc đi qua bước Admin duyệt ở trên**, nhưng bỏ qua kiểm tra TK ngân hàng và bỏ qua bước Outbox chuyển khoản; gán `status = 'REFUNDED'`, `providerReferenceId = 'WARRANTY_DEDUCTION_{id}'` ngay khi commit transaction!
-       * **Nhánh hoàn tiền (`refundAmount > 0`)**: Khóa TK NH `VERIFIED`, chụp cứng 5 cột thông tin nhận tiền lên `deposit_refunds`, CAS `PENDING_APPROVAL -> PENDING_PAYOUT` và ghi `OutboxEvent ('DEPOSIT_REFUND_APPROVED')` trong **cùng transaction** rồi `COMMIT`.
-  5. **Worker Hậu Commit (`OutboxConsumerService @Interval 5s`)**: Dùng `FOR UPDATE SKIP LOCKED` đọc outbox, kiểm tra `getPayouts()` chống bắn trùng, gọi PayOS `createPayout` và kiểm chứng qua `verifyDepositRefundPayoutEvidence`:
-     * Xác thực thành công -> `confirmDepositRefundPayoutTx()` chuyển `PENDING_PAYOUT -> REFUNDED` (`refund_reserved -> refunded_amount`).
-     * Lỗi/chưa rõ -> retry backoff tối đa 3 lần (quá 3 lần đẩy vào `DeadLetterJob 'DEAD'`, chờ `SUPER_ADMIN` xử lý thủ công qua `/admin/rentals/refunds/:id/confirm-payout`).
+### [ACT13] Trả Nút, Đánh giá Hư hỏng & Hoàn Tiền Cọc (`[ACT13] Button Return & Deposit Refund`)
+* **Swimlanes**: `Customer` | `Store Owner / SYSTEM_STAFF` | `System`
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`Customer` → `System`)** Khách đang sở hữu nút bấm gửi yêu cầu trả nút (`Submit Button Return Request`) → `System` tạo yêu cầu trả nút và khóa đặt hàng trên nút đó (`Create Return Request & Lock Button Ordering`).
+  2. **(`Store Owner / SYSTEM_STAFF` → `System`)** Nhân viên/Chủ Store đến nhận nút vật lý, đánh giá mức độ hư hỏng (`GOOD` 0%, `MINOR_DAMAGE` 30%, `SEVERE_DAMAGE` 70–100%) rồi bấm xác nhận nhận nút (`Inspect Damage Condition & Click Confirm Receipt`).
+  3. **(`System`)** Factory-reset nút về kho trống hệ thống (`IN_PLATFORM_WAREHOUSE`) và tính số tiền cọc hoàn lại (`Factory-Reset Button & Calculate Deposit Refund`) → Decision `Net Refund Amount > 0?`:
+     * **`[refund == 0 (full deduction)]`**: Chốt khấu trừ 100% tiền cọc (`Settle Full Deduction (REFUNDED)`) → qua nút **Merge**.
+     * **`[refund > 0]`**: Thực hiện hoàn lại tiền cọc cho khách hàng (`Refund Deposit to Customer`) → qua nút **Merge**.
+  4. **(`Customer`)** Ghi nhận hoàn tất hoàn cọc (`Deposit Refund Completed`) → Kết thúc.
 
 ---
 

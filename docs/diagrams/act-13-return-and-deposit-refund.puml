@@ -6,49 +6,29 @@ title ACT13 — Button Return & Deposit Refund
 
 state "Customer" as page_act13_return_and_deposit_refund_lane_0 {
   state "Submit Button Return Request" as a_req
-  state "Prompt Bank Verification (ACT07A)" as a_need_bank
   state "?" as m_settled <<choice>>
   state "Deposit Refund Completed" as a_cus_done
 }
 state "Store Owner / SYSTEM_STAFF" as page_act13_return_and_deposit_refund_lane_1 {
-  state "Receive & Inspect Returned Button" as a_inspect
-}
-state "ADMIN / SUPER_ADMIN" as page_act13_return_and_deposit_refund_lane_2 {
-  state "Approve Deposit Refund" as a_adm_app
+  state "Inspect Damage Condition & Click Confirm Receipt" as a_inspect
 }
 state "System" as page_act13_return_and_deposit_refund_lane_3 {
-  state "Create Return & Lock Button Ordering" as a_db_ret
-  state "Confirm Receipt & Create Refund" as a_db_rec
-  state "Requires Verified | Customer Bank?" as d_need_bank <<choice>>
-  state "Lock & Reserve Deposit Refund" as a_tx_lock
+  state "Create Return Request & Lock Button Ordering" as a_db_ret
+  state "Factory-Reset Button & Calculate Deposit Refund" as a_db_rec
   state "Net Refund | Amount > 0?" as d_amt <<choice>>
-  state "Settle Zero-Amount Refund" as a_zero_ref
-  state "Snapshot Bank & Emit Outbox Event" as a_tx_outbox
-  state "Dispatch PayOS Deposit Payout" as a_worker
-  state "Payout Verified | Succeeded?" as d_pay_ok <<choice>>
-  state "Retry or Move to Dead-Letter Queue" as a_retry
-  state "Settle Deposit Refund (Worker / Webhook / Manual)" as a_db_ref
+  state "Settle Full Deduction (REFUNDED)" as a_zero_ref
+  state "Refund Deposit to Customer" as a_tx_lock
 }
 
 [*] --> a_req
 a_req --> a_db_ret
 a_db_ret --> a_inspect
 a_inspect --> a_db_rec
-a_db_rec --> d_need_bank
-d_need_bank --> a_need_bank : "[refund > 0 & unverified bank]"
-a_need_bank --> [*]
-d_need_bank --> a_adm_app : "[refund == 0 or bank VERIFIED]"
-a_adm_app --> a_tx_lock
-a_tx_lock --> d_amt
+a_db_rec --> d_amt
 d_amt --> a_zero_ref : "[refund == 0 (full deduction)]"
 a_zero_ref --> m_settled
-d_amt --> a_tx_outbox : "[refund > 0]"
-a_tx_outbox --> a_worker : "[post-commit]"
-a_worker --> d_pay_ok
-d_pay_ok --> a_retry : "[error / unconfirmed]"
-a_retry --> [*]
-d_pay_ok --> a_db_ref : "[verified SUCCEEDED]"
-a_db_ref --> m_settled
+d_amt --> a_tx_lock : "[refund > 0]"
+a_tx_lock --> m_settled
 m_settled --> a_cus_done
 a_cus_done --> [*]
 
@@ -56,10 +36,9 @@ caption [ACT13] Button Return & Deposit Refund
 
 ' note-20261202-p2-act13
 note as N_note_20261202_p2_act13
-2026-12-02 PM Sync: 2-Step Staff Return & Auto-Payout
-• Step 1: Customer creates return request (PENDING_RECEIPT).
-• Step 2: STORE_OWNER / SYSTEM_STAFF collects directly, inspects condition (GOOD 0%, MINOR_DAMAGE 30%,
-  SEVERE_DAMAGE 70-100%), factory-resets button into IN_PLATFORM_WAREHOUSE (UNASSIGNED, custodyStoreId=NULL),
-  creates DepositRefund & auto-dispatches approveDepositRefundTx -> PENDING_PAYOUT (or REFUNDED if 100% deducted; fallback to Admin if unverified bank).
+2026-12-05 Sync: Simple Return, Damage Inspection & Immediate Deposit Refund
+• Step 1: Customer clicks Submit Button Return Request.
+• Step 2: Staff arrives, inspects damage condition (GOOD 0%, MINOR_DAMAGE 30%, SEVERE_DAMAGE 70-100%),
+  and clicks Confirm Receipt -> button resets to IN_PLATFORM_WAREHOUSE and deposit is refunded directly.
 end note
 @enduml

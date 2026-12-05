@@ -35496,9 +35496,6 @@
         <mxCell id="a_req" parent="page_act13_return_and_deposit_refund_lane_0" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Submit Button Return Request&lt;/b&gt;" vertex="1">
           <mxGeometry height="62" width="240" x="40" y="120" as="geometry" />
         </mxCell>
-        <mxCell id="a_need_bank" parent="page_act13_return_and_deposit_refund_lane_0" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F4F6F8;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Prompt Bank Verification (ACT07A)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="68" width="250" x="35" y="338" as="geometry" />
-        </mxCell>
         <mxCell id="m_settled" parent="page_act13_return_and_deposit_refund_lane_0" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;" value="" vertex="1">
           <mxGeometry height="32" width="32" x="144" y="1210" as="geometry" />
         </mxCell>
@@ -35511,50 +35508,26 @@
         <mxCell id="page_act13_return_and_deposit_refund_lane_1" parent="page_act13_return_and_deposit_refund_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="Store Owner / SYSTEM_STAFF" vertex="1">
           <mxGeometry height="1580" width="340" x="320" y="32" as="geometry" />
         </mxCell>
-        <mxCell id="a_inspect" parent="page_act13_return_and_deposit_refund_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Receive &amp; Inspect Returned Button&lt;/b&gt;" vertex="1">
+        <mxCell id="a_inspect" parent="page_act13_return_and_deposit_refund_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Inspect Damage Condition &amp; Click Confirm Receipt&lt;/b&gt;" vertex="1">
           <mxGeometry height="62" width="260" x="40" y="224" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_lane_2" parent="page_act13_return_and_deposit_refund_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="ADMIN / SUPER_ADMIN" vertex="1">
-          <mxGeometry height="1580" width="360" x="660" y="32" as="geometry" />
-        </mxCell>
-        <mxCell id="a_adm_app" parent="page_act13_return_and_deposit_refund_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Auto-Approve Deposit Refund (autoPayout!=false) / Fallback Admin&lt;/b&gt;" vertex="1">
-          <mxGeometry height="68" width="270" x="45" y="466" as="geometry" />
         </mxCell>
         <mxCell id="page_act13_return_and_deposit_refund_lane_3" parent="page_act13_return_and_deposit_refund_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="System" vertex="1">
           <mxGeometry height="1580" width="560" x="1020" y="32" as="geometry" />
         </mxCell>
-        <mxCell id="a_db_ret" parent="page_act13_return_and_deposit_refund_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Create Return &amp; Lock Button Ordering&lt;/b&gt;" vertex="1">
+        <mxCell id="a_db_ret" parent="page_act13_return_and_deposit_refund_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Create Return Request &amp; Lock Button Ordering&lt;/b&gt;" vertex="1">
           <mxGeometry height="66" width="310" x="125" y="120" as="geometry" />
         </mxCell>
-        <mxCell id="a_db_rec" parent="page_act13_return_and_deposit_refund_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Confirm Receipt &amp; Create Refund&lt;/b&gt;" vertex="1">
+        <mxCell id="a_db_rec" parent="page_act13_return_and_deposit_refund_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Factory-Reset Button &amp; Calculate Deposit Refund&lt;/b&gt;" vertex="1">
           <mxGeometry height="68" width="340" x="110" y="222" as="geometry" />
         </mxCell>
-        <mxCell id="d_need_bank" parent="page_act13_return_and_deposit_refund_lane_3" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Requires Verified&lt;br&gt;Customer Bank?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="72" width="230" x="165" y="336" as="geometry" />
-        </mxCell>
-        <mxCell id="a_tx_lock" parent="page_act13_return_and_deposit_refund_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Lock &amp; Reserve Deposit Refund&lt;/b&gt;" vertex="1">
+        <mxCell id="a_tx_lock" parent="page_act13_return_and_deposit_refund_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Refund Deposit to Customer&lt;/b&gt;" vertex="1">
           <mxGeometry height="72" width="340" x="110" y="464" as="geometry" />
         </mxCell>
         <mxCell id="d_amt" parent="page_act13_return_and_deposit_refund_lane_3" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Net Refund&lt;br&gt;Amount &gt; 0?&lt;/b&gt;" vertex="1">
           <mxGeometry height="68" width="200" x="180" y="580" as="geometry" />
         </mxCell>
-        <mxCell id="a_zero_ref" parent="page_act13_return_and_deposit_refund_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Settle Zero-Amount Refund&lt;/b&gt;" vertex="1">
+        <mxCell id="a_zero_ref" parent="page_act13_return_and_deposit_refund_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Settle Full Deduction (REFUNDED)&lt;/b&gt;" vertex="1">
           <mxGeometry height="70" width="236" x="22" y="694" as="geometry" />
-        </mxCell>
-        <mxCell id="a_tx_outbox" parent="page_act13_return_and_deposit_refund_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Snapshot Bank &amp; Emit Outbox Event&lt;/b&gt;" vertex="1">
-          <mxGeometry height="76" width="256" x="286" y="690" as="geometry" />
-        </mxCell>
-        <mxCell id="a_worker" parent="page_act13_return_and_deposit_refund_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Dispatch PayOS Deposit Payout&lt;/b&gt;" vertex="1">
-          <mxGeometry height="76" width="360" x="128" y="816" as="geometry" />
-        </mxCell>
-        <mxCell id="d_pay_ok" parent="page_act13_return_and_deposit_refund_lane_3" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Payout Verified&lt;br&gt;Succeeded?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="68" width="206" x="205" y="938" as="geometry" />
-        </mxCell>
-        <mxCell id="a_retry" parent="page_act13_return_and_deposit_refund_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Retry or Move to Dead-Letter Queue&lt;/b&gt;" vertex="1">
-          <mxGeometry height="74" width="240" x="26" y="1054" as="geometry" />
-        </mxCell>
-        <mxCell id="a_db_ref" parent="page_act13_return_and_deposit_refund_lane_3" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Settle Deposit Refund (Worker / Webhook / Manual)&lt;/b&gt;" vertex="1">
-          <mxGeometry height="74" width="240" x="306" y="1054" as="geometry" />
         </mxCell>
         <mxCell id="page_act13_return_and_deposit_refund_e1" edge="1" parent="1" source="n_init" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="a_req" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -35573,32 +35546,7 @@
         <mxCell id="page_act13_return_and_deposit_refund_e4" edge="1" parent="1" source="a_inspect" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="a_db_rec" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_e5" edge="1" parent="1" source="a_db_rec" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="d_need_bank" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_e6" edge="1" parent="1" source="d_need_bank" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="a_need_bank" value="[refund &gt; 0 &amp; unverified bank]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_e7" edge="1" parent="1" source="a_need_bank" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="n_end" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="56" y="490" />
-              <mxPoint x="56" y="1525" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_e8" edge="1" parent="1" source="d_need_bank" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="a_adm_app" value="[refund == 0 or bank VERIFIED]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1340" y="550" />
-              <mxPoint x="880" y="550" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_e9" edge="1" parent="1" source="a_adm_app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="a_tx_lock" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_e10" edge="1" parent="1" source="a_tx_lock" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="d_amt" value="">
+        <mxCell id="page_act13_return_and_deposit_refund_e5" edge="1" parent="1" source="a_db_rec" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="d_amt" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_act13_return_and_deposit_refund_e11" edge="1" parent="1" source="d_amt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="a_zero_ref" value="[refund == 0 (full deduction)]">
@@ -35617,49 +35565,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_e13" edge="1" parent="1" source="d_amt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="a_tx_outbox" value="[refund &gt; 0]">
+        <mxCell id="page_act13_return_and_deposit_refund_e13" edge="1" parent="1" source="d_amt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="a_tx_lock" value="[refund &gt; 0]">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1474" y="732" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_e14" edge="1" parent="1" source="a_tx_outbox" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="a_worker" value="[post-commit]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1474" y="908" />
-              <mxPoint x="1368" y="908" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_e15" edge="1" parent="1" source="a_worker" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="d_pay_ok" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_e16" edge="1" parent="1" source="d_pay_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="a_retry" value="[error / unconfirmed]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1206" y="1090" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_e17" edge="1" parent="1" source="a_retry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="n_end" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1206" y="1525" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_e18" edge="1" parent="1" source="d_pay_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="a_db_ref" value="[verified SUCCEEDED]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1486" y="1090" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="page_act13_return_and_deposit_refund_e19" edge="1" parent="1" source="a_db_ref" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="m_settled" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1486" y="1344" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -35669,8 +35578,12 @@
         <mxCell id="page_act13_return_and_deposit_refund_e21" edge="1" parent="1" source="a_cus_done" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="n_end" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="note-20261202-p2-act13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" value="&lt;b&gt;2026-12-02 PM Sync: 2-Step Staff Return &amp; Auto-Payout&lt;/b&gt;&lt;br/&gt;• Step 1: Customer creates return request (PENDING_RECEIPT).&lt;br/&gt;• Step 2: SYSTEM_STAFF collects directly, inspects condition (GOOD 0%, MINOR_DAMAGE 30%,&lt;br/&gt;  SEVERE_DAMAGE 70-100%), factory-resets button to IN_PLATFORM_WAREHOUSE (UNASSIGNED), creates DepositRefund &amp; auto-dispatches&lt;br/&gt;  approveDepositRefundTx -&gt; PENDING_PAYOUT (or REFUNDED if 100% deducted)." vertex="1">
+        <mxCell id="note-20261202-p2-act13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" value="&lt;b&gt;2026-12-05 Sync: Simple Return, Damage Inspection &amp; Immediate Deposit Refund&lt;/b&gt;&lt;br/&gt;• Step 1: Customer clicks Submit Button Return Request.&lt;br/&gt;• Step 2: Staff inspects damage condition (GOOD 0%, MINOR_DAMAGE 30%, SEVERE_DAMAGE 70-100%) and clicks Confirm Receipt -&gt; button resets to IN_PLATFORM_WAREHOUSE and deposit is refunded directly." vertex="1">
           <mxGeometry height="100" width="560" x="40" y="1728" as="geometry" />
+        </mxCell>
+      
+        <mxCell id="page_act13_return_and_deposit_refund_e_refund_done" edge="1" parent="1" source="a_tx_lock" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="m_settled" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
