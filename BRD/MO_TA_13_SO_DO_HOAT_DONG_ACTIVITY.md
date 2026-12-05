@@ -34,7 +34,7 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 | 23 | `[ACT18] Address Geocoding & 5km Quote` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 24 | `[ACT19] BLE Claim & Wi-Fi Provisioning` | `page_act19_ble_device_setup` | Mở rộng |
 | 25 | `[ACT20] Telemetry, Alerts & Notifications` | `page_act20_iot_telemetry_notifications` | Mở rộng |
-| 26 | `[ACT21] Google Auth & Rate Limit` | `page_act21_phone_google_auth` | Mở rộng |
+| 26 | `[ACT21] Google Auth & Rate Limit` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 27 | `[ACT22] Device Template & Batch Deploy` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 28 | `[ACT23] Overpayment & Excess Resolution` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 29 | `[ACT-SUP4] Forgot & Reset Password` | `page_act_sup4_forgot_reset_password` | Bổ trợ |
@@ -308,17 +308,8 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 
 ---
 
-### [ACT21] Đăng nhập Google OAuth & Chống Spam Đa Tầng (`[ACT21] Google Auth & Rate Limit`)
-* **Swimlanes**: `User (Web / Mobile)` | `System` | `Google OAuth`
-* **Luồng chạy đúng theo sơ đồ**:
-  1. **(`User` → `System`)** Người dùng gửi yêu cầu đăng nhập kèm Google Token.
-  2. **(`System` — `Check IP & Account Rate Limit` → Decision `IP & Account Buckets OK?`)**:
-     * **Ý nghĩa**: `AuthRateLimitGuard` đọc IP thật từ `X-Edge-Client-IP` (để không gom nhầm tất cả user vào IP của Proxy/Cloudflare) và kiểm tra đồng thời 2 bộ đếm trong cửa sổ 60s (`40` req/60s theo IP và `10` req/60s theo `IP + tài khoản`).
-     * **`[exceeded]`**: Chặn ngay lập tức, trả về **`Return 429 RATE_LIMITED + Retry-After`** (báo số giây phải chờ) mà không gọi sang Google hay chạm vào DB → Kết thúc.
-     * **`[allowed]`**: Chuyển token sang **(`Google OAuth`)** để xác thực bằng `google-auth-library` (`Verify Google ID / OAuth2 Token`).
-  3. **(`System` — Decision `Account Verified & ACTIVE?`)** Tìm hoặc tạo mới tài khoản Google + hồ sơ người dùng (`Find or Provision Google User + Profile`), rồi kiểm tra trạng thái:
-     * **`[false]`**: Từ chối `401 ACCOUNT_DISABLED / Unverified` → Kết thúc.
-     * **`[true]`**: **(`User`)** nhận cặp `15m Access JWT + 7d Refresh Token` → Kết thúc.
+### [ACT21] Đăng nhập Google OAuth & Chống Spam Đa Tầng *(Đã gỡ bỏ)*
+> Luồng này đã được gỡ bỏ khỏi file sơ đồ tổng hợp `ERD_Level_3_Editable.drawio`.
 
 ---
 

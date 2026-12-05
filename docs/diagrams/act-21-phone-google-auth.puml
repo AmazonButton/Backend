@@ -2,7 +2,7 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT21 — Google OAuth & Dual-Bucket Rate Limit Protection
+title [REMOVED / DEPRECATED] ACT21 — Google OAuth & Dual-Bucket Rate Limit Protection
 
 state "User (Web / Mobile)" as page_act21_phone_google_auth_lane_0 {
   state "Submit Google ID / OAuth2 Token" as page_act21_phone_google_auth_sub_req

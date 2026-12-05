@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Remove ACT21 From Draw.io & Mark Deprecated
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Removed Draw.io tab `page_act21_phone_google_auth` (`ACT21`) from `BRD/ERD_Level_3_Editable.drawio`.
+  - Marked `docs/diagrams/act-21-phone-google-auth.puml` as `[REMOVED / DEPRECATED]` and updated `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md`.
+
 ### [2026-12-05] Remove ACT22 & ACT23 From Draw.io & Mark Deprecated
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:
