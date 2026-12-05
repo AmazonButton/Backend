@@ -7,7 +7,7 @@ title ACT13 — Button Return & Deposit Refund
 state "Customer" as page_act13_return_and_deposit_refund_lane_0 {
   state "Submit Button Return Request" as a_req
   state "?" as m_settled <<choice>>
-  state "Deposit Refund Completed" as a_cus_done
+  state "Receive Direct Deposit Refund from Staff" as a_cus_done
 }
 state "Store Owner / SYSTEM_STAFF" as page_act13_return_and_deposit_refund_lane_1 {
   state "Inspect Damage Condition & Click Confirm Receipt" as a_inspect
@@ -17,7 +17,7 @@ state "System" as page_act13_return_and_deposit_refund_lane_3 {
   state "Factory-Reset Button & Calculate Deposit Refund" as a_db_rec
   state "Net Refund | Amount > 0?" as d_amt <<choice>>
   state "Settle Full Deduction (REFUNDED)" as a_zero_ref
-  state "Refund Deposit to Customer" as a_tx_lock
+  state "Record Refund Amount (Direct Staff-Customer Settlement)" as a_tx_lock
 }
 
 [*] --> a_req
@@ -39,6 +39,6 @@ note as N_note_20261202_p2_act13
 2026-12-05 Sync: Simple Return, Damage Inspection & Immediate Deposit Refund
 • Step 1: Customer clicks Submit Button Return Request.
 • Step 2: Staff arrives, inspects damage condition (GOOD 0%, MINOR_DAMAGE 30%, SEVERE_DAMAGE 70-100%),
-  and clicks Confirm Receipt -> button resets to IN_PLATFORM_WAREHOUSE and deposit is refunded directly.
+  and clicks Confirm Receipt -> button resets to IN_PLATFORM_WAREHOUSE and Staff settles deposit directly with Customer (no bank transfer).
 end note
 @enduml

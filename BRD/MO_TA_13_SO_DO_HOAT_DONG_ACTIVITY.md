@@ -228,8 +228,8 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
   2. **(`Store Owner / SYSTEM_STAFF` → `System`)** Nhân viên/Chủ Store đến nhận nút vật lý, đánh giá mức độ hư hỏng (`GOOD` 0%, `MINOR_DAMAGE` 30%, `SEVERE_DAMAGE` 70–100%) rồi bấm xác nhận nhận nút (`Inspect Damage Condition & Click Confirm Receipt`).
   3. **(`System`)** Factory-reset nút về kho trống hệ thống (`IN_PLATFORM_WAREHOUSE`) và tính số tiền cọc hoàn lại (`Factory-Reset Button & Calculate Deposit Refund`) → Decision `Net Refund Amount > 0?`:
      * **`[refund == 0 (full deduction)]`**: Chốt khấu trừ 100% tiền cọc (`Settle Full Deduction (REFUNDED)`) → qua nút **Merge**.
-     * **`[refund > 0]`**: Thực hiện hoàn lại tiền cọc cho khách hàng (`Refund Deposit to Customer`) → qua nút **Merge**.
-  4. **(`Customer`)** Ghi nhận hoàn tất hoàn cọc (`Deposit Refund Completed`) → Kết thúc.
+     * **`[refund > 0]`**: Hệ thống ghi nhận số tiền cọc cần hoàn (`Record Refund Amount (Direct Staff-Customer Settlement)`) để Staff và Khách hàng tự chi trả trực tiếp cho nhau *(hệ thống không thực hiện chuyển khoản hoàn tiền cho khách)* → qua nút **Merge**.
+  4. **(`Customer`)** Nhận tiền hoàn cọc trực tiếp từ Staff và hoàn tất (`Receive Direct Deposit Refund from Staff`) → Kết thúc.
 
 ---
 

@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Update ACT13 to Direct Staff-Customer Settlement (No System Bank Transfer)
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-13-return-and-deposit-refund.puml`, Draw.io tab `page_act13_return_and_deposit_refund`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT13]`): clarified that the system only records the net refund amount while Staff and Customer settle the deposit refund directly (no automated bank payout to Customer).
+
 ### [2026-12-05] Simplify ACT13 to Direct Return, Damage Inspection & Deposit Refund
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:
