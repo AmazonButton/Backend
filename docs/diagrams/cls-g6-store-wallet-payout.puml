@@ -1,6 +1,6 @@
 @startuml cls-g6-store-wallet-payout
 !include style.iuml
-title UML Class Diagram – [CLS G6] Store Wallet Top-up, COD Credit & Withdrawal Payout
+title UML Class Diagram – [CLS G6] Store Wallet Top-up, COD Credit & Withdrawal Payout (SEQ G6-01 .. G6-02)
 
 interface NestInterceptor {
   + intercept(ctx, next : CallHandler)

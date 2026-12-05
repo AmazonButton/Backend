@@ -1,7 +1,7 @@
 @startuml seq-38-store-wallet-topup-and-cod-commission
 !include style.iuml
 autonumber
-title [SEQ G6-03] SEQ 38 — Store Wallet PayOS Top-up (WALLET_TOPUP) & COD -100k Credit Limit
+title [REMOVED / DEPRECATED] [SEQ G6-03] SEQ 38 — Store Wallet PayOS Top-up (WALLET_TOPUP) & COD -100k Credit Limit
 
 actor "StoreOwner" as P1
 participant ":JwtAuthGuard" as P2

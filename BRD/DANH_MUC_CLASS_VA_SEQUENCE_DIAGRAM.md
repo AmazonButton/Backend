@@ -14,7 +14,7 @@
 | `CLS G3` | `[CLS G3] Group Overview — IoT Devices, BLE & Telemetry` | [cls-g3-iot-devices-telemetry.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g3-iot-devices-telemetry.puml) | `SEQ G3-01`..`G3-04` |
 | `CLS G4` | `[CLS G4] Group Overview — Orders, PayOS & Delivery` | [cls-g4-orders-payment-delivery.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g4-orders-payment-delivery.puml) | `SEQ G4-01`..`G4-06` |
 | `CLS G5` | `[CLS G5] Group Overview — Button Rental & Cash Refund` | [cls-g5-rentals-return-refund.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g5-rentals-return-refund.puml) | `SEQ G5-01`..`G5-03` |
-| `CLS G6` | `[CLS G6] Group Overview — Store Wallet & Payout` | [cls-g6-store-wallet-payout.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g6-store-wallet-payout.puml) | `SEQ G6-01`..`G6-03` |
+| `CLS G6` | `[CLS G6] Group Overview — Store Wallet & Payout` | [cls-g6-store-wallet-payout.puml](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-g6-store-wallet-payout.puml) | `SEQ G6-01`..`G6-02` |
 
 ---
 
@@ -66,4 +66,3 @@
 |---|---|---|---|---|
 | `G6-01` | `23` | `[CLS G6-01]` ([cls-23](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-23-store-request-withdrawal.puml)) | `[SEQ G6-01]` ([seq-23](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-23-store-request-withdrawal.puml)) | Cửa hàng tạo yêu cầu rút tiền ví |
 | `G6-02` | `24` | `[CLS G6-02]` ([cls-24](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/cls-24-admin-payout-reconcile.puml)) | `[SEQ G6-02]` ([seq-24](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-24-admin-payout-reconcile.puml)) | Admin duyệt chi PayOS Payout & đối soát |
-| `G6-03` | `38` | *Xem `CLS G6`* | `[SEQ G6-03]` ([seq-38](file:///f:/Learning/SEM9-FPTu/backend/docs/diagrams/seq-38-store-wallet-topup-and-cod-commission.puml)) | Nạp tiền ví `StoreWallet` qua PayOS & giới hạn nợ COD `-100k` |
