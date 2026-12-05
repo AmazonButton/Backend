@@ -60,12 +60,12 @@
 
 ### [ACT02] Đăng ký Cửa hàng & Quản trị Trạng thái Store (`[ACT02] Store Registration & Approval`)
 * **Swimlanes**: `Store Owner` | `ADMIN` | `System`
-* **Luồng chạy đúng theo sơ đồ**:
-  1. **(`Store Owner` → `System`)** Chủ cửa hàng gửi hồ sơ đăng ký Store (`Register Store Owner & Store Info`). `System` tạo bản ghi `User` và `Store` **mặc định ở trạng thái `'ACTIVE'` ngay lập tức** (`Create User & Store (status = ACTIVE)`).
-  2. **(`System` — Decision `Admin Post-Check / Governance?`)**:
-     * **`[No issue (ACTIVE)]`**: Luồng đăng ký bình thường — chủ cửa hàng đi thẳng vào **`Access Store Workspace Directly`** để bắt đầu chuẩn bị bán hàng (`ACT15` / `ACT03`).
-     * **`[Review / Moderate Store]`**: Khi cần hậu kiểm hoặc xử lý vi phạm/yêu cầu quản trị, luồng đi sang lane **`ADMIN`** (`Inspect Store Status & Governance` → Decision `Admin Store Decision?`):
-       * **`[Deactivate / Suspend]`**: `System` chuyển cửa hàng sang **`Set Store INACTIVE (Suspended)`** → Kết thúc.
+* **Luồng chạy đúng theo sơ đồ** *(gồm 2 luồng độc lập)*:
+  1. **Luồng 1 — Đăng ký mở Store mới (`Store Owner` → `System` → `Store Owner`)**:
+     * Chủ cửa hàng gửi hồ sơ đăng ký (`Register Store Owner & Store Info`) → `System` tạo `User` và `Store` ở trạng thái **`ACTIVE` ngay lập tức** (`Create User & Store (status = ACTIVE)`) → Chủ cửa hàng đi thẳng vào **`Access Store Workspace Directly`** để chuẩn bị bán hàng (`ACT15` / `ACT03`) → Kết thúc (không cần Admin duyệt).
+  2. **Luồng 2 — Hậu kiểm / Quản trị độc lập của Admin (`ADMIN` → `System`)** *(chỉ chạy khi Admin chủ động kiểm tra/xử lý)*:
+     * `ADMIN` kiểm tra danh sách Store (`Inspect Store Status & Governance`) → Decision `Admin Store Decision?`:
+       * **`[Deactivate / Suspend]`**: `System` chuyển Store sang **`Set Store INACTIVE (Suspended)`** → Kết thúc.
        * **`[Re-Activate]`**: `System` chạy song song **`Set Store ACTIVE`** + **`Activate Owner User & Clear Cache`**, rồi cho chủ cửa hàng vào **`Enter Active Store Workspace`** → Kết thúc.
 
 ---

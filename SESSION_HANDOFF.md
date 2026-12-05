@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Separate Store Registration & Admin Post-Check Into Independent Flows in ACT02
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-02-store-onboarding-approval.puml`, Draw.io tab `page_act02_store_onboarding_approval`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT02]`): removed `d_pending` decision from registration so `Store Owner` goes directly `Create User & Store (status = ACTIVE)` -> `Access Store Workspace Directly`, while `ADMIN` governance (`INACTIVE` suspend / `ACTIVE` re-activate) starts from an independent `n_init_adm` entry point.
+
 ### [2026-12-05] Align ACT02 With Immediate ACTIVE Store Creation & Admin Post-Check Governance
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

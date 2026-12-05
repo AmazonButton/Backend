@@ -15,7 +15,6 @@ state "ADMIN" as page_act02_store_onboarding_approval_lane_1 {
 }
 state "System" as page_act02_store_onboarding_approval_lane_2 {
   state "Create User & Store (status = ACTIVE)" as a_create_rec
-  state "Admin Post-Check / | Governance?" as d_pending <<choice>>
   state "Set Store INACTIVE (Suspended)" as a_rej_db
   state "Set Store ACTIVE" as a_app_db
   state "Activate Owner User & Clear Cache" as a_app_noti
@@ -23,10 +22,10 @@ state "System" as page_act02_store_onboarding_approval_lane_2 {
 
 [*] --> a_reg_store
 a_reg_store --> a_create_rec
-a_create_rec --> d_pending
-d_pending --> a_direct : "[No issue (ACTIVE)]"
+a_create_rec --> a_direct
 a_direct --> [*]
-d_pending --> a_view_q : "[Review / Moderate Store]"
+
+[*] --> a_view_q : "[Independent Admin Governance]"
 a_view_q --> d_adm_dec
 d_adm_dec --> a_rej_db : "[Deactivate / Suspend]"
 a_rej_db --> [*]

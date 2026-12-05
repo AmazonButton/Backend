@@ -33916,6 +33916,9 @@
         <mxCell id="page_act02_store_onboarding_approval_lane_1" parent="page_act02_store_onboarding_approval_pool" style="swimlane;horizontal=1;startSize=36;fillColor=#F1F3F5;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontStyle=1;fontSize=11;html=1;swimlaneFillColor=#FFFFFF;" value="ADMIN" vertex="1">
           <mxGeometry height="1271" width="430" x="430" y="32" as="geometry" />
         </mxCell>
+        <mxCell id="n_init_adm" parent="page_act02_store_onboarding_approval_lane_1" style="ellipse;fillColor=#000000;strokeColor=#000000;html=1;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="156" y="150" as="geometry" />
+        </mxCell>
         <mxCell id="a_view_q" parent="page_act02_store_onboarding_approval_lane_1" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Inspect Store Status &amp; Governance&lt;/b&gt;" vertex="1">
           <mxGeometry height="78" width="264" x="83" y="478" as="geometry" />
         </mxCell>
@@ -33927,9 +33930,6 @@
         </mxCell>
         <mxCell id="a_create_rec" parent="page_act02_store_onboarding_approval_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Create User &amp; Store (status = ACTIVE)&lt;/b&gt;" vertex="1">
           <mxGeometry height="63" width="264" x="83" y="251" as="geometry" />
-        </mxCell>
-        <mxCell id="d_pending" parent="page_act02_store_onboarding_approval_lane_2" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;Admin Post-Check /&lt;br&gt;Governance?&lt;/b&gt;" vertex="1">
-          <mxGeometry height="64" width="166" x="132" y="364" as="geometry" />
         </mxCell>
         <mxCell id="a_rej_db" parent="page_act02_store_onboarding_approval_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Set Store INACTIVE (Suspended)&lt;/b&gt;" vertex="1">
           <mxGeometry height="63" width="268" x="79" y="607" as="geometry" />
@@ -33966,15 +33966,8 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_act02_store_onboarding_approval_e3" edge="1" parent="1" source="a_create_rec" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="d_pending" value="">
+        <mxCell id="page_act02_store_onboarding_approval_e3" edge="1" parent="1" source="a_create_rec" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="a_direct" value="">
           <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="page_act02_store_onboarding_approval_e4" edge="1" parent="1" source="d_pending" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="a_direct" value="[No issue (ACTIVE)]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="255" y="514" />
-            </Array>
-          </mxGeometry>
         </mxCell>
         <mxCell id="page_act02_store_onboarding_approval_e5" edge="1" parent="1" source="a_direct" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" target="n_end" value="">
           <mxGeometry relative="1" as="geometry">
@@ -33984,7 +33977,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_act02_store_onboarding_approval_e6" edge="1" parent="1" source="d_pending" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" target="a_view_q" value="[Review / Moderate Store]">
+        <mxCell id="page_act02_store_onboarding_approval_e6" edge="1" parent="1" source="n_init_adm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;" target="a_view_q" value="[Optional Post-Check]">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="page_act02_store_onboarding_approval_e7" edge="1" parent="1" source="a_view_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="d_adm_dec" value="">
