@@ -29108,7 +29108,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="page_dep_01_production" name="[DEP 01] Production Deployment (UML)">
-    <mxGraphModel dx="1240" dy="2288" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2680" pageHeight="1520" math="0" shadow="0">
+    <mxGraphModel dx="2377" dy="2992" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2680" pageHeight="1520" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -29118,7 +29118,7 @@
         <mxCell id="page_dep_01_production_env_browser" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.04;darkOpacity2=0.08;size=10;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.3;verticalAlign=top;align=center;spacingTop=5;fontColor=#0F172A;fontSize=10.2;" value="&lt;i&gt;&amp;laquo;executionEnvironment&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Web Browser (Web Bluetooth)&lt;/b&gt;" vertex="1">
           <mxGeometry height="140" width="312" x="72" y="170" as="geometry" />
         </mxCell>
-        <mxCell id="page_dep_01_production_art_spa" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=13;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;spa: dist/index.html, assets/*.js&lt;/b&gt;&lt;br/&gt;React 18 · Vite 6" vertex="1">
+        <mxCell id="page_dep_01_production_art_spa" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=13;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="r" vertex="1">
           <mxGeometry height="64" width="274" x="90" y="228" as="geometry" />
         </mxCell>
         <mxCell id="page_dep_01_production_env_mobile" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.04;darkOpacity2=0.08;size=10;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.3;verticalAlign=top;align=center;spacingTop=5;fontColor=#0F172A;fontSize=10.2;" value="&lt;i&gt;&amp;laquo;executionEnvironment&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Android / iOS OS&lt;/b&gt;" vertex="1">
@@ -29151,7 +29151,7 @@
         <mxCell id="page_dep_01_production_env_cf" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.04;darkOpacity2=0.08;size=10;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.3;verticalAlign=top;align=center;spacingTop=5;fontColor=#0F172A;fontSize=10.2;" value="&lt;i&gt;&amp;laquo;executionEnvironment&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Cloudflare V8 Isolate Runtime&lt;/b&gt;" vertex="1">
           <mxGeometry height="220" width="312" x="552" y="490" as="geometry" />
         </mxCell>
-        <mxCell id="page_dep_01_production_art_worker" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=13;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;worker: worker.js (wrangler.toml)&lt;/b&gt;&lt;br/&gt;• Edge CORS &amp;amp; 60s public cache&lt;br/&gt;• 70% N3 / 15% N1 / 15% N2 + Failover&lt;br/&gt;• Cron */5m keep-alive" vertex="1">
+        <mxCell id="page_dep_01_production_art_worker" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=13;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;worker: worker.js (wrangler.toml)&lt;/b&gt;&lt;br&gt;• Edge CORS &amp;amp; 60s public cache&lt;br&gt;• Cron */5m keep-alive" vertex="1">
           <mxGeometry height="142" width="274" x="570" y="548" as="geometry" />
         </mxCell>
         <mxCell id="page_dep_01_production_dev_n1" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Render Node-1 Primary (backend-fae8.onrender.com)&lt;/b&gt;" vertex="1">
@@ -29166,7 +29166,7 @@
         <mxCell id="page_dep_01_production_art_n1_cron" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=13;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;workers: @nestjs/schedule &amp;amp; BullMQ (degraded fallback)&lt;/b&gt;&lt;br/&gt;OrdersLifecycle · RentalExpiry · BankRefund · Outbox" vertex="1">
           <mxGeometry height="86" width="400" x="1072" y="324" as="geometry" />
         </mxCell>
-        <mxCell id="page_dep_01_production_dev_n3" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;AWS EC2 Node-3 Ubuntu (54.253.62.160 · ap-southeast-2)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_dep_01_production_dev_n3" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;&lt;b&gt;AWS EC2 Node-3 Ubuntu&amp;nbsp;&lt;/b&gt;" vertex="1">
           <mxGeometry height="330" width="490" x="1027" y="780" as="geometry" />
         </mxCell>
         <mxCell id="page_dep_01_production_env_n3" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.04;darkOpacity2=0.08;size=10;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.3;verticalAlign=top;align=center;spacingTop=5;fontColor=#0F172A;fontSize=10.2;" value="&lt;i&gt;&amp;laquo;executionEnvironment&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Nginx Reverse Proxy + PM2 (Node.js 20 · PORT 5000)&lt;/b&gt;" vertex="1">
@@ -29178,19 +29178,19 @@
         <mxCell id="page_dep_01_production_art_n3_pm2" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=13;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;pm2: backend-node3 &amp;rarr; dist/src/main.js&lt;/b&gt;&lt;br/&gt;Static Whitelisted IP PayOS Payouts &amp;amp; Refund Sync + 15% API" vertex="1">
           <mxGeometry height="90" width="400" x="1072" y="982" as="geometry" />
         </mxCell>
-        <mxCell id="page_dep_01_production_dev_pg" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Managed PostgreSQL Cloud (Neon.tech / Supabase)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_dep_01_production_dev_pg" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;&lt;b&gt;Managed PostgreSQL Cloud (Supabase)&lt;/b&gt;" vertex="1">
           <mxGeometry height="240" width="410" x="1690" y="110" as="geometry" />
         </mxCell>
         <mxCell id="page_dep_01_production_env_pg" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.04;darkOpacity2=0.08;size=10;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.3;verticalAlign=top;align=center;spacingTop=5;fontColor=#0F172A;fontSize=10.2;" value="&lt;i&gt;&amp;laquo;executionEnvironment&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;PostgreSQL 16 + PgBouncer&lt;/b&gt;" vertex="1">
           <mxGeometry height="160" width="362" x="1712" y="170" as="geometry" />
         </mxCell>
-        <mxCell id="page_dep_01_production_db_pg" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=center;verticalAlign=middle;" value="&lt;b&gt;smart_order_db (73 tables)&lt;/b&gt;&lt;br/&gt;Prisma 5.22 · Outbox &amp;amp; Audit Ledger" vertex="1">
+        <mxCell id="page_dep_01_production_db_pg" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=center;verticalAlign=middle;" value="&lt;b&gt;smart_order_db&amp;nbsp;&lt;/b&gt;&lt;br&gt;Prisma 5.22 · Outbox &amp;amp; Audit Ledger" vertex="1">
           <mxGeometry height="90" width="306" x="1740" y="224" as="geometry" />
         </mxCell>
-        <mxCell id="page_dep_01_production_dev_redis" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;&amp;laquo;device&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Redis Cloud Server (Managed TLS)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_dep_01_production_dev_redis" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.10;size=14;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.6;verticalAlign=top;align=center;spacingTop=6;fontColor=#0F172A;fontSize=11;" value="&lt;i&gt;«device»&lt;/i&gt;&lt;br&gt;&lt;b&gt;Redis Cloud Server&amp;nbsp;&lt;/b&gt;" vertex="1">
           <mxGeometry height="240" width="410" x="1690" y="390" as="geometry" />
         </mxCell>
-        <mxCell id="page_dep_01_production_env_redis" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.04;darkOpacity2=0.08;size=10;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.3;verticalAlign=top;align=center;spacingTop=5;fontColor=#0F172A;fontSize=10.2;" value="&lt;i&gt;&amp;laquo;executionEnvironment&amp;raquo;&lt;/i&gt;&lt;br/&gt;&lt;b&gt;Redis 7 Engine (noeviction)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_dep_01_production_env_redis" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.04;darkOpacity2=0.08;size=10;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.3;verticalAlign=top;align=center;spacingTop=5;fontColor=#0F172A;fontSize=10.2;" value="&lt;i&gt;«executionEnvironment»&lt;/i&gt;&lt;br&gt;&lt;b&gt;Redis 7 Engine&amp;nbsp;&lt;/b&gt;" vertex="1">
           <mxGeometry height="160" width="362" x="1712" y="450" as="geometry" />
         </mxCell>
         <mxCell id="page_dep_01_production_db_redis" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.2;fontColor=#0F172A;fontSize=9.6;align=center;verticalAlign=middle;" value="&lt;b&gt;ioredis Cache &amp;amp; Rate-Limit&lt;/b&gt;&lt;br/&gt;BullMQ mail-queue · Pub/Sub ws:auth:revoke" vertex="1">
@@ -29276,10 +29276,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_dep_01_production_e_13" edge="1" parent="1" source="page_dep_01_production_art_n1_api" style="html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;exitX=1;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;edgeStyle=orthogonalEdgeStyle;" target="page_dep_01_production_db_redis" value="TCP 6379 (TLS rediss://)">
+        <mxCell id="page_dep_01_production_e_13" edge="1" parent="1" source="page_dep_01_production_art_n1_api" style="html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;exitX=0.998;exitY=0.758;exitDx=0;exitDy=0;exitPerimeter=0;edgeStyle=orthogonalEdgeStyle;" target="page_dep_01_production_db_redis" value="TCP 6379 (TLS rediss://)">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1590" y="312" />
+              <mxPoint x="1590" y="289" />
               <mxPoint x="1590" y="549" />
             </Array>
           </mxGeometry>
@@ -29322,8 +29322,8 @@
         <mxCell id="page_dep_01_production_e_20" edge="1" parent="1" source="page_dep_01_production_art_n1_api" style="html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;exitX=1.001;exitY=0.383;exitDx=0;exitDy=0;exitPerimeter=0;edgeStyle=orthogonalEdgeStyle;" target="page_dep_01_production_ext_goong" value="HTTPS 443 (Maps REST)">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1600" y="254" />
-              <mxPoint x="1600" y="70" />
+              <mxPoint x="1570" y="254" />
+              <mxPoint x="1570" y="70" />
               <mxPoint x="2160" y="70" />
               <mxPoint x="2160" y="477" />
             </Array>
@@ -29332,8 +29332,8 @@
         <mxCell id="page_dep_01_production_e_21" edge="1" parent="1" source="page_dep_01_production_art_n1_api" style="html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;exitX=1.003;exitY=0.478;exitDx=0;exitDy=0;exitPerimeter=0;edgeStyle=orthogonalEdgeStyle;" target="page_dep_01_production_ext_media" value="HTTPS 443 (Presigned S3 / Cloudinary)">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1610" y="263" />
-              <mxPoint x="1610" y="90" />
+              <mxPoint x="1590" y="263" />
+              <mxPoint x="1590" y="90" />
               <mxPoint x="2150" y="90" />
               <mxPoint x="2150" y="653" />
             </Array>
@@ -29664,7 +29664,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="page_dep_02_docker_staging" name="[DEP 02] Docker Staging Deployment (UML)">
-    <mxGraphModel dx="1426" dy="883" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1200" math="0" shadow="0">
+    <mxGraphModel dx="2037" dy="1261" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -29754,8 +29754,13 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_dep_02_docker_staging_e_4" edge="1" parent="1" source="page_dep_02_docker_staging_st_fw" style="html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_dep_02_docker_staging_st_be_art" value="HTTP 5000 (HMAC-SHA256 /api/v1/iot/*)">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="page_dep_02_docker_staging_e_4" edge="1" parent="1" source="page_dep_02_docker_staging_st_fw" style="html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;edgeStyle=orthogonalEdgeStyle;" target="page_dep_02_docker_staging_st_be_art" value="HTTP 5000 (HMAC-SHA256 /api/v1/iot/*)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="880" y="616" />
+              <mxPoint x="880" y="440" />
+            </Array>
+          </mxGeometry>
         </mxCell>
         <mxCell id="page_dep_02_docker_staging_e_5" edge="1" parent="1" source="page_dep_02_docker_staging_st_fe_art" style="curved=1;html=1;strokeColor=#1E293B;strokeWidth=1.4;endArrow=none;startArrow=none;fontColor=#0F172A;fontSize=9.5;labelBackgroundColor=#FFFFFF;" target="page_dep_02_docker_staging_st_be_art" value="HTTP 5000 (Docker bridge)">
           <mxGeometry relative="1" as="geometry">
@@ -31310,7 +31315,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="sf_01_customer_clean" name="[SF 01] Customer Screen Flow">
-    <mxGraphModel dx="3383" dy="1104" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="820" math="0" shadow="0">
+    <mxGraphModel dx="3026" dy="883" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="820" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -32956,13 +32961,13 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="page_alg_03_edge_weighted_failover_title" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=#FFFFFF;strokeColor=none;fontColor=#0F172A;" value="&lt;b&gt;Flowchart – Algorithm 3 DirectorWeightedFailoverDispatch (ALG-03)&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;For Developers (R4 Section 3.3 · Cloudflare Worker): Weighted origin routing (70/15/15% (N3/N1/N2)), unhealthy cooldown, and 3-way cascading failover loop.&lt;/font&gt;" vertex="1">
+        <mxCell id="page_alg_03_edge_weighted_failover_title" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=#FFFFFF;strokeColor=none;fontColor=#0F172A;" value="&lt;b&gt;Flowchart – Algorithm 3 DirectorWeightedFailoverDispatch (ALG-03)&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#475569&quot;&gt;For Developers (R4 Section 3.3 · Cloudflare Worker): Weighted origin routing (80/20% (N3/N1)), unhealthy cooldown, and 2-way cascading failover loop.&lt;/font&gt;" vertex="1">
           <mxGeometry x="40" y="16" width="1520" height="48" as="geometry" />
         </mxCell>
         <mxCell id="page_alg_03_edge_weighted_failover_start" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#1E293B;strokeColor=#1E293B;fontColor=#FFFFFF;" value="" vertex="1">
           <mxGeometry x="606" y="90" width="28" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="page_alg_03_edge_weighted_failover_in_note" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.1;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;Input:&lt;/b&gt; HTTP Request (method, url, headers, body),&lt;br/&gt;Origins { N1 Render, N2 Render, N3 AWS }, unhealthyOriginUntil Map" vertex="1">
+        <mxCell id="page_alg_03_edge_weighted_failover_in_note" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=12;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.1;fontColor=#0F172A;fontSize=9.6;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=14;" value="&lt;b&gt;Input:&lt;/b&gt; HTTP Request (method, url, headers, body),&lt;br/&gt;Origins { N1 Render, N3 AWS }, unhealthyOriginUntil Map" vertex="1">
           <mxGeometry x="880" y="74" width="460" height="60" as="geometry" />
         </mxCell>
         <mxCell id="page_alg_03_edge_weighted_failover_d_opt" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#334155;strokeWidth=1.3;fontColor=#0F172A;fontSize=9.8;align=center;verticalAlign=middle;" value="request.method ==&lt;br/&gt;&quot;OPTIONS&quot;?" vertex="1">
@@ -32974,7 +32979,7 @@
         <mxCell id="page_alg_03_edge_weighted_failover_stop_opt" parent="1" style="ellipse;shape=endState;fillColor=#1E293B;strokeColor=#1E293B;fontColor=#FFFFFF;" value="" vertex="1">
           <mxGeometry x="18" y="175" width="28" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="page_alg_03_edge_weighted_failover_s1" parent="1" style="rounded=1;arcSize=34;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.3;fontColor=#0F172A;fontSize=10.2;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;1&lt;/b&gt;&amp;nbsp; Pick candidateOrigins: PayoutStaticIP &amp;rarr; [N3,N1,N2]; 3rdParty &amp;rarr; [N1,N3,N2]; else 70/15/15% (N3/N1/N2)" vertex="1">
+        <mxCell id="page_alg_03_edge_weighted_failover_s1" parent="1" style="rounded=1;arcSize=34;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.3;fontColor=#0F172A;fontSize=10.2;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;1&lt;/b&gt;&amp;nbsp; Pick candidateOrigins: PayoutStaticIP/SMTP &amp;rarr; [N3,N1]; 3rdParty &amp;rarr; [N1,N3]; else 80/20% (N3/N1)" vertex="1">
           <mxGeometry x="450" y="256" width="340" height="58" as="geometry" />
         </mxCell>
         <mxCell id="page_alg_03_edge_weighted_failover_s2" parent="1" style="rounded=1;arcSize=34;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#334155;strokeWidth=1.3;fontColor=#0F172A;fontSize=10.2;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=10;" value="&lt;b&gt;2&lt;/b&gt;&amp;nbsp; ordered = prioritizeHealthyOrigins(candidateOrigins, now); clone bodyBuffer; attempt = 0" vertex="1">
@@ -34639,7 +34644,7 @@
         <mxCell id="page_act05_rental_and_handover_e20" edge="1" parent="1" source="a_take_btn" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="n_end" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="note-20261202-final-act05" value="&lt;b&gt;Cập nhật 02/12/2026 (Cuối ngày): Gộp Tiền thuê + Cọc &amp; Kích hoạt khi bàn giao&lt;/b&gt;&lt;br/&gt;• Thanh toán 1 lần gồm Tiền thuê kỳ đầu (RENT) + Tiền cọc (DEPOSIT) qua RENTAL_INITIAL.&lt;br/&gt;• Hủy trước khi nhận nút (PENDING_HANDOVER) -&gt; hoàn 100% Tiền cọc + Tiền thuê.&lt;br/&gt;• Khi bàn giao nút (handoverRental): kích hoạt gói ACTIVE &amp; gửi WS + Notif RENTAL_ACTIVATED." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="note-20261202-final-act05" value="&lt;b&gt;Cập nhật 02/12/2026 (Cuối ngày): Gộp Tiền thuê + Cọc &amp; Kích hoạt khi bàn giao&lt;/b&gt;&lt;br/&gt;• Luồng khách tự đặt từ xa (/rentals/order) &amp; PayOS deposit đã đóng; tạo đơn tại quầy (CASH_STORE) gồm Tiền thuê + Cọc (RENTAL_INITIAL).&lt;br/&gt;• Hủy trước khi nhận nút (PENDING_HANDOVER) -&gt; hoàn 100% Tiền cọc + Tiền thuê.&lt;br/&gt;• Khi bàn giao nút (handoverRental): kích hoạt gói ACTIVE &amp; gửi WS + Notif RENTAL_ACTIVATED." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="1970" width="580" height="86" as="geometry" />
         </mxCell>
       </root>
@@ -36308,7 +36313,7 @@
         <mxCell id="page_act13_return_and_deposit_refund_e21" edge="1" parent="1" source="a_cus_done" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=1.3;fontColor=#000000;fontSize=9.5;labelBackgroundColor=#FFFFFF;align=center;verticalAlign=middle;endArrow=block;endFill=1;" target="n_end" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="note-20261202-p2-act13" value="&lt;b&gt;2026-12-02 PM Sync: 2-Step Staff Return &amp; Auto-Payout&lt;/b&gt;&lt;br/&gt;• Step 1: Customer creates return request (PENDING_RECEIPT).&lt;br/&gt;• Step 2: SYSTEM_STAFF collects directly, inspects condition (GOOD 0%, MINOR_DAMAGE 30%,&lt;br/&gt;  SEVERE_DAMAGE 70-100%), detaches button, creates DepositRefund &amp; auto-dispatches&lt;br/&gt;  approveDepositRefundTx -&gt; PENDING_PAYOUT (or REFUNDED if 100% deducted)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="note-20261202-p2-act13" value="&lt;b&gt;2026-12-02 PM Sync: 2-Step Staff Return &amp; Auto-Payout&lt;/b&gt;&lt;br/&gt;• Step 1: Customer creates return request (PENDING_RECEIPT).&lt;br/&gt;• Step 2: SYSTEM_STAFF collects directly, inspects condition (GOOD 0%, MINOR_DAMAGE 30%,&lt;br/&gt;  SEVERE_DAMAGE 70-100%), factory-resets button to IN_PLATFORM_WAREHOUSE (UNASSIGNED), creates DepositRefund &amp; auto-dispatches&lt;br/&gt;  approveDepositRefundTx -&gt; PENDING_PAYOUT (or REFUNDED if 100% deducted)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="1728" width="560" height="100" as="geometry" />
         </mxCell>
       </root>
@@ -37690,7 +37695,7 @@
         <mxCell id="page_act19_ble_device_setup_rej_claim" parent="page_act19_ble_device_setup_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Reject 400 / 403 Claim Error&lt;/b&gt;" vertex="1">
           <mxGeometry height="52" width="280" x="540" y="932" as="geometry" />
         </mxCell>
-        <mxCell id="page_act19_ble_device_setup_bind_db" parent="page_act19_ble_device_setup_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Set IN_CUSTOMER_CUSTODY (custodyStoreId=NULL, GPS addr)&lt;/b&gt;" vertex="1">
+        <mxCell id="page_act19_ble_device_setup_bind_db" parent="page_act19_ble_device_setup_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;Set IN_CUSTOMER_CUSTODY &amp; Auto-Link PENDING_HANDOVER Rental&lt;/b&gt;" vertex="1">
           <mxGeometry height="56" width="350" x="55" y="922" as="geometry" />
         </mxCell>
         <mxCell id="page_act19_ble_device_setup_save_cfg" parent="page_act19_ble_device_setup_lane_2" style="rounded=1;arcSize=22;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.4;fontColor=#000000;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b&gt;PUT /devices/:id/customer-config -&gt; Save Product&lt;/b&gt;" vertex="1">
@@ -54833,7 +54838,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="page_seq_14_rental_register_payos_title_1" value="&lt;b&gt;Sequence Diagram [SEQ 14]: Khách đăng ký Thuê nút (/rentals/order + +7d trial) → Tạo Link PayOS → Webhook settleInitialRentalInTx&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontSize=12;align=left;spacingLeft=12;" vertex="1" parent="1">
+        <mxCell id="page_seq_14_rental_register_payos_title_1" value="&lt;b&gt;Sequence Diagram [SEQ 14]: Thuê nút (POST /rentals/order từ xa đã đóng → Chỉ tạo CASH_STORE tại quầy Store)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontSize=12;align=left;spacingLeft=12;" vertex="1" parent="1">
           <mxGeometry x="55" y="20" width="2840" height="40" as="geometry" />
         </mxCell>
         <mxCell id="page_seq_14_rental_register_payos_actor_2" value="Customer" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.8;fontColor=#000000;fontStyle=1;fontSize=11;" vertex="1" parent="1">
@@ -56528,7 +56533,7 @@
             <mxPoint x="0" y="-8" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_18_return_inspect_refund_msg_67" value="12. SQL: BEGIN; SELECT * FROM rental_returns/iot_button/rental_deposits FOR UPDATE;&lt;br/&gt;UPDATE rental_returns SET status=&#39;RECEIVED&#39;; UPDATE iot_button SET inventory_state=&#39;ALLOCATED_TO_STORE&#39;,&lt;br/&gt;status=&#39;INACTIVE&#39;;&lt;br/&gt;INSERT INTO device_movements(CUSTOMER→STORE); INSERT INTO deposit_refunds(PENDING_APPROVAL);&lt;br/&gt;opt (remaining=0) UPDATE button_rentals SET status=&#39;RETURNED&#39;; COMMIT" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
+        <mxCell id="page_seq_18_return_inspect_refund_msg_67" value="12. SQL: BEGIN; SELECT * FROM rental_returns/iot_button/rental_deposits FOR UPDATE;&lt;br/&gt;UPDATE rental_returns SET status=&#39;RECEIVED&#39;; UPDATE iot_button SET inventory_state=&#39;IN_PLATFORM_WAREHOUSE&#39;,&lt;br/&gt;status=&#39;UNASSIGNED&#39;, custody_store_id=NULL;&lt;br/&gt;INSERT INTO device_movements(CUSTOMER→STORE); INSERT INTO deposit_refunds(PENDING_APPROVAL);&lt;br/&gt;opt (remaining=0) UPDATE button_rentals SET status=&#39;RETURNED&#39;; COMMIT" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="2011" y="892" as="sourcePoint" />
             <mxPoint x="2794" y="892" as="targetPoint" />
@@ -61993,7 +61998,7 @@
             <mxPoint x="2034" y="840" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_18" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="UPDATE iot_button SET customer_id, IN_CUSTOMER_CUSTODY, custody_store_id=NULL, can_order=true">
+        <mxCell id="page_seq_30_ble_claim_wifi_setup_msg_18" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="UPDATE iot_button SET customer_id, IN_CUSTOMER_CUSTODY, custody_store_id=NULL, can_order=true + auto-link PENDING_HANDOVER rental">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="1506" y="920" as="sourcePoint" />
@@ -62634,7 +62639,7 @@
             <mxPoint x="426" y="300" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_32_worker_failover_ratelimit_msg_3" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="selectOrigins: PAYOUT-&gt;N3 100%, 3RD-&gt;N1 100%, Core 70% N3 / 15% N1 / 15% N2">
+        <mxCell id="page_seq_32_worker_failover_ratelimit_msg_3" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;align=left;verticalAlign=middle;" value="selectOrigins: PAYOUT/SMTP-&gt;N3 100%, 3RD-&gt;N1 100%, Core 80% N3 / 20% N1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="8" as="offset" />
             <Array as="points">
@@ -62670,7 +62675,7 @@
             <mxPoint x="426" y="530" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="page_seq_32_worker_failover_ratelimit_msg_7" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="mark N2 cooldown (30s) -&gt; Attempt #2 failover: fetch(Node-1)">
+        <mxCell id="page_seq_32_worker_failover_ratelimit_msg_7" edge="1" parent="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeColor=#000000;strokeWidth=1.3;html=1;fontSize=9.5;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=bottom;align=center;" value="mark primary cooldown (30s) -&gt; Attempt #2 failover: fetch(fallback)">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-8" as="offset" />
             <mxPoint x="426" y="605" as="sourcePoint" />
@@ -62765,7 +62770,7 @@
             <mxPoint x="156" y="1170" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="note-20261203-seq32" value="&lt;b&gt;2026-12-03 Code Sync (seq-32)&lt;/b&gt;&lt;br/&gt;• Đồng bộ tỷ lệ Worker 70% N3 / 15% N1 / 15% N2, 100% webhooks về Node-1 &amp; AuthRateLimitGuard." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="note-20261203-seq32" value="&lt;b&gt;2026-12-03 Code Sync (seq-32)&lt;/b&gt;&lt;br/&gt;• Đồng bộ tỷ lệ Worker 80% N3 / 20% N1 (2-Way Failover), 100% webhooks về Node-1 &amp; AuthRateLimitGuard." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="40" y="1230" width="620" height="54" as="geometry" />
         </mxCell>
       </root>
@@ -64723,8 +64728,8 @@
         <mxCell id="be_svc" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;service &amp;amp; workers&lt;/b&gt;&lt;br/&gt;*.service.ts (Business Rules)&lt;br/&gt;OrdersLifecycleWorker&lt;br/&gt;RentalExpiryCronService&lt;br/&gt;PaymentRefundWorkerService&lt;br/&gt;StoreWithdrawalPayoutWorkerService" vertex="1">
           <mxGeometry height="165" width="300" x="930" y="430" as="geometry" />
         </mxCell>
-        <mxCell id="be_repo" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;repository&lt;/b&gt;&lt;br/&gt;*.repository.ts&lt;br/&gt;Parameterized PostgreSQL&lt;br/&gt;SELECT FOR UPDATE &amp;amp; *Tx()" vertex="1">
-          <mxGeometry height="135" width="300" x="930" y="675" as="geometry" />
+        <mxCell id="be_repo" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;repository&lt;/b&gt;&lt;br&gt;*.repository.ts&lt;br&gt;Parameterized PostgreSQL&lt;div&gt;&lt;br/&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="135" width="300" x="930" y="682.5" as="geometry" />
         </mxCell>
         <mxCell id="be_prisma" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;prisma / domain&lt;/b&gt;&lt;br/&gt;PrismaService, schema.prisma&lt;br/&gt;73 Models, Enums &amp;amp; Constraints" vertex="1">
           <mxGeometry height="125" width="300" x="930" y="880" as="geometry" />
@@ -64759,7 +64764,7 @@
         <mxCell id="bm_comm" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;Comms &amp;amp; Analytics&lt;/b&gt;&lt;br/&gt;notifications, media&lt;br/&gt;mail, analytics, websocket" vertex="1">
           <mxGeometry height="155" width="250" x="1956" y="610" as="geometry" />
         </mxCell>
-        <mxCell id="bm_sql" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;Database Migrations &amp;amp; Seed&lt;/b&gt;&lt;br/&gt;prisma/migrations · prisma/seed.ts&lt;br/&gt;BRD/optimize_database_performance_indexes.sql" vertex="1">
+        <mxCell id="bm_sql" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;Database Migrations &amp;amp; Seed&lt;/b&gt;&lt;br&gt;prisma/migrations · prisma/seed.ts&lt;div&gt;&lt;br/&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="120" width="522" x="1684" y="795" as="geometry" />
         </mxCell>
         <mxCell id="pkg_fe" parent="1" style="shape=folder;tabWidth=260;tabHeight=24;tabPosition=left;html=1;whiteSpace=wrap;fontSize=12.5;align=left;verticalAlign=top;spacingLeft=12;spacingTop=28;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;" value="&lt;b&gt;Web Application: Frontend/src (React 18 · TypeScript · Vite 6)&lt;/b&gt;" vertex="1">
@@ -64841,18 +64846,18 @@
           <mxGeometry height="115" width="460" x="870" y="2350" as="geometry" />
         </mxCell>
         <mxCell id="mob_providers" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;providers (6) &amp;amp; widgets (21)&lt;/b&gt;&lt;br/&gt;User, Device, Order, Address&lt;br/&gt;Notification Providers &amp;amp; UI Cards" vertex="1">
-          <mxGeometry height="115" width="410" x="1390" y="2350" as="geometry" />
+          <mxGeometry height="115" width="410" x="1440" y="2350" as="geometry" />
         </mxCell>
         <mxCell id="mob_services" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;services (34 Dart Files)&lt;/b&gt;&lt;br/&gt;ApiClient (401 Refresh) · AuthApiService · GoogleLoginService (Native + Fallback)&lt;br/&gt;BlePairingBridge · SocketIoSystemStaffWarrantyEventSource · GoongService · FCM" vertex="1">
           <mxGeometry height="145" width="830" x="500" y="2520" as="geometry" />
         </mxCell>
         <mxCell id="mob_models" parent="1" style="shape=folder;tabWidth=104;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=top;spacingTop=24;spacingLeft=6;spacingRight=6;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;" value="&lt;b&gt;models (13) &amp;amp; utils (3)&lt;/b&gt;&lt;br/&gt;User, Device, Order, Address&lt;br/&gt;PayOS &amp;amp; Warranty DTOs" vertex="1">
-          <mxGeometry height="145" width="410" x="1390" y="2520" as="geometry" />
+          <mxGeometry height="145" width="410" x="1440" y="2520" as="geometry" />
         </mxCell>
-        <mxCell id="ext_ble_gatt" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=11;align=center;verticalAlign=middle;" value="«external system»&lt;br/&gt;&lt;b&gt;Web / Mobile Bluetooth Client&lt;/b&gt;&lt;br/&gt;BLE GATT 0000FFF0..FFF4" vertex="1">
+        <mxCell id="ext_ble_gatt" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=11;align=center;verticalAlign=middle;" value="«external system»&lt;br&gt;&lt;b&gt;Web / Mobile Bluetooth Client&lt;/b&gt;&lt;div&gt;&lt;br/&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="62" width="440" x="2380" y="120" as="geometry" />
         </mxCell>
-        <mxCell id="ext_edge_api" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=11;align=center;verticalAlign=middle;" value="«external system»&lt;br/&gt;&lt;b&gt;Multi-Cloud Edge API Endpoint&lt;/b&gt;&lt;br/&gt;HTTPS /api/v1/iot/* · /devices/bootstrap" vertex="1">
+        <mxCell id="ext_edge_api" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=11;align=center;verticalAlign=middle;" value="«external system»&lt;br&gt;&lt;b&gt;Multi-Cloud Edge API Endpoint&lt;/b&gt;&lt;br&gt;HTTPS" vertex="1">
           <mxGeometry height="62" width="460" x="2880" y="120" as="geometry" />
         </mxCell>
         <mxCell id="ext_kicad_hw" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;strokeWidth=1.2;fontColor=#000000;fontSize=11;align=center;verticalAlign=middle;" value="«external system»&lt;br/&gt;&lt;b&gt;KiCad PCB Peripherals (V2)&lt;/b&gt;&lt;br/&gt;SW1..3 (IO39-41) · MAX17048 · RGB D1 · BZ1" vertex="1">

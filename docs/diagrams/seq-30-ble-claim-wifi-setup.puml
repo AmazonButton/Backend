@@ -33,7 +33,7 @@ P4 -> P5 : claimViaBle(id, body, req.user)
 P5 -> P6 : claimViaBleAtomicTx(identifier, customerId, actorUserId)
 P6 -> P8 : BEGIN; SELECT * FROM iot_button FOR UPDATE; verify store ACTIVE & !BLOCKED
 P6 -> P8 : UPDATE iot_button SET customer_id, IN_CUSTOMER_CUSTODY, custody_store_id=NULL, can_order=true
-P6 -> P8 : UPSERT store_customer; INSERT device_movements; COMMIT
+P6 -> P8 : Auto-link matching PENDING_HANDOVER rental -> ACTIVE (if present); UPSERT store_customer; INSERT device_movements; COMMIT
 P8 --> P6 : claimedButton
 P6 --> P5 : claimedButton
 P5 --> P4 : buttonDto (invalidate caches)

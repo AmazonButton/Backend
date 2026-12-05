@@ -58,8 +58,8 @@ caption [ACT13] Button Return & Deposit Refund
 note as N_note_20261202_p2_act13
 2026-12-02 PM Sync: 2-Step Staff Return & Auto-Payout
 • Step 1: Customer creates return request (PENDING_RECEIPT).
-• Step 2: SYSTEM_STAFF collects directly, inspects condition (GOOD 0%, MINOR_DAMAGE 30%,
-  SEVERE_DAMAGE 70-100%), detaches button, creates DepositRefund & auto-dispatches
-  approveDepositRefundTx -> PENDING_PAYOUT (or REFUNDED if 100% deducted).
+• Step 2: STORE_OWNER / SYSTEM_STAFF collects directly, inspects condition (GOOD 0%, MINOR_DAMAGE 30%,
+  SEVERE_DAMAGE 70-100%), factory-resets button into IN_PLATFORM_WAREHOUSE (UNASSIGNED, custodyStoreId=NULL),
+  creates DepositRefund & auto-dispatches approveDepositRefundTx -> PENDING_PAYOUT (or REFUNDED if 100% deducted; fallback to Admin if unverified bank).
 end note
 @enduml

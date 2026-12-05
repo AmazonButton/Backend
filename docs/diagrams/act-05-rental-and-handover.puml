@@ -49,7 +49,8 @@ caption [ACT05] Rent IoT Button & Handover
 ' note-20261202-p3-act05
 note as N_note_20261202_p3_act05
   Cập nhật 03/12/2026:
-  • Thanh toán 1 lần gồm Tiền thuê kỳ đầu + Tiền cọc (RENTAL_INITIAL) qua PAYOS hoặc CASH_STORE.
+  • [2026-12-05] Luồng khách tự đặt thuê từ xa (POST /rentals/order) & PayOS deposit đã đóng; tạo hợp đồng thuê tại quầy cửa hàng (CASH_STORE bởi STORE_OWNER).
+  • Thanh toán 1 lần gồm Tiền thuê kỳ đầu + Tiền cọc (RENTAL_INITIAL) tại quầy (CASH_STORE).
   • Chọn cửa hàng nhận nút (pickupStoreId) & nhận thông báo RENTAL_CASH_VISIT_CREATED / RENTAL_CASH_COLLECTED.
   • Hủy trước khi nhận nút (PENDING_HANDOVER) -> hoàn 100% Tiền cọc + Tiền thuê.
   • Khi bàn giao nút (handoverRental): kích hoạt gói ACTIVE & gửi WS + Notif RENTAL_ACTIVATED.

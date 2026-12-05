@@ -1,7 +1,11 @@
 @startuml seq-14-rental-register-payos
 !include style.iuml
 autonumber
-title SEQ 14 — Rental Registration (PAYOS / CASH_STORE + Pickup Store) & PayOS Settlement
+title SEQ 14 — Rental Registration (Remote POST /rentals/order Closed -> Store-Only CASH_STORE)
+note over P1, P4
+  [2026-12-05] POST /api/v1/rentals/order now throws 400 BadRequestException:
+  remote customer & PayOS deposit initiation is closed; rentals are created in-store by STORE_OWNER (CASH_STORE).
+end note
 
 actor "Customer" as P1
 participant ":JwtAuthGuard" as P2

@@ -22,7 +22,7 @@ state "System (DevicesService, Stores & DB)" as page_act19_ble_device_setup_lane
   state "POST /devices/:id/ble-claim (Lock FOR UPDATE)" as page_act19_ble_device_setup_req_claim
   state "Store ACTIVE, Unrented & Not BLOCKED?" as page_act19_ble_device_setup_dec_elig <<choice>>
   state "Reject 400 / 403 Claim Error" as page_act19_ble_device_setup_rej_claim
-  state "Set IN_CUSTOMER_CUSTODY (custodyStoreId=NULL, GPS addr)" as page_act19_ble_device_setup_bind_db
+  state "Set IN_CUSTOMER_CUSTODY & Auto-Link PENDING_HANDOVER Rental" as page_act19_ble_device_setup_bind_db
   state "PUT /devices/:id/customer-config -> Save Product" as page_act19_ble_device_setup_save_cfg
 }
 

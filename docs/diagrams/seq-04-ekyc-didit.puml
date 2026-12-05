@@ -1,7 +1,7 @@
 @startuml seq-04-ekyc-didit
 !include style.iuml
 autonumber
-title SEQ 04 — Verify Identity with Didit
+title [REMOVED / DEPRECATED] SEQ 04 — Verify Identity with Didit (src/identity-verifications deleted)
 
 actor "User" as P1
 participant ":JwtAuthGuard" as P2

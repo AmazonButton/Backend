@@ -1,13 +1,12 @@
 @startuml seq-32-worker-failover-ratelimit
 !include style.iuml
 autonumber
-title SEQ 32 — Cloudflare Worker Multi-Cloud Routing, 3-Way Failover & Rate Limit
+title SEQ 32 — Cloudflare Worker Multi-Cloud Routing, 2-Way Failover & Rate Limit
 
 actor "Client (Web/Mobile/IoT)" as P1
 participant "worker:CloudflareWorker" as P2
 participant "n3:AwsEc2Node3" as P3
 participant "n1:RenderNode1" as P4
-participant "n2:RenderNode2" as P5
 participant ":ExpressRateLimiter" as P6
 participant ":AuthRateLimitGuard" as P7
 participant ":AuthController" as P8
@@ -20,23 +19,19 @@ opt method == OPTIONS
 end
 
 P2 -> P2 : extractOriginatingClientIp() -> set X-Edge-Client-IP, X-Forwarded-For, X-Real-IP & clone bodyBuffer
-alt isPayoutStaticIp (PAYOUT_STATIC_IP_ROUTES)
-  P2 -> P2 : orderedCandidates = prioritizeHealthyOrigins([N3, N1, N2])
+alt isPayoutStaticIp || isMailRoute
+  P2 -> P2 : orderedCandidates = prioritizeHealthyOrigins([N3, N1])
 else isThirdParty (THIRD_PARTY_ROUTES)
-  P2 -> P2 : orderedCandidates = prioritizeHealthyOrigins([N1, N3, N2])
-else Core Business APIs (70% N3 / 15% N1 / 15% N2)
-  P2 -> P2 : orderedCandidates = prioritizeHealthyOrigins(weighted [N3/N1/N2])
+  P2 -> P2 : orderedCandidates = prioritizeHealthyOrigins([N1, N3])
+else Core Business APIs (80% N3 / 20% N1)
+  P2 -> P2 : orderedCandidates = prioritizeHealthyOrigins(weighted [N3/N1])
 end
 
-P2 -> P5 : Attempt #1: fetch(primaryCandidate, AbortSignal.timeout(12000))
+P2 -> P3 : Attempt #1: fetch(primaryCandidate, AbortSignal.timeout(12000))
 alt 502..599 | 12s timeout | network error | 429 cf-mitigated | 429 non-JSON hibernate
-  P5 --> P2 : 429 x-render-routing: hibernate (non-JSON) / 502..599
+  P3 --> P2 : 429 x-render-routing: hibernate (non-JSON) / 502..599
   P2 -> P2 : unhealthyOriginUntil.set(url, now + 30000ms)
-  P2 -> P4 : Attempt #2 failover: fetch(nextCandidate, 12s timeout)
-  alt Attempt #2 also fails
-    P4 --> P2 : 5xx / timeout
-    P2 -> P3 : Attempt #3 failover: fetch(lastCandidate, 12s timeout)
-  end
+  P2 -> P4 : Attempt #2 failover: fetch(fallbackCandidate, 12s timeout)
 else Healthy Origin Response (2xx / 4xx JSON)
   P3 -> P6 : globalLimiter (1000/15m/IP) & authLimiter (60/60s/IP on mutations)
   P6 -> P7 : AuthRateLimitGuard.canActivate() [skipped if NODE_ENV=='test']

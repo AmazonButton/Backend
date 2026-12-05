@@ -1,5 +1,17 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Sync CLS, SEQ, ALG-03 & Activity Diagrams + Activity BRD Doc With Latest Backend
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - **Class & Sequence Diagrams (`docs/diagrams/cls-04`, `seq-04`, `seq-14`, `seq-18`, `cls-30`, `seq-30`, `cls-32`, `seq-32`) + Draw.io**:
+    - Marked `cls-04` & `seq-04` (Didit eKYC) as `[REMOVED / DEPRECATED]` (`src/identity-verifications` deleted).
+    - Updated `seq-14` (`POST /api/v1/rentals/order` remote flow closed -> store-only `CASH_STORE`).
+    - Updated `seq-18` (`confirmReturnReceiptTx` factory-resets returned buttons into `IN_PLATFORM_WAREHOUSE`, `UNASSIGNED`, `custody_store_id=NULL`).
+    - Updated `cls-30` & `seq-30` (aligned `claimViaBle` naming and added `PENDING_HANDOVER` rental auto-link on BLE claim).
+    - Updated `cls-32`, `seq-32`, & Draw.io `page_alg_03_edge_weighted_failover` to `80% AWS N3 / 20% Render N1` with `2-Way Failover` (`N2` removed).
+  - **Activity Diagrams (`docs/diagrams/act-sup-01`, `act-05`, `act-13`, `act-19`) + Draw.io + `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md`**:
+    - Marked `ACT-SUP1` (Didit eKYC) as removed, updated `ACT05` (store-only `CASH_STORE`), `ACT13` (`IN_PLATFORM_WAREHOUSE` factory-reset + `autoPayout` default), `ACT19` (`PENDING_HANDOVER` auto-link), and aligned the Activity table in `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` with Draw.io (`ACT16`–`ACT23`, `ACT-SUP4`).
+
 ### [2026-12-05] Auto-Link Pending Handover Rentals on BLE Claim & QR Pairing
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit` & `npm run build`: exit `0`; `tests/rental-two-step-return-and-inspection.spec.ts`: `7/7` passed; `tests/system-staff-devices-warranty.spec.ts`: `10/10` passed; `tests/iot-factory-reset-and-devices.spec.ts`: `6/6` passed; `tests/rental-renewal-receipt.spec.ts`: passed; `tests/store-rental-customer-lookup-sync.spec.ts`: passed; `tests/platform-button-rental-task4-return-and-deposit-refund.spec.ts`: `5/5` passed; `tests/audit-44-fixes-verification.spec.ts`: checks `1-12` passed before local-host `TEST-DB GUARD`; `tests/rentals-lifecycle-e2e.spec.ts` skipped/failed without live local server on port 3000)
 - **Changes**:

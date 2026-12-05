@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title UML Class Diagram – Didit eKYC Verification ([SEQ 04])
+title [REMOVED / DEPRECATED] UML Class Diagram – Didit eKYC Verification ([SEQ 04] — src/identity-verifications deleted)
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean

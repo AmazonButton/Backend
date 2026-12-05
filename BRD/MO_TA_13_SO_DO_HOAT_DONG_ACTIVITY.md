@@ -25,9 +25,18 @@
 | 15 | `[ACT11] Rental Contract Extension` | `page_act11_rental_extension` | Chính |
 | 16 | `[ACT12] Warranty Intake & Handling` | `page_act12_warranty_handling` | Chính |
 | 17 | `[ACT13] Button Return & Deposit Refund` | `page_act13_return_and_deposit_refund` | Chính |
-| 18 | `[ACT-SUP1] Didit eKYC Verification` | `page_act_sup1_didit_ekyc` | Bổ trợ |
+| 18 | `[ACT-SUP1] Didit eKYC Verification` *(Đã gỡ bỏ khỏi backend & Draw.io)* | `—` | Đã gỡ |
 | 19 | `[ACT-SUP2] Store Cash Voucher Collection` | `page_act_sup2_store_cash_collection` | Bổ trợ |
 | 20 | `[ACT-SUP3] Admin RBAC Grant/Revoke & Account Lock` | `page_act_sup3_admin_rbac_lock` | Bổ trợ |
+| 21 | `[ACT16] Order Payment Refund & Node-3 Sync` | `page_act16_order_payment_refund_payout` | Mở rộng |
+| 22 | `[ACT17] Delivery Shift & COD Handover` | `page_act17_driver_shift_cod_handover` | Mở rộng |
+| 23 | `[ACT18] Address Geocoding & 5km Quote` | `page_act18_address_geocode_5km_quote` | Mở rộng |
+| 24 | `[ACT19] BLE Claim & Wi-Fi Provisioning` | `page_act19_ble_device_setup` | Mở rộng |
+| 25 | `[ACT20] Telemetry, Alerts & Notifications` | `page_act20_iot_telemetry_notifications` | Mở rộng |
+| 26 | `[ACT21] Google Auth & Rate Limit` | `page_act21_phone_google_auth` | Mở rộng |
+| 27 | `[ACT22] Device Template & Batch Deploy` | `page_act22_device_template_deploy` | Mở rộng |
+| 28 | `[ACT23] Overpayment & Excess Resolution` | `page_act23_billing_overpayment_resolution` | Mở rộng |
+| 29 | `[ACT-SUP4] Forgot & Reset Password` | `page_act_sup4_forgot_reset_password` | Bổ trợ |
 
 ---
 
@@ -85,9 +94,9 @@
 ### [ACT05] Thuê Nút bấm IoT & Bàn giao Khách hàng (`[ACT05] Rent IoT Button & Handover`)
 * **Swimlanes**: `Customer` | `ADMIN / Store Owner` | `System`
 * **Luồng chạy**:
-  1. Khách chọn gói thuê nút, số lượng và cửa hàng đại lý. System tạo đơn thuê nháp `ButtonRental ('PENDING_PAYMENT')` và `BillingCharge ('PENDING')`.
-  2. Khách thanh toán tiền cọc/phí qua PayOS (`settleInitialRentalInTx()` -> `PENDING_HANDOVER`) hoặc thu tiền mặt tại quầy qua `StoreCashVoucher` (`ACT-SUP2`, `STORE_CASH_OFFSET`).
-  3. `ADMIN / Store Owner` gán thiết bị vào hợp đồng (`assign-fulfillment` -> `ASSIGNED_TO_RENTAL`) và xác nhận bàn giao vật lý (`handoverRentalButtonsInTx()`), đưa nút sang `IN_CUSTOMER_CUSTODY`, `status = 'ACTIVE'`, `canOrder = true`, ghi sổ tiền cọc và thời hạn hợp đồng (`startDate`, `endDate`).
+  1. **[Cập nhật 05/12/2026]** Luồng khách tự đặt thuê từ xa (`POST /rentals/order`) và khởi tạo PayOS deposit từ xa đã đóng (`400 BadRequestException`). Hợp đồng thuê được tạo trực tiếp tại cửa hàng (`CASH_STORE` bởi `STORE_OWNER`), tạo `ButtonRental ('PENDING_HANDOVER' / 'PENDING_PAYMENT')` và `BillingCharge`.
+  2. Khách nộp tiền thuê + tiền cọc bằng tiền mặt tại quầy qua `CASH_STORE` / `StoreCashVoucher` (`ACT-SUP2`, `STORE_CASH_OFFSET`).
+  3. `ADMIN / Store Owner` gán thiết bị vào hợp đồng (`assign-fulfillment` -> `ASSIGNED_TO_RENTAL`) và xác nhận bàn giao vật lý (`handoverRentalButtonsInTx()`), hoặc khách tự BLE Claim / QR Pairing tự động kích hoạt hợp đồng `PENDING_HANDOVER`, đưa nút sang `IN_CUSTOMER_CUSTODY`, `status = 'ACTIVE'`, `canOrder = true`, ghi sổ tiền cọc và thời hạn hợp đồng (`startDate`, `endDate`).
 
 ---
 
@@ -214,8 +223,8 @@
 * **Swimlanes**: `Customer` | `Store Owner / SYSTEM_STAFF` | `ADMIN / SUPER_ADMIN` | `System & Outbox Worker`
 * **Luồng chạy**:
   1. Khách gửi yêu cầu trả nút (`POST /rentals/:id/return-requests`, chưa bắt buộc có TK NH xác minh ngay lúc gửi) -> `createReturnRequestTx()` tạo `RentalReturn ('PENDING_RECEIPT')` và khóa đặt hàng (`RETURN_IN_TRANSIT`, `canOrder=false`).
-  2. Chủ Store / `SYSTEM_STAFF` nhận nút vật lý, kiểm tra và xác nhận (`confirmReturnReceiptTx()`) -> `RentalReturn = 'RECEIVED'`, nút về `ALLOCATED_TO_STORE / INACTIVE`, khởi tạo `DepositRefund ('PENDING_APPROVAL')` (hoặc đến từ nhánh khóa bảo hành ở `ACT12`).
-  3. **Kiểm tra điều kiện TK NH trước duyệt hoàn tiền**: Nếu `refundAmount > 0` mà Khách chưa có TK NH `VERIFIED`, giữ `DepositRefund` ở `PENDING_APPROVAL` và nhắc khách hoàn tất `«callBehavior» ACT07A` (`Flow Final`).
+  2. Chủ Store / `SYSTEM_STAFF` nhận nút vật lý, kiểm tra (`GOOD` 0%, `MINOR_DAMAGE` 30%, `SEVERE_DAMAGE` 70–100%) và xác nhận (`confirmReturnReceiptTx()`) -> `RentalReturn = 'RECEIVED'`, **factory-reset nút về kho trống hệ thống (`IN_PLATFORM_WAREHOUSE / UNASSIGNED`, xóa `custodyStoreId`)** để có thể cấp phát lại cho cửa hàng khác, đồng thời khởi tạo `DepositRefund ('PENDING_APPROVAL')` (hoặc đến từ nhánh khóa bảo hành ở `ACT12`).
+  3. **Tự động duyệt & Chi hoàn cọc (`autoPayout !== false`)**: Mặc định sau khi xác nhận nhận nút, hệ thống gọi ngay `approveDepositRefundTx()` (nếu `refundAmount > 0` mà Khách chưa có TK NH `VERIFIED`, giữ `DepositRefund` ở `PENDING_APPROVAL` để fallback cho Admin duyệt tay sau khi khách hoàn tất liên kết TK NH ở `ACT07A`).
   4. **Duyệt Tài chính qua `ADMIN / SUPER_ADMIN` (`POST /rentals/refunds/:refundId/approve` — `SYSTEM_STAFF` bị chặn `403`)**:
      * Hệ thống thực hiện **một giao dịch nguyên tử duy nhất `approveDepositRefundTx()`**: khóa `deposit_refunds` & `rental_deposits FOR UPDATE`, chuyển `held_amount -> refund_reserved_amount`, rồi rẽ nhánh theo số tiền hoàn ròng:
        * **Nhánh khấu trừ 100% (`refundAmount == 0`)**: Vẫn **bắt buộc đi qua bước Admin duyệt ở trên**, nhưng bỏ qua kiểm tra TK ngân hàng và bỏ qua bước Outbox chuyển khoản; gán `status = 'REFUNDED'`, `providerReferenceId = 'WARRANTY_DEDUCTION_{id}'` ngay khi commit transaction!
@@ -226,14 +235,8 @@
 
 ---
 
-### [ACT-SUP1] Định danh Điện tử Didit eKYC (`[ACT-SUP1] Didit eKYC Verification`)
-* **Swimlanes**: `User (Customer / Store Owner)` | `System`
-* **Luồng chạy**:
-  1. Người dùng yêu cầu mở phiên eKYC (`POST /identity-verifications/sessions`); hệ thống tạo (hoặc tái sử dụng phiên `PENDING` còn hạn) trên Didit và chuyển `User.kycStatus = 'PENDING'`.
-  2. Khách chụp giấy tờ và quét sinh trắc học liveness trên Hosted URL của Didit.
-  3. Khi nhận webhook `POST /webhooks/didit` (đã xác thực chữ ký HMAC-SHA256 + bảng chống trùng `didit_webhook_events`), hệ thống áp dụng luật chống hạ cấp (`anti-downgrade`):
-     * Nếu `APPROVED` -> khóa `IdentityVerificationSession = 'APPROVED'` và `User.kycStatus = 'APPROVED'`.
-     * Nếu `DECLINED / EXPIRED / IN_REVIEW` -> cập nhật trạng thái phiên tương ứng; riêng `User.kycStatus` chỉ chuyển `'DECLINED'` khi user **không có** bất kỳ phiên `'APPROVED'` còn hiệu lực nào khác.
+### [ACT-SUP1] ~~Định danh Điện tử Didit eKYC~~ *(Đã gỡ bỏ khỏi hệ thống)*
+> **[Cập nhật 05/12/2026]** Module `src/identity-verifications` và các màn hình Didit eKYC đã được gỡ bỏ hoàn toàn khỏi Backend, Web Frontend, Mobile-2 và Draw.io; chỉ giữ lại mục này để đối chiếu lịch sử tài liệu cũ.
 
 ---
 

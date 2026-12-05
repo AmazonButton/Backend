@@ -22,12 +22,14 @@ class StoresController <<controller>> {
 }
 class DevicesService <<service>> {
   - repo : DevicesRepository
-  + bleClaimDevice(id, dto, user) : ButtonDto
+  + claimViaBle(id, dto, user) : ButtonDto
   - assertDeviceAccess(btn, user) : void
 }
 class DevicesRepository <<repository>> {
   - prisma : PrismaService
   + claimViaBleAtomicTx(id, custId, addrId)
+  + autoLinkPendingHandoverRentalTx(btn, custId)
+}
 }
 class IoTButton <<entity>> {
   - buttonId : bigint

@@ -2,7 +2,7 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT-SUP1 — Didit eKYC Identity Verification
+title [REMOVED / DEPRECATED] ACT-SUP1 — Didit eKYC Identity Verification (src/identity-verifications deleted)
 
 state "User (Customer / Store Owner)" as page_act_sup1_didit_ekyc_lane_0 {
   state "Initiate eKYC Verification Request" as a_req
