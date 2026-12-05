@@ -55,7 +55,7 @@ package "IoT Firmware: Hardware/src (ESP32-S3 · C++ / PlatformIO)" as pkg_hw {
 }
 
 package "Edge Gateway: backend/cloudflare-worker" as pkg_edge {
-  package "worker.js (CORS, 60s Cache, 70/15/15% Router, 10-12s Failover)" as edge_w
+  package "worker.js (CORS, 60s Cache, 80/20% Router, 12s Timeout / 30s Cooldown)" as edge_w
 }
 
 be_config ..> be_ctrl : <<configure>>

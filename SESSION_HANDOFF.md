@@ -4,7 +4,7 @@
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:
   - **PlantUML (`docs/diagrams/pkg-01-system-packages.puml`, `sf-01-customer.puml`, `sf-02-store-owner.puml`, `sf-03-system-staff.puml`, `sf-04-admin.puml`)**:
-    - `PKG`: synced counts to `43` REST/Webhook controllers, `57` Frontend `<Route>` paths, and `Mobile-2/lib` `144` `.dart` files (`screens (65)`, `widgets (21)`, `services (34)`).
+    - `PKG`: synced counts to `43` REST/Webhook controllers, `57` Frontend `<Route>` paths, `Mobile-2/lib` `144` `.dart` files (`screens (65)`, `widgets (21)`, `services (34)`), and `Edge Gateway` routing (`80% AWS N3 / 20% Render N1`, `12s` timeout, `30s` cooldown).
     - `SF 01`: removed deleted `UI-17`/`UI-17a` (Didit eKYC), `UI-16a` (2k penny verify), and `[quote <= 5km]` constraint on `/shop` checkout; updated Customer Bank Accounts to `/customer/profile#banking`.
     - `SF 02`: removed `UI-28a` (2k store bank verify) and added `/store/button-orders`, `/store/rentals`, `/store/refunds`, `/store/cashflow`, and `/store/wallet`.
     - `SF 03`: removed `UI-08a` (`Verify Phone`), aligned 1-1 swap condition to `[GROUP_A]`, and added `/system-staff/health`.
