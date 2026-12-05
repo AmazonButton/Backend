@@ -27,7 +27,7 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 | 16 | `[ACT12] Warranty Intake & Handling` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 17 | `[ACT13] Button Return & Deposit Refund` | `page_act13_return_and_deposit_refund` | Chính |
 | 18 | `[ACT-SUP1] Didit eKYC Verification` *(Đã gỡ bỏ khỏi backend & Draw.io)* | `—` | Đã gỡ |
-| 19 | `[ACT-SUP2] Store Cash Voucher Collection` | `page_act_sup2_store_cash_collection` | Bổ trợ |
+| 19 | `[ACT-SUP2] Store Cash Voucher Collection` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 20 | `[ACT-SUP3] Admin RBAC Grant/Revoke & Account Lock` | `page_act_sup3_admin_rbac_lock` | Bổ trợ |
 | 21 | `[ACT16] Order Payment Refund & Node-3 Sync` | `page_act16_order_payment_refund_payout` | Mở rộng |
 | 22 | `[ACT17] Delivery Shift & COD Handover` | `page_act17_driver_shift_cod_handover` | Mở rộng |
@@ -248,12 +248,8 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 
 ---
 
-### [ACT-SUP2] Thu Tiền mặt Tại Quầy Bằng StoreCashVoucher (`[ACT-SUP2] Store Cash Voucher Collection`)
-* **Swimlanes**: `Customer` | `Store Owner` | `System`
-* **Luồng chạy**:
-  1. Khách đang có đơn thuê `PENDING_PAYMENT` tạo mã phiếu thu tại quầy (`POST /rentals/:id/cash-vouchers`). Hệ thống thu hồi các voucher `ACTIVE` cũ của hợp đồng đó sang `REVOKED` và tạo một mã mới `ACTIVE` (TTL 120 phút, lưu `tokenHash`).
-  2. Khách trình mã và thanh toán tiền mặt trực tiếp tại quầy cho Chủ Store.
-  3. Chủ Store bấm thu tiền (`StoreCash.collect`). Hệ thống kiểm tra voucher còn `ACTIVE`, `expires_at > NOW()` và số dư ví `StoreWallet` đủ đối trừ; trong cùng transaction, trừ ví Store (`RENTAL_CASH_COLLECTION_OFFSET`), tiêu dùng voucher sang `CONSUMED`, thanh toán `BillingCharge -> 'PAID'` và bàn giao/kích hoạt thiết bị (`ACT05`).
+### [ACT-SUP2] ~~Thu Tiền mặt Tại Quầy Bằng StoreCashVoucher~~ *(Đã gỡ bỏ)*
+> **[Cập nhật 05/12/2026]** Luồng `StoreCashVoucher` cũ (khách tạo đơn từ xa rồi mang mã phiếu thu tới quầy) đã được gỡ bỏ khỏi Draw.io và thay bằng tạo hợp đồng thuê trực tiếp tại quầy (`CASH_STORE`) trong `[ACT05]`. *(Lưu ý: đây từng là mã phiếu thu tiền mặt tại quầy, không phải voucher giảm giá sản phẩm — phần ưu đãi/giảm giá nằm ở `ProductDiscount` của Store).*
 
 ---
 

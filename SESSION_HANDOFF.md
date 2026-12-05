@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Remove ACT-SUP2 (In-Store Cash Voucher Collection) From Draw.io & Mark Deprecated
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Removed Draw.io tab `page_act_sup2_store_cash_collection` (`ACT-SUP2`) from `BRD/ERD_Level_3_Editable.drawio`.
+  - Marked `docs/diagrams/act-sup-02-store-cash-collection.puml` as `[REMOVED / DEPRECATED]`, updated `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`ACT-SUP2` removed; superseded by direct `CASH_STORE` rental creation in `ACT05`).
+
 ### [2026-12-05] Rename ACT14B Pre-Dispatch Reject Node to Plain Language
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

@@ -2,7 +2,7 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT-SUP2 — In-Store Cash Voucher Collection
+title [REMOVED / DEPRECATED] ACT-SUP2 — In-Store Cash Voucher Collection (Replaced by direct CASH_STORE in ACT05)
 
 state "Customer" as page_act_sup2_store_cash_collection_lane_0 {
   state "Generate In-Store Cash Voucher" as a_req_v
