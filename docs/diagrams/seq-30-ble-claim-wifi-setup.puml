@@ -1,7 +1,7 @@
 @startuml seq-30-ble-claim-wifi-setup
 !include style.iuml
 autonumber
-title SEQ 30 — Web Bluetooth (BLE) Claim, Wi-Fi Verification & Auto Product Binding
+title [SEQ G3-03] SEQ 30 — Web Bluetooth (BLE) Claim, Wi-Fi Verification & Auto Product Binding
 
 actor "Customer" as P1
 participant "web:WhiteDeviceAirPodsModal" as P2

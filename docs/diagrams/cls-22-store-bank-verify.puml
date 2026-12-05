@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title UML Class Diagram – Store Bank Verification & Provider Interface ([SEQ 22])
+title [REMOVED / DEPRECATED] UML Class Diagram – Store Bank Verification & Provider Interface ([SEQ 22])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean

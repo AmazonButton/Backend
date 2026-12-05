@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title UML Class Diagram – 2-Step Button Return Inspection & Deposit Refund ([SEQ 18])
+title [CLS G5-04] UML Class Diagram – 2-Step Button Return Inspection & Deposit Refund ([SEQ 18])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean
@@ -32,7 +32,7 @@ class PayoutWebhookController <<controller>> {
 }
 class RentalsService <<service>> {
   - rentalsRepo : RentalsRepository
-  - payosPayoutService : PayOSPayoutService?
+  - payosPayoutService : CashPayoutService?
   + createReturnRequest(rentalId, buttonId, user) : Promise<any>
   + confirmReturnReceipt(returnId, user, inspectionNote?, options?) : Promise<any>
   + approveDepositRefund(refundId, user) : Promise<any>
@@ -42,7 +42,7 @@ class RentalsService <<service>> {
 class OutboxConsumerService <<worker>> {
   - prisma : PrismaService
   - rentalsRepo : RentalsRepository
-  - payosPayoutService : PayOSPayoutService
+  - payosPayoutService : CashPayoutService
   + onModuleInit() : void
   + processBatch() : Promise<void>
   + reconcilePendingDepositRefundPayouts() : Promise<void>
@@ -101,7 +101,7 @@ DepositRefund --> "1" DepositRefundStatus : status
 
 note left of RentalsService
   BR-DEP-01 (RentalsService): 2-step return — confirmReturnReceipt (STORE_OWNER/SYSTEM_STAFF/ADMIN+) calculates condition/deductionPercent and auto-runs approveDepositRefundTx (autoPayout !== false), with fallback to PENDING_APPROVAL if no verified bank account.
-  BR-DEP-02 (OutboxConsumerService / RentalsService): Outbox & PayoutWebhook confirm PayOS payout idempotently.
+  BR-DEP-02 (OutboxConsumerService / RentalsService): Outbox & PayoutWebhook confirm Cash payout idempotently.
 end note
 
 caption [CLS 18 Proposed] 2-Step Button Return Inspection & Deposit Refund (verified against src/rentals & prisma/schema.prisma)

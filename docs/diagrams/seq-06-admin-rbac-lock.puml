@@ -1,7 +1,7 @@
 @startuml seq-06-admin-rbac-lock
 !include style.iuml
 autonumber
-title SEQ 06 — Manage Roles and Account Access
+title [SEQ G1-04] SEQ 06 — Manage Roles and Account Access
 
 actor "SuperAdmin" as P1
 participant ":AdminController" as P2

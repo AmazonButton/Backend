@@ -1,7 +1,7 @@
 @startuml seq-31-iot-telemetry-notifications
 !include style.iuml
 autonumber
-title SEQ 31 — IoT Telemetry Ingestion, WebSocket Alerts & Notifications CRUD
+title [SEQ G3-04] SEQ 31 — IoT Telemetry Ingestion, WebSocket Alerts & Notifications CRUD
 
 participant "iot:ESP32_Device" as P1
 participant ":HmacAuthGuard" as P2

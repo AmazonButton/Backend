@@ -1,7 +1,7 @@
 @startuml seq-29-analytics-dashboard-cache
 !include style.iuml
 autonumber
-title SEQ 29 — Multi-Role Analytics Dashboard & Redis Cache-Aside
+title [REMOVED / DEPRECATED] SEQ 29 — Multi-Role Analytics Dashboard & Redis Cache-Aside
 
 actor "Actor (Admin / StoreOwner)" as P1
 participant ":JwtAuthGuard" as P2

@@ -1,7 +1,7 @@
 @startuml seq-22-store-bank-verify
 !include style.iuml
 autonumber
-title SEQ 22 — Verify a Store Bank Account
+title [REMOVED / DEPRECATED] SEQ 22 — Verify a Store Bank Account
 
 actor "StoreOwner" as P1
 participant ":StoreBankAccountsController" as P2

@@ -1,7 +1,7 @@
 @startuml seq-25-order-payment-refund-payout-sync
 !include style.iuml
 autonumber
-title SEQ 25 — Store Owner / Admin Order Refund Payout, Hold/Debit & Reconciliation
+title [SEQ G4-06] SEQ 25 — Store Owner / Admin Order Refund Payout, Hold/Debit & Reconciliation
 
 actor "StoreOwner" as P1
 actor "SuperAdmin" as P2

@@ -1,7 +1,7 @@
 @startuml seq-12-cancel-or-change-payment
 !include style.iuml
 autonumber
-title Sequence Diagram [SEQ 12]: Hủy Đơn hàng (Cancel + Release Inventory) hoặc Đổi Phương thức Thanh toán (PAYOS ↔ COD)
+title [SEQ G4-04] Sequence Diagram [SEQ 12]: Hủy Đơn hàng (Cancel + Release Inventory) hoặc Đổi Phương thức Thanh toán (PAYOS ↔ COD)
 
 actor "Actor (Customer/Owner)" as P1
 participant ":JwtAuthGuard" as P2

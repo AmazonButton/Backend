@@ -1,7 +1,7 @@
 @startuml seq-24-admin-payout-reconcile
 !include style.iuml
 autonumber
-title SEQ 24 — Admin Store Payout (Sync / Outbox Worker), Webhook & Reconciliation
+title [SEQ G6-02] SEQ 24 — Admin Store Payout (Sync / Outbox Worker), Webhook & Reconciliation
 
 actor "SuperAdmin" as P1
 participant ":AdminController" as P2

@@ -1,7 +1,7 @@
 @startuml seq-33-phone-google-auth-media
 !include style.iuml
 autonumber
-title SEQ 33 — Google OAuth & Avatar/Store Logo Upload
+title [SEQ G1-05] SEQ 33 — Google OAuth & Avatar/Store Logo Upload
 
 actor "User / StoreOwner" as P1
 participant ":AuthRateLimitGuard" as P2

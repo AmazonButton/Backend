@@ -1,7 +1,7 @@
 @startuml seq-36-legacy-handover-overpayment
 !include style.iuml
 autonumber
-title SEQ 36 — Legacy Shipper Takeover/Settle & Admin Overpayment / Excess Refund Resolution
+title [REMOVED / DEPRECATED] SEQ 36 — Legacy Shipper Takeover/Settle & Admin Overpayment / Excess Refund Resolution
 
 actor "StoreOwner" as P1
 actor "SuperAdmin" as P2

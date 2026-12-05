@@ -1,7 +1,7 @@
 @startuml seq-01-register-verify-email
 !include style.iuml
 autonumber
-title SEQ 01 — Register and Verify Email
+title [SEQ G1-01] SEQ 01 — Register and Verify Email
 
 actor "User" as P1
 participant ":AuthRateLimitGuard" as P2

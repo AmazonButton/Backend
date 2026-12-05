@@ -1,7 +1,7 @@
 @startuml seq-13-owner-process-deliver-pod
 !include style.iuml
 autonumber
-title Sequence Diagram [SEQ 13]: Owner Xử lý đơn → Upload POD → Nhận giao (claim) → Hoàn tất kèm POD / Thất bại
+title [SEQ G4-05] Sequence Diagram [SEQ 13]: Owner Xử lý đơn → Upload POD → Nhận giao (claim) → Hoàn tất kèm POD / Thất bại
 
 actor "StoreOwner" as P1
 participant ":MediaController" as P2

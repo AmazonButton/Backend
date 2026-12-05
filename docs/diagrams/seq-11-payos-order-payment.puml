@@ -1,7 +1,7 @@
 @startuml seq-11-payos-order-payment
 !include style.iuml
 autonumber
-title Sequence Diagram [SEQ 11]: Thanh toán Đơn hàng qua PayOS (create-link + Race-Safe Lock + PayOS Webhook + Atomic Confirmation)
+title [SEQ G4-03] Sequence Diagram [SEQ 11]: Thanh toán Đơn hàng qua PayOS (create-link + Race-Safe Lock + PayOS Webhook + Atomic Confirmation)
 
 actor "Customer" as P1
 participant ":JwtAuthGuard" as P2

@@ -1,7 +1,7 @@
 @startuml seq-05-admin-store-approval
 !include style.iuml
 autonumber
-title Sequence Diagram [SEQ 05]: Admin Duyệt hoặc Từ chối Cửa hàng (POST /admin/stores/:id/approve, /reject)
+title [REMOVED / DEPRECATED] Sequence Diagram [SEQ 05]: Admin Duyệt hoặc Từ chối Cửa hàng (POST /admin/stores/:id/approve, /reject)
 
 actor "SuperAdmin" as P1
 participant ":JwtAuthGuard" as P2

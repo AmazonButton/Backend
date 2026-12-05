@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title UML Class Diagram – Hardware Warranty Intake, 1-to-1 Swap & Lock ([SEQ 19])
+title [REMOVED / DEPRECATED] UML Class Diagram – Hardware Warranty Intake, 1-to-1 Swap & Lock ([SEQ 19])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean

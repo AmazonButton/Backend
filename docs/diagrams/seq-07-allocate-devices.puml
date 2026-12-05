@@ -1,7 +1,7 @@
 @startuml seq-07-allocate-devices
 !include style.iuml
 autonumber
-title Sequence Diagram [SEQ 07]: SYSTEM_STAFF Cấp phát Nút IoT về Cửa hàng (POST /api/v1/devices/allocate-store)
+title [SEQ G3-01] Sequence Diagram [SEQ 07]: SYSTEM_STAFF Cấp phát Nút IoT về Cửa hàng (POST /api/v1/devices/allocate-store)
 
 actor "SystemStaff" as P1
 participant ":JwtAuthGuard" as P2

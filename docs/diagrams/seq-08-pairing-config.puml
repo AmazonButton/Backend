@@ -1,7 +1,7 @@
 @startuml seq-08-pairing-config
 !include style.iuml
 autonumber
-title SEQ 08 — Button Pairing, Provisioning & Customer Config
+title [SEQ G3-02] SEQ 08 — Button Pairing, Provisioning & Customer Config
 
 actor "Customer" as P1
 participant ":JwtAuthGuard" as P2

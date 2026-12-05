@@ -1,7 +1,7 @@
 @startuml seq-19-warranty-tickets
 !include style.iuml
 autonumber
-title SEQ 19 — Hardware Warranty Intake, Deadlock-Free 1-to-1 Swap & Device Lock
+title [REMOVED / DEPRECATED] SEQ 19 — Hardware Warranty Intake, Deadlock-Free 1-to-1 Swap & Device Lock
 
 actor "StaffOrOwner" as P1
 actor "SystemStaff" as P2

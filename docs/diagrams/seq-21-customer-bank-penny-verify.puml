@@ -1,7 +1,7 @@
 @startuml seq-21-customer-bank-penny-verify
 !include style.iuml
 autonumber
-title SEQ 21 — Verify a Customer Bank Account
+title [REMOVED / DEPRECATED] SEQ 21 — Verify a Customer Bank Account
 
 actor "Customer" as P1
 participant ":CustomersController" as P2

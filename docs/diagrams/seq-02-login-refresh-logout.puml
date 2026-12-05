@@ -1,7 +1,7 @@
 @startuml seq-02-login-refresh-logout
 !include style.iuml
 autonumber
-title SEQ 02 — Login, Refresh and Logout
+title [SEQ G1-02] SEQ 02 — Login, Refresh and Logout
 
 actor "User" as P1
 participant ":AuthRateLimitGuard" as P2

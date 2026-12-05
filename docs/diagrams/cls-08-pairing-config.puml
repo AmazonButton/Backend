@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title UML Class Diagram – Button Pairing & Store Re-Mapping ([SEQ 08])
+title [CLS G3-02] UML Class Diagram – Button Pairing & Store Re-Mapping ([SEQ 08])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean

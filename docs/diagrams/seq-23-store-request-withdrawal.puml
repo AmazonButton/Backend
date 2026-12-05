@@ -1,7 +1,7 @@
 @startuml seq-23-store-request-withdrawal
 !include style.iuml
 autonumber
-title Sequence Diagram [SEQ 23]: Store Tạo Yêu cầu Rút tiền (POST /api/v1/store/wallet/withdrawals + LockStoreWallet FOR UPDATE)
+title [SEQ G6-01] Sequence Diagram [SEQ 23]: Store Tạo Yêu cầu Rút tiền (POST /api/v1/store/wallet/withdrawals + LockStoreWallet FOR UPDATE)
 
 actor "StoreOwner" as P1
 participant ":JwtAuthGuard" as P2

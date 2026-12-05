@@ -1,7 +1,7 @@
 @startuml seq-28-customer-address-5km-quote
 !include style.iuml
 autonumber
-title SEQ 28 — Customer Address Geocoding, Store Discovery & 5km Delivery Quote
+title [SEQ G2-03] SEQ 28 — Customer Address Geocoding, Store Discovery & 5km Delivery Quote
 
 actor "Customer" as P1
 participant ":CustomerAddressesController" as P2

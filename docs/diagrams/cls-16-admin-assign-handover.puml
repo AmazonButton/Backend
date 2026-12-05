@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title UML Class Diagram – Rental Device Fulfillment Assignment & Handover ([SEQ 16])
+title [CLS G5-03] UML Class Diagram – Rental Device Fulfillment Assignment & Handover ([SEQ 16])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean
@@ -11,10 +11,10 @@ interface CanActivate <<interface>> {
 class RolesGuard <<guard>> {
   + canActivate(ctx : ExecutionContext) : boolean
 }
-class AdminRentalsController <<controller>> {
+class SystemStaffRentalsController <<controller>> {
   - rentalsService : RentalsService
   + assignFulfillment(id, dto, req)
-  + adjustDurationAdmin(id, dto, req)
+  + adjustDurationStaff(id, dto, req)
 }
 class RentalsController <<controller>> {
   - rentalsService : RentalsService
@@ -24,7 +24,7 @@ class RentalsService <<service>> {
   - repo : RentalsRepository
   + assignFulfillment(rentalId, btnId, admin)
   + confirmHandover(rentalId, actor) : RentalDto
-  + adjustRentalDurationAdmin(id, days)
+  + adjustRentalDurationStaff(id, days)
 }
 class RentalsRepository <<repository>> {
   - prisma : PrismaService
@@ -63,7 +63,7 @@ enum RentalStatus <<enumeration>> {
 }
 
 RolesGuard ..|> CanActivate
-AdminRentalsController --> "1" RentalsService
+SystemStaffRentalsController --> "1" RentalsService
 RentalsController --> "1" RentalsService
 RentalsService --> "1" RentalsRepository
 RentalsService ..> ButtonRental
@@ -77,5 +77,5 @@ note left of RentalsService
   BR-RNT-04 (RentalsRepository): Handover sets custodyStoreId = null & IN_CUSTOMER_CUSTODY
 end note
 
-caption AdminRentalsController và RentalsService khóa nút kho trung tâm ở bước assign-fulfillment trước khi chuyển quyền giữ thiết bị cho khách hàng.
+caption SystemStaffRentalsController và RentalsService khóa nút kho trung tâm ở bước assign-fulfillment trước khi chuyển quyền giữ thiết bị cho khách hàng.
 @enduml

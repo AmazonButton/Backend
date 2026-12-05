@@ -1,7 +1,7 @@
 @startuml seq-20-store-subscription
 !include style.iuml
 autonumber
-title Sequence Diagram [SEQ 20]: Store Mua/Gia hạn Gói Dịch vụ (Ví StoreWallet hoặc PayOS renew-charge + Webhook)
+title [SEQ G2-01] Sequence Diagram [SEQ 20]: Store Mua/Gia hạn Gói Dịch vụ (Ví StoreWallet hoặc PayOS renew-charge + Webhook)
 
 actor "StoreOwner" as P1
 participant ":StoreSubscriptionsController" as P2

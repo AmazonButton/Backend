@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title UML Class Diagram – Edge Worker Failover & Dual-Bucket Rate Limit ([SEQ 32])
+title [REMOVED / DEPRECATED] UML Class Diagram – Edge Worker Failover & Dual-Bucket Rate Limit ([SEQ 32])
 
 class EdgeTrafficDirector <<service>> {
   - UNHEALTHY_COOLDOWN_MS : int = 30000

@@ -1,7 +1,7 @@
 @startuml seq-34-quick-reorder-and-workers
 !include style.iuml
 autonumber
-title SEQ 34 — Mobile Quick Reorder, OrdersLifecycleWorker (5s) & RentalExpiryCronService (10m)
+title [REMOVED / DEPRECATED] SEQ 34 — Mobile Quick Reorder, OrdersLifecycleWorker (5s) & RentalExpiryCronService (10m)
 
 actor "Customer" as P1
 participant ":OrdersController" as P2

@@ -1,7 +1,7 @@
 @startuml seq-39-websocket-auth-and-room-isolation
 !include style.iuml
 autonumber
-title SEQ 39 — WebSocket Auth Handshake, Room Isolation & Cross-Node Revocation
+title [REMOVED / DEPRECATED] SEQ 39 — WebSocket Auth Handshake, Room Isolation & Cross-Node Revocation
 
 actor "Client (Web / Mobile)" as P1
 participant ":EventsGateway" as P2

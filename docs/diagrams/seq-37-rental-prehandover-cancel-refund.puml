@@ -1,7 +1,7 @@
 @startuml seq-37-rental-prehandover-cancel-refund
 !include style.iuml
 autonumber
-title SEQ 37 — Pre-Handover Rental Cancellation & 100% Bundle Refund (RENT + DEPOSIT)
+title [REMOVED / DEPRECATED] SEQ 37 — Pre-Handover Rental Cancellation & 100% Bundle Refund (RENT + DEPOSIT)
 
 actor "Customer / Admin" as P1
 participant ":JwtAuthGuard" as P2

@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title UML Class Diagram – Customer Bank 2,000 VND Penny Verify & Refund ([SEQ 21])
+title [REMOVED / DEPRECATED] UML Class Diagram – Customer Bank 2,000 VND Penny Verify & Refund ([SEQ 21])
 
 class CustomersController <<controller>> {
   - custService : CustomersService

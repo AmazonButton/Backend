@@ -1,7 +1,7 @@
 @startuml seq-15-store-cash-collection
 !include style.iuml
 autonumber
-title Sequence Diagram [SEQ 15]: Khách tạo Cash Voucher → Store Preview → Thu tiền mặt cấn trừ StoreWallet (+ Bàn giao ngay)
+title [SEQ G5-02] Sequence Diagram [SEQ 15]: Khách tạo Cash Voucher → Store Preview → Thu tiền mặt cấn trừ StoreWallet (+ Bàn giao ngay)
 
 actor "Customer" as P1
 actor "StoreOwner" as P2

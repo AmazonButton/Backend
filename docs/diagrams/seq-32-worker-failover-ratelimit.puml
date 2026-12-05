@@ -1,7 +1,7 @@
 @startuml seq-32-worker-failover-ratelimit
 !include style.iuml
 autonumber
-title SEQ 32 — Cloudflare Worker Multi-Cloud Routing, 2-Way Failover & Rate Limit
+title [REMOVED / DEPRECATED] SEQ 32 — Cloudflare Worker Multi-Cloud Routing, 2-Way Failover & Rate Limit
 
 actor "Client (Web/Mobile/IoT)" as P1
 participant "worker:CloudflareWorker" as P2

@@ -3,7 +3,7 @@
 skinparam linetype ortho
 hide circle
 skinparam classAttributeIconSize 0
-title UML Class Diagram – Customer Address & Goong 5km Delivery Quote ([SEQ 28])
+title [CLS G2-03] UML Class Diagram – Customer Address & Goong 5km Delivery Quote ([SEQ 28])
 
 interface CanActivate <<interface>> {
   + canActivate(ctx : ExecutionContext) : boolean

@@ -1,7 +1,7 @@
 @startuml seq-09-iot-order
 !include style.iuml
 autonumber
-title Sequence Diagram [SEQ 09]: Khách bấm nút IoT Đặt hàng (HmacAuthGuard + Idempotency Lease + Goong 5km + Order TX)
+title [SEQ G4-01] Sequence Diagram [SEQ 09]: Khách bấm nút IoT Đặt hàng (HmacAuthGuard + Idempotency Lease + Goong 5km + Order TX)
 
 actor "Customer" as P1
 participant "iot:IoTButtonDevice" as P2

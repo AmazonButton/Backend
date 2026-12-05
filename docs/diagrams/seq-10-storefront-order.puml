@@ -1,7 +1,7 @@
 @startuml seq-10-storefront-order
 !include style.iuml
 autonumber
-title Sequence Diagram [SEQ 10]: Khách đặt hàng trên Website (OptionalJwt + IdempotencyInterceptor + CreateStorefrontOrderTx)
+title [SEQ G4-02] Sequence Diagram [SEQ 10]: Khách đặt hàng trên Website (OptionalJwt + IdempotencyInterceptor + CreateStorefrontOrderTx)
 
 actor "Buyer (User/Guest)" as P1
 participant ":OptionalJwtAuthGuard" as P2
