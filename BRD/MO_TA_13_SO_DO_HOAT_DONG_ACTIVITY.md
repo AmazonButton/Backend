@@ -60,12 +60,12 @@
 
 ### [ACT02] Đăng ký Cửa hàng & Quản trị Trạng thái Store (`[ACT02] Store Registration & Approval`)
 * **Swimlanes**: `Store Owner` | `ADMIN` | `System`
-* **Luồng chạy đúng theo sơ đồ**:
-  1. **(`Store Owner` → `System`)** Chủ cửa hàng gửi hồ sơ đăng ký Store (`Register Store Owner & Store Info`). `System` tạo bản ghi `User` và `Store` **mặc định ở trạng thái `'ACTIVE'` ngay lập tức** (`Create User & Store (status = ACTIVE)`).
-  2. **(`System` — Decision `Admin Post-Check / Governance?`)**:
-     * **`[No issue (ACTIVE)]`**: Luồng đăng ký bình thường — chủ cửa hàng đi thẳng vào **`Access Store Workspace Directly`** để bắt đầu chuẩn bị bán hàng (`ACT15` / `ACT03`).
-     * **`[Review / Moderate Store]`**: Khi cần hậu kiểm hoặc xử lý vi phạm/yêu cầu quản trị, luồng đi sang lane **`ADMIN`** (`Inspect Store Status & Governance` → Decision `Admin Store Decision?`):
-       * **`[Deactivate / Suspend]`**: `System` chuyển cửa hàng sang **`Set Store INACTIVE (Suspended)`** → Kết thúc.
+* **Luồng chạy đúng theo sơ đồ** *(gồm 2 luồng độc lập)*:
+  1. **Luồng 1 — Đăng ký mở Store mới (`Store Owner` → `System` → `Store Owner`)**:
+     * Chủ cửa hàng gửi hồ sơ đăng ký (`Register Store Owner & Store Info`) → `System` tạo `User` và `Store` ở trạng thái **`ACTIVE` ngay lập tức** (`Create User & Store (status = ACTIVE)`) → Chủ cửa hàng đi thẳng vào **`Access Store Workspace Directly`** để chuẩn bị bán hàng (`ACT15` / `ACT03`) → Kết thúc (không cần Admin duyệt).
+  2. **Luồng 2 — Hậu kiểm / Quản trị độc lập của Admin (`ADMIN` → `System`)** *(chỉ chạy khi Admin chủ động kiểm tra/xử lý)*:
+     * `ADMIN` kiểm tra danh sách Store (`Inspect Store Status & Governance`) → Decision `Admin Store Decision?`:
+       * **`[Deactivate / Suspend]`**: `System` chuyển Store sang **`Set Store INACTIVE (Suspended)`** → Kết thúc.
        * **`[Re-Activate]`**: `System` chạy song song **`Set Store ACTIVE`** + **`Activate Owner User & Clear Cache`**, rồi cho chủ cửa hàng vào **`Enter Active Store Workspace`** → Kết thúc.
 
 ---
@@ -93,11 +93,12 @@
 
 ### [ACT04] Nhập kho Nút bấm & Cấp phát Về Cửa hàng (`[ACT04] Warehouse Intake & Button Allocation`)
 * **Swimlanes**: `SYSTEM_STAFF / ADMIN` | `Store Owner` | `System`
-* **Luồng chạy**:
-  1. `SYSTEM_STAFF / ADMIN` nhập lô thiết bị, cấu hình mẫu nút bấm và kiểm tra chất lượng phần cứng/firmware (`QC`).
-  2. Nút lỗi QC chuyển `status = 'MAINTENANCE'`; nút đạt được cấp khóa bí mật và đưa vào `IN_PLATFORM_WAREHOUSE`.
-  3. `SYSTEM_STAFF / ADMIN` thực hiện cấp phát cho Store mục tiêu (`allocate-store`) -> `inventoryState = 'ALLOCATED_TO_STORE'`.
-  4. Chủ Store nhận hàng vật lý và gọi `confirm-receipt`, chốt quyền quản lý tại Store ở trạng thái `ALLOCATED_TO_STORE`, `status = 'INACTIVE'`, `canOrder = false`.
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`SYSTEM_STAFF / ADMIN` → `System`)** Nhân viên/Admin nhập từng nút, sinh hàng loạt (`POST /devices/batch-generate`), hoặc import CSV (`POST /devices/bulk-import`) → `System` kiểm tra không trùng `deviceId`, sinh khóa bí mật và lưu nút vào kho trống hệ thống (`IN_PLATFORM_WAREHOUSE`, `UNASSIGNED`). *(Không có bước kiểm tra QC phần cứng).*
+  2. **(`SYSTEM_STAFF / ADMIN` → `System`)** Chọn Store đích và danh sách `deviceIds` để cấp phát (`POST /devices/allocate-store`) → `System` chạy song song (`Fork/Join`):
+     * Kiểm tra Store đích `ACTIVE`, khóa `SELECT ... FOR UPDATE` các `deviceIds` tồn tại/hợp lệ và gán `storeId`, `custodyStoreId`, `inventoryState = 'ALLOCATED_TO_STORE'`.
+     * Gửi thông báo & sự kiện WebSocket `devices:allocated` tới Store Owner.
+  3. **(`Store Owner` → `System`)** Chủ Store nhận thông báo/lô nút được phân bổ → `System` ghi lịch sử `DeviceMovement` & phát WebSocket cập nhật kho Store (`ALLOCATED_TO_STORE`, `status = 'UNASSIGNED' / 'INACTIVE'`, `canOrder = false`) → Kết thúc.
 
 ---
 

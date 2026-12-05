@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Remove Non-Existent Hardware QC / MAINTENANCE Step From ACT04
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-04-warehouse-allocate-buttons.puml`, Draw.io tab `page_act04_warehouse_allocate_buttons`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT04]`): removed `Perform Hardware & Firmware QC`, `Hardware QC Passed?`, and `Quarantine Failed Units (MAINTENANCE)` to match `src/devices/devices.service.ts` & `devices.repository.ts` (`Provision Keys & Insert Warehouse` -> `Select Store & Allocate Stock` -> `Validate Store/Stock & Allocate (ALLOCATED_TO_STORE)`).
+
 ### [2026-12-05] Revert ACT02 to Single-Flow Decision Version (ae56161)
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:
