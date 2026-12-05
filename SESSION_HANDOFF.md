@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Remove ACT-SUP3 (Admin RBAC Grant/Revoke & Account Lock) From Draw.io & Mark Deprecated
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Removed Draw.io tab `page_act_sup3_admin_rbac_lock` (`ACT-SUP3`) from `BRD/ERD_Level_3_Editable.drawio`.
+  - Marked `docs/diagrams/act-sup-03-admin-rbac-lock.puml` as `[REMOVED / DEPRECATED]` and updated `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md`.
+
 ### [2026-12-05] Remove ACT-SUP2 (In-Store Cash Voucher Collection) From Draw.io & Mark Deprecated
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

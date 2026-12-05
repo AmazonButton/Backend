@@ -28,7 +28,7 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 | 17 | `[ACT13] Button Return & Deposit Refund` | `page_act13_return_and_deposit_refund` | Chính |
 | 18 | `[ACT-SUP1] Didit eKYC Verification` *(Đã gỡ bỏ khỏi backend & Draw.io)* | `—` | Đã gỡ |
 | 19 | `[ACT-SUP2] Store Cash Voucher Collection` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
-| 20 | `[ACT-SUP3] Admin RBAC Grant/Revoke & Account Lock` | `page_act_sup3_admin_rbac_lock` | Bổ trợ |
+| 20 | `[ACT-SUP3] Admin RBAC Grant/Revoke & Account Lock` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 21 | `[ACT16] Order Payment Refund & Node-3 Sync` | `page_act16_order_payment_refund_payout` | Mở rộng |
 | 22 | `[ACT17] Delivery Shift & COD Handover` | `page_act17_driver_shift_cod_handover` | Mở rộng |
 | 23 | `[ACT18] Address Geocoding & 5km Quote` | `page_act18_address_geocode_5km_quote` | Mở rộng |
@@ -253,18 +253,8 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 
 ---
 
-### [ACT-SUP3] Admin Cấp/Thu hồi Quyền Platform & Khóa Tài khoản Realtime (`[ACT-SUP3] Admin RBAC Grant/Revoke & Account Lock`)
-* **Swimlanes**: `SUPER_ADMIN` | `System` | `Target User`
-* **Luồng chạy**:
-  1. `SUPER_ADMIN` thực hiện cấp vai trò platform (`POST /admin/users/:id/platform-role`), thu hồi vai trò (`DELETE /admin/users/:id/platform-role`), hoặc khóa/mở khóa tài khoản (`POST /admin/users/:id/toggle-status`).
-  2. Hệ thống khóa dòng user (`lockUserForWatermark` `FOR UPDATE`) và kiểm tra xung đột bắt buộc:
-     * Chặn sửa/thu hồi đối với **Bootstrap SuperAdmin** (`403 BOOTSTRAP_SUPER_ADMIN_PROTECTED`).
-     * Chặn gán `SYSTEM_STAFF` cho người đang sở hữu Store (`409 ROLE_CONFLICT_STORE_OWNER`).
-  3. Cập nhật bảng `PlatformMembership` theo cơ chế append-only (cấp mới = `REVOKED` dòng cũ + `INSERT` dòng `ACTIVE` mới) hoặc đảo `User.status ('ACTIVE' <-> 'INACTIVE')`; hai nhánh cập nhật hội tụ qua nút **Merge** trước khi kiểm tra thu hồi phiên.
-  4. **Thu hồi Phiên & Ngắt Socket Realtime (khi Grant / Revoke / Lock -> `INACTIVE`)**:
-     * Trong cùng transaction DB: nâng cột `users.tokens_invalid_before = GREATEST(...)` và đánh dấu `refresh_tokens.is_revoked = true`, sau đó `COMMIT`.
-     * Hậu commit: `EventsGateway.disconnectUserSockets(userId)` gửi sự kiện `'auth:revoked'` tới các kết nối hiện tại trên node cục bộ đồng thời phát qua Redis PubSub `'ws:auth:revoke'` để tất cả các instance backend khác đồng loạt ngắt WebSocket của người dùng đó.
-  5. Lần gọi API / Refresh Token / kết nối WebSocket tiếp theo bị `JwtStrategy` và `AuthService.refresh` chặn `401 Unauthorized` (do `iat <= tokensInvalidBefore` hoặc `status != ACTIVE`), buộc Target User phải đăng nhập lại (`ACT01`) để nhận đúng quyền mới (nếu tài khoản đang mở).
+### [ACT-SUP3] ~~Admin Cấp/Thu hồi Quyền Platform & Khóa Tài khoản Realtime~~ *(Đã gỡ bỏ)*
+> **[Cập nhật 05/12/2026]** Sơ đồ `[ACT-SUP3]` đã được gỡ bỏ khỏi Draw.io và tài liệu theo cấu trúc báo cáo mới.
 
 ---
 

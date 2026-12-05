@@ -2,7 +2,7 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT-SUP3 — Platform RBAC Management & Real-Time Session Lock
+title [REMOVED / DEPRECATED] ACT-SUP3 — Platform RBAC Management & Real-Time Session Lock
 
 state "SUPER_ADMIN" as page_act_sup3_admin_rbac_lock_lane_0 {
   state "Submit Role or Account Status Action" as adm_req
