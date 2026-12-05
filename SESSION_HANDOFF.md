@@ -1,5 +1,12 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Split ACT14 Into ACT14A (COD Cancel) & ACT14B (PayOS Cancel & Refund)
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Created `docs/diagrams/act-14a-cod-order-cancel.puml` & Draw.io tab `page_act14a_cod_order_cancel` (`[ACT14A] COD Order Cancellation & Stock Release`: Customer/Owner/Admin cancel COD -> System validate & release reserved stock).
+  - Created `docs/diagrams/act-14b-payos-order-cancel-refund.puml` & converted Draw.io tab `page_act14_order_cancel_switch_late_receipt` into `page_act14b_payos_order_cancel_refund` (`[ACT14B] PayOS Order Cancel, Late Receipt & Refund`, purely PayOS).
+  - Marked `docs/diagrams/act-14-order-cancel-switch-late-receipt.puml` as `[SPLIT -> ACT14A & ACT14B]` and updated `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md`.
+
 ### [2026-12-05] Update ACT14: Remove Payment Switch & Bank Verification; Refund to PayOS Sender Bank
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

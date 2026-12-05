@@ -20,7 +20,8 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 | 10 | `[ACT08A] Website Storefront Order & Checkout` | `page_act08a_web_storefront_order` | Chính |
 | 11 | `[ACT08B] IoT Button Order Placement` | `page_act08b_iot_button_order` | Chính |
 | 12 | `[ACT09] Order Processing & Delivery POD` | `page_act09_order_process_deliver_pod` | Chính |
-| 13 | `[ACT14] Order Cancellation, Payment Switch & Late Receipt` | `page_act14_order_cancel_switch_late_receipt` | Chính |
+| 13a | `[ACT14A] COD Order Cancellation & Stock Release` | `page_act14a_cod_order_cancel` | Chính |
+| 13b | `[ACT14B] PayOS Order Cancel, Late Receipt & Refund` | `page_act14b_payos_order_cancel_refund` | Chính |
 | 14 | `[ACT10] Store Withdrawal & PayOS Payout` | `page_act10_store_withdrawal_payout` | Chính |
 | 15 | `[ACT11] Rental Contract Extension` | `page_act11_rental_extension` | Chính |
 | 16 | `[ACT12] Warranty Intake & Handling` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
@@ -175,19 +176,28 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 
 ---
 
-### [ACT14] Hủy Đơn (COD & PayOS) & Hoàn Tiền Về Tài Khoản Nguồn PayOS (`[ACT14] Order Cancellation, Late PayOS Receipt & Direct Sender-Bank Refund`)
+### [ACT14A] Hủy Đơn COD & Hoàn Tồn Kho (`[ACT14A] COD Order Cancellation & Stock Release`)
+* **Swimlanes**: `Customer` | `Owner / Admin` | `System`
+* **Luồng chạy đúng theo sơ đồ**:
+  1. **(`System` — Decision `Cancellation Actor?`)** Khách (`[Customer / IoT]`) hoặc Chủ Store / Admin (`[Owner / Admin]`) gửi yêu cầu hủy đơn `COD`, hội tụ qua nút **Merge**.
+  2. **(`System` — Decision `Cancellation Allowed?`)** Kiểm tra trạng thái đơn `COD` và cửa sổ hủy (`Validate COD Order State & Cancel Window`):
+     * **`[false]`**: Từ chối hủy (`403 / 409`) → Kết thúc.
+     * **`[true]`**: Hủy đơn `COD` và hoàn trả toàn bộ số lượng sản phẩm đang giữ chỗ (`reserved_quantity`) trở về kho (`Cancel COD Order & Release Reserved Stock`) → Kết thúc *(không phát sinh giao dịch hoàn tiền)*.
+
+---
+
+### [ACT14B] Hủy Đơn PayOS, Tiền Đến Muộn & Hoàn Tiền Về Tài Khoản Nguồn (`[ACT14B] PayOS Order Cancel, Late Receipt & Refund`)
 * **Swimlanes**: `Customer` | `Owner / Admin / SUPER_ADMIN` | `System` | `PayOS` *(toàn bộ nhánh hội tụ đều đi qua nút UML Merge tương ứng trước action/decision kế tiếp)*
 * **Luồng chạy đúng theo sơ đồ**:
-  1. **Nhánh A — Hủy Đơn (áp dụng cho cả `COD` và `PayOS`)**:
-     * Phân nhánh tác nhân (`Customer / IoT` vs `Owner / Admin`) rồi hội tụ qua Merge trước khi kiểm tra cửa sổ hủy & trạng thái đơn (`Cancel / Reject Order (COD & PayOS) & Release Stock`).
-     * Khi hủy/từ chối thành công, hệ thống **luôn hoàn trả lại số lượng sản phẩm tồn kho giữ chỗ (`reserved_quantity`) về kho** (cho cả đơn `COD` lẫn `PayOS`), đồng thời hủy link PayOS nếu đang `PENDING`.
-     * **Decision `Was Order Paid via PayOS?`**:
-       * **`[false: COD / unpaid -> stock restored]`**: Với đơn `COD` (hoặc `PayOS` chưa trả tiền), **không phát sinh hoàn tiền** — chỉ hoàn số lượng sản phẩm về kho là kết thúc.
-       * **`[true: PayOS PAID -> ORDER_REFUND]`**: Nếu đơn `PayOS` đã thanh toán, tạo nghĩa vụ `PaymentRefundObligation ('ORDER_REFUND')` để hoàn tiền.
-  2. **Nhánh B — Xử lý PayOS Webhook Muộn / Trùng Chuyển Khoản**:
-     * Xác thực chữ ký HMAC, kiểm tra `data.code`: nếu không `00` thì đánh dấu `FAILED`; nếu `00` thì ghi nhận sổ cái `PaymentOrderReceipt` (gồm thông tin số tài khoản ngân hàng người chuyển từ PayOS) và phân loại `ORDER_REFUND` hoặc `EXCESS_DUPLICATE`.
+  1. **Nhánh A — Hủy Đơn `PayOS` (`[Cancel PayOS Order]`)**:
+     * Phân nhánh tác nhân (`Customer / IoT` vs `Owner / Admin`) → hội tụ qua **Merge** → kiểm tra cửa sổ hủy & trạng thái đơn (`Cancel PayOS Order & Release Stock`, luôn hoàn trả tồn kho giữ chỗ về kho) và hủy link PayOS nếu đang `PENDING`.
+     * **Decision `Was PayOS Order Paid?`**:
+       * **`[false: unpaid -> stock restored]`**: Đơn `PayOS` chưa thanh toán thì kết thúc ngay sau khi hoàn kho.
+       * **`[true: PayOS PAID -> ORDER_REFUND]`**: Tạo nghĩa vụ `PaymentRefundObligation ('ORDER_REFUND')` để hoàn tiền.
+  2. **Nhánh B — Xử lý PayOS Webhook Muộn / Trùng Chuyển Khoản (`[Late / Duplicate Webhook]`)**:
+     * Xác thực chữ ký HMAC, kiểm tra `data.code`: nếu không `00` thì đánh dấu `FAILED`; nếu `00` thì ghi nhận sổ cái `PaymentOrderReceipt` (gồm số tài khoản ngân hàng người chuyển từ PayOS) và phân loại `ORDER_REFUND` hoặc `EXCESS_DUPLICATE`.
   3. **Nhánh C — Chi Hoàn Tiền Về Đúng Số Tài Khoản Đã Chuyển Vào**:
-     * Không cần bước kiểm tra/verify tài khoản ngân hàng người nhận trước như cũ: `System` **lấy trực tiếp số tài khoản ngân hàng nguồn đã chuyển khoản thanh toán PayOS** (`Resolve Sender Bank Account from PayOS Receipt & Claim`), rồi phát lệnh PayOS Payout (`Run Preflight Check & Dispatch Payout`) và đối soát (`Hold for Payout Reconciliation` / `Settle Verified Refund`) → Kết thúc.
+     * Không cần bước verify tài khoản ngân hàng người nhận trước: `System` lấy trực tiếp số tài khoản ngân hàng nguồn từ biên nhận PayOS (`Resolve Sender Bank Account from PayOS Receipt & Claim`), rồi phát lệnh PayOS Payout (`Run Preflight Check & Dispatch Payout`) và đối soát → Kết thúc.
 
 ---
 

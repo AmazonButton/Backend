@@ -2,7 +2,7 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT14 — Order Cancellation, Late PayOS Receipt & Direct Sender-Bank Refund
+title [SPLIT -> ACT14A & ACT14B] ACT14 — Replaced by ACT14A (COD) & ACT14B (PayOS)
 
 state "Customer" as page_act14_order_cancel_switch_late_receipt_lane_0 {
   state "Cancellation | Actor?" as dec_canc_who <<choice>>

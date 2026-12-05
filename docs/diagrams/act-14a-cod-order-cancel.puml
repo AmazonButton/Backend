@@ -1,0 +1,35 @@
+@startuml act-14a-cod-order-cancel
+!include style.iuml
+skinparam linetype ortho
+hide empty description
+title ACT14A — COD Order Cancellation & Stock Release
+
+state "Customer" as page_act14a_cod_order_cancel_lane_0 {
+  state "Request COD Order Cancellation" as cus_canc
+}
+state "Owner / Admin" as page_act14a_cod_order_cancel_lane_1 {
+  state "Submit Owner / Admin COD Cancellation" as own_canc
+}
+state "System" as page_act14a_cod_order_cancel_lane_2 {
+  state "Cancellation | Actor?" as dec_actor <<choice>>
+  state "?" as m_canc <<choice>>
+  state "Validate COD Order State & Cancel Window" as sys_chk
+  state "Cancellation | Allowed?" as dec_ok <<choice>>
+  state "Reject Cancellation (403 / 409)" as sys_err
+  state "Cancel COD Order & Release Reserved Stock" as sys_rel
+}
+
+[*] --> dec_actor
+dec_actor --> cus_canc : "[Customer / IoT]"
+dec_actor --> own_canc : "[Owner / Admin]"
+cus_canc --> m_canc
+own_canc --> m_canc
+m_canc --> sys_chk
+sys_chk --> dec_ok
+dec_ok --> sys_err : "[false]"
+sys_err --> [*]
+dec_ok --> sys_rel : "[true]"
+sys_rel --> [*]
+
+caption [ACT14A] COD Order Cancellation & Stock Release
+@enduml
