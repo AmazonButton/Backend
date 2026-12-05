@@ -35,8 +35,8 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 | 24 | `[ACT19] BLE Claim & Wi-Fi Provisioning` | `page_act19_ble_device_setup` | Mở rộng |
 | 25 | `[ACT20] Telemetry, Alerts & Notifications` | `page_act20_iot_telemetry_notifications` | Mở rộng |
 | 26 | `[ACT21] Google Auth & Rate Limit` | `page_act21_phone_google_auth` | Mở rộng |
-| 27 | `[ACT22] Device Template & Batch Deploy` | `page_act22_device_template_deploy` | Mở rộng |
-| 28 | `[ACT23] Overpayment & Excess Resolution` | `page_act23_billing_overpayment_resolution` | Mở rộng |
+| 27 | `[ACT22] Device Template & Batch Deploy` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
+| 28 | `[ACT23] Overpayment & Excess Resolution` *(Đã gỡ bỏ khỏi Draw.io)* | `—` | Đã gỡ |
 | 29 | `[ACT-SUP4] Forgot & Reset Password` | `page_act_sup4_forgot_reset_password` | Bổ trợ |
 
 ---
@@ -322,26 +322,13 @@ tại s# TÀI LIỆU MÔ TẢ CHI TIẾT CÁC SƠ ĐỒ HOẠT ĐỘNG (ACTIVITY
 
 ---
 
-### [ACT22] Tạo Mẫu Thiết bị & Triển khai Hàng loạt (`[ACT22] Device Template & Batch Deploy`)
-* **Swimlanes**: `Store Owner / SYSTEM_STAFF / Admin` | `System`
-* **Luồng chạy đúng theo sơ đồ**:
-  1. **(`Actor` → `System`)** Tạo mẫu cấu hình (`POST /device-templates`) → `System` kiểm tra phạm vi Store, `defaultProductId` đang `ACTIVE` và lưu `DeviceTemplate (TMPL-...)`.
-  2. **(`Actor` → `System`)** Kích hoạt triển khai (`POST /device-templates/:id/deploy`).
-  3. **(`System` — Decision `Exactly 1 Mode & Count <= 100?`)**:
-     * `[false]`: Trả `400 Invalid Mode / Limit > 100` → Kết thúc.
-     * `[true]`: Tách danh sách `deviceIds` duy nhất theo chế độ `Single | Multi | Range`, kiểm tra quyền sở hữu `custodyStoreId` (BOLA) & khớp sản phẩm thuộc Store, cập nhật cấu hình click/template/`ButtonProduct`, rồi phát WebSocket (`device:product_changed / configured / FACTORY_RESET`).
-  4. **(`Actor`)** Xem kết quả thành công/thất bại chi tiết cho từng thiết bị → Kết thúc.
+### [ACT22] Tạo Mẫu Thiết bị & Triển khai Hàng loạt *(Đã gỡ bỏ)*
+> Luồng này đã được gỡ bỏ khỏi file sơ đồ tổng hợp `ERD_Level_3_Editable.drawio`.
 
 ---
 
-### [ACT23] Xử lý Thanh toán Dư Gói Cước & Tiền Chuyển Thừa Đơn Hàng (`[ACT23] Overpayment & Excess Resolution`)
-* **Swimlanes**: `PayOS / Payer` | `SUPER_ADMIN` | `System`
-* **Luồng chạy đúng theo sơ đồ**:
-  1. **(`PayOS / Payer` → `System`)** Ghi nhận một khoản tiền PayOS thừa hoặc chuyển trùng (`Extra / Duplicate PayOS Receipt Received`).
-  2. **(`System` — Decision `Overpayment Kind?`)** Phân loại thành 2 nhánh trước khi hội tụ về nút **Merge**:
-     * **Nhánh `[Billing Charge Overpayment]`**: `System` tạo `BillingOverpaymentObligation` → **`SUPER_ADMIN`** gọi `POST /admin/billing-overpayments/:id/resolve` → `System` khóa bản ghi `FOR UPDATE (status == OPEN)` và chốt `RESOLVED | REFUNDED | WRITTEN_OFF` + xóa cache → qua **Merge**.
-     * **Nhánh `[Order Excess Payment]`**: `System` tạo `PaymentRefundObligation (EXCESS_DUPLICATE)` → **`SUPER_ADMIN`** gọi `POST /payments/transactions/:id/refund-excess` → `System` gọi `PaymentRefundsService.initiateObligationPayout()` để chi trả lại phần thừa → qua **Merge**.
-  3. **(`SUPER_ADMIN`)** Kiểm tra lại trạng thái quyết toán và sổ cái (`Verify Settlement Status & Ledger`) → Kết thúc.
+### [ACT23] Xử lý Thanh toán Dư Gói Cước & Tiền Chuyển Thừa Đơn Hàng *(Đã gỡ bỏ)*
+> Luồng này đã được gỡ bỏ khỏi file sơ đồ tổng hợp `ERD_Level_3_Editable.drawio`.
 
 ---
 

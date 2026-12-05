@@ -2,7 +2,7 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT22 — Device Template Creation & Batch Fleet Deployment (Single / Multi / Range)
+title [REMOVED / DEPRECATED] ACT22 — Device Template Creation & Batch Fleet Deployment (Single / Multi / Range)
 
 state "Store Owner / SYSTEM_STAFF / Admin" as page_act22_device_template_deploy_lane_0 {
   state "Create DeviceTemplate (POST /device-templates)" as page_act22_device_template_deploy_crt_req

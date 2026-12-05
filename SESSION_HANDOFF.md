@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Remove ACT22 & ACT23 From Draw.io & Mark Deprecated
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Removed Draw.io tabs `page_act22_device_template_deploy` (`ACT22`) and `page_act23_billing_overpayment_resolution` (`ACT23`) from `BRD/ERD_Level_3_Editable.drawio`.
+  - Marked `docs/diagrams/act-22-device-template-deploy.puml` and `docs/diagrams/act-23-billing-overpayment-resolution.puml` as `[REMOVED / DEPRECATED]` and updated `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md`.
+
 ### [2026-12-05] Simplify ACT20 Labels Into Basic Everyday English
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

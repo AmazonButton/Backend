@@ -2,7 +2,7 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT23 — Store Billing Overpayment & Order Excess Payment Resolution
+title [REMOVED / DEPRECATED] ACT23 — Store Billing Overpayment & Order Excess Payment Resolution
 
 state "PayOS / Payer" as page_act23_billing_overpayment_resolution_lane_0 {
   state "Extra / Duplicate PayOS Receipt Received" as page_act23_billing_overpayment_resolution_rcv_extra
