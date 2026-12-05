@@ -1,5 +1,10 @@
 # Project Handoff & Session Context
 
+### [2026-12-05] Update ACT14: Remove Payment Switch & Bank Verification; Refund to PayOS Sender Bank
+- **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
+- **Changes**:
+  - Updated `docs/diagrams/act-14-order-cancel-switch-late-receipt.puml`, Draw.io tab `page_act14_order_cancel_switch_late_receipt`, and `BRD/MO_TA_13_SO_DO_HOAT_DONG_ACTIVITY.md` (`[ACT14]`): removed `[Switch Payment]` branch (`PAYOS <-> COD`) and `Verify Recipient / Eligible & Claimed?` gate; clarified that cancellation restores reserved stock for both `COD` and `PayOS`, with `COD` ending cleanly after stock release and `PayOS PAID` refunding directly to the sender bank account captured in the PayOS receipt.
+
 ### [2026-12-05] Update ACT13 to Direct Staff-Customer Settlement (No System Bank Transfer)
 - **Status**: VERIFIED (`ET.parse` on `BRD/ERD_Level_3_Editable.drawio` returned `XML_OK`)
 - **Changes**:

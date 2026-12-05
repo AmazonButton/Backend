@@ -2,10 +2,9 @@
 !include style.iuml
 skinparam linetype ortho
 hide empty description
-title ACT14 — Order Cancellation, Payment Switch & Verified Refund
+title ACT14 — Order Cancellation, Late PayOS Receipt & Direct Sender-Bank Refund
 
 state "Customer" as page_act14_order_cancel_switch_late_receipt_lane_0 {
-  state "Switch Payment Method (PAYOS ↔ COD)" as cus_switch
   state "Cancellation | Actor?" as dec_canc_who <<choice>>
   state "Request Order Cancellation" as act_req_canc
 }
@@ -19,24 +18,18 @@ state "Owner / Admin / SUPER_ADMIN" as page_act14_order_cancel_switch_late_recei
 }
 state "System" as page_act14_order_cancel_switch_late_receipt_lane_2 {
   state "Order Exception | Scenario?" as dec_trigger <<choice>>
-  state "Lock Order & Validate Switch" as sys_sw_chk
-  state "Switchable Status | & Unpaid?" as dec_sw_ok <<choice>>
-  state "Reject Payment Switch (409)" as sys_sw_err
-  state "Update Method, Emit ORDER_PAYMENT_CHANGED & Cancel Link" as sys_sw_tx
   state "?" as m_req_canc <<choice>>
   state "Validate Cancellation Window & State" as sys_chk_canc
   state "Cancellation | Allowed?" as dec_canc_ok <<choice>>
   state "Reject Cancellation (403 / 409)" as sys_canc_err
-  state "Cancel / Reject Order (failureNote) & Release Stock" as sys_canc_tx
-  state "Was Order | Already Paid?" as dec_was_paid <<choice>>
+  state "Cancel / Reject Order (COD & PayOS) & Release Stock" as sys_canc_tx
+  state "Was Order | Paid via PayOS?" as dec_was_paid <<choice>>
   state "Verify Signature & Source Evidence" as sys_wh_cas
   state "Signed Webhook | Result?" as dec_wh_code <<choice>>
   state "Mark Pending Tx FAILED (CAS)" as sys_f3_fail
   state "Reconcile Payment & Receipt Ledger" as sys_f1_f2
   state "Receipt Match | Classification?" as dec_excess <<choice>>
-  state "Verify Recipient & Claim Obligation" as sys_chk_elig
-  state "Eligible & | Claimed?" as dec_elig <<choice>>
-  state "Quarantine or Reject Refund" as sys_park
+  state "Resolve Sender Bank Account from PayOS Receipt & Claim" as sys_chk_elig
   state "PayOS Payout | Verification?" as dec_verif <<choice>>
   state "Release or Quarantine Obligation" as sys_pre_rej
   state "Hold for Payout Reconciliation" as sys_recon
@@ -51,15 +44,7 @@ state "PayOS" as page_act14_order_cancel_switch_late_receipt_lane_3 {
 }
 
 [*] --> dec_trigger
-dec_trigger --> cus_switch : "[Switch Payment]"
-cus_switch --> sys_sw_chk
-sys_sw_chk --> dec_sw_ok
-dec_sw_ok --> sys_sw_err : "[false]"
-sys_sw_err --> [*]
-dec_sw_ok --> sys_sw_tx : "[true]"
-sys_sw_tx --> [*] : "[switched]"
-sys_sw_tx --> m_canc_link : "[cancel old link]"
-dec_trigger --> dec_canc_who : "[Cancel Order]"
+dec_trigger --> dec_canc_who : "[Cancel Order (COD / PayOS)]"
 dec_canc_who --> act_req_canc : "[Customer / IoT]"
 dec_canc_who --> own_req_canc : "[Owner / Admin]"
 own_req_canc --> m_req_canc
@@ -73,8 +58,8 @@ sys_canc_tx --> m_canc_link : "[pending link exists]"
 m_canc_link --> payos_canc_l
 payos_canc_l --> [*]
 sys_canc_tx --> dec_was_paid
-dec_was_paid --> [*] : "[false: unpaid]"
-dec_was_paid --> own_man_ref : "[true: PAID -> ORDER_REFUND]"
+dec_was_paid --> [*] : "[false: COD / unpaid -> stock restored]"
+dec_was_paid --> own_man_ref : "[true: PayOS PAID -> ORDER_REFUND]"
 own_man_ref --> m_ref_ord
 dec_trigger --> payos_late_wh : "[Late / Duplicate Webhook]"
 payos_late_wh --> sys_wh_cas
@@ -90,10 +75,7 @@ m_ref_ord --> own_ref_ord
 own_ref_ord --> m_ref_exec
 own_ref_exc --> m_ref_exec
 m_ref_exec --> sys_chk_elig
-sys_chk_elig --> dec_elig
-dec_elig --> sys_park : "[ineligible]"
-sys_park --> [*]
-dec_elig --> payos_payout : "[eligible & claimed]"
+sys_chk_elig --> payos_payout : "[refund to PayOS sender bank]"
 payos_payout --> dec_verif : "[response / webhook / sync]"
 dec_verif --> sys_pre_rej : "[pre-dispatch reject]"
 sys_pre_rej --> [*]
