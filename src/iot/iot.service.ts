@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { OrdersService } from '../orders/orders.service';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
 import { calculateHaversineDistanceMeters, toValidCoordinates } from '../common/utils/geo.util';
+import { parseKeypadActionString } from './dto/iot-event.dto';
 
 const processedRequests = new Map<string, any>();
 
@@ -31,8 +32,13 @@ export class IotService {
   ) { }
 
   async handleEvent(device: any, body: any) {
-    const rawEvent = body.eventType || body.action || 'SINGLE_PRESS';
-    const eventType = rawEvent.toUpperCase();
+    const parsedAction = parseKeypadActionString(body.action);
+    const rawEvent = body.eventType || (parsedAction ? 'KEYPAD_ORDER' : body.action) || 'SINGLE_PRESS';
+    const rawEventUpper = String(rawEvent).toUpperCase();
+    const eventType =
+      rawEventUpper === 'SINGLE_PRESS' && parsedAction ? 'KEYPAD_ORDER' : rawEventUpper;
+    const effectiveKeyCode = body.keyCode ?? parsedAction?.keyCode;
+    const effectiveQuantity = body.quantity ?? parsedAction?.quantity;
     const { requestId, battery = 100, rssi = -50 } = body;
 
     if (!requestId) {
@@ -94,8 +100,12 @@ export class IotService {
       };
     }
 
-    if (eventType === 'KEYPAD_ORDER' && body.quantity !== undefined && body.quantity !== null) {
-      const parsedQty = Number(body.quantity);
+    if (
+      (eventType === 'KEYPAD_ORDER' || parsedAction != null) &&
+      effectiveQuantity !== undefined &&
+      effectiveQuantity !== null
+    ) {
+      const parsedQty = Number(effectiveQuantity);
       if (!Number.isInteger(parsedQty) || parsedQty < 1 || parsedQty > 99) {
         throw new BadRequestException('Số lượng đặt hàng KEYPAD_ORDER phải là số nguyên từ 1 đến 99');
       }
@@ -159,64 +169,64 @@ export class IotService {
         };
       }
 
-    // 3b. Handle physical FACTORY_RESET (10s button hold)
-    if (eventType === 'FACTORY_RESET') {
-      const prevCustomerId = device.customerId ? device.customerId.toString() : null;
-      const targetState = device.custodyStoreId ? 'ALLOCATED_TO_STORE' : 'IN_PLATFORM_WAREHOUSE';
+      // 3b. Handle physical FACTORY_RESET (10s button hold)
+      if (eventType === 'FACTORY_RESET') {
+        const prevCustomerId = device.customerId ? device.customerId.toString() : null;
+        const targetState = device.custodyStoreId ? 'ALLOCATED_TO_STORE' : 'IN_PLATFORM_WAREHOUSE';
 
-      await this.prisma.$transaction(async (tx) => {
-        await tx.buttonProduct.deleteMany({ where: { buttonId: device.buttonId } });
-        if ((tx as any).buttonKeymap?.deleteMany) {
-          await (tx as any).buttonKeymap.deleteMany({ where: { buttonId: device.buttonId } });
-        }
-        await tx.ioTButton.update({
-          where: { buttonId: device.buttonId },
-          data: {
-            customerId: null,
-            addressId: null,
-            activeStoreId: null,
-            deployedTemplateId: null,
-            customerChildLock: false,
-            inventoryState: targetState,
-          },
+        await this.prisma.$transaction(async (tx) => {
+          await tx.buttonProduct.deleteMany({ where: { buttonId: device.buttonId } });
+          if ((tx as any).buttonKeymap?.deleteMany) {
+            await (tx as any).buttonKeymap.deleteMany({ where: { buttonId: device.buttonId } });
+          }
+          await tx.ioTButton.update({
+            where: { buttonId: device.buttonId },
+            data: {
+              customerId: null,
+              addressId: null,
+              activeStoreId: null,
+              deployedTemplateId: null,
+              customerChildLock: false,
+              inventoryState: targetState,
+            },
+          });
         });
-      });
 
-      await Promise.resolve(this.cacheService?.invalidatePrefix?.('devices:')).catch(() => {});
+        await Promise.resolve(this.cacheService?.invalidatePrefix?.('devices:')).catch(() => { });
 
-      const resetPayload = {
-        deviceId: device.deviceId,
-        buttonId: device.buttonId.toString(),
-        inventoryState: targetState,
-        timestamp: new Date().toISOString(),
-      };
-      const gateway = this.ordersService['eventsGateway'];
-      if (gateway) {
-        if (device.storeId) {
-          gateway.emitToStore(device.storeId.toString(), 'DEVICE_FACTORY_RESET', resetPayload);
+        const resetPayload = {
+          deviceId: device.deviceId,
+          buttonId: device.buttonId.toString(),
+          inventoryState: targetState,
+          timestamp: new Date().toISOString(),
+        };
+        const gateway = this.ordersService['eventsGateway'];
+        if (gateway) {
+          if (device.storeId) {
+            gateway.emitToStore(device.storeId.toString(), 'DEVICE_FACTORY_RESET', resetPayload);
+          }
+          if (prevCustomerId) {
+            gateway.emitToCustomer(prevCustomerId, 'DEVICE_FACTORY_RESET', resetPayload);
+          }
         }
-        if (prevCustomerId) {
-          gateway.emitToCustomer(prevCustomerId, 'DEVICE_FACTORY_RESET', resetPayload);
-        }
+
+        return {
+          success: true,
+          code: 'DEVICE_FACTORY_RESET_OK',
+          message: 'Thiết bị đã được khôi phục về trạng thái trắng và gỡ liên kết người dùng!',
+          data: {
+            deviceId: device.deviceId,
+            inventoryState: targetState,
+            timestamp: resetPayload.timestamp,
+          },
+        };
       }
 
-      return {
-        success: true,
-        code: 'DEVICE_FACTORY_RESET_OK',
-        message: 'Thiết bị đã được khôi phục về trạng thái trắng và gỡ liên kết người dùng!',
-        data: {
-          deviceId: device.deviceId,
-          inventoryState: targetState,
-          timestamp: resetPayload.timestamp,
-        },
-      };
-    }
-
-    // 4. Multi-instance atomic idempotency lease acquisition with Fencing Token in PostgreSQL (Fail-Closed)
-    const leaseToken = crypto.randomUUID();
-    try {
-      const insertRes = await this.prisma.$queryRawUnsafe<any[]>(
-        `INSERT INTO iot_idempotency_keys (device_id, request_id, status, lease_token, locked_until)
+      // 4. Multi-instance atomic idempotency lease acquisition with Fencing Token in PostgreSQL (Fail-Closed)
+      const leaseToken = crypto.randomUUID();
+      try {
+        const insertRes = await this.prisma.$queryRawUnsafe<any[]>(
+          `INSERT INTO iot_idempotency_keys (device_id, request_id, status, lease_token, locked_until)
          VALUES ($1, $2, 'PROCESSING', $3, NOW() + INTERVAL '30 seconds')
          ON CONFLICT (device_id, request_id) DO UPDATE
            SET status = 'PROCESSING',
@@ -226,210 +236,211 @@ export class IotService {
            WHERE iot_idempotency_keys.status = 'FAILED'
               OR (iot_idempotency_keys.status = 'PROCESSING' AND iot_idempotency_keys.locked_until < NOW())
          RETURNING id, status, lease_token, order_id`,
-        deviceId,
-        requestId,
-        leaseToken,
-      );
-
-      if (!insertRes || insertRes.length === 0) {
-        // Row exists and is not eligible for acquisition (COMPLETED or active PROCESSING)
-        const existingRow = await this.prisma.$queryRawUnsafe<any[]>(
-          `SELECT status, order_id, locked_until FROM iot_idempotency_keys WHERE device_id = $1 AND request_id = $2`,
           deviceId,
           requestId,
+          leaseToken,
         );
-        const existing = existingRow?.[0];
-        const existingOrderId = existing?.order_id;
+
+        if (!insertRes || insertRes.length === 0) {
+          // Row exists and is not eligible for acquisition (COMPLETED or active PROCESSING)
+          const existingRow = await this.prisma.$queryRawUnsafe<any[]>(
+            `SELECT status, order_id, locked_until FROM iot_idempotency_keys WHERE device_id = $1 AND request_id = $2`,
+            deviceId,
+            requestId,
+          );
+          const existing = existingRow?.[0];
+          const existingOrderId = existing?.order_id;
+
+          return {
+            success: true,
+            isDuplicate: true,
+            message: existing?.status === 'COMPLETED'
+              ? 'Yêu cầu trùng lặp đã được ngăn chặn (Idempotency Key)'
+              : 'Yêu cầu đang được xử lý bởi một tiến trình khác (In-Flight Concurrency)',
+            data: {
+              orderId: existingOrderId ? existingOrderId.toString() : undefined,
+              isDuplicate: true,
+            },
+          };
+        }
+      } catch (dbErr: any) {
+        this.logger.error(`Idempotency verification error: ${dbErr.message}`);
+        throw new InternalServerErrorException('Lỗi hệ thống khi xác thực tính duy nhất của yêu cầu (Fail-Closed)');
+      }
+
+      // Check low battery / hardware faults and dispatch alerts
+      await this.checkAndDispatchDeviceAlerts(device, {
+        battery,
+        eventType,
+        faultCode: body.faultCode,
+        rssi,
+        pressCount: body.pressCount,
+      });
+
+      // 5. Emit real-time tactile pressing animation to web UI
+      const notifyStoreId = body.storeId || device.activeStoreId || device.storeId;
+      const pressingPayload = {
+        deviceId: device.deviceId,
+        buttonName: device.buttonName || 'Smart Order Button',
+        message: 'Nút vật lý đang được bấm...',
+      };
+      if (device.customerId) {
+        this.ordersService['eventsGateway']?.emitToCustomer(device.customerId.toString(), 'BUTTON_PRESSING', pressingPayload);
+      }
+      if (notifyStoreId) {
+        this.ordersService['eventsGateway']?.emitToStore(notifyStoreId.toString(), 'BUTTON_PRESSING', pressingPayload);
+      }
+
+      // 6. Create Order with atomic completion & failure recovery in PostgreSQL
+      try {
+        const orderResult = await this.ordersService.handleButtonEvent(device, {
+          eventType,
+          action: body.action,
+          requestId,
+          paymentMethod: body.paymentMethod || 'COD',
+          shippingFee: body.shippingFee || 0,
+          battery,
+          rssi,
+          storeId: body.storeId,
+          productId: body.productId,
+          quantity: effectiveQuantity,
+          keyCode: effectiveKeyCode,
+        });
+
+        if (eventType === 'KEYPAD_ORDER') {
+          await Promise.resolve(this.cacheService?.invalidatePrefix?.('devices:')).catch(() => { });
+        }
+
+        const targetCreatedOrderId = (orderResult as any)?.order?.orderId || (orderResult as any)?.orderId;
+
+        // Mark idempotency key as COMPLETED with associated order_id and lease fencing validation
+        const updatedCount = await this.prisma.$executeRawUnsafe(
+          `UPDATE iot_idempotency_keys
+         SET status = 'COMPLETED', order_id = $1, updated_at = NOW()
+         WHERE device_id = $2 AND request_id = $3 AND lease_token = $4 AND status = 'PROCESSING'`,
+          targetCreatedOrderId ? BigInt(targetCreatedOrderId) : null,
+          deviceId,
+          requestId,
+          leaseToken,
+        );
+
+        if (updatedCount === 0) {
+          this.logger.warn(`[IoT Idempotency] Worker lease expired or fenced out before COMPLETED (requestId: ${requestId}, leaseToken: ${leaseToken})`);
+        }
+
+        processedRequests.set(reqKey, orderResult);
 
         return {
           success: true,
-          isDuplicate: true,
-          message: existing?.status === 'COMPLETED'
-            ? 'Yêu cầu trùng lặp đã được ngăn chặn (Idempotency Key)'
-            : 'Yêu cầu đang được xử lý bởi một tiến trình khác (In-Flight Concurrency)',
-          data: {
-            orderId: existingOrderId ? existingOrderId.toString() : undefined,
-            isDuplicate: true,
-          },
+          message: 'Đã xử lý tín hiệu đặt hàng từ nút bấm IoT thành công!',
+          data: orderResult,
         };
-      }
-    } catch (dbErr: any) {
-      this.logger.error(`Idempotency verification error: ${dbErr.message}`);
-      throw new InternalServerErrorException('Lỗi hệ thống khi xác thực tính duy nhất của yêu cầu (Fail-Closed)');
-    }
+      } catch (orderErr: any) {
+        const errRes = typeof orderErr?.getResponse === 'function' ? orderErr.getResponse() : null;
+        const errCode = errRes?.errorCode || errRes?.code || orderErr?.errorCode;
+        const isNoResidueRejection = [
+          'ADDRESS_OUTSIDE_DELIVERY_AREA',
+          'DELIVERY_ROUTE_NOT_FOUND',
+          'STORE_COORDINATES_MISSING',
+          'ADDRESS_COORDINATES_MISSING',
+          'DELIVERY_ADDRESS_REQUIRED',
+          'DELIVERY_DISTANCE_UNAVAILABLE',
+          'STORE_SUBSCRIPTION_EXPIRED',
+          'STORE_INACTIVE',
+          'STORE_CUSTOMER_BLOCKED',
+        ].includes(errCode);
 
-    // Check low battery / hardware faults and dispatch alerts
-    await this.checkAndDispatchDeviceAlerts(device, {
-      battery,
-      eventType,
-      faultCode: body.faultCode,
-      rssi,
-      pressCount: body.pressCount,
-    });
-
-    // 5. Emit real-time tactile pressing animation to web UI
-    const notifyStoreId = body.storeId || device.activeStoreId || device.storeId;
-    const pressingPayload = {
-      deviceId: device.deviceId,
-      buttonName: device.buttonName || 'Smart Order Button',
-      message: 'Nút vật lý đang được bấm...',
-    };
-    if (device.customerId) {
-      this.ordersService['eventsGateway']?.emitToCustomer(device.customerId.toString(), 'BUTTON_PRESSING', pressingPayload);
-    }
-    if (notifyStoreId) {
-      this.ordersService['eventsGateway']?.emitToStore(notifyStoreId.toString(), 'BUTTON_PRESSING', pressingPayload);
-    }
-
-    // 6. Create Order with atomic completion & failure recovery in PostgreSQL
-    try {
-      const orderResult = await this.ordersService.handleButtonEvent(device, {
-        eventType,
-        requestId,
-        paymentMethod: body.paymentMethod || 'COD',
-        shippingFee: body.shippingFee || 0,
-        battery,
-        rssi,
-        storeId: body.storeId,
-        productId: body.productId,
-        quantity: body.quantity,
-        keyCode: body.keyCode,
-      });
-
-      if (eventType === 'KEYPAD_ORDER') {
-        await Promise.resolve(this.cacheService?.invalidatePrefix?.('devices:')).catch(() => {});
-      }
-
-      const targetCreatedOrderId = (orderResult as any)?.order?.orderId || (orderResult as any)?.orderId;
-
-      // Mark idempotency key as COMPLETED with associated order_id and lease fencing validation
-      const updatedCount = await this.prisma.$executeRawUnsafe(
-        `UPDATE iot_idempotency_keys
-         SET status = 'COMPLETED', order_id = $1, updated_at = NOW()
-         WHERE device_id = $2 AND request_id = $3 AND lease_token = $4 AND status = 'PROCESSING'`,
-        targetCreatedOrderId ? BigInt(targetCreatedOrderId) : null,
-        deviceId,
-        requestId,
-        leaseToken,
-      );
-
-      if (updatedCount === 0) {
-        this.logger.warn(`[IoT Idempotency] Worker lease expired or fenced out before COMPLETED (requestId: ${requestId}, leaseToken: ${leaseToken})`);
-      }
-
-      processedRequests.set(reqKey, orderResult);
-
-      return {
-        success: true,
-        message: 'Đã xử lý tín hiệu đặt hàng từ nút bấm IoT thành công!',
-        data: orderResult,
-      };
-    } catch (orderErr: any) {
-      const errRes = typeof orderErr?.getResponse === 'function' ? orderErr.getResponse() : null;
-      const errCode = errRes?.errorCode || errRes?.code || orderErr?.errorCode;
-      const isNoResidueRejection = [
-        'ADDRESS_OUTSIDE_DELIVERY_AREA',
-        'DELIVERY_ROUTE_NOT_FOUND',
-        'STORE_COORDINATES_MISSING',
-        'ADDRESS_COORDINATES_MISSING',
-        'DELIVERY_ADDRESS_REQUIRED',
-        'DELIVERY_DISTANCE_UNAVAILABLE',
-        'STORE_SUBSCRIPTION_EXPIRED',
-        'STORE_INACTIVE',
-        'STORE_CUSTOMER_BLOCKED',
-      ].includes(errCode);
-
-      if (isNoResidueRejection) {
-        // Spec requirement: When rejected by delivery eligibility or inactive/expired store, leave NO idempotency residue
-        this.deviceCooldowns.delete(device.deviceId || rawDeviceId.toString());
-        try {
-          await this.prisma.$executeRawUnsafe(
-            `DELETE FROM iot_idempotency_keys
+        if (isNoResidueRejection) {
+          // Spec requirement: When rejected by delivery eligibility or inactive/expired store, leave NO idempotency residue
+          this.deviceCooldowns.delete(device.deviceId || rawDeviceId.toString());
+          try {
+            await this.prisma.$executeRawUnsafe(
+              `DELETE FROM iot_idempotency_keys
              WHERE device_id = $1 AND request_id = $2 AND lease_token = $3`,
-            deviceId,
-            requestId,
-            leaseToken,
-          );
-        } catch (delErr: any) {
-          this.logger.error(`Failed to delete idempotency residue on delivery rejection: ${delErr.message}`);
-        }
-      } else {
-        // Order creation failed: mark key as FAILED to unlock retry (checked against lease_token)
-        this.logger.warn(`Order creation failed for requestId ${requestId}: ${orderErr.message}. Marking key as FAILED for retry.`);
-        try {
-          await this.prisma.$executeRawUnsafe(
-            `UPDATE iot_idempotency_keys
+              deviceId,
+              requestId,
+              leaseToken,
+            );
+          } catch (delErr: any) {
+            this.logger.error(`Failed to delete idempotency residue on delivery rejection: ${delErr.message}`);
+          }
+        } else {
+          // Order creation failed: mark key as FAILED to unlock retry (checked against lease_token)
+          this.logger.warn(`Order creation failed for requestId ${requestId}: ${orderErr.message}. Marking key as FAILED for retry.`);
+          try {
+            await this.prisma.$executeRawUnsafe(
+              `UPDATE iot_idempotency_keys
              SET status = 'FAILED', updated_at = NOW()
              WHERE device_id = $1 AND request_id = $2 AND lease_token = $3 AND status = 'PROCESSING'`,
-            deviceId,
-            requestId,
-            leaseToken,
-          );
-        } catch (updateErr: any) {
-          this.logger.error(`Failed to update key status to FAILED: ${updateErr.message}`);
+              deviceId,
+              requestId,
+              leaseToken,
+            );
+          } catch (updateErr: any) {
+            this.logger.error(`Failed to update key status to FAILED: ${updateErr.message}`);
+          }
         }
+
+        // Emit real-time WebSocket + In-App/FCM notification so Mobile & Web notify the customer immediately
+        try {
+          const errMsg =
+            (typeof errRes?.message === 'string' && errRes.message.trim()) ||
+            orderErr?.message ||
+            'Đặt hàng từ nút bấm thất bại.';
+          const resolvedCode = String(errCode || 'IOT_ORDER_FAILED');
+          const failPayload = {
+            deviceId: device.deviceId || rawDeviceId.toString(),
+            buttonName: device.buttonName || 'Smart Order Button',
+            errorCode: resolvedCode,
+            code: resolvedCode,
+            message: errMsg,
+            timestamp: new Date().toISOString(),
+          };
+          const gateway = this.ordersService['eventsGateway'];
+          if (device.customerId && gateway) {
+            gateway.emitToCustomer(device.customerId.toString(), 'ORDER_CREATION_FAILED', failPayload);
+          }
+          if (
+            notifyStoreId &&
+            gateway &&
+            ['STORE_SUBSCRIPTION_EXPIRED', 'STORE_INACTIVE'].includes(resolvedCode)
+          ) {
+            gateway.emitToStore(notifyStoreId.toString(), 'ORDER_CREATION_FAILED', failPayload);
+          }
+
+          let customerUserId = device.customer?.userId;
+          if (!customerUserId && device.customerId) {
+            const cust = await this.prisma.customerProfile.findUnique({
+              where: { customerId: BigInt(device.customerId) },
+              select: { userId: true },
+            });
+            customerUserId = cust?.userId;
+          }
+          const notifSvc = this.ordersService['notificationsService'];
+          if (customerUserId && notifSvc?.createAndDispatchNotification) {
+            const title =
+              resolvedCode === 'DELIVERY_ADDRESS_REQUIRED'
+                ? 'Nút bấm thiếu địa chỉ giao hàng'
+                : resolvedCode === 'ADDRESS_OUTSIDE_DELIVERY_AREA'
+                  ? 'Địa chỉ giao hàng ngoài phạm vi 5 km'
+                  : 'Đặt hàng từ nút bấm thất bại';
+            await notifSvc
+              .createAndDispatchNotification({
+                userId: customerUserId,
+                type: 'ORDER_CREATION_FAILED',
+                title,
+                body: errMsg,
+                data: failPayload,
+                idempotencyKey: `iot_err:${deviceId.toString()}:${requestId}`,
+              })
+              .catch(() => { });
+          }
+        } catch (notifyErr: any) {
+          this.logger.warn(`Failed to dispatch IoT error notification: ${notifyErr?.message || notifyErr}`);
+        }
+
+        throw orderErr;
       }
-
-      // Emit real-time WebSocket + In-App/FCM notification so Mobile & Web notify the customer immediately
-      try {
-        const errMsg =
-          (typeof errRes?.message === 'string' && errRes.message.trim()) ||
-          orderErr?.message ||
-          'Đặt hàng từ nút bấm thất bại.';
-        const resolvedCode = String(errCode || 'IOT_ORDER_FAILED');
-        const failPayload = {
-          deviceId: device.deviceId || rawDeviceId.toString(),
-          buttonName: device.buttonName || 'Smart Order Button',
-          errorCode: resolvedCode,
-          code: resolvedCode,
-          message: errMsg,
-          timestamp: new Date().toISOString(),
-        };
-        const gateway = this.ordersService['eventsGateway'];
-        if (device.customerId && gateway) {
-          gateway.emitToCustomer(device.customerId.toString(), 'ORDER_CREATION_FAILED', failPayload);
-        }
-        if (
-          notifyStoreId &&
-          gateway &&
-          ['STORE_SUBSCRIPTION_EXPIRED', 'STORE_INACTIVE'].includes(resolvedCode)
-        ) {
-          gateway.emitToStore(notifyStoreId.toString(), 'ORDER_CREATION_FAILED', failPayload);
-        }
-
-        let customerUserId = device.customer?.userId;
-        if (!customerUserId && device.customerId) {
-          const cust = await this.prisma.customerProfile.findUnique({
-            where: { customerId: BigInt(device.customerId) },
-            select: { userId: true },
-          });
-          customerUserId = cust?.userId;
-        }
-        const notifSvc = this.ordersService['notificationsService'];
-        if (customerUserId && notifSvc?.createAndDispatchNotification) {
-          const title =
-            resolvedCode === 'DELIVERY_ADDRESS_REQUIRED'
-              ? 'Nút bấm thiếu địa chỉ giao hàng'
-              : resolvedCode === 'ADDRESS_OUTSIDE_DELIVERY_AREA'
-              ? 'Địa chỉ giao hàng ngoài phạm vi 5 km'
-              : 'Đặt hàng từ nút bấm thất bại';
-          await notifSvc
-            .createAndDispatchNotification({
-              userId: customerUserId,
-              type: 'ORDER_CREATION_FAILED',
-              title,
-              body: errMsg,
-              data: failPayload,
-              idempotencyKey: `iot_err:${deviceId.toString()}:${requestId}`,
-            })
-            .catch(() => {});
-        }
-      } catch (notifyErr: any) {
-        this.logger.warn(`Failed to dispatch IoT error notification: ${notifyErr?.message || notifyErr}`);
-      }
-
-      throw orderErr;
-    }
     } finally {
       this.inFlightRequests.delete(reqKey);
     }
@@ -623,26 +634,26 @@ export class IotService {
     const candidateStores =
       typeof (this.prisma as any).store?.findMany === 'function'
         ? await (this.prisma as any).store.findMany({
-            where: {
-              status: 'ACTIVE',
-              subscriptions: {
-                some: {
-                  status: 'ACTIVE',
-                  startDate: { lte: now },
-                  endDate: { gte: now },
-                },
+          where: {
+            status: 'ACTIVE',
+            subscriptions: {
+              some: {
+                status: 'ACTIVE',
+                startDate: { lte: now },
+                endDate: { gte: now },
               },
             },
-            include: {
-              products: {
-                where: { status: 'ACTIVE' },
-                orderBy: { productId: 'asc' },
-                take: 30,
-                include: { inventory: true },
-              },
+          },
+          include: {
+            products: {
+              where: { status: 'ACTIVE' },
+              orderBy: { productId: 'asc' },
+              take: 30,
+              include: { inventory: true },
             },
-            orderBy: { storeId: 'asc' },
-          })
+          },
+          orderBy: { storeId: 'asc' },
+        })
         : [];
 
     const radiusMeters = 5000;
@@ -691,28 +702,28 @@ export class IotService {
     const keymapPayload =
       rawKeymaps.length > 0
         ? rawKeymaps.map((km: any) => {
-            const mappedProd = km.product ? this.mapProductForHardware(km.product, km.quantity) : null;
-            const storeIsActive = km.store ? km.store.status === 'ACTIVE' : true;
-            return {
-              key: km.keyCode,
-              storeId: km.storeId.toString(),
-              productId: km.productId.toString(),
-              qty: km.quantity,
-              label: km.label || km.product?.productName || '',
-              enabled: Boolean(km.enabled) && storeIsActive && Boolean(mappedProd?.isAvailable),
-            };
-          })
+          const mappedProd = km.product ? this.mapProductForHardware(km.product, km.quantity) : null;
+          const storeIsActive = km.store ? km.store.status === 'ACTIVE' : true;
+          return {
+            key: km.keyCode,
+            storeId: km.storeId.toString(),
+            productId: km.productId.toString(),
+            qty: km.quantity,
+            label: km.label || km.product?.productName || '',
+            enabled: Boolean(km.enabled) && storeIsActive && Boolean(mappedProd?.isAvailable),
+          };
+        })
         : (button?.buttonProducts || []).slice(0, 9).map((bp: any, idx: number) => {
-            const mappedProd = bp.product ? this.mapProductForHardware(bp.product, bp.quantity) : null;
-            return {
-              key: String(idx + 1),
-              storeId: (button?.storeId ?? device?.storeId ?? 0n).toString(),
-              productId: bp.productId.toString(),
-              qty: bp.quantity,
-              label: bp.product?.productName || '',
-              enabled: Boolean(mappedProd?.isAvailable),
-            };
-          });
+          const mappedProd = bp.product ? this.mapProductForHardware(bp.product, bp.quantity) : null;
+          return {
+            key: String(idx + 1),
+            storeId: (button?.storeId ?? device?.storeId ?? 0n).toString(),
+            productId: bp.productId.toString(),
+            qty: bp.quantity,
+            label: bp.product?.productName || '',
+            enabled: Boolean(mappedProd?.isAvailable),
+          };
+        });
 
     return {
       success: true,

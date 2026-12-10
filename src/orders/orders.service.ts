@@ -34,6 +34,7 @@ import { DeliveryQuoteDto } from './dto/delivery-quote.dto';
 import { QuickReorderDto } from './dto/quick-reorder.dto';
 import { PaymentRefundsService } from '../payments/payment-refunds.service';
 import { PaymentsService } from '../payments/payments.service';
+import { parseKeypadActionString } from '../iot/dto/iot-event.dto';
 
 @Injectable()
 export class OrdersService {
@@ -127,11 +128,16 @@ export class OrdersService {
   }
 
   private async resolveEffectiveButtonForEvent(button: any, eventPayload: any): Promise<{ effectiveButton: any; isKeypadOverride: boolean }> {
+    const parsedAction = parseKeypadActionString(eventPayload?.action);
+    const resolvedKeyCodeInput = eventPayload?.keyCode ?? parsedAction?.keyCode;
+    const resolvedQtyInput = eventPayload?.quantity ?? parsedAction?.quantity;
+
     const isKeypadOrder =
       eventPayload?.eventType === 'KEYPAD_ORDER' ||
       eventPayload?.storeId != null ||
       eventPayload?.productId != null ||
-      eventPayload?.keyCode != null;
+      resolvedKeyCodeInput != null ||
+      parsedAction != null;
 
     const hasLegacyProducts = Array.isArray(button.buttonProducts) && button.buttonProducts.length > 0;
     const keymaps: any[] = Array.isArray(button.buttonKeymaps) ? button.buttonKeymaps : [];
@@ -145,8 +151,8 @@ export class OrdersService {
     }
 
     const keyCodeStr =
-      eventPayload?.keyCode != null
-        ? String(eventPayload.keyCode).trim()
+      resolvedKeyCodeInput != null
+        ? String(resolvedKeyCodeInput).trim()
         : fallbackEnabledKeymap?.keyCode
           ? String(fallbackEnabledKeymap.keyCode)
           : undefined;
@@ -251,8 +257,8 @@ export class OrdersService {
     }
 
     let resolvedQuantity = Number(matchedKm?.quantity ?? button.buttonProducts?.[0]?.quantity ?? 1);
-    if (eventPayload?.quantity !== undefined && eventPayload?.quantity !== null) {
-      const parsedQty = Number(eventPayload.quantity);
+    if (resolvedQtyInput !== undefined && resolvedQtyInput !== null) {
+      const parsedQty = Number(resolvedQtyInput);
       if (!Number.isInteger(parsedQty) || parsedQty < 1 || parsedQty > 99) {
         throw new BadRequestException('Số lượng đặt hàng phải là số nguyên từ 1 đến 99');
       }

@@ -85,3 +85,20 @@ export class IotEventDto {
   @Min(0, { message: 'shippingFee không được âm' })
   shippingFee?: number;
 }
+
+/**
+ * Parses legacy/hybrid firmware action strings such as "KEY_3_QTY_5" or "KEY_3".
+ * Returns null for non-keypad actions (e.g. "SINGLE_PRESS", "CANCEL").
+ */
+export function parseKeypadActionString(
+  action?: unknown,
+): { keyCode: string; quantity?: number } | null {
+  if (typeof action !== 'string') return null;
+  const trimmed = action.trim();
+  const match = /^KEY_([1-9])(?:_QTY_(\d+))?$/i.exec(trimmed);
+  if (!match) return null;
+  return {
+    keyCode: match[1],
+    quantity: match[2] !== undefined ? Number(match[2]) : undefined,
+  };
+}

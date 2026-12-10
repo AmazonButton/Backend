@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { PATH_METADATA } from '@nestjs/common/constants';
-import { IotEventDto, IotEventType } from '../src/iot/dto/iot-event.dto';
+import { IotEventDto, IotEventType, parseKeypadActionString } from '../src/iot/dto/iot-event.dto';
 import { UpdateDeviceKeymapDto } from '../src/devices/dto/devices.dto';
 import { IotService } from '../src/iot/iot.service';
 import { OrdersService } from '../src/orders/orders.service';
@@ -576,6 +576,106 @@ async function runTests() {
     assert.equal(newBtnActiveStoreId, 385n);
     assert.equal(transferredKeymaps, true);
     console.log('✓ Warranty 1-1 swap transfers activeStoreId & buttonKeymaps to replacement Kit');
+  }
+
+  // 11. parseKeypadActionString & IotService.handleEvent parse hybrid action "KEY_<k>_QTY_<q>"
+  {
+    assert.deepEqual(parseKeypadActionString('KEY_3_QTY_5'), { keyCode: '3', quantity: 5 });
+    assert.deepEqual(parseKeypadActionString('key_9'), { keyCode: '9', quantity: undefined });
+    assert.deepEqual(parseKeypadActionString('KEY_3_QTY_0'), { keyCode: '3', quantity: 0 });
+    assert.equal(parseKeypadActionString('SINGLE_PRESS'), null);
+
+    let capturedOrderPayload: any = null;
+    const mockPrisma: any = {
+      $queryRawUnsafe: async () => [{ id: 1n }],
+      $executeRawUnsafe: async () => 1,
+    };
+    const mockOrdersService: any = {
+      eventsGateway: { emitToStore: () => {}, emitToCustomer: () => {} },
+      handleButtonEvent: async (_dev: any, payload: any) => {
+        capturedOrderPayload = payload;
+        return { order: { orderId: '9101', orderCode: 'ORD-ACT-9101' } };
+      },
+    };
+    const iotSvc = new IotService(mockPrisma, mockOrdersService);
+    iotSvc.deviceCooldowns.clear();
+
+    const actRes = await iotSvc.handleEvent(
+      { buttonId: 410n, deviceId: 'SOB-000068', storeId: 384n, customerId: 228n },
+      { requestId: 'REQ-ACT-1', eventType: 'SINGLE_PRESS', action: 'KEY_3_QTY_5', battery: 88, rssi: -55 },
+    );
+    assert.equal(actRes.success, true);
+    assert.equal(capturedOrderPayload.eventType, 'KEYPAD_ORDER');
+    assert.equal(capturedOrderPayload.keyCode, '3');
+    assert.equal(capturedOrderPayload.quantity, 5);
+
+    await assert.rejects(
+      () =>
+        iotSvc.handleEvent(
+          { buttonId: 410n, deviceId: 'SOB-000068', storeId: 384n, customerId: 228n },
+          { requestId: 'REQ-ACT-BAD-QTY', eventType: 'SINGLE_PRESS', action: 'KEY_3_QTY_0' },
+        ),
+      (err: any) => err instanceof BadRequestException,
+    );
+    console.log('✓ IotService.handleEvent parses hybrid action KEY_<k>_QTY_<q> into KEYPAD_ORDER & validates qty');
+  }
+
+  // 12. OrdersService.handleButtonEvent resolves keymap slot & qty override when receiving "action": "KEY_<k>_QTY_<q>"
+  {
+    let capturedEffButton: any = null;
+    const mockRepo: any = {
+      findButtonByIdentifier: async () => ({
+        buttonId: 410n,
+        deviceId: 'SOB-000068',
+        buttonCode: 'BTN-145379',
+        storeId: 384n,
+        activeStoreId: 384n,
+        customerId: 228n,
+        status: 'ACTIVE',
+        inventoryState: 'IN_CUSTOMER_CUSTODY',
+        canOrder: true,
+        store: { storeId: 384n, name: 'Store A', status: 'ACTIVE', ownerUserId: 10n },
+        customer: { userId: 50n, user: { fullName: 'Tan Tai' }, addresses: [] },
+        buttonProducts: [
+          { productId: 111n, quantity: 1, product: { productId: 111n, productName: 'Mon 1', status: 'ACTIVE', basePrice: 20000 } },
+        ],
+        buttonKeymaps: [
+          { keyCode: '1', storeId: 384n, productId: 111n, quantity: 1, enabled: true, product: { productId: 111n, productName: 'Mon 1', status: 'ACTIVE', basePrice: 20000 } },
+          { keyCode: '3', storeId: 385n, productId: 555n, quantity: 2, enabled: true, store: { storeId: 385n, name: 'Store B', status: 'ACTIVE', ownerUserId: 20n }, product: { productId: 555n, productName: 'Binh Gas 12kg', status: 'ACTIVE', basePrice: 320000 } },
+        ],
+      }),
+      findOrderByButtonAndRequestId: async () => null,
+      assertCustomerNotBlockedByStore: async () => {},
+      checkStoreEligibleForOrders: async () => ({ eligible: true, storeName: 'Store B', ownerUserId: 20n }),
+      createOrderFallbackTx: async (effButton: any) => {
+        capturedEffButton = effButton;
+        return 9102n;
+      },
+      findOrderById: async (orderId: bigint) => ({
+        orderId,
+        orderCode: 'ORD-ACT-9102',
+        storeId: 385n,
+        customerId: 228n,
+        orderStatus: 'PENDING',
+        paymentStatus: 'UNPAID',
+        paymentMethod: 'COD',
+        totalAmount: 1600000,
+        items: [],
+      }),
+    };
+
+    const ordersSvc = new OrdersService(mockRepo);
+    const res = await ordersSvc.handleButtonEvent(
+      { deviceId: 'SOB-000068' },
+      { eventType: 'SINGLE_PRESS', action: 'KEY_3_QTY_5', requestId: 'REQ-ORDERS-ACT-1' },
+    );
+    assert.equal(res.order.orderCode, 'ORD-ACT-9102');
+    assert.equal(capturedEffButton.storeId, 385n);
+    assert.equal(capturedEffButton.buttonProducts[0].productId, 555n);
+    assert.equal(capturedEffButton.buttonProducts[0].quantity, 5);
+    assert.equal(capturedEffButton._keypadSync.keyCode, '3');
+    assert.equal(capturedEffButton._keypadSync.quantity, 5);
+    console.log('✓ OrdersService.handleButtonEvent picks slot 3 & quantity 5 from action="KEY_3_QTY_5"');
   }
 
   console.log('All iot-keypad-kit-multi-store tests passed!');
