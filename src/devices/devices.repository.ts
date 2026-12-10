@@ -61,10 +61,15 @@ export class DevicesRepository {
       where: { buttonId },
       include: {
         store: true,
+        activeStore: true,
         custodyStore: true,
         customer: { include: { user: true } },
         address: true,
         buttonProducts: { include: { product: true } },
+        buttonKeymaps: {
+          orderBy: { keyCode: 'asc' },
+          include: { store: true, product: true },
+        },
         deployedTemplate: true,
         rental: {
           select: {
@@ -216,10 +221,15 @@ export class DevicesRepository {
       data,
       include: {
         store: true,
+        activeStore: true,
         custodyStore: true,
         customer: { include: { user: true } },
         address: true,
         buttonProducts: { include: { product: true } },
+        buttonKeymaps: {
+          orderBy: { keyCode: 'asc' },
+          include: { store: true, product: true },
+        },
         deployedTemplate: true,
         rental: {
           select: {
@@ -271,10 +281,15 @@ export class DevicesRepository {
       data,
       include: {
         store: true,
+        activeStore: true,
         custodyStore: true,
         customer: { include: { user: true } },
         address: true,
         buttonProducts: { include: { product: true } },
+        buttonKeymaps: {
+          orderBy: { keyCode: 'asc' },
+          include: { store: true, product: true },
+        },
         deployedTemplate: true,
         rental: {
           select: {
@@ -773,10 +788,15 @@ export class DevicesRepository {
           where: { buttonId: BigInt(button.button_id) },
           include: {
             store: true,
+            activeStore: true,
             custodyStore: true,
             customer: { include: { user: true } },
             address: true,
             buttonProducts: { include: { product: true } },
+            buttonKeymaps: {
+              orderBy: { keyCode: 'asc' },
+              include: { store: true, product: true },
+            },
             deployedTemplate: true,
             rental: true,
           },

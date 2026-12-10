@@ -133,17 +133,30 @@ export class OrdersService {
       eventPayload?.productId != null ||
       eventPayload?.keyCode != null;
 
-    if (!isKeypadOrder) {
+    const hasLegacyProducts = Array.isArray(button.buttonProducts) && button.buttonProducts.length > 0;
+    const keymaps: any[] = Array.isArray(button.buttonKeymaps) ? button.buttonKeymaps : [];
+    const fallbackEnabledKeymap =
+      !isKeypadOrder && !hasLegacyProducts && keymaps.length > 0
+        ? keymaps.find((km: any) => km.enabled !== false) || keymaps[0]
+        : undefined;
+
+    if (!isKeypadOrder && !fallbackEnabledKeymap) {
       return { effectiveButton: button, isKeypadOverride: false };
     }
 
-    const keyCodeStr = eventPayload?.keyCode != null ? String(eventPayload.keyCode).trim() : undefined;
+    const keyCodeStr =
+      eventPayload?.keyCode != null
+        ? String(eventPayload.keyCode).trim()
+        : fallbackEnabledKeymap?.keyCode
+          ? String(fallbackEnabledKeymap.keyCode)
+          : undefined;
     if (keyCodeStr !== undefined && !/^[1-9]$/.test(keyCodeStr)) {
       throw new BadRequestException('Mã phím (keyCode) phải từ "1" đến "9"');
     }
 
-    const keymaps: any[] = Array.isArray(button.buttonKeymaps) ? button.buttonKeymaps : [];
-    const matchedKm = keyCodeStr ? keymaps.find((km: any) => String(km.keyCode) === keyCodeStr) : undefined;
+    const matchedKm =
+      fallbackEnabledKeymap ||
+      (keyCodeStr ? keymaps.find((km: any) => String(km.keyCode) === keyCodeStr) : undefined);
 
     let targetStoreId: bigint;
     if (eventPayload?.storeId != null) {

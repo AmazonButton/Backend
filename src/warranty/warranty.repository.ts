@@ -325,6 +325,7 @@ export class WarrantyRepository {
           customerId: null,
           rentalId: null,
           addressId: null,
+          activeStoreId: null,
           deployedTemplateId: null,
         },
       });
@@ -338,6 +339,7 @@ export class WarrantyRepository {
           customerId: targetCustomerId,
           rentalId: oldButton.rentalId,
           addressId: oldButton.addressId,
+          activeStoreId: (oldButton as any).activeStoreId ?? (oldButton as any).active_store_id ?? null,
           warrantyUntil: oldButton.warrantyUntil,
           clickBehavior: oldButton.clickBehavior,
           doubleClickWindowMs: oldButton.doubleClickWindowMs,
@@ -355,7 +357,7 @@ export class WarrantyRepository {
         },
       });
 
-      // 3.1. Chuyển cấu hình sản phẩm đặt hàng (buttonProducts) từ nút cũ sang nút mới
+      // 3.1. Chuyển cấu hình sản phẩm đặt hàng (buttonProducts) và keymap (buttonKeymaps) từ nút cũ sang nút mới
       await tx.buttonProduct.deleteMany({
         where: { buttonId: newButton.buttonId },
       });
@@ -363,6 +365,15 @@ export class WarrantyRepository {
         where: { buttonId: oldButton.buttonId },
         data: { buttonId: newButton.buttonId },
       });
+      if ((tx as any).buttonKeymap?.deleteMany && (tx as any).buttonKeymap?.updateMany) {
+        await (tx as any).buttonKeymap.deleteMany({
+          where: { buttonId: newButton.buttonId },
+        });
+        await (tx as any).buttonKeymap.updateMany({
+          where: { buttonId: oldButton.buttonId },
+          data: { buttonId: newButton.buttonId },
+        });
+      }
 
       // 4. Ghi nhận lịch sử điều chuyển thiết bị (kèm rentalId để truy vết hợp đồng)
       await tx.deviceMovement.create({
@@ -483,8 +494,14 @@ export class WarrantyRepository {
           rentalId: null,
           customerId: null,
           addressId: null,
+          activeStoreId: null,
         },
       });
+      if ((tx as any).buttonKeymap?.deleteMany) {
+        await (tx as any).buttonKeymap.deleteMany({
+          where: { buttonId: ticket.buttonId },
+        });
+      }
 
       // 2. Tạo đề nghị hoàn/khấu trừ cọc PENDING_APPROVAL (KHÔNG trừ held_amount / cộng refund_reserved_amount trước khi Admin duyệt tài chính)
       if (oldRentalId) {

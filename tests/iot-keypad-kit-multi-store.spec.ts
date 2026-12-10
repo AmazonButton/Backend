@@ -9,6 +9,7 @@ import { OrdersService } from '../src/orders/orders.service';
 import { ProvisioningController } from '../src/devices/provisioning.controller';
 import { RentalsRepository } from '../src/rentals/rentals.repository';
 import { DevicesService } from '../src/devices/devices.service';
+import { WarrantyRepository } from '../src/warranty/warranty.repository';
 
 async function runTests() {
   console.log('Running iot-keypad-kit-multi-store.spec.ts...');
@@ -400,6 +401,181 @@ async function runTests() {
     assert.equal(updatedBtn?.keymaps?.length, 1);
     assert.equal(updatedBtn?.activeStoreId, '385');
     console.log('✓ DevicesService.updateKeymap validates multi-store slots & formats keymaps');
+  }
+
+  // 9. SINGLE_PRESS / simulate-press fallback uses enabled keymap when legacy buttonProducts is empty
+  {
+    let capturedButton: any = null;
+    const mockRepo: any = {
+      findButtonByIdentifier: async () => ({
+        buttonId: 410n,
+        deviceId: 'SOB-000068',
+        buttonCode: 'BTN-145379',
+        storeId: 384n,
+        activeStoreId: 385n,
+        customerId: 228n,
+        status: 'ACTIVE',
+        inventoryState: 'IN_CUSTOMER_CUSTODY',
+        canOrder: true,
+        store: { storeId: 384n, name: 'Store A', status: 'ACTIVE', ownerUserId: 10n },
+        customer: { userId: 50n, user: { fullName: 'Tan Tai' }, addresses: [] },
+        buttonProducts: [],
+        buttonKeymaps: [
+          {
+            keymapId: 10n,
+            keyCode: '1',
+            storeId: 385n,
+            productId: 555n,
+            quantity: 2,
+            enabled: true,
+            store: { storeId: 385n, name: 'Store B', status: 'ACTIVE', ownerUserId: 20n },
+            product: { productId: 555n, storeId: 385n, productName: 'Binh Gas 12kg', status: 'ACTIVE', basePrice: 320000 },
+          },
+        ],
+      }),
+      findOrderByButtonAndRequestId: async () => null,
+      assertCustomerNotBlockedByStore: async () => {},
+      checkStoreEligibleForOrders: async () => ({ eligible: true, storeName: 'Store B', ownerUserId: 20n }),
+      createOrderFallbackTx: async (effButton: any) => {
+        capturedButton = effButton;
+        return 9002n;
+      },
+      findOrderById: async (orderId: bigint) => ({
+        orderId,
+        orderCode: 'ORD-SIM-9002',
+        storeId: 385n,
+        customerId: 228n,
+        orderStatus: 'PENDING',
+        paymentStatus: 'UNPAID',
+        paymentMethod: 'COD',
+        totalAmount: 640000,
+        items: [],
+      }),
+    };
+    const ordersSvc = new OrdersService(mockRepo);
+    const res = await ordersSvc.handleButtonEvent(
+      { deviceId: 'SOB-000068' },
+      { eventType: 'SINGLE_PRESS', requestId: 'REQ-SIM-KEYMAP-1' },
+    );
+    assert.equal(res.order.orderCode, 'ORD-SIM-9002');
+    assert.equal(capturedButton.storeId, 385n);
+    assert.equal(capturedButton.buttonProducts[0].productId, 555n);
+    assert.equal(capturedButton.buttonProducts[0].quantity, 2);
+    console.log('✓ SINGLE_PRESS / simulate-press falls back cleanly to enabled keymap slot');
+  }
+
+  // 10. Warranty 1-1 swap transfers activeStoreId & buttonKeymaps from broken Kit A to replacement Kit B
+  {
+    let transferredKeymaps = false;
+    let newBtnActiveStoreId: any = null;
+    const warrantyRepo = new WarrantyRepository({
+      $transaction: async (cb: any) =>
+        cb({
+          $queryRaw: async () => [],
+          $queryRawUnsafe: async (sql: string) => {
+            if (sql.includes('FROM warranty_tickets')) {
+              return [
+                {
+                  ticket_id: 77n,
+                  ticket_code: 'WRT-KIT-1',
+                  button_id: 410n,
+                  replacement_button_id: 411n,
+                  store_id: 384n,
+                  customer_id: 228n,
+                  rental_id: 75n,
+                  status: 'PENDING',
+                  fault_group: 'GROUP_A',
+                  fault_code: 'HARDWARE_DEFECT',
+                },
+              ];
+            }
+            if (sql.includes('WHERE button_id = $1 FOR UPDATE')) {
+              return [
+                {
+                  button_id: 410n,
+                  device_id: 'SOB-000068',
+                  store_id: 384n,
+                  custody_store_id: null,
+                  customer_id: 228n,
+                  rental_id: 75n,
+                  address_id: 1n,
+                  active_store_id: 385n,
+                  status: 'ACTIVE',
+                  inventory_state: 'IN_CUSTOMER_CUSTODY',
+                  can_order: true,
+                },
+              ];
+            }
+            return [];
+          },
+          warrantyTicket: {
+            findUnique: async () => ({
+              ticketId: 77n,
+              ticketCode: 'WRT-KIT-1',
+              buttonId: 410n,
+              replacementButtonId: 411n,
+              storeId: 384n,
+              customerId: 228n,
+              rentalId: 75n,
+              status: 'PENDING',
+              faultGroup: 'GROUP_A',
+              faultCode: 'HARDWARE_DEFECT',
+            }),
+            findFirst: async () => null,
+            update: async () => ({ ticketId: 77n, status: 'SWAPPED' }),
+          },
+          rentalReturn: { findFirst: async () => null },
+          ioTButton: {
+            findUnique: async ({ where }: any) => {
+              if (where.buttonId === 410n) {
+                return {
+                  buttonId: 410n,
+                  deviceId: 'SOB-000068',
+                  storeId: 384n,
+                  custodyStoreId: null,
+                  customerId: 228n,
+                  rentalId: 75n,
+                  addressId: 1n,
+                  activeStoreId: 385n,
+                  status: 'ACTIVE',
+                  inventoryState: 'IN_CUSTOMER_CUSTODY',
+                  canOrder: true,
+                };
+              }
+              return {
+                buttonId: 411n,
+                deviceId: 'SOB-000069',
+                storeId: 384n,
+                custodyStoreId: 384n,
+                customerId: null,
+                rentalId: null,
+                status: 'INACTIVE',
+                inventoryState: 'ALLOCATED_TO_STORE',
+              };
+            },
+            update: async ({ where, data }: any) => {
+              if (where.buttonId === 411n) newBtnActiveStoreId = data.activeStoreId;
+              return data;
+            },
+          },
+          buttonRental: { findUnique: async () => ({ rentalId: 75n, customerId: 228n, status: 'ACTIVE' }) },
+          buttonProduct: { deleteMany: async () => ({}), updateMany: async () => ({}) },
+          buttonKeymap: {
+            deleteMany: async () => ({}),
+            updateMany: async ({ where, data }: any) => {
+              if (where.buttonId === 410n && data.buttonId === 411n) transferredKeymaps = true;
+              return { count: 9 };
+            },
+          },
+          deviceMovement: { create: async () => ({}) },
+          rentalAuditLog: { create: async () => ({}) },
+        }),
+    } as any);
+
+    await warrantyRepo.approveSwapAtomicTx(77n, 411n, 9n, 'Swap Kit A -> B');
+    assert.equal(newBtnActiveStoreId, 385n);
+    assert.equal(transferredKeymaps, true);
+    console.log('✓ Warranty 1-1 swap transfers activeStoreId & buttonKeymaps to replacement Kit');
   }
 
   console.log('All iot-keypad-kit-multi-store tests passed!');

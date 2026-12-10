@@ -124,7 +124,7 @@ export class OrdersRepository {
           include: {
             user: true,
             addresses: {
-              where: { isDefault: true },
+              orderBy: [{ isDefault: 'desc' }, { updatedAt: 'desc' }],
               take: 1,
             },
           },
@@ -149,7 +149,7 @@ export class OrdersRepository {
           include: {
             user: true,
             addresses: {
-              where: { isDefault: true },
+              orderBy: [{ isDefault: 'desc' }, { updatedAt: 'desc' }],
               take: 1,
             },
           },
