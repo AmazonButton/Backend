@@ -126,6 +126,149 @@ export class OrdersService {
     }
   }
 
+  private async resolveEffectiveButtonForEvent(button: any, eventPayload: any): Promise<{ effectiveButton: any; isKeypadOverride: boolean }> {
+    const isKeypadOrder =
+      eventPayload?.eventType === 'KEYPAD_ORDER' ||
+      eventPayload?.storeId != null ||
+      eventPayload?.productId != null ||
+      eventPayload?.keyCode != null;
+
+    if (!isKeypadOrder) {
+      return { effectiveButton: button, isKeypadOverride: false };
+    }
+
+    const keyCodeStr = eventPayload?.keyCode != null ? String(eventPayload.keyCode).trim() : undefined;
+    if (keyCodeStr !== undefined && !/^[1-9]$/.test(keyCodeStr)) {
+      throw new BadRequestException('Mã phím (keyCode) phải từ "1" đến "9"');
+    }
+
+    const keymaps: any[] = Array.isArray(button.buttonKeymaps) ? button.buttonKeymaps : [];
+    const matchedKm = keyCodeStr ? keymaps.find((km: any) => String(km.keyCode) === keyCodeStr) : undefined;
+
+    let targetStoreId: bigint;
+    if (eventPayload?.storeId != null) {
+      try {
+        targetStoreId = BigInt(String(eventPayload.storeId).trim());
+        if (targetStoreId <= 0n) throw new Error('non-positive');
+      } catch {
+        throw new BadRequestException('Mã cửa hàng (storeId) không hợp lệ');
+      }
+    } else if (matchedKm?.storeId != null) {
+      targetStoreId = BigInt(matchedKm.storeId);
+    } else if (button.activeStoreId != null) {
+      targetStoreId = BigInt(button.activeStoreId);
+    } else {
+      targetStoreId = BigInt(button.storeId);
+    }
+
+    let targetStore: any = null;
+    if (button.store && BigInt(button.store.storeId) === targetStoreId) {
+      targetStore = button.store;
+    } else if (matchedKm?.store && BigInt(matchedKm.store.storeId) === targetStoreId) {
+      targetStore = matchedKm.store;
+    } else if (typeof this.ordersRepo.findStoreBasicById === 'function') {
+      targetStore = await this.ordersRepo.findStoreBasicById(targetStoreId);
+    }
+
+    if (!targetStore || targetStore.status !== 'ACTIVE') {
+      throw new BadRequestException({
+        errorCode: 'STORE_INACTIVE',
+        code: 'STORE_INACTIVE',
+        message: 'Cửa hàng hiện không hoạt động',
+      });
+    }
+
+    let resolvedProduct: any = null;
+    if (eventPayload?.productId != null) {
+      let targetProductId: bigint;
+      try {
+        targetProductId = BigInt(String(eventPayload.productId).trim());
+        if (targetProductId <= 0n) throw new Error('non-positive');
+      } catch {
+        throw new BadRequestException('Mã sản phẩm (productId) không hợp lệ');
+      }
+
+      if (
+        matchedKm?.product &&
+        BigInt(matchedKm.storeId) === targetStoreId &&
+        BigInt(matchedKm.productId) === targetProductId &&
+        matchedKm.product.status === 'ACTIVE'
+      ) {
+        resolvedProduct = matchedKm.product;
+      } else if (typeof this.ordersRepo.findActiveProductInStore === 'function') {
+        resolvedProduct = await this.ordersRepo.findActiveProductInStore(targetProductId, targetStoreId);
+      } else {
+        const legacyMatch = (button.buttonProducts || []).find(
+          (bp: any) => BigInt(bp.productId) === targetProductId && BigInt(button.storeId) === targetStoreId,
+        );
+        resolvedProduct = legacyMatch?.product || null;
+      }
+
+      if (!resolvedProduct || resolvedProduct.status !== 'ACTIVE') {
+        throw new BadRequestException({
+          errorCode: 'PRODUCT_UNAVAILABLE',
+          code: 'PRODUCT_UNAVAILABLE',
+          message: 'Sản phẩm không tồn tại, đã ngừng bán hoặc không thuộc cửa hàng đã chọn',
+        });
+      }
+    } else if (matchedKm) {
+      if (matchedKm.enabled === false) {
+        throw new BadRequestException({
+          errorCode: 'KEYMAP_DISABLED',
+          code: 'KEYMAP_DISABLED',
+          message: 'Phím bấm này hiện đang tắt',
+        });
+      }
+      if (matchedKm.product && matchedKm.product.status === 'ACTIVE' && BigInt(matchedKm.storeId) === targetStoreId) {
+        resolvedProduct = matchedKm.product;
+      } else if (typeof this.ordersRepo.findActiveProductInStore === 'function') {
+        resolvedProduct = await this.ordersRepo.findActiveProductInStore(BigInt(matchedKm.productId), targetStoreId);
+      }
+      if (!resolvedProduct || resolvedProduct.status !== 'ACTIVE') {
+        throw new BadRequestException({
+          errorCode: 'PRODUCT_UNAVAILABLE',
+          code: 'PRODUCT_UNAVAILABLE',
+          message: 'Sản phẩm gắn trên phím hiện không khả dụng',
+        });
+      }
+    } else if (button.buttonProducts?.length > 0 && BigInt(button.storeId) === targetStoreId) {
+      resolvedProduct = button.buttonProducts[0].product || { productId: button.buttonProducts[0].productId, status: 'ACTIVE' };
+    } else {
+      throw new BadRequestException('Nút bấm chưa được cấu hình sản phẩm đặt hàng cho phím này');
+    }
+
+    let resolvedQuantity = Number(matchedKm?.quantity ?? button.buttonProducts?.[0]?.quantity ?? 1);
+    if (eventPayload?.quantity !== undefined && eventPayload?.quantity !== null) {
+      const parsedQty = Number(eventPayload.quantity);
+      if (!Number.isInteger(parsedQty) || parsedQty < 1 || parsedQty > 99) {
+        throw new BadRequestException('Số lượng đặt hàng phải là số nguyên từ 1 đến 99');
+      }
+      resolvedQuantity = parsedQty;
+    }
+
+    const effectiveButton = {
+      ...button,
+      storeId: targetStoreId,
+      store: targetStore,
+      buttonProducts: [
+        {
+          productId: BigInt(resolvedProduct.productId),
+          quantity: resolvedQuantity,
+          product: resolvedProduct,
+        },
+      ],
+      _keypadSync: {
+        storeId: targetStoreId,
+        productId: BigInt(resolvedProduct.productId),
+        quantity: resolvedQuantity,
+        keyCode: keyCodeStr,
+        label: String(resolvedProduct.productName || '').slice(0, 64),
+      },
+    };
+
+    return { effectiveButton, isKeypadOverride: true };
+  }
+
   /**
    * Xử lý tín hiệu bấm nút IoT — Gọi Stored Procedure sp_create_order_from_button
    * trong PostgreSQL chống Race-Condition & 2-Phase Commit (BRD-INV-06),
@@ -177,13 +320,15 @@ export class OrdersService {
       throw new BadRequestException('Nút bấm thông minh đang bị tạm khóa tính năng đặt hàng (Khóa trẻ em từ xa hoặc tạm ngưng). Vui lòng kiểm tra trên ứng dụng để tiếp tục đặt hàng.');
     }
 
-    if (!button.buttonProducts || button.buttonProducts.length === 0) {
+    const { effectiveButton, isKeypadOverride } = await this.resolveEffectiveButtonForEvent(button, eventPayload);
+
+    if (!effectiveButton.buttonProducts || effectiveButton.buttonProducts.length === 0) {
       throw new BadRequestException('Nút bấm chưa được cấu hình sản phẩm đặt hàng');
     }
 
     // 0. Idempotency Check (Safe Hit): Tra cứu đơn hàng cũ nếu trùng requestId
     if (requestId) {
-      const existingOrder = await this.ordersRepo.findOrderByButtonAndRequestId(button.buttonId, requestId);
+      const existingOrder = await this.ordersRepo.findOrderByButtonAndRequestId(effectiveButton.buttonId, requestId);
       if (existingOrder) {
         return {
           order: toOrderResponseDto(existingOrder),
@@ -194,13 +339,13 @@ export class OrdersService {
     }
 
     // 0.5 Verify store subscription & blocked customer guard BEFORE Goong call or order creation (Ý 4)
-    await this.assertButtonStoreAndCustomerEligible(button, requestId);
+    await this.assertButtonStoreAndCustomerEligible(effectiveButton, requestId);
 
     // 1. Kiểm tra sớm tổng tiền ước tính nếu có giá sản phẩm (Fast-Fail)
-    if (button.buttonProducts && button.buttonProducts.length > 0) {
+    if (effectiveButton.buttonProducts && effectiveButton.buttonProducts.length > 0) {
       let knownSubtotal = 0;
       let allPricesAvailable = true;
-      for (const bp of button.buttonProducts) {
+      for (const bp of effectiveButton.buttonProducts) {
         if (bp.product && bp.product.basePrice !== undefined && bp.product.basePrice !== null) {
           knownSubtotal += Number(bp.product.basePrice) * bp.quantity;
         } else {
@@ -226,22 +371,22 @@ export class OrdersService {
     if (
       !verifiedDeliverySnapshot &&
       this.deliveryEligibilityService &&
-      button.customerId &&
+      effectiveButton.customerId &&
       eventType !== 'APP_QUICK_REORDER'
     ) {
-      const defaultAddress = (button.customer as any)?.addresses?.[0] || null;
-      const buttonAddress = (button as any).address || null;
+      const defaultAddress = (effectiveButton.customer as any)?.addresses?.[0] || null;
+      const buttonAddress = (effectiveButton as any).address || null;
       try {
         verifiedDeliverySnapshot =
           await this.deliveryEligibilityService.verifyAndResolveForPhysicalButton({
-            customerId: button.customerId,
-            store: button.store,
+            customerId: effectiveButton.customerId,
+            store: effectiveButton.store,
             buttonAddress,
             defaultAddress,
             requestId,
           });
       } catch (eligibilityErr: any) {
-        const customerUserId = button.customer?.userId || (button.customer as any)?.user?.userId;
+        const customerUserId = effectiveButton.customer?.userId || (effectiveButton.customer as any)?.user?.userId;
         if (customerUserId) {
           const errRes =
             typeof eligibilityErr?.getResponse === 'function'
@@ -255,7 +400,7 @@ export class OrdersService {
           await this.ordersRepo
             .createCustomerDeliveryRejectionNotification({
               userId: BigInt(customerUserId),
-              buttonCode: button.buttonCode || button.deviceId,
+              buttonCode: effectiveButton.buttonCode || effectiveButton.deviceId,
               reasonMessage,
               errorCode: errCode,
               requestId,
@@ -271,26 +416,26 @@ export class OrdersService {
     }
 
     const baseNote = requestId ? `Đơn hàng tự động từ nút bấm IoT [REQ:${requestId}]` : 'Đơn hàng tự động từ nút bấm IoT';
-    const numBattery = eventPayload.battery !== undefined ? Number(eventPayload.battery) : (button.batteryLevel !== null && button.batteryLevel !== undefined ? Number(button.batteryLevel) : null);
+    const numBattery = eventPayload.battery !== undefined ? Number(eventPayload.battery) : (effectiveButton.batteryLevel !== null && effectiveButton.batteryLevel !== undefined ? Number(effectiveButton.batteryLevel) : null);
     const orderNote = (numBattery !== null && numBattery > 0 && numBattery < 20)
       ? `[CẢNH BÁO PIN YẾU: ${numBattery}%] ${baseNote}`
       : baseNote;
 
-    if (verifiedDeliverySnapshot) {
-      // When delivery snapshot is verified (Mobile quick-reorder or Physical IoT with Goong 5km check),
-      // execute atomic transaction with pessimistic row locks and persist full delivery snapshot
+    if (verifiedDeliverySnapshot || isKeypadOverride) {
+      // When delivery snapshot is verified or KEYPAD_ORDER overrides store/product/quantity,
+      // execute atomic transaction with pessimistic row locks and sync activeStoreId/button_keymaps.
       try {
         newOrderId = await this.ordersRepo.createOrderFallbackTx(
-          button,
+          effectiveButton,
           paymentMethod,
           0,
           requestId,
           orderNote,
-          verifiedDeliverySnapshot,
+          verifiedDeliverySnapshot || undefined,
         );
       } catch (fallbackErr: any) {
         if ((fallbackErr?.code === 'P2002' || fallbackErr?.message?.includes('uq_orders_button_request')) && requestId) {
-          const existingOrder = await this.ordersRepo.findOrderByButtonAndRequestId(button.buttonId, requestId);
+          const existingOrder = await this.ordersRepo.findOrderByButtonAndRequestId(effectiveButton.buttonId, requestId);
           if (existingOrder) {
             return {
               order: toOrderResponseDto(existingOrder),
@@ -382,22 +527,22 @@ export class OrdersService {
 
     const orderPayload = {
       order: formattedOrder,
-      buttonCode: button.buttonCode,
-      customerName: (button.customer?.user?.fullName || (button.customer as any)?.fullName || ""),
-      storeId: button.storeId.toString(),
-      customerId: button.customerId.toString(),
+      buttonCode: effectiveButton.buttonCode,
+      customerName: (effectiveButton.customer?.user?.fullName || (effectiveButton.customer as any)?.fullName || ""),
+      storeId: effectiveButton.storeId.toString(),
+      customerId: effectiveButton.customerId.toString(),
     };
 
-    const customerUserId = button.customer?.userId || (button.customer as any)?.user?.userId;
-    await this.invalidateDashboardCaches(button.storeId, customerUserId);
+    const customerUserId = effectiveButton.customer?.userId || (effectiveButton.customer as any)?.user?.userId;
+    await this.invalidateDashboardCaches(effectiveButton.storeId, customerUserId);
 
     // Emit Realtime WebSockets AFTER cache invalidation so clients re-fetching don't read stale cached lists
-    this.eventsGateway?.emitToStore(button.storeId.toString(), 'ORDER_CREATED', orderPayload);
-    this.eventsGateway?.emitToCustomer(button.customerId.toString(), 'ORDER_CREATED', orderPayload);
+    this.eventsGateway?.emitToStore(effectiveButton.storeId.toString(), 'ORDER_CREATED', orderPayload);
+    this.eventsGateway?.emitToCustomer(effectiveButton.customerId.toString(), 'ORDER_CREATED', orderPayload);
 
     // Send FCM Push Notification
     if (this.notificationsService) {
-      const storeOwnerUserId = button.store?.ownerUserId;
+      const storeOwnerUserId = effectiveButton.store?.ownerUserId;
       this.notificationsService.sendOrderCreated(formattedOrder, customerUserId, storeOwnerUserId).catch((err) => {
         this.logger.warn(`Failed to send order created push notification: ${err.message}`);
       });

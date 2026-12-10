@@ -815,6 +815,7 @@ export class RentalsRepository {
         customerId: null,
         rentalId: null,
         addressId: null,
+        activeStoreId: null,
         installedAt: null,
         custodyStoreId: null,
         deployedTemplateId: null,
@@ -827,6 +828,11 @@ export class RentalsRepository {
 
     if (tx.buttonProduct?.deleteMany) {
       await tx.buttonProduct.deleteMany({
+        where: { buttonId: params.buttonId },
+      });
+    }
+    if ((tx as any).buttonKeymap?.deleteMany) {
+      await (tx as any).buttonKeymap.deleteMany({
         where: { buttonId: params.buttonId },
       });
     }

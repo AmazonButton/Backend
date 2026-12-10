@@ -141,6 +141,8 @@ model Store {
   cashVouchers                StoreCashVoucher[]
   payerBillingCharges         BillingCharge[]               @relation("StoreBillingCharges")
   warrantyTickets             WarrantyTicket[]
+  activeButtons               IoTButton[]                   @relation("ButtonActiveStore")
+  buttonKeymaps               ButtonKeymap[]
 
   @@map("store")
 }
@@ -261,6 +263,7 @@ model Product {
   orderItems      OrderItem[]
   images          ProductImage[]
   deviceTemplates DeviceTemplate[]
+  buttonKeymaps   ButtonKeymap[]
 
   @@unique([storeId, productCode], name: "uq_product_store_code")
   @@unique([storeId, productId], name: "uq_product_store_pair")
@@ -333,7 +336,7 @@ model IoTButton {
   singlePressAction   String?          @default("CREATE_ORDER") @map("single_press_action") @db.VarChar(50)
   doublePressAction   String?          @default("CANCEL_ORDER") @map("double_press_action") @db.VarChar(50)
   longPressAction     String?          @default("WIFI_CONFIGURATION") @map("long_press_action") @db.VarChar(50)
-  cancelWindowSeconds Int?             @default(60) @map("cancel_window_seconds")
+  cancelWindowSeconds Int?             @default(120) @map("cancel_window_seconds")
   deployedTemplateId  BigInt?          @map("deployed_template_id")
   deployedTemplate    DeviceTemplate?  @relation(fields: [deployedTemplateId], references: [templateId], onDelete: SetNull)
   installedAt         DateTime?        @map("installed_at")
@@ -344,6 +347,8 @@ model IoTButton {
 
   custodyStoreId      BigInt?          @map("custody_store_id")
   custodyStore        Store?           @relation("StoreCustodyButtons", fields: [custodyStoreId], references: [storeId], onDelete: SetNull)
+  activeStoreId       BigInt?          @map("active_store_id")
+  activeStore         Store?           @relation("ButtonActiveStore", fields: [activeStoreId], references: [storeId], onDelete: SetNull)
   inventoryState      String           @default("IN_PLATFORM_WAREHOUSE") @map("inventory_state") @db.VarChar(30)
   canOrder            Boolean          @default(true) @map("can_order")
   customerChildLock   Boolean          @default(false) @map("customer_child_lock")
@@ -351,6 +356,7 @@ model IoTButton {
   firmwareVersion     String?          @map("firmware_version") @db.VarChar(100)
 
   buttonProducts              ButtonProduct[]
+  buttonKeymaps               ButtonKeymap[]
   orders                      Order[]
   idempotencyKeys             IotIdempotencyKey[]
   deviceMovements             DeviceMovement[]
@@ -376,6 +382,27 @@ model ButtonProduct {
 
   @@unique([buttonId, productId], name: "uq_button_product")
   @@map("button_product")
+}
+
+model ButtonKeymap {
+  keymapId  BigInt    @id @default(autoincrement()) @map("keymap_id")
+  buttonId  BigInt    @map("button_id")
+  button    IoTButton @relation(fields: [buttonId], references: [buttonId], onDelete: Cascade)
+  keyCode   String    @map("key_code") @db.VarChar(8)
+  storeId   BigInt    @map("store_id")
+  store     Store     @relation(fields: [storeId], references: [storeId], onDelete: Restrict)
+  productId BigInt    @map("product_id")
+  product   Product   @relation(fields: [productId], references: [productId], onDelete: Restrict)
+  quantity  Int       @default(1)
+  label     String?   @db.VarChar(64)
+  enabled   Boolean   @default(true)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([buttonId, keyCode], map: "uq_button_keymaps_button_key")
+  @@index([buttonId], map: "idx_button_keymaps_button")
+  @@index([storeId, productId], map: "idx_button_keymaps_store_product")
+  @@map("button_keymaps")
 }
 
 model Order {

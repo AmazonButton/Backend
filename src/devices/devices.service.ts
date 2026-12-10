@@ -207,6 +207,13 @@ export class DevicesService {
         remainingSeconds,
       } : null,
       storeId: b.storeId ? b.storeId.toString() : null,
+      activeStoreId: b.activeStoreId ? b.activeStoreId.toString() : (b.storeId ? b.storeId.toString() : null),
+      activeStore: b.activeStore ? {
+        storeId: b.activeStore.storeId.toString(),
+        storeName: b.activeStore.name || null,
+        name: b.activeStore.name || null,
+        code: b.activeStore.code || null,
+      } : null,
       custodyStoreId: b.custodyStoreId ? b.custodyStoreId.toString() : null,
       custodyStore: b.custodyStore ? {
         storeId: b.custodyStore.storeId.toString(),
@@ -224,7 +231,7 @@ export class DevicesService {
       holdDurationMs: b.holdDurationMs ?? 1500,
       singlePressAction: b.singlePressAction ?? null,
       doublePressAction: b.doublePressAction ?? null,
-      cancelWindowSeconds: b.cancelWindowSeconds ?? null,
+      cancelWindowSeconds: b.cancelWindowSeconds ?? 120,
       deployedTemplateId: b.deployedTemplateId ? b.deployedTemplateId.toString() : null,
       deployedTemplate: b.deployedTemplate ? {
         templateId: b.deployedTemplate.templateId.toString(),
@@ -268,6 +275,19 @@ export class DevicesService {
           productCode: bp.product?.productCode,
           quantity: bp.quantity,
           price: bp.product?.basePrice,
+        }))
+        : [],
+      keymaps: Array.isArray(b.buttonKeymaps)
+        ? b.buttonKeymaps.map((km: any) => ({
+          keymapId: km.keymapId ? km.keymapId.toString() : null,
+          keyCode: km.keyCode,
+          storeId: km.storeId ? km.storeId.toString() : null,
+          storeName: km.store?.name || null,
+          productId: km.productId ? km.productId.toString() : null,
+          productName: km.product?.productName || null,
+          quantity: km.quantity,
+          label: km.label || km.product?.productName || null,
+          enabled: Boolean(km.enabled),
         }))
         : [],
     };
@@ -1015,9 +1035,24 @@ export class DevicesService {
     // 6. Assign product if productId is provided
     if (body.productId) {
       const targetProductId = BigInt(body.productId);
+      const qty = Math.max(1, Math.min(99, Math.floor(Number(body.quantity || 1))));
       await this.devicesRepo.setButtonProducts(buttonId, [
-        { productId: targetProductId, quantity: body.quantity || 1 },
+        { productId: targetProductId, quantity: qty },
       ]);
+      if (targetStoreId && typeof this.devicesRepo.upsertButtonKeymapsTx === 'function') {
+        await this.devicesRepo.upsertButtonKeymapsTx(buttonId, {
+          activeStoreId: targetStoreId,
+          slots: [
+            {
+              keyCode: '1',
+              storeId: targetStoreId,
+              productId: targetProductId,
+              quantity: qty,
+              enabled: true,
+            },
+          ],
+        }).catch(() => {});
+      }
     }
 
     const after = await this.assertDeviceAccess(id, user);
@@ -1046,6 +1081,152 @@ export class DevicesService {
     );
 
     return this.formatButton(after);
+  }
+
+  async updateKeymap(id: string, body: any, user: any) {
+    const before = await this.assertDeviceAccess(id, user);
+    if (before.status !== 'ACTIVE') {
+      throw new BadRequestException({
+        errorCode: 'DEVICE_NOT_ACTIVE',
+        message: 'Nút bấm hiện không ở trạng thái ACTIVE nên không thể cấu hình phím',
+      });
+    }
+
+    const buttonId = BigInt(before.buttonId);
+    const customerId = before.customerId ? BigInt(before.customerId) : null;
+    const rawSlots = Array.isArray(body?.keymap) ? body.keymap : [];
+    if (rawSlots.length === 0 || rawSlots.length > 9) {
+      throw new BadRequestException('Danh sách keymap phải có từ 1 đến 9 phím (1-9)');
+    }
+
+    const seenKeys = new Set<string>();
+    const validatedSlots: Array<{
+      keyCode: string;
+      storeId: bigint;
+      productId: bigint;
+      quantity: number;
+      label: string | null;
+      enabled: boolean;
+    }> = [];
+
+    const effectiveAddressId =
+      body?.addressId !== undefined && body?.addressId !== null && String(body.addressId).trim() !== ''
+        ? BigInt(String(body.addressId).trim())
+        : before.addressId
+          ? BigInt(before.addressId)
+          : null;
+
+    if (body?.addressId !== undefined && body?.addressId !== null && customerId && effectiveAddressId) {
+      const addr = await this.devicesRepo.resolveCustomerOwnedAddress(customerId, effectiveAddressId);
+      if (!addr) {
+        throw new BadRequestException('Địa chỉ giao hàng không thuộc về tài khoản sở hữu nút bấm');
+      }
+      if (addr.latitude == null || addr.longitude == null) {
+        throw new BadRequestException('Địa chỉ giao hàng chưa có tọa độ GPS hợp lệ');
+      }
+    }
+
+    const storeCache = new Map<string, any>();
+    for (const raw of rawSlots) {
+      const keyCode = String(raw?.keyCode || '').trim();
+      if (!/^[1-9]$/.test(keyCode)) {
+        throw new BadRequestException(`keyCode "${keyCode}" không hợp lệ (chỉ chấp nhận 1..9)`);
+      }
+      if (seenKeys.has(keyCode)) {
+        throw new BadRequestException(`Trùng lặp keyCode "${keyCode}" trong danh sách cấu hình`);
+      }
+      seenKeys.add(keyCode);
+
+      let slotStoreId: bigint;
+      let slotProductId: bigint;
+      try {
+        slotStoreId = BigInt(String(raw.storeId).trim());
+        slotProductId = BigInt(String(raw.productId).trim());
+        if (slotStoreId <= 0n || slotProductId <= 0n) throw new Error('non-positive');
+      } catch {
+        throw new BadRequestException(`storeId hoặc productId không hợp lệ tại phím ${keyCode}`);
+      }
+
+      const quantity = raw.quantity !== undefined && raw.quantity !== null ? Number(raw.quantity) : 1;
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) {
+        throw new BadRequestException(`Số lượng tại phím ${keyCode} phải từ 1 đến 99`);
+      }
+
+      let storeRecord = storeCache.get(slotStoreId.toString());
+      if (!storeRecord) {
+        storeRecord = await this.devicesRepo.findActiveStoreById(slotStoreId);
+        if (!storeRecord) {
+          throw new BadRequestException(`Cửa hàng #${slotStoreId} tại phím ${keyCode} không hoạt động`);
+        }
+        if (customerId && this.ordersRepo && typeof this.ordersRepo.assertCustomerNotBlockedByStore === 'function') {
+          await this.ordersRepo.assertCustomerNotBlockedByStore(slotStoreId, customerId);
+        }
+        if (
+          customerId &&
+          effectiveAddressId &&
+          this.deliveryEligibilityService &&
+          typeof this.deliveryEligibilityService.evaluateQuote === 'function'
+        ) {
+          const quote = await this.deliveryEligibilityService.evaluateQuote({
+            userId: String(user?.userId || user?.id || customerId),
+            customerId,
+            deviceId: before.deviceId,
+            store: storeRecord,
+            addressIdRaw: effectiveAddressId.toString(),
+          });
+          if (!quote.eligible) {
+            throw new BadRequestException({
+              errorCode: quote.reasonCode || 'ADDRESS_OUTSIDE_DELIVERY_AREA',
+              message: `Cửa hàng tại phím ${keyCode} nằm ngoài phạm vi giao hàng 5km của địa chỉ nút`,
+            });
+          }
+        }
+        storeCache.set(slotStoreId.toString(), storeRecord);
+      }
+
+      const productRecord = await this.devicesRepo.findActiveProductInStore(slotProductId, slotStoreId);
+      if (!productRecord) {
+        throw new BadRequestException(`Sản phẩm #${slotProductId} không thuộc cửa hàng #${slotStoreId} tại phím ${keyCode}`);
+      }
+
+      validatedSlots.push({
+        keyCode,
+        storeId: slotStoreId,
+        productId: slotProductId,
+        quantity,
+        label: raw.label != null && String(raw.label).trim() ? String(raw.label).trim().slice(0, 64) : String(productRecord.productName || '').slice(0, 64),
+        enabled: raw.enabled !== undefined ? Boolean(raw.enabled) : true,
+      });
+    }
+
+    let resolvedActiveStoreId: bigint | undefined = undefined;
+    if (body?.activeStoreId !== undefined && body?.activeStoreId !== null && String(body.activeStoreId).trim() !== '') {
+      const candidateActive = BigInt(String(body.activeStoreId).trim());
+      if (!storeCache.has(candidateActive.toString())) {
+        const activeStoreRecord = await this.devicesRepo.findActiveStoreById(candidateActive);
+        if (!activeStoreRecord) {
+          throw new BadRequestException('activeStoreId không tồn tại hoặc không hoạt động');
+        }
+      }
+      resolvedActiveStoreId = candidateActive;
+    } else if (!before.activeStoreId && validatedSlots[0]) {
+      resolvedActiveStoreId = validatedSlots[0].storeId;
+    }
+
+    await this.devicesRepo.upsertButtonKeymapsTx(buttonId, {
+      activeStoreId: resolvedActiveStoreId,
+      addressId: body?.addressId !== undefined ? effectiveAddressId : undefined,
+      replaceAll: Boolean(body?.replaceAll),
+      slots: validatedSlots,
+    });
+
+    const after = await this.assertDeviceAccess(id, user);
+    await this.invalidateDeviceCaches(before.storeId, before.customer?.userId);
+    for (const sId of storeCache.keys()) {
+      await this.invalidateDeviceCaches(BigInt(sId), before.customer?.userId);
+    }
+
+    return after ? this.formatButton(after) : null;
   }
 
   async updateBattery(id: string, level: number, user: any) {

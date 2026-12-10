@@ -1,7 +1,9 @@
 import * as crypto from 'crypto';
-import { Injectable, BadRequestException, InternalServerErrorException, Inject, Logger } from '@nestjs/common';
+import { Injectable, BadRequestException, InternalServerErrorException, Inject, Logger, Optional } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { OrdersService } from '../orders/orders.service';
+import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
+import { calculateHaversineDistanceMeters, toValidCoordinates } from '../common/utils/geo.util';
 
 const processedRequests = new Map<string, any>();
 
@@ -25,6 +27,7 @@ export class IotService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(OrdersService) private readonly ordersService: OrdersService,
+    @Optional() private readonly cacheService?: DashboardCacheService,
   ) { }
 
   async handleEvent(device: any, body: any) {
@@ -91,6 +94,13 @@ export class IotService {
       };
     }
 
+    if (eventType === 'KEYPAD_ORDER' && body.quantity !== undefined && body.quantity !== null) {
+      const parsedQty = Number(body.quantity);
+      if (!Number.isInteger(parsedQty) || parsedQty < 1 || parsedQty > 99) {
+        throw new BadRequestException('Số lượng đặt hàng KEYPAD_ORDER phải là số nguyên từ 1 đến 99');
+      }
+    }
+
     // 2. Hardware switch debounce / anti-jamming check (for NEW distinct presses)
     const now = Date.now();
     const lastPressTime = this.deviceCooldowns.get(device.deviceId || rawDeviceId.toString()) || 0;
@@ -117,7 +127,7 @@ export class IotService {
         });
 
         if (pendingOrder) {
-          const cancelWindowSeconds = Number(device.cancelWindowSeconds || 60);
+          const cancelWindowSeconds = Number(device.cancelWindowSeconds ?? 120);
           const elapsedSeconds = (Date.now() - new Date(pendingOrder.createdAt).getTime()) / 1000;
           if (elapsedSeconds > cancelWindowSeconds) {
             return {
@@ -156,17 +166,23 @@ export class IotService {
 
       await this.prisma.$transaction(async (tx) => {
         await tx.buttonProduct.deleteMany({ where: { buttonId: device.buttonId } });
+        if ((tx as any).buttonKeymap?.deleteMany) {
+          await (tx as any).buttonKeymap.deleteMany({ where: { buttonId: device.buttonId } });
+        }
         await tx.ioTButton.update({
           where: { buttonId: device.buttonId },
           data: {
             customerId: null,
             addressId: null,
+            activeStoreId: null,
             deployedTemplateId: null,
             customerChildLock: false,
             inventoryState: targetState,
           },
         });
       });
+
+      await Promise.resolve(this.cacheService?.invalidatePrefix?.('devices:')).catch(() => {});
 
       const resetPayload = {
         deviceId: device.deviceId,
@@ -252,6 +268,7 @@ export class IotService {
     });
 
     // 5. Emit real-time tactile pressing animation to web UI
+    const notifyStoreId = body.storeId || device.activeStoreId || device.storeId;
     const pressingPayload = {
       deviceId: device.deviceId,
       buttonName: device.buttonName || 'Smart Order Button',
@@ -260,8 +277,8 @@ export class IotService {
     if (device.customerId) {
       this.ordersService['eventsGateway']?.emitToCustomer(device.customerId.toString(), 'BUTTON_PRESSING', pressingPayload);
     }
-    if (device.storeId) {
-      this.ordersService['eventsGateway']?.emitToStore(device.storeId.toString(), 'BUTTON_PRESSING', pressingPayload);
+    if (notifyStoreId) {
+      this.ordersService['eventsGateway']?.emitToStore(notifyStoreId.toString(), 'BUTTON_PRESSING', pressingPayload);
     }
 
     // 6. Create Order with atomic completion & failure recovery in PostgreSQL
@@ -273,7 +290,15 @@ export class IotService {
         shippingFee: body.shippingFee || 0,
         battery,
         rssi,
+        storeId: body.storeId,
+        productId: body.productId,
+        quantity: body.quantity,
+        keyCode: body.keyCode,
       });
+
+      if (eventType === 'KEYPAD_ORDER') {
+        await Promise.resolve(this.cacheService?.invalidatePrefix?.('devices:')).catch(() => {});
+      }
 
       const targetCreatedOrderId = (orderResult as any)?.order?.orderId || (orderResult as any)?.orderId;
 
@@ -365,11 +390,11 @@ export class IotService {
           gateway.emitToCustomer(device.customerId.toString(), 'ORDER_CREATION_FAILED', failPayload);
         }
         if (
-          device.storeId &&
+          notifyStoreId &&
           gateway &&
           ['STORE_SUBSCRIPTION_EXPIRED', 'STORE_INACTIVE'].includes(resolvedCode)
         ) {
-          gateway.emitToStore(device.storeId.toString(), 'ORDER_CREATION_FAILED', failPayload);
+          gateway.emitToStore(notifyStoreId.toString(), 'ORDER_CREATION_FAILED', failPayload);
         }
 
         let customerUserId = device.customer?.userId;
@@ -542,15 +567,152 @@ export class IotService {
     }
   }
 
+  private mapProductForHardware(product: any, defaultQty = 1) {
+    const inv = product?.inventory;
+    const onHand = Number(inv?.quantityOnHand ?? 0);
+    const reserved = Number(inv?.reservedQuantity ?? 0);
+    const stockQuantity = inv ? Math.max(0, onHand - reserved) : 0;
+    const isAvailable = product?.status === 'ACTIVE' && (!inv || stockQuantity > 0);
+    return {
+      productId: product.productId.toString(),
+      productCode: product.productCode || null,
+      productName: product.productName,
+      quantity: defaultQty,
+      basePrice: Number(product.basePrice || 0),
+      stock: inv ? stockQuantity : 99,
+      stockQuantity: inv ? stockQuantity : 99,
+      inStock: isAvailable,
+      isAvailable,
+    };
+  }
+
   async getConfig(device: any) {
     const button = await this.prisma.ioTButton.findUnique({
       where: { buttonId: device.buttonId },
       include: {
         store: true,
-        customer: { include: { user: true } },
-        buttonProducts: { include: { product: true } },
+        activeStore: true,
+        address: true,
+        customer: {
+          include: {
+            user: true,
+            addresses: {
+              orderBy: [{ isDefault: 'desc' }, { updatedAt: 'desc' }],
+            },
+          },
+        },
+        buttonProducts: { include: { product: { include: { inventory: true } } } },
+        buttonKeymaps: {
+          orderBy: { keyCode: 'asc' },
+          include: {
+            store: true,
+            product: { include: { inventory: true } },
+          },
+        },
       },
     });
+
+    const refCoords =
+      toValidCoordinates(button?.address?.latitude, button?.address?.longitude) ||
+      (button?.customer?.addresses || [])
+        .map((a: any) => toValidCoordinates(a?.latitude, a?.longitude))
+        .find((c: any) => c !== null) ||
+      toValidCoordinates(button?.store?.latitude, button?.store?.longitude);
+
+    const now = new Date();
+    const candidateStores =
+      typeof (this.prisma as any).store?.findMany === 'function'
+        ? await (this.prisma as any).store.findMany({
+            where: {
+              status: 'ACTIVE',
+              subscriptions: {
+                some: {
+                  status: 'ACTIVE',
+                  startDate: { lte: now },
+                  endDate: { gte: now },
+                },
+              },
+            },
+            include: {
+              products: {
+                where: { status: 'ACTIVE' },
+                orderBy: { productId: 'asc' },
+                take: 30,
+                include: { inventory: true },
+              },
+            },
+            orderBy: { storeId: 'asc' },
+          })
+        : [];
+
+    const radiusMeters = 5000;
+    let nearbyStores: Array<{ store: any; distanceMeters: number | null }> = [];
+    if (refCoords && Array.isArray(candidateStores) && candidateStores.length > 0) {
+      nearbyStores = candidateStores
+        .map((s: any) => {
+          const sCoords = toValidCoordinates(s.latitude, s.longitude);
+          if (!sCoords) return null;
+          const dist = calculateHaversineDistanceMeters(
+            refCoords.latitude,
+            refCoords.longitude,
+            sCoords.latitude,
+            sCoords.longitude,
+          );
+          return dist <= radiusMeters ? { store: s, distanceMeters: dist } : null;
+        })
+        .filter(Boolean)
+        .sort((a: any, b: any) => (a.distanceMeters ?? 0) - (b.distanceMeters ?? 0))
+        .slice(0, 12) as Array<{ store: any; distanceMeters: number | null }>;
+    } else if (Array.isArray(candidateStores) && candidateStores.length > 0) {
+      nearbyStores = candidateStores.slice(0, 12).map((s: any) => ({ store: s, distanceMeters: null }));
+    }
+
+    if (nearbyStores.length === 0 && button?.store) {
+      nearbyStores = [{ store: { ...button.store, products: (button.buttonProducts || []).map((bp: any) => bp.product).filter(Boolean) }, distanceMeters: 0 }];
+    }
+
+    const storesPayload = nearbyStores.map(({ store: s, distanceMeters }) => ({
+      storeId: s.storeId.toString(),
+      id: s.storeId.toString(),
+      code: s.code || null,
+      name: s.name,
+      distanceMeters,
+      products: (s.products || []).map((p: any) => this.mapProductForHardware(p)),
+    }));
+
+    const storeIdSet = new Set(storesPayload.map((s) => s.storeId));
+    const preferredActiveStoreId = button?.activeStoreId?.toString() || button?.storeId?.toString() || null;
+    const activeStoreId =
+      preferredActiveStoreId && storeIdSet.has(preferredActiveStoreId)
+        ? preferredActiveStoreId
+        : storesPayload[0]?.storeId ?? preferredActiveStoreId;
+
+    const rawKeymaps = Array.isArray((button as any)?.buttonKeymaps) ? (button as any).buttonKeymaps : [];
+    const keymapPayload =
+      rawKeymaps.length > 0
+        ? rawKeymaps.map((km: any) => {
+            const mappedProd = km.product ? this.mapProductForHardware(km.product, km.quantity) : null;
+            const storeIsActive = km.store ? km.store.status === 'ACTIVE' : true;
+            return {
+              key: km.keyCode,
+              storeId: km.storeId.toString(),
+              productId: km.productId.toString(),
+              qty: km.quantity,
+              label: km.label || km.product?.productName || '',
+              enabled: Boolean(km.enabled) && storeIsActive && Boolean(mappedProd?.isAvailable),
+            };
+          })
+        : (button?.buttonProducts || []).slice(0, 9).map((bp: any, idx: number) => {
+            const mappedProd = bp.product ? this.mapProductForHardware(bp.product, bp.quantity) : null;
+            return {
+              key: String(idx + 1),
+              storeId: (button?.storeId ?? device?.storeId ?? 0n).toString(),
+              productId: bp.productId.toString(),
+              qty: bp.quantity,
+              label: bp.product?.productName || '',
+              enabled: Boolean(mappedProd?.isAvailable),
+            };
+          });
 
     return {
       success: true,
@@ -560,13 +722,17 @@ export class IotService {
         buttonCode: button?.buttonCode,
         buttonName: button?.buttonName,
         status: button?.status,
-        storeName: button?.store.name,
-        products: button?.buttonProducts.map((bp) => ({
-          productId: bp.productId.toString(),
-          productName: bp.product.productName,
-          quantity: bp.quantity,
-          basePrice: bp.product.basePrice,
-        })),
+        storeName: button?.activeStore?.name || button?.store?.name,
+        activeStoreId,
+        cancelWindowSeconds: Number(button?.cancelWindowSeconds ?? device?.cancelWindowSeconds ?? 120),
+        radiusMeters,
+        stores: storesPayload,
+        keymap: keymapPayload,
+        products: (button?.buttonProducts || []).map((bp: any) =>
+          bp.product
+            ? this.mapProductForHardware(bp.product, bp.quantity)
+            : { productId: bp.productId.toString(), quantity: bp.quantity },
+        ),
       },
     };
   }

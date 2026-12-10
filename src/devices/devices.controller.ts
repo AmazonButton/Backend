@@ -41,6 +41,7 @@ import {
   UpdateBatteryDto,
   UpdateDeviceStatusDto,
   SimulatePressDto,
+  UpdateDeviceKeymapDto,
 } from './dto/devices.dto';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -273,6 +274,16 @@ export class DevicesController {
   async customerUpdateConfig(@Param('id') id: string, @Body() body: CustomerUpdateConfigDto, @Request() req: any) {
     const data = await this.devicesService.customerUpdateConfig(id, body, req.user);
     return { success: true, message: 'Cấu hình nút bấm thành công!', data };
+  }
+
+  /**
+   * Cấu hình bàn phím 4x4 (9 phím đa sản phẩm, đa cửa hàng trong bán kính 5km)
+   */
+  @Roles('CUSTOMER', 'STORE_OWNER', 'SYSTEM_STAFF', 'SUPER_ADMIN')
+  @Put(':id/keymap')
+  async updateKeymap(@Param('id') id: string, @Body() body: UpdateDeviceKeymapDto, @Request() req: any) {
+    const data = await this.devicesService.updateKeymap(id, body, req.user);
+    return { success: true, message: 'Cập nhật cấu hình phím nút bấm thành công!', data };
   }
 
   /**

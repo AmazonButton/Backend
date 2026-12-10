@@ -24,10 +24,15 @@ export class DevicesRepository {
         where: whereClause,
         include: {
           store: true,
+          activeStore: true,
           custodyStore: true,
           customer: { include: { user: true } },
           address: true,
           buttonProducts: { include: { product: true } },
+          buttonKeymaps: {
+            orderBy: { keyCode: 'asc' },
+            include: { store: true, product: true },
+          },
           deployedTemplate: true,
           rental: {
             select: {
@@ -81,10 +86,15 @@ export class DevicesRepository {
       where: { deviceId },
       include: {
         store: true,
+        activeStore: true,
         custodyStore: true,
         customer: { include: { user: true } },
         address: true,
         buttonProducts: { include: { product: true } },
+        buttonKeymaps: {
+          orderBy: { keyCode: 'asc' },
+          include: { store: true, product: true },
+        },
         deployedTemplate: true,
         rental: {
           select: {
@@ -113,10 +123,15 @@ export class DevicesRepository {
       },
       include: {
         store: true,
+        activeStore: true,
         custodyStore: true,
         customer: { include: { user: true } },
         address: true,
         buttonProducts: { include: { product: true } },
+        buttonKeymaps: {
+          orderBy: { keyCode: 'asc' },
+          include: { store: true, product: true },
+        },
         deployedTemplate: true,
         rental: {
           select: {
@@ -130,6 +145,69 @@ export class DevicesRepository {
           },
         },
       },
+    });
+  }
+
+  async upsertButtonKeymapsTx(
+    buttonId: bigint,
+    params: {
+      activeStoreId?: bigint | null;
+      addressId?: bigint | null;
+      replaceAll?: boolean;
+      slots: Array<{
+        keyCode: string;
+        storeId: bigint;
+        productId: bigint;
+        quantity: number;
+        label?: string | null;
+        enabled: boolean;
+      }>;
+    },
+  ) {
+    return this.prisma.$transaction(async (tx: any) => {
+      if (params.replaceAll && tx.buttonKeymap?.deleteMany) {
+        await tx.buttonKeymap.deleteMany({
+          where: { buttonId },
+        });
+      }
+      if (tx.buttonKeymap?.upsert) {
+        for (const slot of params.slots) {
+          await tx.buttonKeymap.upsert({
+            where: {
+              buttonId_keyCode: { buttonId, keyCode: slot.keyCode },
+            },
+            create: {
+              buttonId,
+              keyCode: slot.keyCode,
+              storeId: slot.storeId,
+              productId: slot.productId,
+              quantity: slot.quantity,
+              label: slot.label || null,
+              enabled: slot.enabled,
+            },
+            update: {
+              storeId: slot.storeId,
+              productId: slot.productId,
+              quantity: slot.quantity,
+              label: slot.label || null,
+              enabled: slot.enabled,
+            },
+          });
+        }
+      }
+      const patch: Record<string, any> = {};
+      if (params.activeStoreId !== undefined) {
+        patch.activeStoreId = params.activeStoreId;
+      }
+      if (params.addressId !== undefined) {
+        patch.addressId = params.addressId;
+      }
+      if (Object.keys(patch).length > 0) {
+        await tx.ioTButton.update({
+          where: { buttonId },
+          data: patch,
+        });
+      }
     });
   }
 
@@ -389,10 +467,15 @@ export class DevicesRepository {
         data: { storeId: newStoreId },
         include: {
           store: true,
+          activeStore: true,
           custodyStore: true,
           customer: { include: { user: true } },
           address: true,
           buttonProducts: { include: { product: true } },
+          buttonKeymaps: {
+            orderBy: { keyCode: 'asc' },
+            include: { store: true, product: true },
+          },
           deployedTemplate: true,
         },
       });
@@ -499,10 +582,15 @@ export class DevicesRepository {
         data: updateData,
         include: {
           store: true,
+          activeStore: true,
           custodyStore: true,
           customer: { include: { user: true } },
           address: true,
           buttonProducts: { include: { product: true } },
+          buttonKeymaps: {
+            orderBy: { keyCode: 'asc' },
+            include: { store: true, product: true },
+          },
           deployedTemplate: true,
           rental: {
             select: {
@@ -780,10 +868,15 @@ export class DevicesRepository {
         where: { buttonId: BigInt(button.button_id) },
         include: {
           store: true,
+          activeStore: true,
           custodyStore: true,
           customer: { include: { user: true } },
           address: true,
           buttonProducts: { include: { product: true } },
+          buttonKeymaps: {
+            orderBy: { keyCode: 'asc' },
+            include: { store: true, product: true },
+          },
           deployedTemplate: true,
           rental: true,
         },

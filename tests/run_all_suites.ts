@@ -434,6 +434,11 @@ const suites: TestSuite[] = [
     command: 'npx',
     args: ['tsx', path.join(__dirname, 'store-rental-customer-lookup-sync.spec.ts')],
   },
+  {
+    name: '89. IoT Keypad 4x4 Multi-Store Kit, 5km Config & Keymap Sync',
+    command: 'npx',
+    args: ['tsx', path.join(__dirname, 'iot-keypad-kit-multi-store.spec.ts')],
+  },
 ];
 
 async function main() {

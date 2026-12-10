@@ -63,7 +63,7 @@ export class ProvisioningController {
   /**
    * 3. Hardware endpoint: ESP32 Cloud Bootstrap via HMAC-SHA256
    */
-  @Post('devices/bootstrap')
+  @Post(['devices/bootstrap', 'iot/bootstrap'])
   async bootstrap(@Headers() headers: any, @Body() body: DeviceBootstrapDto) {
     return this.provisioningService.bootstrap(headers, body);
   }

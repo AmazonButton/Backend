@@ -658,6 +658,7 @@ export class ProvisioningRepository {
         data: {
           customerId: null,
           addressId: null,
+          activeStoreId: null,
           status: 'UNASSIGNED',
           installedAt: null,
         },
@@ -666,6 +667,11 @@ export class ProvisioningRepository {
       await tx.buttonProduct.deleteMany({
         where: { buttonId },
       });
+      if ((tx as any).buttonKeymap?.deleteMany) {
+        await (tx as any).buttonKeymap.deleteMany({
+          where: { buttonId },
+        });
+      }
     }),
       { operationName: 'UnclaimDeviceAtomicTx' },
     );
@@ -694,6 +700,7 @@ export class ProvisioningRepository {
           `UPDATE iot_button
            SET customer_id = NULL,
                address_id = NULL,
+               active_store_id = NULL,
                installed_at = NULL,
                custody_store_id = NULL,
                deployed_template_id = NULL,
@@ -710,6 +717,7 @@ export class ProvisioningRepository {
           `UPDATE iot_button
            SET customer_id = NULL,
                address_id = NULL,
+               active_store_id = NULL,
                installed_at = NULL,
                status = 'INACTIVE',
                updated_at = NOW()
@@ -721,6 +729,11 @@ export class ProvisioningRepository {
       await tx.buttonProduct.deleteMany({
         where: { buttonId },
       });
+      if ((tx as any).buttonKeymap?.deleteMany) {
+        await (tx as any).buttonKeymap.deleteMany({
+          where: { buttonId },
+        });
+      }
     }),
       { operationName: 'FactoryResetAtomicTx' },
     );

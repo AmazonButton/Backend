@@ -118,6 +118,7 @@ export class OrdersRepository {
       },
       include: {
         store: true,
+        activeStore: true,
         address: true,
         customer: {
           include: {
@@ -129,6 +130,10 @@ export class OrdersRepository {
           },
         },
         buttonProducts: { include: { product: true } },
+        buttonKeymaps: {
+          orderBy: { keyCode: 'asc' },
+          include: { store: true, product: true },
+        },
         rental: true,
       },
     });
@@ -151,7 +156,12 @@ export class OrdersRepository {
         },
         address: true,
         store: true,
+        activeStore: true,
         buttonProducts: { include: { product: true } },
+        buttonKeymaps: {
+          orderBy: { keyCode: 'asc' },
+          include: { store: true, product: true },
+        },
         rental: true,
       },
     });
@@ -239,6 +249,12 @@ export class OrdersRepository {
       storeName: store.name,
       ownerUserId: store.ownerUserId,
     };
+  }
+
+  async findActiveProductInStore(productId: bigint, storeId: bigint) {
+    return this.prisma.product.findFirst({
+      where: { productId, storeId, status: 'ACTIVE' },
+    });
   }
 
   async createStoreSubscriptionRejectedNotifications(params: {
@@ -438,7 +454,11 @@ export class OrdersRepository {
             const product = await tx.product.findUnique({
               where: { productId: bp.productId },
             });
-            if (!product || product.status !== 'ACTIVE') {
+            if (
+              !product ||
+              product.status !== 'ACTIVE' ||
+              (product.storeId != null && BigInt(product.storeId) !== BigInt(button.storeId))
+            ) {
               throw new BadRequestException(`Sản phẩm ${product?.productName || bp.productId} không còn kinh doanh`);
             }
             productMap.set(bp.productId, product);
@@ -659,6 +679,47 @@ export class OrdersRepository {
               reason: 'Khách hàng nhấn nút tạo đơn thành công (Fallback Tx)',
             },
           });
+
+          const keypadSync = (button as any)?._keypadSync;
+          if (keypadSync?.storeId) {
+            if (tx.ioTButton?.updateMany) {
+              await tx.ioTButton.updateMany({
+                where: { buttonId: button.buttonId },
+                data: { activeStoreId: BigInt(keypadSync.storeId) },
+              });
+            }
+            if (
+              keypadSync.keyCode &&
+              /^[1-9]$/.test(String(keypadSync.keyCode)) &&
+              keypadSync.productId &&
+              (tx as any).buttonKeymap?.upsert
+            ) {
+              await (tx as any).buttonKeymap.upsert({
+                where: {
+                  buttonId_keyCode: {
+                    buttonId: button.buttonId,
+                    keyCode: String(keypadSync.keyCode),
+                  },
+                },
+                create: {
+                  buttonId: button.buttonId,
+                  keyCode: String(keypadSync.keyCode),
+                  storeId: BigInt(keypadSync.storeId),
+                  productId: BigInt(keypadSync.productId),
+                  quantity: Number(keypadSync.quantity || 1),
+                  label: keypadSync.label ? String(keypadSync.label).slice(0, 64) : null,
+                  enabled: true,
+                },
+                update: {
+                  storeId: BigInt(keypadSync.storeId),
+                  productId: BigInt(keypadSync.productId),
+                  quantity: Number(keypadSync.quantity || 1),
+                  ...(keypadSync.label ? { label: String(keypadSync.label).slice(0, 64) } : {}),
+                  enabled: true,
+                },
+              });
+            }
+          }
 
           return createdOrder.orderId;
         }),
@@ -1926,7 +1987,7 @@ export class OrdersRepository {
   async findStoreBasicById(storeId: bigint) {
     return this.prisma.store.findUnique({
       where: { storeId },
-      select: { storeId: true, name: true, status: true, address: true, latitude: true, longitude: true },
+      select: { storeId: true, code: true, name: true, status: true, address: true, latitude: true, longitude: true, commissionRate: true, ownerUserId: true },
     });
   }
 

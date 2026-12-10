@@ -1,0 +1,411 @@
+import 'reflect-metadata';
+import assert from 'node:assert/strict';
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
+import { PATH_METADATA } from '@nestjs/common/constants';
+import { IotEventDto, IotEventType } from '../src/iot/dto/iot-event.dto';
+import { UpdateDeviceKeymapDto } from '../src/devices/dto/devices.dto';
+import { IotService } from '../src/iot/iot.service';
+import { OrdersService } from '../src/orders/orders.service';
+import { ProvisioningController } from '../src/devices/provisioning.controller';
+import { RentalsRepository } from '../src/rentals/rentals.repository';
+import { DevicesService } from '../src/devices/devices.service';
+
+async function runTests() {
+  console.log('Running iot-keypad-kit-multi-store.spec.ts...');
+  const pipe = new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true });
+
+  // 1. IotEventDto validates KEYPAD_ORDER & 0-quantity CANCEL / FACTORY_RESET
+  {
+    const keypadPayload = await pipe.transform(
+      {
+        eventType: 'KEYPAD_ORDER',
+        requestId: 'REQ-1001',
+        battery: 88,
+        rssi: -52,
+        storeId: '384',
+        productId: 901,
+        quantity: 3,
+        keyCode: '4',
+      },
+      { type: 'body', metatype: IotEventDto },
+    );
+    assert.equal(keypadPayload.eventType, IotEventType.KEYPAD_ORDER);
+    assert.equal(keypadPayload.quantity, 3);
+    assert.equal(keypadPayload.keyCode, '4');
+
+    const cancelPayload = await pipe.transform(
+      { eventType: 'CANCEL', requestId: 'REQ-1002', quantity: 0 },
+      { type: 'body', metatype: IotEventDto },
+    );
+    assert.equal(cancelPayload.quantity, 0);
+
+    await assert.rejects(() =>
+      pipe.transform(
+        { eventType: 'KEYPAD_ORDER', requestId: 'REQ-1003', keyCode: '0', quantity: 1 },
+        { type: 'body', metatype: IotEventDto },
+      ),
+    );
+    await assert.rejects(() =>
+      pipe.transform(
+        { eventType: 'KEYPAD_ORDER', requestId: 'REQ-1004', keyCode: '2', quantity: 100 },
+        { type: 'body', metatype: IotEventDto },
+      ),
+    );
+    console.log('✓ IotEventDto validates KEYPAD_ORDER fields & strict quantity/keyCode bounds');
+  }
+
+  // 2. UpdateDeviceKeymapDto validates multi-key configuration
+  {
+    const parsed = await pipe.transform(
+      {
+        activeStoreId: '384',
+        keymap: [
+          { keyCode: '1', storeId: '384', productId: '101', quantity: 2, label: 'Nuoc 20L', enabled: true },
+          { keyCode: '2', storeId: '385', productId: '205', quantity: 1, label: 'Gas 12kg', enabled: true },
+        ],
+      },
+      { type: 'body', metatype: UpdateDeviceKeymapDto },
+    );
+    assert.equal(parsed.keymap.length, 2);
+    console.log('✓ UpdateDeviceKeymapDto validates multi-store 1..9 keymap payload');
+  }
+
+  // 3. ProvisioningController exposes /iot/bootstrap alias alongside /devices/bootstrap
+  {
+    const paths = Reflect.getMetadata(PATH_METADATA, ProvisioningController.prototype.bootstrap);
+    assert.ok(Array.isArray(paths));
+    assert.equal(paths.includes('devices/bootstrap'), true);
+    assert.equal(paths.includes('iot/bootstrap'), true);
+    console.log('✓ ProvisioningController exposes both /devices/bootstrap & /iot/bootstrap');
+  }
+
+  // 4. IotService.getConfig returns stores within 5km, live stock flags & keymap[]
+  {
+    const mockPrisma: any = {
+      ioTButton: {
+        findUnique: async () => ({
+          buttonId: 410n,
+          deviceId: 'SOB-000068',
+          buttonCode: 'BTN-145379',
+          buttonName: 'Kit Nha B',
+          status: 'ACTIVE',
+          storeId: 384n,
+          activeStoreId: 385n,
+          cancelWindowSeconds: 120,
+          store: { storeId: 384n, code: 'ST384', name: 'Tap Hoa A', latitude: 10.8501, longitude: 106.7719 },
+          activeStore: { storeId: 385n, code: 'ST385', name: 'Gas Gia Dinh' },
+          address: { addressId: 1n, latitude: 10.8501, longitude: 106.7719 }, // ref point
+          customer: { user: { fullName: 'Tan Tai' }, addresses: [] },
+          buttonProducts: [],
+          buttonKeymaps: [
+            {
+              keymapId: 1n,
+              keyCode: '1',
+              storeId: 384n,
+              productId: 11n,
+              quantity: 2,
+              label: 'Nuoc 20L',
+              enabled: true,
+              store: { storeId: 384n, status: 'ACTIVE' },
+              product: { productId: 11n, productName: 'Nuoc 20L', status: 'ACTIVE', basePrice: 25000, inventory: { quantityOnHand: 10, reservedQuantity: 2 } },
+            },
+            {
+              keymapId: 2n,
+              keyCode: '2',
+              storeId: 385n,
+              productId: 22n,
+              quantity: 1,
+              label: 'Binh Gas',
+              enabled: true,
+              store: { storeId: 385n, status: 'ACTIVE' },
+              product: { productId: 22n, productName: 'Binh Gas', status: 'ACTIVE', basePrice: 350000, inventory: { quantityOnHand: 3, reservedQuantity: 3 } },
+            },
+          ],
+        }),
+      },
+      store: {
+        findMany: async () => [
+          {
+            storeId: 384n,
+            code: 'ST384',
+            name: 'Tap Hoa A',
+            status: 'ACTIVE',
+            latitude: 10.8501,
+            longitude: 106.7719, // 0m
+            products: [
+              { productId: 11n, productCode: 'P11', productName: 'Nuoc 20L', status: 'ACTIVE', basePrice: 25000, inventory: { quantityOnHand: 10, reservedQuantity: 2 } },
+            ],
+          },
+          {
+            storeId: 385n,
+            code: 'ST385',
+            name: 'Gas Gia Dinh',
+            status: 'ACTIVE',
+            latitude: 10.865,
+            longitude: 106.78, // ~1.9km (< 5km)
+            products: [
+              { productId: 22n, productCode: 'P22', productName: 'Binh Gas', status: 'ACTIVE', basePrice: 350000, inventory: { quantityOnHand: 3, reservedQuantity: 3 } },
+            ],
+          },
+          {
+            storeId: 399n,
+            code: 'ST399',
+            name: 'Cua Hang Xa (>5km)',
+            status: 'ACTIVE',
+            latitude: 10.95,
+            longitude: 106.90, // >17km (excluded!)
+            products: [
+              { productId: 99n, productCode: 'P99', productName: 'Mi Tom', status: 'ACTIVE', basePrice: 10000, inventory: { quantityOnHand: 50, reservedQuantity: 0 } },
+            ],
+          },
+        ],
+      },
+    };
+
+    const iotSvc = new IotService(mockPrisma, {} as any);
+    const cfg = await iotSvc.getConfig({ buttonId: 410n });
+    assert.equal(cfg.success, true);
+    assert.equal(cfg.data.activeStoreId, '385');
+    assert.equal(cfg.data.cancelWindowSeconds, 120);
+    assert.equal(cfg.data.stores.length, 2, 'Store >5km must be excluded from GET /iot/config');
+    assert.equal(cfg.data.stores[0].storeId, '384');
+    assert.equal(cfg.data.stores[0].products[0].inStock, true);
+    assert.equal(cfg.data.stores[0].products[0].isAvailable, true);
+    assert.equal(cfg.data.stores[0].products[0].stockQuantity, 8);
+    assert.equal(cfg.data.stores[1].storeId, '385');
+    assert.equal(cfg.data.stores[1].products[0].inStock, false);
+    assert.equal(cfg.data.stores[1].products[0].stockQuantity, 0);
+    assert.equal(cfg.data.keymap.length, 2);
+    assert.equal(cfg.data.keymap[0].enabled, true);
+    assert.equal(cfg.data.keymap[1].enabled, false, 'Out-of-stock keymap slot must report enabled=false');
+    console.log('✓ IotService.getConfig returns <=5km stores, stock flags, activeStoreId & keymap[]');
+  }
+
+  // 5. IotService.handleEvent enforces 120s CANCEL window, KEYPAD_ORDER qty >= 1, and clears keymaps on FACTORY_RESET
+  {
+    let cancelledOrderId: bigint | null = null;
+    let deletedKeymapButtonId: bigint | null = null;
+    let updatedButtonData: any = null;
+    const orderCreatedAt = new Date(Date.now() - 90_000); // 90s ago: within 120s window!
+
+    const mockPrisma: any = {
+      order: {
+        findFirst: async () => ({ orderId: 777n, createdAt: orderCreatedAt, orderStatus: 'PENDING' }),
+      },
+      $transaction: async (cb: any) =>
+        cb({
+          buttonProduct: { deleteMany: async () => ({ count: 1 }) },
+          buttonKeymap: {
+            deleteMany: async ({ where }: any) => {
+              deletedKeymapButtonId = where.buttonId;
+              return { count: 2 };
+            },
+          },
+          ioTButton: {
+            update: async ({ data }: any) => {
+              updatedButtonData = data;
+              return data;
+            },
+          },
+        }),
+      $queryRawUnsafe: async () => [{ id: 1n, status: 'PROCESSING', lease_token: 'tok', order_id: null }],
+      $executeRawUnsafe: async () => 1,
+      customerProfile: { findUnique: async () => null },
+    };
+
+    const mockOrdersService: any = {
+      cancelOrder: async (orderId: bigint) => {
+        cancelledOrderId = orderId;
+        return { orderId: orderId.toString(), orderStatus: 'CANCELLED' };
+      },
+      handleButtonEvent: async () => {
+        throw new Error('Should not create order when qty=0');
+      },
+    };
+
+    const iotSvc = new IotService(mockPrisma, mockOrdersService);
+    const cancelRes = await iotSvc.handleEvent(
+      { buttonId: 410n, deviceId: 'SOB-000068' },
+      { eventType: 'CANCEL', requestId: 'REQ-CANCEL-90S', quantity: 0 },
+    );
+    assert.equal(cancelRes.code, 'ORDER_CANCELLED');
+    assert.equal(cancelledOrderId, 777n);
+
+    iotSvc.deviceCooldowns.clear();
+    await assert.rejects(
+      () =>
+        iotSvc.handleEvent(
+          { buttonId: 410n, deviceId: 'SOB-000068' },
+          { eventType: 'KEYPAD_ORDER', requestId: 'REQ-QTY-ZERO', storeId: '384', productId: '11', quantity: 0, keyCode: '1' },
+        ),
+      (err: any) => err instanceof BadRequestException,
+    );
+
+    iotSvc.deviceCooldowns.clear();
+    const resetRes = await iotSvc.handleEvent(
+      { buttonId: 410n, deviceId: 'SOB-000068', custodyStoreId: 384n, customerId: 228n },
+      { eventType: 'FACTORY_RESET', requestId: 'REQ-RESET-1', quantity: 0 },
+    );
+    assert.equal(resetRes.code, 'DEVICE_FACTORY_RESET_OK');
+    assert.equal(deletedKeymapButtonId, 410n);
+    assert.equal(updatedButtonData.activeStoreId, null);
+    assert.equal('rentalId' in updatedButtonData, false, 'Physical FACTORY_RESET must NOT wipe rentalId');
+    console.log('✓ 120s CANCEL window, KEYPAD_ORDER qty guard & FACTORY_RESET keymap cleanup verified');
+  }
+
+  // 6. OrdersService.handleButtonEvent resolves target store/product & syncs activeStoreId + button_keymaps
+  {
+    let capturedFallbackButton: any = null;
+    let invalidations: string[] = [];
+    const mockRepo: any = {
+      findButtonByIdentifier: async () => ({
+        buttonId: 410n,
+        deviceId: 'SOB-000068',
+        buttonCode: 'BTN-145379',
+        storeId: 384n,
+        activeStoreId: 384n,
+        customerId: 228n,
+        status: 'ACTIVE',
+        inventoryState: 'IN_CUSTOMER_CUSTODY',
+        canOrder: true,
+        store: { storeId: 384n, name: 'Store A', status: 'ACTIVE', ownerUserId: 10n },
+        customer: { userId: 50n, user: { fullName: 'Tan Tai' }, addresses: [] },
+        buttonProducts: [],
+        buttonKeymaps: [],
+      }),
+      findStoreBasicById: async (storeId: bigint) =>
+        storeId === 385n ? { storeId: 385n, name: 'Store B', status: 'ACTIVE', ownerUserId: 20n } : null,
+      findActiveProductInStore: async (productId: bigint, storeId: bigint) =>
+        storeId === 385n && productId === 555n
+          ? { productId: 555n, storeId: 385n, productName: 'Binh Gas 12kg', status: 'ACTIVE', basePrice: 320000 }
+          : null,
+      findOrderByButtonAndRequestId: async () => null,
+      assertCustomerNotBlockedByStore: async () => {},
+      checkStoreEligibleForOrders: async () => ({ eligible: true, storeName: 'Store B', ownerUserId: 20n }),
+      createOrderFallbackTx: async (effButton: any) => {
+        capturedFallbackButton = effButton;
+        return 9001n;
+      },
+      findOrderById: async (orderId: bigint) => ({
+        orderId,
+        orderCode: 'ORD-TEST-9001',
+        storeId: 385n,
+        customerId: 228n,
+        orderStatus: 'PENDING',
+        paymentStatus: 'UNPAID',
+        paymentMethod: 'COD',
+        totalAmount: 960000,
+        items: [],
+      }),
+    };
+    const mockCache: any = {
+      invalidatePrefix: async (p: string) => {
+        invalidations.push(p);
+      },
+      invalidateKey: async () => {},
+    };
+
+    const ordersSvc = new OrdersService(mockRepo, undefined, undefined, undefined, undefined, mockCache);
+    // Reject cross-store product mismatch (Store B + Product not belonging to Store B)
+    await assert.rejects(
+      () =>
+        ordersSvc.handleButtonEvent(
+          { deviceId: 'SOB-000068' },
+          { eventType: 'KEYPAD_ORDER', requestId: 'REQ-XSTORE-BAD', storeId: '385', productId: '999', quantity: 2, keyCode: '3' },
+        ),
+      (err: any) => err instanceof BadRequestException,
+    );
+
+    const okRes = await ordersSvc.handleButtonEvent(
+      { deviceId: 'SOB-000068' },
+      { eventType: 'KEYPAD_ORDER', requestId: 'REQ-XSTORE-OK', storeId: '385', productId: '555', quantity: 3, keyCode: '3' },
+    );
+    assert.equal(okRes.order.orderCode, 'ORD-TEST-9001');
+    assert.equal(capturedFallbackButton.storeId, 385n);
+    assert.equal(capturedFallbackButton.buttonProducts[0].productId, 555n);
+    assert.equal(capturedFallbackButton.buttonProducts[0].quantity, 3);
+    assert.equal(capturedFallbackButton._keypadSync.storeId, 385n);
+    assert.equal(capturedFallbackButton._keypadSync.keyCode, '3');
+    assert.equal(capturedFallbackButton._keypadSync.quantity, 3);
+    assert.equal(invalidations.includes('dash:store:385:'), true);
+    console.log('✓ OrdersService.handleButtonEvent handles multi-store KEYPAD_ORDER & blocks cross-store spoofing');
+  }
+
+  // 7. RentalsRepository.restoreReturnedButtonToWarehouseTx clears activeStoreId and buttonKeymap rows
+  {
+    let keymapDeleted = false;
+    let updatedBtnData: any = null;
+    const rentalsRepo = new RentalsRepository({} as any);
+    await (rentalsRepo as any).restoreReturnedButtonToWarehouseTx(
+      {
+        ioTButton: {
+          update: async ({ data }: any) => {
+            updatedBtnData = data;
+            return data;
+          },
+        },
+        buttonProduct: { deleteMany: async () => ({ count: 0 }) },
+        buttonKeymap: {
+          deleteMany: async ({ where }: any) => {
+            assert.equal(where.buttonId, 410n);
+            keymapDeleted = true;
+            return { count: 9 };
+          },
+        },
+        deviceMovement: { create: async () => ({}) },
+      },
+      { buttonId: 410n, rentalId: 75n, receiptStoreId: 384n, staffUserId: 9n, isPlatformOperator: true },
+    );
+    assert.equal(keymapDeleted, true);
+    assert.equal(updatedBtnData.activeStoreId, null);
+    assert.equal(updatedBtnData.inventoryState, 'IN_PLATFORM_WAREHOUSE');
+    assert.equal(updatedBtnData.status, 'UNASSIGNED');
+    console.log('✓ RentalsRepository.restoreReturnedButtonToWarehouseTx wipes activeStoreId & buttonKeymaps cleanly');
+  }
+
+  // 8. DevicesService.updateKeymap maps keys across multiple stores and formats button keymaps
+  {
+    let persistedParams: any = null;
+    const mockRepo: any = {
+      findByIdentifier: async () => ({
+        buttonId: 410n,
+        deviceId: 'SOB-000068',
+        buttonCode: 'BTN-145379',
+        storeId: 384n,
+        activeStoreId: 385n,
+        customerId: 228n,
+        status: 'ACTIVE',
+        buttonProducts: [],
+        buttonKeymaps: [
+          { keymapId: 1n, keyCode: '1', storeId: 385n, productId: 555n, quantity: 2, label: 'Binh Gas 12kg', enabled: true, store: { name: 'Store B' }, product: { productName: 'Binh Gas 12kg' } },
+        ],
+      }),
+      findActiveStoreById: async (sId: bigint) => ({ storeId: sId, name: `Store ${sId}`, status: 'ACTIVE' }),
+      findActiveProductInStore: async (pId: bigint, sId: bigint) => ({ productId: pId, storeId: sId, productName: `Prod ${pId}`, status: 'ACTIVE' }),
+      upsertButtonKeymapsTx: async (_bId: bigint, params: any) => {
+        persistedParams = params;
+      },
+    };
+    const devSvc = new DevicesService(mockRepo, {} as any);
+    const updatedBtn = await devSvc.updateKeymap(
+      'SOB-000068',
+      {
+        activeStoreId: '385',
+        keymap: [{ keyCode: '1', storeId: '385', productId: '555', quantity: 2 }],
+      },
+      { role: 'CUSTOMER', customerProfileId: '228', userId: '50' },
+    );
+    assert.equal(persistedParams.activeStoreId, 385n);
+    assert.equal(persistedParams.slots[0].storeId, 385n);
+    assert.equal(updatedBtn?.keymaps?.length, 1);
+    assert.equal(updatedBtn?.activeStoreId, '385');
+    console.log('✓ DevicesService.updateKeymap validates multi-store slots & formats keymaps');
+  }
+
+  console.log('All iot-keypad-kit-multi-store tests passed!');
+}
+
+runTests().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

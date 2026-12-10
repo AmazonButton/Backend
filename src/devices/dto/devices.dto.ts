@@ -416,3 +416,51 @@ export class UpdateDeviceStatusDto {
   @IsIn(['ACTIVE', 'INACTIVE', 'LOCKED', 'SUSPENDED', 'UNASSIGNED', 'MAINTENANCE'])
   status: string;
 }
+
+export class DeviceKeymapSlotDto {
+  @IsNotEmpty({ message: 'Thiếu mã phím keyCode (1-9)' })
+  @IsString()
+  @Matches(/^[1-9]$/, { message: 'keyCode chỉ chấp nhận từ "1" đến "9"' })
+  keyCode: string;
+
+  @IsNotEmpty({ message: 'Thiếu storeId cho phím' })
+  storeId: string | number;
+
+  @IsNotEmpty({ message: 'Thiếu productId cho phím' })
+  productId: string | number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'quantity phải là số nguyên' })
+  @Min(1, { message: 'quantity tối thiểu là 1' })
+  @Max(99, { message: 'quantity tối đa là 99' })
+  quantity?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64, { message: 'label tối đa 64 ký tự' })
+  label?: string;
+
+  @IsOptional()
+  @IsBoolean({ message: 'enabled phải là boolean' })
+  enabled?: boolean;
+}
+
+export class UpdateDeviceKeymapDto {
+  @IsOptional()
+  activeStoreId?: string | number | null;
+
+  @IsOptional()
+  addressId?: string | number | null;
+
+  @IsOptional()
+  @IsBoolean({ message: 'replaceAll phải là boolean' })
+  replaceAll?: boolean;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(9)
+  @ValidateNested({ each: true })
+  @Type(() => DeviceKeymapSlotDto)
+  keymap: DeviceKeymapSlotDto[];
+}
