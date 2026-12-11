@@ -1,9 +1,13 @@
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
-import { BadRequestException, ValidationPipe } from '@nestjs/common';
-import { PATH_METADATA } from '@nestjs/common/constants';
+import { BadRequestException, UnauthorizedException, ValidationPipe } from '@nestjs/common';
+import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { IotEventDto, IotEventType, parseKeypadActionString } from '../src/iot/dto/iot-event.dto';
+import { UpdateIotConfigDto } from '../src/iot/dto/update-iot-config.dto';
 import { UpdateDeviceKeymapDto } from '../src/devices/dto/devices.dto';
+import { HmacAuthGuard } from '../src/common/guards/hmac-auth.guard';
+import { CryptoService } from '../src/security/crypto.service';
+import { IotController } from '../src/iot/iot.controller';
 import { IotService } from '../src/iot/iot.service';
 import { OrdersService } from '../src/orders/orders.service';
 import { ProvisioningController } from '../src/devices/provisioning.controller';
@@ -676,6 +680,249 @@ async function runTests() {
     assert.equal(capturedEffButton._keypadSync.keyCode, '3');
     assert.equal(capturedEffButton._keypadSync.quantity, 5);
     console.log('✓ OrdersService.handleButtonEvent picks slot 3 & quantity 5 from action="KEY_3_QTY_5"');
+  }
+
+  // 13. HmacAuthGuard accepts GET signed with "" AND legacy "{}", rejects tampered/empty sig on POST
+  {
+    const cryptoSvc = new CryptoService();
+    const secret = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4';
+    const mockDevicesRepo: any = {
+      findByDeviceId: async () => ({ buttonId: 410n, deviceId: 'SOB-000068', status: 'ACTIVE', hmacSecret: secret }),
+      consumeDeviceNonce: async () => true,
+    };
+    const guard = new HmacAuthGuard(mockDevicesRepo, cryptoSvc);
+    const ts = String(Date.now());
+
+    const makeCtx = (method: string, body: any, sig: string, nonce: string) =>
+      ({
+        switchToHttp: () => ({
+          getRequest: () => ({
+            method,
+            body,
+            headers: {
+              'x-device-id': 'SOB-000068',
+              'x-timestamp': ts,
+              'x-nonce': nonce,
+              'x-signature': sig,
+            },
+          }),
+        }),
+      }) as any;
+
+    const getEmptySig = cryptoSvc.calculateDeviceSignature(secret, 'SOB-000068', ts, 'nonce-get-1', '');
+    assert.equal(await guard.canActivate(makeCtx('GET', undefined, getEmptySig, 'nonce-get-1')), true);
+
+    const getLegacyBracesSig = cryptoSvc.calculateDeviceSignature(secret, 'SOB-000068', ts, 'nonce-get-2', '{}');
+    assert.equal(await guard.canActivate(makeCtx('GET', {}, getLegacyBracesSig, 'nonce-get-2')), true);
+
+    await assert.rejects(
+      () => guard.canActivate(makeCtx('GET', undefined, 'deadbeef'.repeat(8), 'nonce-get-bad')),
+      (err: any) => err instanceof UnauthorizedException,
+    );
+
+    // Non-empty POST must match JSON.stringify(body) strictly ("" or "{}" must fail)
+    const postWrongEmptySig = cryptoSvc.calculateDeviceSignature(secret, 'SOB-000068', ts, 'nonce-post-bad', '');
+    await assert.rejects(
+      () => guard.canActivate(makeCtx('POST', { requestId: 'R1' }, postWrongEmptySig, 'nonce-post-bad')),
+      (err: any) => err instanceof UnauthorizedException,
+    );
+    const postValidSig = cryptoSvc.calculateDeviceSignature(
+      secret,
+      'SOB-000068',
+      ts,
+      'nonce-post-ok',
+      JSON.stringify({ requestId: 'R1' }),
+    );
+    assert.equal(await guard.canActivate(makeCtx('POST', { requestId: 'R1' }, postValidSig, 'nonce-post-ok')), true);
+    console.log('✓ HmacAuthGuard verifies GET with "" or "{}" and keeps strict JSON verification on POST');
+  }
+
+  // 14. IotService.getConfig includes keymap[].storeName and caps hardware payload at max 9 stores x 9 products
+  {
+    const twelveStores = Array.from({ length: 12 }, (_, idx) => {
+      const sId = BigInt(500 + idx);
+      return {
+        storeId: sId,
+        code: `ST${500 + idx}`,
+        name: `Cua Hang ${idx + 1}`,
+        status: 'ACTIVE',
+        latitude: 10.8501 + idx * 0.0005,
+        longitude: 106.7719,
+        products: Array.from({ length: 14 }, (_, pIdx) => ({
+          productId: BigInt(1000 + idx * 20 + pIdx),
+          productCode: `P${pIdx + 1}`,
+          productName: `Mon ${pIdx + 1}`,
+          status: 'ACTIVE',
+          basePrice: 20000,
+          inventory: { quantityOnHand: 20, reservedQuantity: 0 },
+        })),
+      };
+    });
+
+    const mockPrisma: any = {
+      ioTButton: {
+        findUnique: async () => ({
+          buttonId: 410n,
+          deviceId: 'SOB-000068',
+          buttonCode: 'BTN-145379',
+          buttonName: 'Kit 9 Phim',
+          status: 'ACTIVE',
+          storeId: 500n,
+          activeStoreId: 501n,
+          cancelWindowSeconds: 120,
+          store: { storeId: 500n, name: 'Cua Hang 1', status: 'ACTIVE', latitude: 10.8501, longitude: 106.7719 },
+          activeStore: { storeId: 501n, name: 'Cua Hang 2', status: 'ACTIVE' },
+          address: { latitude: 10.8501, longitude: 106.7719 },
+          customer: { addresses: [] },
+          buttonProducts: [],
+          buttonKeymaps: [
+            {
+              keyCode: '1',
+              storeId: 501n,
+              productId: 1020n,
+              quantity: 2,
+              label: 'Mon 1',
+              enabled: true,
+              store: { storeId: 501n, status: 'ACTIVE' }, // deliberately omit name to verify storeNameById lookup
+              product: { productId: 1020n, productName: 'Mon 1', status: 'ACTIVE', basePrice: 20000, inventory: { quantityOnHand: 5, reservedQuantity: 0 } },
+            },
+          ],
+        }),
+      },
+      store: { findMany: async () => twelveStores },
+    };
+
+    const iotSvc = new IotService(mockPrisma, {} as any);
+    const cfg = await iotSvc.getConfig({ buttonId: 410n });
+    assert.equal(cfg.data.stores.length, 9, 'stores[] must be capped at max 9 for ESP32-S3 RAM');
+    assert.equal(cfg.data.stores[0].products.length, 9, 'products[] per store must be capped at max 9');
+    assert.equal(cfg.data.keymap[0].storeName, 'Cua Hang 2', 'keymap[] must include resolved storeName');
+    console.log('✓ IotService.getConfig enriches keymap[].storeName and enforces 9 stores x 9 products limit');
+  }
+
+  // 15. PATCH /api/v1/iot/config & HEARTBEAT activeStoreId sync DB + emit device:configured
+  {
+    const patchPath = Reflect.getMetadata(PATH_METADATA, IotController.prototype.updateConfig);
+    assert.equal(patchPath, 'config');
+    const patchDto = await pipe.transform(
+      { activeStoreId: '385', keyCode: '3', quantity: 7 },
+      { type: 'body', metatype: UpdateIotConfigDto },
+    );
+    assert.equal(patchDto.activeStoreId, '385');
+    assert.equal(patchDto.keyCode, '3');
+    assert.equal(patchDto.quantity, 7);
+
+    let savedActiveStoreId: any = 384n;
+    let savedSlot3Qty: number = 2;
+    const emittedEvents: Array<{ target: string; event: string; payload: any }> = [];
+    let cacheInvalidated = false;
+
+    const mockPrisma: any = {
+      ioTButton: {
+        findUnique: async () => ({
+          buttonId: 410n,
+          deviceId: 'SOB-000068',
+          buttonCode: 'BTN-145379',
+          buttonName: 'Kit 9 Phim',
+          status: 'ACTIVE',
+          storeId: 384n,
+          activeStoreId: savedActiveStoreId,
+          customerId: 228n,
+          cancelWindowSeconds: 120,
+          store: { storeId: 384n, name: 'Tap Hoa A', status: 'ACTIVE', latitude: 10.8501, longitude: 106.7719 },
+          activeStore: { storeId: savedActiveStoreId, name: savedActiveStoreId === 385n ? 'Gas Gia Dinh' : 'Tap Hoa A', status: 'ACTIVE' },
+          address: { latitude: 10.8501, longitude: 106.7719 },
+          customer: { addresses: [] },
+          buttonProducts: [],
+          buttonKeymaps: [
+            {
+              keyCode: '3',
+              storeId: 385n,
+              productId: 555n,
+              quantity: savedSlot3Qty,
+              label: 'Binh Gas 12kg',
+              enabled: true,
+              store: { storeId: 385n, name: 'Gas Gia Dinh', status: 'ACTIVE' },
+              product: { productId: 555n, productName: 'Binh Gas 12kg', status: 'ACTIVE', basePrice: 320000, inventory: { quantityOnHand: 10, reservedQuantity: 0 } },
+            },
+          ],
+        }),
+      },
+      store: {
+        findUnique: async ({ where }: any) =>
+          where.storeId === 385n
+            ? { storeId: 385n, name: 'Gas Gia Dinh', status: 'ACTIVE', latitude: 10.865, longitude: 106.78, subscriptions: [{ status: 'ACTIVE' }] }
+            : null,
+        findMany: async () => [
+          { storeId: 384n, name: 'Tap Hoa A', status: 'ACTIVE', latitude: 10.8501, longitude: 106.7719, products: [] },
+          { storeId: 385n, name: 'Gas Gia Dinh', status: 'ACTIVE', latitude: 10.865, longitude: 106.78, products: [] },
+        ],
+      },
+      product: {
+        findFirst: async ({ where }: any) =>
+          where.productId === 555n && where.storeId === 385n
+            ? { productId: 555n, productName: 'Binh Gas 12kg', status: 'ACTIVE' }
+            : null,
+      },
+      $transaction: async (cb: any) =>
+        cb({
+          ioTButton: {
+            update: async ({ data }: any) => {
+              savedActiveStoreId = data.activeStoreId;
+              return data;
+            },
+          },
+          buttonKeymap: {
+            upsert: async ({ update }: any) => {
+              savedSlot3Qty = update.quantity;
+              return update;
+            },
+          },
+        }),
+    };
+
+    const mockOrdersService: any = {
+      eventsGateway: {
+        emitDeviceEvent: (storeId: string | null, customerId: string | null, event: string, payload: any) => {
+          emittedEvents.push({ target: `device:${storeId}:${customerId}`, event, payload });
+        },
+        emitToStore: (storeId: string, event: string, payload: any) => {
+          emittedEvents.push({ target: `store:${storeId}`, event, payload });
+        },
+        emitToCustomer: (customerId: string, event: string, payload: any) => {
+          emittedEvents.push({ target: `customer:${customerId}`, event, payload });
+        },
+      },
+    };
+    const mockCache: any = {
+      invalidatePrefix: async () => {
+        cacheInvalidated = true;
+      },
+    };
+
+    const iotSvc = new IotService(mockPrisma, mockOrdersService, mockCache);
+    const syncRes = await iotSvc.syncConfigFromDevice(
+      { buttonId: 410n, deviceId: 'SOB-000068' },
+      { activeStoreId: '385', keyCode: '3', quantity: 7 },
+    );
+    assert.equal(syncRes.success, true);
+    assert.equal(savedActiveStoreId, 385n);
+    assert.equal(savedSlot3Qty, 7);
+    assert.equal(cacheInvalidated, true);
+    assert.equal(syncRes.data.activeStoreId, '385');
+    assert.equal(syncRes.data.keymap[0].qty, 7);
+    assert.equal(emittedEvents.some((e) => e.event === 'device:configured' && e.payload.activeStoreId === '385'), true);
+
+    emittedEvents.length = 0;
+    const hbRes: any = await iotSvc.handleEvent(
+      { buttonId: 410n, deviceId: 'SOB-000068', storeId: 384n, customerId: 228n },
+      { requestId: 'HB-SYNC-1', eventType: 'HEARTBEAT', activeStoreId: '385', battery: 90, rssi: -48 },
+    );
+    assert.equal(hbRes.code, 'DEVICE_HEARTBEAT_ACK');
+    assert.equal(hbRes.data.activeStoreId, '385');
+    assert.equal(emittedEvents.some((e) => e.event === 'device:configured'), true);
+    assert.equal(emittedEvents.some((e) => e.event === 'DEVICE_HEARTBEAT'), true);
+    console.log('✓ PATCH /iot/config & HEARTBEAT activeStoreId sync DB + emit device:configured');
   }
 
   console.log('All iot-keypad-kit-multi-store tests passed!');

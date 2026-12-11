@@ -65,16 +65,35 @@ export class HmacAuthGuard implements CanActivate {
     }
 
     // 1. Verify HMAC Signature FIRST (prevents Nonce Poisoning DoS)
-    const bodyString = JSON.stringify(req.body || {});
-    const expectedSignature = this.crypto.calculateDeviceSignature(
-      deviceSecret,
-      deviceId,
-      timestampStr,
-      nonce,
-      bodyString,
-    );
+    const method = String(req.method || 'GET').toUpperCase();
+    const isEmptyBody =
+      req.body === undefined ||
+      req.body === null ||
+      req.body === '' ||
+      (typeof req.body === 'object' && Object.keys(req.body).length === 0);
 
-    if (!this.crypto.safeCompare(signature, expectedSignature)) {
+    const bodyCandidates: string[] = [];
+    if (method === 'GET' || method === 'HEAD') {
+      // Prioritize "" for GET/HEAD, fall back to "{}" for backward compatibility with older firmware
+      bodyCandidates.push('', '{}');
+    } else if (isEmptyBody) {
+      bodyCandidates.push('{}', '');
+    } else {
+      bodyCandidates.push(JSON.stringify(req.body));
+    }
+
+    const signatureValid = bodyCandidates.some((candidate) => {
+      const expectedSignature = this.crypto.calculateDeviceSignature(
+        deviceSecret,
+        deviceId,
+        timestampStr,
+        nonce,
+        candidate,
+      );
+      return this.crypto.safeCompare(signature, expectedSignature);
+    });
+
+    if (!signatureValid) {
       throw new UnauthorizedException({
         statusCode: 401,
         code: 'INVALID_SIGNATURE',

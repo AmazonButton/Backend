@@ -49,6 +49,10 @@ export class IotEventDto {
   storeId?: string | number;
 
   @IsOptional()
+  @Validate(IsPositiveBigIntIdConstraint, { message: 'activeStoreId phải là mã số nguyên dương hợp lệ' })
+  activeStoreId?: string | number;
+
+  @IsOptional()
   @Validate(IsPositiveBigIntIdConstraint, { message: 'productId phải là mã số nguyên dương hợp lệ' })
   productId?: string | number;
 

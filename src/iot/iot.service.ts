@@ -1,10 +1,11 @@
 import * as crypto from 'crypto';
-import { Injectable, BadRequestException, InternalServerErrorException, Inject, Logger, Optional } from '@nestjs/common';
+import { Injectable, BadRequestException, InternalServerErrorException, NotFoundException, Inject, Logger, Optional } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { OrdersService } from '../orders/orders.service';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
 import { calculateHaversineDistanceMeters, toValidCoordinates } from '../common/utils/geo.util';
 import { parseKeypadActionString } from './dto/iot-event.dto';
+import { UpdateIotConfigDto } from './dto/update-iot-config.dto';
 
 const processedRequests = new Map<string, any>();
 
@@ -80,10 +81,17 @@ export class IotService {
 
     // 1. Handle Heartbeat BEFORE cooldown or inFlightRequests (no order creation, no idempotency lock needed)
     if (eventType === 'HEARTBEAT') {
+      let syncedActiveStoreId: string | undefined;
+      if (body.activeStoreId !== undefined && body.activeStoreId !== null) {
+        const syncRes = await this.syncConfigFromDevice(device, { activeStoreId: body.activeStoreId });
+        syncedActiveStoreId = syncRes?.data?.activeStoreId ?? String(body.activeStoreId);
+      }
+
       const hbPayload = {
         deviceId: device.deviceId,
         batteryLevel: battery,
         wifiRSSI: rssi,
+        ...(syncedActiveStoreId ? { activeStoreId: syncedActiveStoreId } : {}),
         lastSeenAt: new Date(),
       };
       if (device.storeId) {
@@ -96,7 +104,10 @@ export class IotService {
         success: true,
         code: 'DEVICE_HEARTBEAT_ACK',
         message: 'Ghi nhận nhịp tim thiết bị thành công!',
-        data: { deviceId: device.deviceId },
+        data: {
+          deviceId: device.deviceId,
+          ...(syncedActiveStoreId ? { activeStoreId: syncedActiveStoreId } : {}),
+        },
       };
     }
 
@@ -644,12 +655,30 @@ export class IotService {
               },
             },
           },
-          include: {
+          select: {
+            storeId: true,
+            code: true,
+            name: true,
+            status: true,
+            latitude: true,
+            longitude: true,
             products: {
               where: { status: 'ACTIVE' },
               orderBy: { productId: 'asc' },
-              take: 30,
-              include: { inventory: true },
+              take: 9,
+              select: {
+                productId: true,
+                productCode: true,
+                productName: true,
+                status: true,
+                basePrice: true,
+                inventory: {
+                  select: {
+                    quantityOnHand: true,
+                    reservedQuantity: true,
+                  },
+                },
+              },
             },
           },
           orderBy: { storeId: 'asc' },
@@ -657,6 +686,8 @@ export class IotService {
         : [];
 
     const radiusMeters = 5000;
+    const maxStores = 9;
+    const maxProductsPerStore = 9;
     let nearbyStores: Array<{ store: any; distanceMeters: number | null }> = [];
     if (refCoords && Array.isArray(candidateStores) && candidateStores.length > 0) {
       nearbyStores = candidateStores
@@ -673,9 +704,9 @@ export class IotService {
         })
         .filter(Boolean)
         .sort((a: any, b: any) => (a.distanceMeters ?? 0) - (b.distanceMeters ?? 0))
-        .slice(0, 12) as Array<{ store: any; distanceMeters: number | null }>;
+        .slice(0, maxStores) as Array<{ store: any; distanceMeters: number | null }>;
     } else if (Array.isArray(candidateStores) && candidateStores.length > 0) {
-      nearbyStores = candidateStores.slice(0, 12).map((s: any) => ({ store: s, distanceMeters: null }));
+      nearbyStores = candidateStores.slice(0, maxStores).map((s: any) => ({ store: s, distanceMeters: null }));
     }
 
     if (nearbyStores.length === 0 && button?.store) {
@@ -688,8 +719,21 @@ export class IotService {
       code: s.code || null,
       name: s.name,
       distanceMeters,
-      products: (s.products || []).map((p: any) => this.mapProductForHardware(p)),
+      products: (s.products || []).slice(0, maxProductsPerStore).map((p: any) => this.mapProductForHardware(p)),
     }));
+
+    const storeNameById = new Map<string, string>();
+    if (button?.store?.storeId && button.store.name) {
+      storeNameById.set(button.store.storeId.toString(), button.store.name);
+    }
+    if (button?.activeStore?.storeId && button.activeStore.name) {
+      storeNameById.set(button.activeStore.storeId.toString(), button.activeStore.name);
+    }
+    for (const st of storesPayload) {
+      if (st.storeId && st.name) {
+        storeNameById.set(st.storeId, st.name);
+      }
+    }
 
     const storeIdSet = new Set(storesPayload.map((s) => s.storeId));
     const preferredActiveStoreId = button?.activeStoreId?.toString() || button?.storeId?.toString() || null;
@@ -698,15 +742,17 @@ export class IotService {
         ? preferredActiveStoreId
         : storesPayload[0]?.storeId ?? preferredActiveStoreId;
 
-    const rawKeymaps = Array.isArray((button as any)?.buttonKeymaps) ? (button as any).buttonKeymaps : [];
+    const rawKeymaps = Array.isArray((button as any)?.buttonKeymaps) ? (button as any).buttonKeymaps.slice(0, 9) : [];
     const keymapPayload =
       rawKeymaps.length > 0
         ? rawKeymaps.map((km: any) => {
           const mappedProd = km.product ? this.mapProductForHardware(km.product, km.quantity) : null;
           const storeIsActive = km.store ? km.store.status === 'ACTIVE' : true;
+          const kmStoreIdStr = km.storeId.toString();
           return {
             key: km.keyCode,
-            storeId: km.storeId.toString(),
+            storeId: kmStoreIdStr,
+            storeName: km.store?.name || storeNameById.get(kmStoreIdStr) || button?.store?.name || '',
             productId: km.productId.toString(),
             qty: km.quantity,
             label: km.label || km.product?.productName || '',
@@ -715,9 +761,11 @@ export class IotService {
         })
         : (button?.buttonProducts || []).slice(0, 9).map((bp: any, idx: number) => {
           const mappedProd = bp.product ? this.mapProductForHardware(bp.product, bp.quantity) : null;
+          const legacyStoreIdStr = (button?.storeId ?? device?.storeId ?? 0n).toString();
           return {
             key: String(idx + 1),
-            storeId: (button?.storeId ?? device?.storeId ?? 0n).toString(),
+            storeId: legacyStoreIdStr,
+            storeName: button?.activeStore?.name || button?.store?.name || storeNameById.get(legacyStoreIdStr) || '',
             productId: bp.productId.toString(),
             qty: bp.quantity,
             label: bp.product?.productName || '',
@@ -745,6 +793,304 @@ export class IotService {
             : { productId: bp.productId.toString(), quantity: bp.quantity },
         ),
       },
+    };
+  }
+
+  /**
+   * Synchronize activeStoreId and/or per-key product/quantity updates initiated directly on the hardware Kit
+   * (via PATCH /api/v1/iot/config or HEARTBEAT activeStoreId), then broadcast `device:configured`.
+   */
+  async syncConfigFromDevice(device: any, body: UpdateIotConfigDto) {
+    const rawButtonId = device?.buttonId;
+    if (!rawButtonId) {
+      throw new BadRequestException('Thiết bị không xác định hợp lệ (Thiếu buttonId)');
+    }
+    const buttonId = BigInt(rawButtonId);
+
+    const button = await this.prisma.ioTButton.findUnique({
+      where: { buttonId },
+      include: {
+        store: true,
+        activeStore: true,
+        address: true,
+        customer: {
+          include: {
+            addresses: {
+              orderBy: [{ isDefault: 'desc' }, { updatedAt: 'desc' }],
+            },
+          },
+        },
+        buttonProducts: true,
+        buttonKeymaps: {
+          orderBy: { keyCode: 'asc' },
+        },
+      },
+    });
+
+    if (!button) {
+      throw new NotFoundException('Không tìm thấy thiết bị');
+    }
+
+    const requestedSlots = Array.isArray(body?.keymap) ? [...body.keymap] : [];
+    if (body?.keyCode) {
+      requestedSlots.push({
+        keyCode: String(body.keyCode).trim(),
+        ...(body.storeId != null ? { storeId: body.storeId } : {}),
+        ...(body.productId != null ? { productId: body.productId } : {}),
+        ...(body.quantity != null ? { quantity: body.quantity } : {}),
+      });
+    } else if (body?.quantity != null || body?.productId != null) {
+      throw new BadRequestException('Vui lòng gửi kèm keyCode ("1"-"9") khi cập nhật sản phẩm hoặc số lượng phím');
+    }
+
+    if (body?.activeStoreId == null && requestedSlots.length === 0) {
+      return this.getConfig(device);
+    }
+
+    const refCoords =
+      toValidCoordinates(button?.address?.latitude, button?.address?.longitude) ||
+      (button?.customer?.addresses || [])
+        .map((a: any) => toValidCoordinates(a?.latitude, a?.longitude))
+        .find((c: any) => c !== null) ||
+      toValidCoordinates(button?.store?.latitude, button?.store?.longitude);
+
+    const existingKeymaps = new Map<string, any>();
+    for (const km of (button as any).buttonKeymaps || []) {
+      existingKeymaps.set(String(km.keyCode), km);
+    }
+
+    const parsedActiveStoreId =
+      body?.activeStoreId != null ? BigInt(String(body.activeStoreId).trim()) : undefined;
+
+    const storeIdsToVerify = new Set<bigint>();
+    if (parsedActiveStoreId !== undefined) {
+      storeIdsToVerify.add(parsedActiveStoreId);
+    }
+    for (const slot of requestedSlots) {
+      const existing = existingKeymaps.get(String(slot.keyCode).trim());
+      const resolvedStoreIdRaw = slot.storeId ?? existing?.storeId ?? parsedActiveStoreId ?? button.activeStoreId ?? button.storeId;
+      if (resolvedStoreIdRaw == null) {
+        throw new BadRequestException(`Thiếu storeId cho phím ${slot.keyCode}`);
+      }
+      storeIdsToVerify.add(BigInt(String(resolvedStoreIdRaw).trim()));
+    }
+
+    const now = new Date();
+    for (const sId of storeIdsToVerify) {
+      if (typeof (this.prisma as any).store?.findUnique !== 'function') continue;
+      const store = await (this.prisma as any).store.findUnique({
+        where: { storeId: sId },
+        include: {
+          subscriptions: {
+            where: {
+              status: 'ACTIVE',
+              startDate: { lte: now },
+              endDate: { gte: now },
+            },
+            take: 1,
+          },
+        },
+      });
+      if (!store || store.status !== 'ACTIVE') {
+        throw new BadRequestException({
+          errorCode: 'STORE_INACTIVE',
+          code: 'STORE_INACTIVE',
+          message: `Cửa hàng #${sId.toString()} không tồn tại hoặc đang ngừng hoạt động`,
+        });
+      }
+      if (Array.isArray(store.subscriptions) && store.subscriptions.length === 0) {
+        throw new BadRequestException({
+          errorCode: 'STORE_SUBSCRIPTION_EXPIRED',
+          code: 'STORE_SUBSCRIPTION_EXPIRED',
+          message: `Cửa hàng ${store.name || '#' + sId.toString()} hiện chưa có gói thuê gian hàng hoạt động`,
+        });
+      }
+      if (refCoords) {
+        const sCoords = toValidCoordinates(store.latitude, store.longitude);
+        if (sCoords) {
+          const dist = calculateHaversineDistanceMeters(
+            refCoords.latitude,
+            refCoords.longitude,
+            sCoords.latitude,
+            sCoords.longitude,
+          );
+          if (dist > 5000) {
+            throw new BadRequestException({
+              errorCode: 'STORE_OUT_OF_RANGE',
+              code: 'STORE_OUT_OF_RANGE',
+              message: `Cửa hàng ${store.name || '#' + sId.toString()} nằm ngoài bán kính phục vụ 5 km`,
+            });
+          }
+        }
+      }
+    }
+
+    const resolvedSlots: Array<{
+      keyCode: string;
+      storeId: bigint;
+      productId: bigint;
+      quantity: number;
+      label: string;
+      enabled: boolean;
+    }> = [];
+
+    for (const slot of requestedSlots) {
+      const keyCode = String(slot.keyCode).trim();
+      if (!/^[1-9]$/.test(keyCode)) {
+        throw new BadRequestException('keyCode chỉ chấp nhận phím từ "1" đến "9"');
+      }
+      const existing = existingKeymaps.get(keyCode);
+      const slotStoreId = BigInt(
+        String(slot.storeId ?? existing?.storeId ?? parsedActiveStoreId ?? button.activeStoreId ?? button.storeId).trim(),
+      );
+      const rawProductId = slot.productId ?? existing?.productId ?? button.buttonProducts?.[0]?.productId;
+      if (rawProductId == null) {
+        throw new BadRequestException(`Phím ${keyCode} chưa được gán sản phẩm, vui lòng gửi kèm productId`);
+      }
+      const slotProductId = BigInt(String(rawProductId).trim());
+
+      let productName = existing?.label || '';
+      if (typeof (this.prisma as any).product?.findFirst === 'function') {
+        const product = await (this.prisma as any).product.findFirst({
+          where: {
+            productId: slotProductId,
+            storeId: slotStoreId,
+            status: 'ACTIVE',
+          },
+          select: { productId: true, productName: true, status: true },
+        });
+        if (!product) {
+          throw new BadRequestException({
+            errorCode: 'PRODUCT_UNAVAILABLE',
+            code: 'PRODUCT_UNAVAILABLE',
+            message: `Sản phẩm #${slotProductId.toString()} không thuộc cửa hàng #${slotStoreId.toString()} hoặc đã ngừng bán`,
+          });
+        }
+        productName = product.productName || productName;
+      }
+
+      const slotQty = Number(slot.quantity ?? existing?.quantity ?? 1);
+      if (!Number.isInteger(slotQty) || slotQty < 1 || slotQty > 99) {
+        throw new BadRequestException('Số lượng mỗi phím phải là số nguyên từ 1 đến 99');
+      }
+
+      resolvedSlots.push({
+        keyCode,
+        storeId: slotStoreId,
+        productId: slotProductId,
+        quantity: slotQty,
+        label: String(slot.label ?? productName ?? '').slice(0, 64),
+        enabled: slot.enabled !== undefined ? Boolean(slot.enabled) : (existing?.enabled ?? true),
+      });
+    }
+
+    await this.prisma.$transaction(async (tx: any) => {
+      if (parsedActiveStoreId !== undefined && tx.ioTButton?.update) {
+        await tx.ioTButton.update({
+          where: { buttonId },
+          data: { activeStoreId: parsedActiveStoreId },
+        });
+      }
+
+      for (const slot of resolvedSlots) {
+        if (!tx.buttonKeymap) continue;
+        if (typeof tx.buttonKeymap.upsert === 'function') {
+          await tx.buttonKeymap.upsert({
+            where: {
+              buttonId_keyCode: {
+                buttonId,
+                keyCode: slot.keyCode,
+              },
+            },
+            update: {
+              storeId: slot.storeId,
+              productId: slot.productId,
+              quantity: slot.quantity,
+              label: slot.label || null,
+              enabled: slot.enabled,
+            },
+            create: {
+              buttonId,
+              keyCode: slot.keyCode,
+              storeId: slot.storeId,
+              productId: slot.productId,
+              quantity: slot.quantity,
+              label: slot.label || null,
+              enabled: slot.enabled,
+            },
+          });
+        } else if (typeof tx.buttonKeymap.findUnique === 'function') {
+          const current = await tx.buttonKeymap.findUnique({
+            where: { buttonId_keyCode: { buttonId, keyCode: slot.keyCode } },
+          });
+          if (current) {
+            await tx.buttonKeymap.update({
+              where: { buttonId_keyCode: { buttonId, keyCode: slot.keyCode } },
+              data: {
+                storeId: slot.storeId,
+                productId: slot.productId,
+                quantity: slot.quantity,
+                label: slot.label || null,
+                enabled: slot.enabled,
+              },
+            });
+          } else {
+            await tx.buttonKeymap.create({
+              data: {
+                buttonId,
+                keyCode: slot.keyCode,
+                storeId: slot.storeId,
+                productId: slot.productId,
+                quantity: slot.quantity,
+                label: slot.label || null,
+                enabled: slot.enabled,
+              },
+            });
+          }
+        }
+      }
+    });
+
+    await Promise.resolve(this.cacheService?.invalidatePrefix?.('devices:')).catch(() => {});
+
+    const updatedConfig = await this.getConfig(device);
+    const resolvedActiveStoreId = updatedConfig?.data?.activeStoreId || parsedActiveStoreId?.toString() || button.storeId?.toString() || null;
+
+    const eventPayload = {
+      deviceId: button.deviceId,
+      buttonId: button.buttonId.toString(),
+      storeId: button.storeId ? button.storeId.toString() : null,
+      activeStoreId: resolvedActiveStoreId,
+      keymap: updatedConfig?.data?.keymap || [],
+      updatedFromDevice: true,
+      timestamp: new Date().toISOString(),
+    };
+
+    const gateway = this.ordersService?.['eventsGateway'];
+    if (gateway) {
+      const targetCustomerId = button.customerId ? button.customerId.toString() : null;
+      if (typeof gateway.emitDeviceEvent === 'function') {
+        gateway.emitDeviceEvent(button.storeId ? button.storeId.toString() : null, targetCustomerId, 'device:configured', eventPayload);
+        if (resolvedActiveStoreId && resolvedActiveStoreId !== button.storeId?.toString()) {
+          gateway.emitToStore?.(resolvedActiveStoreId, 'device:configured', eventPayload);
+        }
+      } else {
+        if (button.storeId) {
+          gateway.emitToStore?.(button.storeId.toString(), 'device:configured', eventPayload);
+        }
+        if (resolvedActiveStoreId && resolvedActiveStoreId !== button.storeId?.toString()) {
+          gateway.emitToStore?.(resolvedActiveStoreId, 'device:configured', eventPayload);
+        }
+        if (targetCustomerId) {
+          gateway.emitToCustomer?.(targetCustomerId, 'device:configured', eventPayload);
+        }
+      }
+    }
+
+    return {
+      success: true,
+      message: 'Đã đồng bộ cấu hình thiết bị từ nút bấm thành công!',
+      data: updatedConfig.data,
     };
   }
 }

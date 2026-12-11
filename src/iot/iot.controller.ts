@@ -1,8 +1,9 @@
-import { Controller, Post, Get, Body, UseGuards, Request, Inject, HttpCode } from '@nestjs/common';
+import { Controller, Post, Get, Patch, Body, UseGuards, Request, Inject, HttpCode } from '@nestjs/common';
 import { IotService } from './iot.service';
 import { HmacAuthGuard } from '../common/guards/hmac-auth.guard';
 import { IotEventDto } from './dto/iot-event.dto';
 import { IotTelemetryDto } from './dto/iot-telemetry.dto';
+import { UpdateIotConfigDto } from './dto/update-iot-config.dto';
 
 @UseGuards(HmacAuthGuard)
 @Controller('iot')
@@ -23,5 +24,10 @@ export class IotController {
   @Get('config')
   getConfig(@Request() req: any) {
     return this.iotService.getConfig(req.device);
+  }
+
+  @Patch('config')
+  updateConfig(@Request() req: any, @Body() body: UpdateIotConfigDto) {
+    return this.iotService.syncConfigFromDevice(req.device, body);
   }
 }
