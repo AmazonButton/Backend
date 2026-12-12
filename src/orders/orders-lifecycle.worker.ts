@@ -172,6 +172,15 @@ export class OrdersLifecycleWorker implements OnModuleInit, OnModuleDestroy {
                   this.eventsGateway.emitToCustomer(failedOrder.customer_id.toString(), 'ORDER_CANCELLED', cancelPayload);
                 }
               }
+              const failedCustUserId =
+                (cancelResult as any)?.customer?.userId || (cancelResult as any)?.customer?.user?.userId;
+              await this.ordersService?.notifyCustomerOrderCancelled?.({
+                orderId: BigInt(failedOrder.order_id),
+                orderCode: formattedCancelled.orderCode || failedOrder.order_code,
+                storeId: failedOrder.store_id,
+                customerUserId: failedCustUserId,
+                reason,
+              });
               this.logger.log(`[OrdersLifecycleWorker] Auto-cancelled 24h-stuck DELIVERY_FAILED paid order #${failedOrder.order_code} to trigger refund.`);
             }
           } catch (e: any) {

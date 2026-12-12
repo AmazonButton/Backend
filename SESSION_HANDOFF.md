@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-12] FCM Push & In-App Notification For `ORDER_CANCELLED` (`OrdersService.cancelOrder` & Lifecycle Auto-Cancel)
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit` & `npm run build`: exit `0`; `11/11` unit/contract suites passed including `tests/iot-keypad-kit-multi-store.spec.ts` `16/16`)
+- **Changes**:
+  - **Orders Cancel Push ([`src/orders/orders.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.service.ts), [`src/orders/orders-lifecycle.worker.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders-lifecycle.worker.ts))**: Extracted `OrdersService.notifyCustomerOrderCancelled(...)` calling `notificationsService.createAndDispatchNotification` with `type: 'ORDER_CANCELLED'`, short title `Đã hủy đơn #<shortCode>`, `data: { type: 'ORDER_CANCELLED', status: 'CANCELLED', orderId, orderCode, storeId }`, and `idempotencyKey: 'order_cancelled:' + orderId`. Invoked both in `OrdersService.cancelOrder` (physical button `* -> #`, mobile/web customer, store owner/admin cancel) and in `OrdersLifecycleWorker` 24h-stuck `DELIVERY_FAILED` auto-cancellation.
+  - **Tests ([`tests/iot-keypad-kit-multi-store.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/iot-keypad-kit-multi-store.spec.ts))**: Added check #16 verifying `OrdersService.cancelOrder` WebSocket `ORDER_CANCELLED` + FCM `createAndDispatchNotification` payload & idempotency key.
+
 ### [2026-12-11] HMAC GET Compatibility, Light 9x9 Config + `storeName`, `PATCH /iot/config` Reverse Sync & WS Contract
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit` & `npm run build`: exit `0`; `11/11` unit/contract suites passed: `tests/iot-keypad-kit-multi-store.spec.ts` `15/15`, `tests/http-contract-validation.spec.ts` `20/20`, `tests/system-staff-devices-warranty.spec.ts` `10/10`, `tests/rental-two-step-return-and-inspection.spec.ts` `7/7`, `tests/iot-factory-reset-and-devices.spec.ts` `6/6`, `tests/rental-renewal-receipt.spec.ts`, `tests/store-rental-customer-lookup-sync.spec.ts`, `tests/platform-button-rental-task4-return-and-deposit-refund.spec.ts` `5/5`, `tests/customer-button-config-constraints.spec.ts` `6/6`, `tests/iot-telemetry-ota-fields.spec.ts` `6/6`, `tests/superpower-security-unit.spec.ts` `44/44`)
 - **Changes**:

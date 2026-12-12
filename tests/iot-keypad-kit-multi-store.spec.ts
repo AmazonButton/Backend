@@ -925,6 +925,71 @@ async function runTests() {
     console.log('✓ PATCH /iot/config & HEARTBEAT activeStoreId sync DB + emit device:configured');
   }
 
+  // 16. OrdersService.cancelOrder dispatches FCM Push (createAndDispatchNotification) with ORDER_CANCELLED contract
+  {
+    const wsEvents: Array<{ target: string; event: string; payload: any }> = [];
+    const pushNotifications: any[] = [];
+    const mockRepo: any = {
+      findOrderById: async () => ({
+        orderId: 9001n,
+        orderCode: 'ORD-20261212-9001',
+        storeId: 384n,
+        customerId: 228n,
+        buttonId: 410n,
+        orderStatus: 'PENDING',
+        paymentStatus: 'UNPAID',
+        paymentMethod: 'COD',
+        totalAmount: 320000,
+        createdAt: new Date(),
+        button: { cancelWindowSeconds: 120 },
+        customer: { userId: 50n },
+        store: { ownerUserId: 10n },
+        items: [],
+      }),
+      cancelOrderAtomicTx: async () => ({
+        orderId: 9001n,
+        orderCode: 'ORD-20261212-9001',
+        storeId: 384n,
+        customerId: 228n,
+        buttonId: 410n,
+        orderStatus: 'CANCELLED',
+        paymentStatus: 'UNPAID',
+        paymentMethod: 'COD',
+        totalAmount: 320000,
+        items: [],
+      }),
+    };
+    const mockGateway: any = {
+      emitToStore: (storeId: string, event: string, payload: any) => wsEvents.push({ target: `store:${storeId}`, event, payload }),
+      emitToCustomer: (customerId: string, event: string, payload: any) => wsEvents.push({ target: `customer:${customerId}`, event, payload }),
+    };
+    const mockNotifications: any = {
+      createAndDispatchNotification: async (params: any) => {
+        pushNotifications.push(params);
+        return params;
+      },
+    };
+
+    const ordersSvc = new OrdersService(mockRepo, undefined, mockGateway, undefined, mockNotifications);
+    await ordersSvc.cancelOrder(9001n, 'Khách bấm nút vật lý để hủy đơn');
+
+    assert.equal(wsEvents.some((e) => e.target === 'customer:228' && e.event === 'ORDER_CANCELLED'), true);
+    assert.equal(pushNotifications.length, 1);
+    assert.equal(pushNotifications[0].userId, 50n);
+    assert.equal(pushNotifications[0].type, 'ORDER_CANCELLED');
+    assert.equal(pushNotifications[0].title, 'Đã hủy đơn #9001');
+    assert.equal(pushNotifications[0].body, 'Đơn #9001 đã hủy: Khách bấm nút vật lý để hủy đơn');
+    assert.deepEqual(pushNotifications[0].data, {
+      type: 'ORDER_CANCELLED',
+      status: 'CANCELLED',
+      orderId: '9001',
+      orderCode: 'ORD-20261212-9001',
+      storeId: '384',
+    });
+    assert.equal(pushNotifications[0].idempotencyKey, 'order_cancelled:9001');
+    console.log('✓ OrdersService.cancelOrder dispatches ORDER_CANCELLED FCM push & in-app notification');
+  }
+
   console.log('All iot-keypad-kit-multi-store tests passed!');
 }
 

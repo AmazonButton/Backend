@@ -1059,9 +1059,56 @@ export class OrdersService {
     if (order.customerId) {
       this.eventsGateway.emitToCustomer(order.customerId.toString(), 'ORDER_CANCELLED', cancelPayload);
     }
+    await this.notifyCustomerOrderCancelled({
+      orderId: order.orderId,
+      orderCode: formattedOrder.orderCode,
+      storeId: order.storeId,
+      customerUserId,
+      reason,
+    });
     await this.notifyStoreOwnerRefundRequired(order, updated, formattedOrder);
 
     return formattedOrder;
+  }
+
+  /**
+   * Dispatch FCM push & in-app notification when an order is cancelled
+   * so locked/backgrounded mobile devices wake immediately.
+   */
+  async notifyCustomerOrderCancelled(params: {
+    orderId: bigint | number | string;
+    orderCode?: string | null;
+    storeId: bigint | number | string;
+    customerUserId?: bigint | number | string | null;
+    reason?: string | null;
+  }) {
+    if (!params.customerUserId || typeof this.notificationsService?.createAndDispatchNotification !== 'function') {
+      return;
+    }
+
+    const orderIdStr = params.orderId.toString();
+    const fullOrderCode = params.orderCode || orderIdStr;
+    const rawCode = String(fullOrderCode);
+    const shortCode = rawCode.includes('-') ? rawCode.split('-').pop() : rawCode;
+
+    await this.notificationsService
+      .createAndDispatchNotification({
+        userId: BigInt(params.customerUserId),
+        type: 'ORDER_CANCELLED',
+        title: `Đã hủy đơn #${shortCode}`,
+        body: params.reason
+          ? `Đơn #${shortCode} đã hủy: ${params.reason}`
+          : `Đơn #${shortCode} đã được hủy.`,
+        data: {
+          type: 'ORDER_CANCELLED',
+          status: 'CANCELLED',
+          orderId: orderIdStr,
+          orderCode: fullOrderCode,
+          storeId: params.storeId.toString(),
+        },
+        idempotencyKey: `order_cancelled:${orderIdStr}`,
+      })
+      .catch(() => {});
   }
 
   private async notifyStoreOwnerRefundRequired(order: any, updated: any, formattedOrder: any) {
