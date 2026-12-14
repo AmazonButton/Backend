@@ -183,7 +183,7 @@ export class StoresService {
     }
     const updated = await this.storesRepo.findStoreForMe(storeId);
     await this.invalidateStoreCaches(storeId);
-    this.eventsGateway?.emitGlobal('STORE_UPDATED', { storeId: storeId.toString() });
+    this.emitStoreUpdated(storeId, updated);
     return StoreMeResponseDto.fromEntity(updated, user?.role);
   }
 
@@ -231,6 +231,7 @@ export class StoresService {
 
     const updated = await this.storesRepo.findStoreForMe(storeId);
     await this.invalidateStoreCaches(storeId);
+    this.emitStoreUpdated(storeId, updated);
     return StoreMeResponseDto.fromEntity(updated, user?.role);
   }
 
@@ -256,7 +257,20 @@ export class StoresService {
 
     const updated = await this.storesRepo.findStoreForMe(storeId);
     await this.invalidateStoreCaches(storeId);
+    this.emitStoreUpdated(storeId, updated);
     return StoreMeResponseDto.fromEntity(updated, user?.role);
+  }
+
+  private emitStoreUpdated(storeId: bigint, store?: any) {
+    const payload = {
+      storeId: storeId.toString(),
+      name: store?.name,
+      status: store?.status,
+      logoUrl: store?.logoUrl ?? null,
+    };
+    this.eventsGateway?.emitToStore?.(storeId.toString(), 'STORE_UPDATED', payload);
+    this.eventsGateway?.emitToAdmin?.('STORE_UPDATED', payload);
+    this.eventsGateway?.emitGlobal?.('STORE_UPDATED', payload);
   }
 
   async listActiveStores(query: { search?: string; page?: number; pageSize?: number; limit?: number }) {

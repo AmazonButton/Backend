@@ -203,9 +203,45 @@ export class RentalsService {
           })
           .catch(() => { });
       }
+    } else {
+      this.emitRentalBroadcast(
+        'RENTAL_CREATED',
+        {
+          rentalId: created.rentalId.toString(),
+          rentalCode: created.rentalCode,
+          storeId: created.fulfillmentStoreId ? created.fulfillmentStoreId.toString() : null,
+          customerId: created.customerId?.toString() || null,
+          status: created.status,
+          paymentMethod,
+        },
+        created.fulfillmentStoreId,
+        created.customerId,
+      );
     }
 
     return RentalResponseDto.fromEntity(created);
+  }
+
+  private emitRentalBroadcast(
+    event: string,
+    payload: any,
+    storeId?: bigint | string | null,
+    customerId?: bigint | string | null,
+    includeHardwareOps = false,
+  ) {
+    try {
+      if (storeId) {
+        this.eventsGateway?.emitToStore?.(storeId.toString(), event, payload);
+      }
+      if (customerId) {
+        this.eventsGateway?.emitToCustomer?.(customerId.toString(), event, payload);
+      }
+      this.eventsGateway?.emitToAdmin?.(event, payload);
+      this.eventsGateway?.emitToSystemStaff?.(event, payload);
+      if (includeHardwareOps) {
+        this.eventsGateway?.emitToHardwareOps?.(event, payload);
+      }
+    } catch { /* Non-fatal WS emit */ }
   }
 
   async listCustomerRentals(customerId: string | number | bigint) {
@@ -481,6 +517,12 @@ export class RentalsService {
       adminUser,
     );
     await this.invalidateRentalCaches(rental.customer?.userId, rental.fulfillmentStoreId);
+    this.emitRentalBroadcast(
+      'RENTAL_UPDATED',
+      { rentalId: rentalId.toString(), rentalCode: rental.rentalCode, additionalDays, reason },
+      rental.fulfillmentStoreId,
+      rental.customerId,
+    );
     return result;
   }
 
@@ -497,6 +539,19 @@ export class RentalsService {
     await this.rentalsRepo.createReturnRequestTx(rentalId, eligibleButton.buttonId);
     const updated = await this.rentalsRepo.findRentalById(rentalId);
     await this.invalidateRentalCaches(rental.customer?.userId, rental.fulfillmentStoreId);
+    this.emitRentalBroadcast(
+      'RENTAL_RETURN_REQUESTED',
+      {
+        rentalId: rentalId.toString(),
+        rentalCode: rental.rentalCode,
+        buttonId: eligibleButton.buttonId.toString(),
+        storeId: rental.fulfillmentStoreId?.toString() || null,
+        customerId: rental.customerId?.toString() || null,
+      },
+      rental.fulfillmentStoreId,
+      rental.customerId,
+      true,
+    );
     return RentalResponseDto.fromEntity(updated);
   }
 
@@ -628,6 +683,17 @@ export class RentalsService {
     );
 
     await this.invalidateRentalCaches(updated?.customer?.userId, fulfillmentStoreId);
+    this.emitRentalBroadcast(
+      'RENTAL_UPDATED',
+      {
+        rentalId: rentalId.toString(),
+        fulfillmentStoreId: fulfillmentStoreId.toString(),
+        buttonIds: buttonIds.map((id) => id.toString()),
+      },
+      fulfillmentStoreId,
+      updated?.customerId,
+      true,
+    );
     return RentalResponseDto.fromEntity(updated);
   }
 
@@ -703,6 +769,13 @@ export class RentalsService {
 
     const updated = await this.rentalsRepo.updateRentalStatus(rentalId, status);
     await this.invalidateRentalCaches(rental.customer?.userId);
+    this.emitRentalBroadcast(
+      `RENTAL_${status}`,
+      { rentalId: rentalId.toString(), rentalCode: rental.rentalCode, status },
+      rental.fulfillmentStoreId,
+      rental.customerId,
+      true,
+    );
     return RentalResponseDto.fromEntity(updated);
   }
 
@@ -722,10 +795,12 @@ export class RentalsService {
 
     const createdReturn = await this.rentalsRepo.createReturnRequestTx(rentalId, buttonId);
     await this.invalidateRentalCaches(rental.customer?.userId);
-    return {
+    const returnDto = {
       returnId: String(createdReturn.returnId), returnCode: createdReturn.returnCode,
       rentalId: String(rentalId), buttonId: String(buttonId), status: createdReturn.status, createdAt: createdReturn.createdAt
     };
+    this.emitRentalBroadcast('RENTAL_RETURN_REQUESTED', returnDto, rental.fulfillmentStoreId, rental.customerId, true);
+    return returnDto;
   }
 
   /**
@@ -742,7 +817,7 @@ export class RentalsService {
     if (this.cacheService && customerUserId) {
       await this.cacheService.invalidateKey(`customer:devices:${customerUserId.toString()}`).catch(() => {});
     }
-    return {
+    const dto = {
       returnId: String(createdReturn.returnId),
       returnCode: createdReturn.returnCode,
       rentalId: createdReturn.rentalId != null ? String(createdReturn.rentalId) : null,
@@ -751,6 +826,8 @@ export class RentalsService {
       status: createdReturn.status,
       createdAt: createdReturn.createdAt,
     };
+    this.emitRentalBroadcast('RENTAL_RETURN_REQUESTED', dto, targetStoreId, user?.customerProfileId, true);
+    return dto;
   }
 
   async listReturnRequests(user: any, query?: { status?: string; search?: string; page?: any; pageSize?: any; limit?: any }) {
@@ -865,20 +942,22 @@ export class RentalsService {
     const finalRefund = result.depositRefund;
     const autoPayoutStatus: string = finalRefund?.status || 'NO_DEPOSIT';
 
-    if (this.cacheService) {
-      try {
-        const rentalId = result.depositRefund?.rentalId;
-        const rental = rentalId ? await this.rentalsRepo.findRentalById(rentalId) : null;
-        await invalidateRentalMutationCaches(this.cacheService, rental?.customer?.userId, [
+    let notifyRental: any = null;
+    try {
+      const rentalId = result.depositRefund?.rentalId;
+      notifyRental = rentalId ? await this.rentalsRepo.findRentalById(rentalId) : null;
+      if (this.cacheService) {
+        await invalidateRentalMutationCaches(this.cacheService, notifyRental?.customer?.userId, [
           result.button?.custodyStoreId,
-          rental?.fulfillmentStoreId,
+          notifyRental?.fulfillmentStoreId,
         ]);
         if (typeof this.cacheService.invalidatePrefix === 'function') {
           await this.cacheService.invalidatePrefix('devices:');
         }
-      } catch { /* Post-commit best effort. */ }
-    }
-    return {
+      }
+    } catch { /* Post-commit best effort. */ }
+
+    const returnDto = {
       returnId: String(result.returnId), status: result.status, movementLogged: result.movementLogged,
       rentalCompleted: result.rentalCompleted,
       autoPayoutStatus,
@@ -893,6 +972,22 @@ export class RentalsService {
       },
       depositRefund: finalRefund ? toRentalRefundDto(finalRefund) : null
     };
+    this.emitRentalBroadcast(
+      'RENTAL_RETURN_CONFIRMED',
+      returnDto,
+      notifyRental?.fulfillmentStoreId ?? result.button?.custodyStoreId,
+      notifyRental?.customerId ?? finalRefund?.customerId,
+      true,
+    );
+    if (autoPayoutStatus === 'REFUNDED') {
+      this.emitRentalBroadcast(
+        'RENTAL_REFUNDED',
+        returnDto.depositRefund || returnDto,
+        notifyRental?.fulfillmentStoreId ?? result.button?.custodyStoreId,
+        notifyRental?.customerId ?? finalRefund?.customerId,
+      );
+    }
+    return returnDto;
   }
 
   async approveDepositRefund(
@@ -902,7 +997,14 @@ export class RentalsService {
     const refundId = BigInt(refundIdStr);
     const result = await this.rentalsRepo.approveDepositRefundTx(refundId, adminUser);
     await this.invalidateRefundCaches(refundId);
-    return toRentalRefundOperationDto(result);
+    const dto = toRentalRefundOperationDto(result);
+    this.emitRentalBroadcast(
+      'RENTAL_REFUND_UPDATED',
+      dto,
+      (result as any)?.rental?.fulfillmentStoreId,
+      (result as any)?.customerId,
+    );
+    return dto;
   }
 
   async reconcileDepositRefundPayout(
@@ -971,11 +1073,13 @@ export class RentalsService {
           actor,
         );
         await this.invalidateRefundCaches(refundId);
+        const failedData = rollback?.refund ? toRentalRefundDto(rollback.refund) : toRentalRefundDto(refund);
+        this.emitRentalBroadcast('RENTAL_REFUND_UPDATED', failedData, (refund as any)?.rental?.fulfillmentStoreId, refund?.customerId);
         return {
           success: false,
           status: 'FAILED',
           message: `${rejection.reason}. Đã hoàn tác quỹ dự phòng về số dư cọc giữ (held_amount).`,
-          data: rollback?.refund ? toRentalRefundDto(rollback.refund) : toRentalRefundDto(refund),
+          data: failedData,
         };
       }
       if (verification.reason?.includes('chưa hoàn tất')) {
@@ -991,7 +1095,9 @@ export class RentalsService {
 
     const result = await this.rentalsRepo.confirmDepositRefundPayoutTx(refundId, verification.providerRef, actor);
     await this.invalidateRefundCaches(refundId);
-    return toRentalRefundOperationDto(result);
+    const opDto = toRentalRefundOperationDto(result);
+    this.emitRentalBroadcast('RENTAL_REFUNDED', opDto, (refund as any)?.rental?.fulfillmentStoreId, refund?.customerId);
+    return opDto;
   }
 
   async processPayoutWebhook(body: any): Promise<{ handled: boolean; status?: string }> {
@@ -1036,6 +1142,7 @@ export class RentalsService {
     if (verification.isVerified) {
       await this.rentalsRepo.confirmDepositRefundPayoutTx(refund.refundId, verification.providerRef);
       await this.invalidateRefundCaches(refund.refundId);
+      this.emitRentalBroadcast('RENTAL_REFUNDED', { refundId: refund.refundId.toString(), status: 'REFUNDED' }, null, refund.customerId);
       return { handled: true, status: 'REFUNDED' };
     }
 
@@ -1043,6 +1150,7 @@ export class RentalsService {
     if (rejection.isVerified) {
       await this.rentalsRepo.failDepositRefundPayoutTx(refund.refundId, rejection.reason || 'PAYOUT_WEBHOOK_FAILED');
       await this.invalidateRefundCaches(refund.refundId);
+      this.emitRentalBroadcast('RENTAL_REFUND_UPDATED', { refundId: refund.refundId.toString(), status: 'FAILED' }, null, refund.customerId);
       return { handled: true, status: 'FAILED' };
     }
 

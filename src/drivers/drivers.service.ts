@@ -1,10 +1,14 @@
-import { Injectable, NotFoundException, ForbiddenException, Inject } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, Inject, Optional } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdateDutyDto } from './dto/update-duty.dto';
+import { EventsGateway } from '../websocket/events.gateway';
 
 @Injectable()
 export class DriversService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
+  ) {}
 
   async updateMyDuty(user: any, dto: UpdateDutyDto) {
     if (!user) throw new ForbiddenException('Thiếu thông tin người dùng');
@@ -33,7 +37,7 @@ export class DriversService {
       },
     });
 
-    return {
+    const result = {
       driverId: duty.driverId.toString(),
       storeId: duty.storeId.toString(),
       status: duty.status,
@@ -41,6 +45,12 @@ export class DriversService {
       fullName: duty.driver.fullName,
       phone: duty.driver.phone,
     };
+
+    this.eventsGateway?.emitToStore?.(result.storeId, 'DRIVER_DUTY_UPDATED', result);
+    this.eventsGateway?.emitToDriver?.(result.driverId, 'DRIVER_DUTY_UPDATED', result);
+    this.eventsGateway?.emitToAdmin?.('DRIVER_DUTY_UPDATED', result);
+
+    return result;
   }
 
   async getMyDuty(user: any) {

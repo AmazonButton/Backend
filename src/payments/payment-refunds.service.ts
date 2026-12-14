@@ -1078,6 +1078,7 @@ export class PaymentRefundsService {
         allowFromReconcile: true,
       });
       const latest = await this.repo.findObligationById(BigInt(obl.obligationId));
+      this.emitRefundLifecycleEvent(obl, 'FAILED', rejectionVerif.reason || desc);
       return { settled: false, obligation: toPaymentRefundObligationDto(latest) };
     }
 
@@ -1088,7 +1089,36 @@ export class PaymentRefundsService {
       reason: successVerif.reason || rejectionVerif.reason || 'Đang chờ PayOS tất toán hoàn tất',
     });
     const latest = await this.repo.findObligationById(BigInt(obl.obligationId));
+    this.emitRefundLifecycleEvent(obl, 'PENDING_RECONCILIATION', successVerif.reason || rejectionVerif.reason);
     return { settled: false, obligation: toPaymentRefundObligationDto(latest) };
+  }
+
+  private emitRefundLifecycleEvent(obl: any, status: string, reason?: string) {
+    try {
+      const order = obl?.order;
+      const payload = {
+        obligationId: obl?.obligationId?.toString(),
+        orderId: order?.orderId?.toString(),
+        orderCode: order?.orderCode,
+        storeId: order?.storeId?.toString(),
+        status,
+        reason,
+      };
+      if (order?.storeId) {
+        this.eventsGateway?.emitToStore?.(order.storeId.toString(), 'ORDER_REFUND_UPDATED', payload);
+        if (status === 'FAILED') {
+          this.eventsGateway?.emitToStore?.(order.storeId.toString(), 'WALLET_UPDATED', {
+            storeId: order.storeId.toString(),
+            reason: 'ORDER_REFUND_RELEASE',
+            orderId: order.orderId?.toString(),
+          });
+        }
+      }
+      if (order?.customerId) {
+        this.eventsGateway?.emitToCustomer?.(order.customerId.toString(), 'ORDER_REFUND_UPDATED', payload);
+      }
+      this.eventsGateway?.emitToAdmin?.('ORDER_REFUND_UPDATED', payload);
+    } catch { /* Non-fatal WS emit */ }
   }
 
   private async emitSettlementSideEffects(prevObl: any, settledObl: any) {
@@ -1136,6 +1166,11 @@ export class PaymentRefundsService {
         };
         if (order.storeId) {
           this.eventsGateway.emitToStore(order.storeId.toString(), 'ORDER_REFUNDED', eventPayload);
+          this.eventsGateway.emitToStore(order.storeId.toString(), 'WALLET_UPDATED', {
+            storeId: order.storeId.toString(),
+            reason: 'ORDER_REFUND_DEBIT',
+            orderId: order.orderId.toString(),
+          });
         }
         if (order.customerId) {
           this.eventsGateway.emitToCustomer(

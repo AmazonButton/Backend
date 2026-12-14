@@ -309,19 +309,27 @@ export class BillingChargesService {
             occurredAt,
           });
         }
-        if (rental?.fulfillmentStoreId) {
-          this.eventsGateway?.emitToStore(rental.fulfillmentStoreId.toString(), 'RENTAL_PAYMENT_CONFIRMED', {
+          if (rental?.fulfillmentStoreId) {
+            this.eventsGateway?.emitToStore(rental.fulfillmentStoreId.toString(), 'RENTAL_PAYMENT_CONFIRMED', {
+              eventId,
+              rentalId: rental.rentalId?.toString(),
+              rentalCode: rental.rentalCode,
+              storeId: rental.fulfillmentStoreId.toString(),
+              paymentMethod: (rental as any).paymentMethod || charge.paymentMethod || 'PAYOS',
+              purpose: charge.purpose,
+              status: statusNow,
+              totalAmount: Number(charge.totalAmount || 0),
+              occurredAt,
+            });
+          }
+          this.eventsGateway?.emitToAdmin?.('RENTAL_PAYMENT_CONFIRMED', {
             eventId,
-            rentalId: rental.rentalId?.toString(),
-            rentalCode: rental.rentalCode,
-            storeId: rental.fulfillmentStoreId.toString(),
-            paymentMethod: (rental as any).paymentMethod || charge.paymentMethod || 'PAYOS',
+            rentalId: rental?.rentalId?.toString(),
+            rentalCode: rental?.rentalCode,
             purpose: charge.purpose,
             status: statusNow,
             totalAmount: Number(charge.totalAmount || 0),
-            occurredAt,
           });
-        }
       } catch { /* Financial transaction already committed; never report a failed payment due to cache/socket. */ }
     } else if (charge.purpose === 'STORE_WALLET_TOPUP' && charge.targetId) {
       if (this.cacheService) {
@@ -333,12 +341,32 @@ export class BillingChargesService {
           ]);
         } catch { /* Financial transaction already committed. */ }
       }
-      this.eventsGateway?.emitToStore(charge.targetId.toString(), 'WALLET_UPDATED', {
+      const topupPayload = {
         storeId: charge.targetId.toString(),
         reason: 'WALLET_TOPUP',
         chargeId: chargeId.toString(),
         amount: Number(charge.totalAmount || 0),
-      });
+      };
+      this.eventsGateway?.emitToStore(charge.targetId.toString(), 'WALLET_UPDATED', topupPayload);
+      this.eventsGateway?.emitToAdmin?.('WALLET_UPDATED', topupPayload);
+    } else if (charge.purpose === 'STORE_SUBSCRIPTION' && charge.targetId) {
+      if (this.cacheService) {
+        try {
+          await Promise.all([
+            this.cacheService.invalidatePrefix(`dash:store:${charge.targetId.toString()}:`),
+            this.cacheService.invalidatePrefix('admin:store-subscriptions:overview:'),
+            this.cacheService.invalidatePrefix('admin:dashboard:'),
+          ]);
+        } catch { /* Financial transaction already committed. */ }
+      }
+      const subPayload = {
+        storeId: charge.targetId.toString(),
+        chargeId: chargeId.toString(),
+        status: 'ACTIVE',
+        amount: Number(charge.totalAmount || 0),
+      };
+      this.eventsGateway?.emitToStore?.(charge.targetId.toString(), 'STORE_SUBSCRIPTION_UPDATED', subPayload);
+      this.eventsGateway?.emitToAdmin?.('STORE_SUBSCRIPTION_UPDATED', subPayload);
     }
     return result;
   }

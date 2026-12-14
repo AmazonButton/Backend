@@ -112,6 +112,11 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
         this.handleRemoteRevocationMessage(payload);
       }),
     );
+    await Promise.resolve(
+      transport.subscribe(WS_EVENT_BROADCAST_CHANNEL, (payload) => {
+        this.handleRemoteEventBroadcastMessage(payload);
+      }),
+    );
   }
 
   private async initRedisPubSub() {
@@ -470,7 +475,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
     }
     if (!(await this.verifySocketNotRevoked(client))) return;
 
-    const isSuperAdmin = user.role === 'SUPER_ADMIN' || user.role === 'SYSTEM_ADMIN';
+    const isSuperAdmin = (ADMIN_GOVERNANCE_ROLES as readonly string[]).includes(user.role);
     let isAuthorized = isSuperAdmin;
 
     if (!isAuthorized && this.prisma && storeId) {
@@ -510,7 +515,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
     }
     if (!(await this.verifySocketNotRevoked(client))) return;
 
-    const isSuperAdmin = user.role === 'SUPER_ADMIN' || user.role === 'SYSTEM_ADMIN';
+    const isSuperAdmin = (ADMIN_GOVERNANCE_ROLES as readonly string[]).includes(user.role);
     let isAuthorized = isSuperAdmin;
 
     if (!isAuthorized && this.prisma && customerId) {
@@ -541,16 +546,21 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
     }
   }
 
-  private publishRemoteEventBroadcast(rooms: string[], event: string, payload: any) {
-    if (!this.pubClient) return;
+  private publishRemoteEventBroadcast(rooms: string[], event: string, payload: any, isGlobal = false) {
+    if (!this.pubClient && !this.customPubSub) return;
     try {
       const msg = JSON.stringify({
         originInstanceId: this.instanceId,
         rooms,
         event,
         payload,
+        ...(isGlobal ? { global: true } : {}),
       });
-      this.pubClient.publish(WS_EVENT_BROADCAST_CHANNEL, msg).catch(() => {});
+      if (this.customPubSub) {
+        Promise.resolve(this.customPubSub.publish(WS_EVENT_BROADCAST_CHANNEL, msg)).catch(() => {});
+      } else if (this.pubClient) {
+        this.pubClient.publish(WS_EVENT_BROADCAST_CHANNEL, msg).catch(() => {});
+      }
     } catch {
       // Never break local emit on pubsub error
     }
@@ -694,6 +704,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect, 
     if (this.server) {
       this.server.emit(event, payload);
     }
+    this.publishRemoteEventBroadcast([], event, payload, true);
   }
 
   emitDeviceEvent(storeId: string | null, customerId: string | null, event: string, payload: any) {

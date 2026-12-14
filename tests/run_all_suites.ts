@@ -439,6 +439,11 @@ const suites: TestSuite[] = [
     command: 'npx',
     args: ['tsx', path.join(__dirname, 'iot-keypad-kit-multi-store.spec.ts')],
   },
+  {
+    name: '90. Comprehensive WebSocket Coverage & Multi-Node PubSub Audit',
+    command: 'npx',
+    args: ['tsx', path.join(__dirname, 'websocket-coverage-audit.spec.ts')],
+  },
 ];
 
 async function main() {

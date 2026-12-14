@@ -216,9 +216,13 @@ export class IotService {
           if (device.storeId) {
             gateway.emitToStore(device.storeId.toString(), 'DEVICE_FACTORY_RESET', resetPayload);
           }
+          if ((device as any).custodyStoreId && (device as any).custodyStoreId.toString() !== device.storeId?.toString()) {
+            gateway.emitToStore?.((device as any).custodyStoreId.toString(), 'DEVICE_FACTORY_RESET', resetPayload);
+          }
           if (prevCustomerId) {
             gateway.emitToCustomer(prevCustomerId, 'DEVICE_FACTORY_RESET', resetPayload);
           }
+          gateway.emitToHardwareOps?.('DEVICE_FACTORY_RESET', resetPayload);
         }
 
         return {
@@ -474,18 +478,29 @@ export class IotService {
       firmwareVersion: cleanFw,
     });
 
+    const telemetryPayload = {
+      deviceId: device.deviceId,
+      battery,
+      voltage: voltage !== undefined ? Number(voltage) : undefined,
+      rssi,
+      ...(cleanIp ? { ipAddress: cleanIp } : {}),
+      ...(cleanFw ? { firmwareVersion: cleanFw } : {}),
+      timestamp: new Date(),
+    };
+    const gw = this.ordersService?.['eventsGateway'];
+    if (gw) {
+      if (device?.storeId) {
+        gw.emitToStore?.(device.storeId.toString(), 'DEVICE_TELEMETRY', telemetryPayload);
+      }
+      if (device?.customerId) {
+        gw.emitToCustomer?.(device.customerId.toString(), 'DEVICE_TELEMETRY', telemetryPayload);
+      }
+    }
+
     return {
       success: true,
       message: 'Ghi nhận thông số telemetry thành công',
-      data: {
-        deviceId: device.deviceId,
-        battery,
-        voltage: voltage !== undefined ? Number(voltage) : undefined,
-        rssi,
-        ...(cleanIp ? { ipAddress: cleanIp } : {}),
-        ...(cleanFw ? { firmwareVersion: cleanFw } : {}),
-        timestamp: new Date(),
-      },
+      data: telemetryPayload,
     };
   }
 
@@ -548,6 +563,12 @@ export class IotService {
       if (gateway) {
         if (typeof gateway.emitToAdmin === 'function') {
           gateway.emitToAdmin('DEVICE_FAULT_ALERT', alertData);
+        }
+        if (typeof gateway.emitToSystemStaff === 'function') {
+          gateway.emitToSystemStaff('DEVICE_FAULT_ALERT', alertData);
+        }
+        if (typeof gateway.emitToHardwareOps === 'function') {
+          gateway.emitToHardwareOps('DEVICE_FAULT_ALERT', alertData);
         }
         if (device?.storeId && typeof gateway.emitToStore === 'function') {
           gateway.emitToStore(device.storeId.toString(), 'DEVICE_FAULT_ALERT', alertData);
@@ -1051,7 +1072,7 @@ export class IotService {
       }
     });
 
-    await Promise.resolve(this.cacheService?.invalidatePrefix?.('devices:')).catch(() => {});
+    await Promise.resolve(this.cacheService?.invalidatePrefix?.('devices:')).catch(() => { });
 
     const updatedConfig = await this.getConfig(device);
     const resolvedActiveStoreId = updatedConfig?.data?.activeStoreId || parsedActiveStoreId?.toString() || button.storeId?.toString() || null;
@@ -1085,6 +1106,7 @@ export class IotService {
           gateway.emitToCustomer?.(targetCustomerId, 'device:configured', eventPayload);
         }
       }
+      gateway.emitToHardwareOps?.('device:configured', eventPayload);
     }
 
     return {

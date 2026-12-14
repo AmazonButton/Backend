@@ -4,12 +4,15 @@ import {
   ForbiddenException,
   ConflictException,
   BadRequestException,
+  Inject,
+  Optional,
 } from '@nestjs/common';
 import { StoreStaffRepository } from './store-staff.repository';
 import { CreateStoreStaffDto } from './dto/create-store-staff.dto';
 import { UpdateStoreStaffDto } from './dto/update-store-staff.dto';
 import { StoreStaffResponseDto } from './dto/store-staff-response.dto';
 import { requirePositivePostgresBigInt } from '../common/utils/validation.util';
+import { EventsGateway } from '../websocket/events.gateway';
 
 export const ALLOWED_STORE_STAFF_ROLES = [] as const;
 
@@ -27,7 +30,27 @@ export const ROLE_METADATA: Record<
 
 @Injectable()
 export class StoreStaffService {
-  constructor(private readonly repo: StoreStaffRepository) { }
+  constructor(
+    private readonly repo: StoreStaffRepository,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
+  ) { }
+
+  private emitStoreStaffUpdated(staff: any, action: string) {
+    const payload = {
+      staffId: staff?.staffId?.toString(),
+      storeId: staff?.storeId?.toString(),
+      userId: staff?.userId?.toString(),
+      status: staff?.status,
+      action,
+    };
+    if (staff?.storeId) {
+      this.eventsGateway?.emitToStore?.(staff.storeId.toString(), 'STORE_STAFF_UPDATED', payload);
+    }
+    if (staff?.userId) {
+      this.eventsGateway?.emitToUser?.(staff.userId.toString(), 'STORE_STAFF_UPDATED', payload);
+    }
+    this.eventsGateway?.emitToAdmin?.('STORE_STAFF_UPDATED', payload);
+  }
 
   async verifyStoreOwnership(storeId: bigint, user: any) {
     const role = user?.role || user?.roleCode;
@@ -101,10 +124,11 @@ export class StoreStaffService {
       throw new ConflictException('Chỉ có thể từ chối lời mời đang ở trạng thái chờ phản hồi (PENDING)');
     }
 
-    await this.repo.updateStaff(staffId, {
+    const updated = await this.repo.updateStaff(staffId, {
       status: 'INACTIVE',
       leftAt: new Date(),
     });
+    this.emitStoreStaffUpdated(updated || { ...staff, status: 'INACTIVE' }, 'REJECTED');
 
     return {
       success: true,
@@ -181,6 +205,7 @@ export class StoreStaffService {
     }
 
     const updated = await this.repo.updateStaff(staffId, updateData);
+    this.emitStoreStaffUpdated(updated, 'UPDATED');
     return StoreStaffResponseDto.fromEntity(updated);
   }
 
@@ -196,6 +221,13 @@ export class StoreStaffService {
     const rawActorId = user?.userId ?? user?.id;
     const actorUserId = rawActorId != null ? BigInt(rawActorId) : null;
     const terminated = await this.repo.deleteStaff(staffId, actorUserId);
+    this.emitStoreStaffUpdated(terminated || { ...staff, status: 'TERMINATED' }, 'TERMINATED');
+    if (staff.status === 'ACTIVE' && staff.userId) {
+      await this.eventsGateway?.disconnectUserSockets?.(
+        staff.userId.toString(),
+        'Quyền nhân viên cửa hàng của bạn đã bị chấm dứt.',
+      );
+    }
     return {
       success: true,
       message: 'Đã chấm dứt nhân viên cửa hàng và bảo toàn lịch sử',

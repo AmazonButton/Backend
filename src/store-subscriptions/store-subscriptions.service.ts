@@ -5,6 +5,7 @@ import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
 import { SubscriptionPlanResponseDto } from './dto/subscription-plan-response.dto';
 import { StoreSubscriptionResponseDto } from './dto/store-subscription-response.dto';
 import { AdminStoreSubscriptionsOverviewQueryDto } from './dto/admin-store-subscriptions-overview-query.dto';
+import { EventsGateway } from '../websocket/events.gateway';
 
 const ADMIN_SUB_OVERVIEW_CACHE_PREFIX = 'admin:store-subscriptions:overview:';
 const ADMIN_SUB_OVERVIEW_CACHE_TTL_SEC = 30;
@@ -15,6 +16,7 @@ export class StoreSubscriptionsService {
     @Inject(StoreSubscriptionsRepository) private readonly subscriptionsRepo: StoreSubscriptionsRepository,
     @Inject(StoreWalletService) private readonly walletService: StoreWalletService,
     @Optional() @Inject(DashboardCacheService) private readonly cacheService?: DashboardCacheService,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
   ) {}
 
   async getCurrentSubscription(storeId: string | number | bigint) {
@@ -82,6 +84,18 @@ export class StoreSubscriptionsService {
       idempotencyKey,
     });
     await this.invalidateAdminOverviewCache();
+    const subPayload = {
+      storeId: rawStoreId.toString(),
+      planId: rawPlanId.toString(),
+      status: 'ACTIVE',
+      paymentMethod: 'WALLET',
+    };
+    this.eventsGateway?.emitToStore?.(rawStoreId.toString(), 'STORE_SUBSCRIPTION_UPDATED', subPayload);
+    this.eventsGateway?.emitToAdmin?.('STORE_SUBSCRIPTION_UPDATED', subPayload);
+    this.eventsGateway?.emitToStore?.(rawStoreId.toString(), 'WALLET_UPDATED', {
+      storeId: rawStoreId.toString(),
+      reason: 'SUBSCRIPTION_PAYMENT',
+    });
     return created;
   }
 

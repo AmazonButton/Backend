@@ -1195,8 +1195,12 @@ export class AuthService {
 
     const targetUserId = BigInt(resetResult.userId);
 
-    // Invalidate local session cache
+    // Invalidate local session cache & disconnect active WS sockets
     TokenBlacklist.revokeUser(targetUserId);
+    await this.eventsGateway?.disconnectUserSockets?.(
+      targetUserId.toString(),
+      'Mật khẩu đã được đặt lại. Vui lòng đăng nhập lại.',
+    );
 
     return {
       success: true,
@@ -1246,6 +1250,10 @@ export class AuthService {
       await TokenBlacklist.revokeTokenAsync(rawAccessToken, 7 * 86400, targetUserId);
     }
     TokenBlacklist.revokeUser(targetUserId);
+    await this.eventsGateway?.disconnectUserSockets?.(
+      targetUserId.toString(),
+      'Mật khẩu đã thay đổi. Vui lòng đăng nhập lại.',
+    );
 
     return {
       success: true,
@@ -1275,6 +1283,11 @@ export class AuthService {
         message: result.reason || 'Mã xác minh email không hợp lệ hoặc đã hết hạn',
       });
     }
+
+    this.eventsGateway?.emitToUser?.(result.user.userId.toString(), 'PROFILE_UPDATED', {
+      userId: result.user.userId.toString(),
+      emailVerified: true,
+    });
 
     return {
       success: true,
@@ -1418,6 +1431,7 @@ export class AuthService {
     }
 
     const { role, storeId } = this.resolveUserRole(updated);
+    this.emitProfileUpdated(updated, role, storeId);
 
     return {
       success: true,
@@ -1479,6 +1493,9 @@ export class AuthService {
       await this.mediaService.deleteAssetBestEffort(previousPublicId);
     }
 
+    const { role, storeId } = this.resolveUserRole(updated);
+    this.emitProfileUpdated(updated, role, storeId);
+
     return {
       success: true,
       message: 'Cập nhật ảnh đại diện thành công',
@@ -1510,6 +1527,9 @@ export class AuthService {
       await this.mediaService?.deleteAssetBestEffort(previousPublicId);
     }
 
+    const { role, storeId } = this.resolveUserRole(updated);
+    this.emitProfileUpdated(updated, role, storeId);
+
     return {
       success: true,
       message: 'Đã gỡ ảnh đại diện thành công',
@@ -1519,5 +1539,26 @@ export class AuthService {
         avatarUrl: null,
       },
     };
+  }
+
+  private emitProfileUpdated(updated: any, role?: string | null, storeId?: string | null) {
+    if (!updated?.userId) return;
+    const customerProfileId = updated.customerProfile?.customerId?.toString() || null;
+    const payload = {
+      userId: updated.userId.toString(),
+      fullName: updated.fullName,
+      phone: updated.phone,
+      avatarUrl: updated.avatarUrl || null,
+      role: role || null,
+      storeId: storeId || null,
+      customerProfileId,
+    };
+    this.eventsGateway?.emitToUser?.(updated.userId.toString(), 'PROFILE_UPDATED', payload);
+    if (customerProfileId) {
+      this.eventsGateway?.emitToCustomer?.(customerProfileId, 'PROFILE_UPDATED', payload);
+    }
+    if (storeId) {
+      this.eventsGateway?.emitToStore?.(storeId.toString(), 'PROFILE_UPDATED', payload);
+    }
   }
 }

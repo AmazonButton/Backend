@@ -1597,6 +1597,15 @@ export class CustomerBankPennyVerificationService {
                 payoutResult?.desc ||
                 "Cổng PayOS từ chối lệnh chi hộ",
             });
+            const failedCustId = obligation.inboundTransaction?.proof?.customerId;
+            if (failedCustId) {
+              this.eventsGateway?.emitToCustomer?.(failedCustId.toString(), 'BANK_VERIFICATION_UPDATED', {
+                customerId: failedCustId.toString(),
+                customerBankAccountId: obligation.inboundTransaction?.proof?.accountId?.toString?.() ?? null,
+                refundStatus: 'FAILED',
+                obligationId: obligation.id?.toString?.() ?? null,
+              });
+            }
             failed++;
           } else {
             // Chưa đủ bằng chứng hoặc trạng thái PROCESSING/PENDING_APPROVAL -> giữ PENDING_RECONCILIATION
@@ -1610,6 +1619,15 @@ export class CustomerBankPennyVerificationService {
                 verification.reason ||
                 "Chưa đủ bằng chứng xác minh kết quả chi trả, giữ chờ đối soát",
             });
+            const pendingCustId = obligation.inboundTransaction?.proof?.customerId;
+            if (pendingCustId) {
+              this.eventsGateway?.emitToCustomer?.(pendingCustId.toString(), 'BANK_VERIFICATION_UPDATED', {
+                customerId: pendingCustId.toString(),
+                customerBankAccountId: obligation.inboundTransaction?.proof?.accountId?.toString?.() ?? null,
+                refundStatus: 'PENDING_RECONCILIATION',
+                obligationId: obligation.id?.toString?.() ?? null,
+              });
+            }
             failed++;
           }
         }
@@ -1777,6 +1795,15 @@ export class CustomerBankPennyVerificationService {
             providerPayoutId: successVerification.providerPayoutId,
             responseCode: "00",
           });
+          const reconciledCustId = (attempt as any).obligation?.inboundTransaction?.proof?.customerId;
+          if (reconciledCustId) {
+            this.eventsGateway?.emitToCustomer?.(reconciledCustId.toString(), 'BANK_VERIFICATION_UPDATED', {
+              customerId: reconciledCustId.toString(),
+              customerBankAccountId: (attempt as any).obligation?.inboundTransaction?.proof?.accountId?.toString?.() ?? null,
+              refundStatus: 'REFUNDED',
+              obligationId: attempt.obligationId?.toString?.() ?? null,
+            });
+          }
           reconciled++;
           continue;
         }
@@ -1797,6 +1824,15 @@ export class CustomerBankPennyVerificationService {
               payoutDetailData?.desc ||
               "PayOS xác nhận chi hộ thất bại",
           });
+          const failedReconcileCustId = (attempt as any).obligation?.inboundTransaction?.proof?.customerId;
+          if (failedReconcileCustId) {
+            this.eventsGateway?.emitToCustomer?.(failedReconcileCustId.toString(), 'BANK_VERIFICATION_UPDATED', {
+              customerId: failedReconcileCustId.toString(),
+              customerBankAccountId: (attempt as any).obligation?.inboundTransaction?.proof?.accountId?.toString?.() ?? null,
+              refundStatus: 'FAILED',
+              obligationId: attempt.obligationId?.toString?.() ?? null,
+            });
+          }
           reconciled++;
           continue;
         }

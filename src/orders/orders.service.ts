@@ -115,13 +115,26 @@ export class OrdersService {
         }
 
         const isExpired = eligibility.reasonCode === 'STORE_SUBSCRIPTION_EXPIRED';
+        const failMsg = isExpired
+          ? 'Cửa hàng hiện đang tạm ngưng nhận đơn do gói dịch vụ đã hết hạn'
+          : 'Cửa hàng hiện không hoạt động';
+        const failPayload = {
+          deviceId: button.deviceId,
+          buttonName: button.buttonName || 'Smart Order Button',
+          errorCode: eligibility.reasonCode || 'STORE_SUBSCRIPTION_EXPIRED',
+          code: eligibility.reasonCode || 'STORE_SUBSCRIPTION_EXPIRED',
+          message: failMsg,
+          timestamp: new Date().toISOString(),
+        };
+        if (button.customerId) {
+          this.eventsGateway?.emitToCustomer?.(button.customerId.toString(), 'ORDER_CREATION_FAILED', failPayload);
+        }
+        this.eventsGateway?.emitToStore?.(storeId.toString(), 'ORDER_CREATION_FAILED', failPayload);
         throw new BadRequestException({
           success: false,
           errorCode: eligibility.reasonCode || 'STORE_SUBSCRIPTION_EXPIRED',
           code: eligibility.reasonCode || 'STORE_SUBSCRIPTION_EXPIRED',
-          message: isExpired
-            ? 'Cửa hàng hiện đang tạm ngưng nhận đơn do gói dịch vụ đã hết hạn'
-            : 'Cửa hàng hiện không hoạt động',
+          message: failMsg,
         });
       }
     }
@@ -1059,6 +1072,9 @@ export class OrdersService {
     if (order.customerId) {
       this.eventsGateway.emitToCustomer(order.customerId.toString(), 'ORDER_CANCELLED', cancelPayload);
     }
+    if ((order as any).assignedDriverId) {
+      this.eventsGateway?.emitToDriver?.((order as any).assignedDriverId.toString(), 'ORDER_CANCELLED', cancelPayload);
+    }
     await this.notifyCustomerOrderCancelled({
       orderId: order.orderId,
       orderCode: formattedOrder.orderCode,
@@ -1412,7 +1428,9 @@ export class OrdersService {
     const payload = { order: formatted, storeId: storeId.toString(), driverId: driverId.toString() };
     this.eventsGateway.emitToStore(storeId.toString(), 'ORDER_CLAIMED', payload);
     this.eventsGateway.emitToStore(storeId.toString(), 'ORDER_STATUS_CHANGED', payload);
+    this.eventsGateway?.emitToDriver?.(driverId.toString(), 'ORDER_CLAIMED', payload);
     if (order.customerId) {
+      this.eventsGateway.emitToCustomer(order.customerId.toString(), 'ORDER_CLAIMED', payload);
       this.eventsGateway.emitToCustomer(order.customerId.toString(), 'ORDER_STATUS_CHANGED', payload);
     }
 
@@ -1440,12 +1458,19 @@ export class OrdersService {
       isAdmin,
     );
     const formatted = toOrderResponseDto(updated);
-    this.eventsGateway.emitToStore(updated.storeId.toString(), 'ORDER_CLAIMED', {
+    await this.invalidateDashboardCaches(updated.storeId, updated.customerId ? (updated as any).customer?.userId : undefined);
+    const takeoverPayload = {
       order: formatted,
       storeId: updated.storeId.toString(),
       driverId: actorUserId.toString(),
       reclaimedFromLegacyDriver: true,
-    });
+    };
+    this.eventsGateway.emitToStore(updated.storeId.toString(), 'ORDER_CLAIMED', takeoverPayload);
+    this.eventsGateway?.emitToDriver?.(actorUserId.toString(), 'ORDER_CLAIMED', takeoverPayload);
+    if (updated.customerId) {
+      this.eventsGateway?.emitToCustomer?.(updated.customerId.toString(), 'ORDER_CLAIMED', takeoverPayload);
+      this.eventsGateway?.emitToCustomer?.(updated.customerId.toString(), 'ORDER_STATUS_CHANGED', takeoverPayload);
+    }
     return formatted;
   }
 
@@ -1478,12 +1503,17 @@ export class OrdersService {
 
     await this.invalidateDashboardCaches(updated.storeId, updated.customerId ? updated.customer?.userId : undefined);
 
-    const payload = { order: formatted, storeId: updated.storeId.toString(), driverId: user.userId || user.id };
+    const targetDriverId = ((updated as any).assignedDriverId || user.userId || user.id)?.toString();
+    const payload = { order: formatted, storeId: updated.storeId.toString(), driverId: targetDriverId };
     try {
       this.eventsGateway?.emitToStore?.(updated.storeId.toString(), 'ORDER_STATUS_CHANGED', payload);
       this.eventsGateway?.emitToStore?.(updated.storeId.toString(), 'ORDER_DELIVERED', payload);
+      if (targetDriverId) {
+        this.eventsGateway?.emitToDriver?.(targetDriverId, 'ORDER_DELIVERED', payload);
+      }
       if (updated.customerId) {
         this.eventsGateway?.emitToCustomer?.(updated.customerId.toString(), 'ORDER_STATUS_CHANGED', payload);
+        this.eventsGateway?.emitToCustomer?.(updated.customerId.toString(), 'ORDER_DELIVERED', payload);
       }
     } catch (emitErr: any) {
       this.logger.warn(
@@ -1509,17 +1539,22 @@ export class OrdersService {
 
     await this.invalidateDashboardCaches(updated.storeId, updated.customerId ? updated.customer?.userId : undefined);
 
+    const targetFailDriverId = ((updated as any).assignedDriverId || user.userId || user.id)?.toString();
     const payload = {
       order: formatted,
       reasonCode: dto.failureReasonCode,
       note: dto.failureNote,
       evidenceImageUrl: dto.evidenceImageUrl,
       storeId: updated.storeId.toString(),
-      driverId: user.userId || user.id,
+      driverId: targetFailDriverId,
     };
     this.eventsGateway.emitToStore(updated.storeId.toString(), 'ORDER_DELIVERY_FAILED', payload);
     this.eventsGateway.emitToStore(updated.storeId.toString(), 'ORDER_STATUS_CHANGED', payload);
+    if (targetFailDriverId) {
+      this.eventsGateway?.emitToDriver?.(targetFailDriverId, 'ORDER_DELIVERY_FAILED', payload);
+    }
     if (updated.customerId) {
+      this.eventsGateway.emitToCustomer(updated.customerId.toString(), 'ORDER_DELIVERY_FAILED', payload);
       this.eventsGateway.emitToCustomer(updated.customerId.toString(), 'ORDER_STATUS_CHANGED', payload);
     }
 

@@ -129,16 +129,35 @@ export class WarrantyService {
 
     this.logger.log(`Created warranty ticket #${ticketCode} for device ${dto.deviceId} (Group: ${dto.faultGroup})`);
     const resultDto = WarrantyTicketResponseDto.fromEntity(ticket);
+    this.emitWarrantyBroadcast(
+      'WARRANTY_TICKET_CREATED',
+      resultDto,
+      effectiveStoreId,
+      (ticket as any).customerId ?? effectiveCustomerId,
+    );
+    return resultDto;
+  }
+
+  private emitWarrantyBroadcast(
+    event: 'WARRANTY_TICKET_CREATED' | 'WARRANTY_TICKET_UPDATED',
+    resultDto: any,
+    storeId?: bigint | null,
+    customerId?: bigint | null,
+  ) {
     try {
-      this.eventsGateway?.emitToAdmin('WARRANTY_TICKET_CREATED', resultDto);
-      this.eventsGateway?.emitToSystemStaff('WARRANTY_TICKET_CREATED', resultDto);
-      if (effectiveStoreId) {
-        this.eventsGateway?.emitToStore(effectiveStoreId.toString(), 'WARRANTY_TICKET_CREATED', resultDto);
+      this.eventsGateway?.emitToAdmin?.(event, resultDto);
+      this.eventsGateway?.emitToSystemStaff?.(event, resultDto);
+      this.eventsGateway?.emitToHardwareOps?.(event, resultDto);
+      if (storeId) {
+        this.eventsGateway?.emitToStore?.(storeId.toString(), event, resultDto);
+      }
+      const targetCustomerId = customerId ?? resultDto?.customerId;
+      if (targetCustomerId) {
+        this.eventsGateway?.emitToCustomer?.(targetCustomerId.toString(), event, resultDto);
       }
     } catch (err: any) {
-      this.logger.warn(`Failed to broadcast WARRANTY_TICKET_CREATED: ${err.message}`);
+      this.logger.warn(`Failed to broadcast ${event}: ${err.message}`);
     }
-    return resultDto;
   }
 
   async getTickets(query: QueryWarrantyTicketDto, user: any) {
@@ -248,12 +267,8 @@ export class WarrantyService {
 
     this.logger.log(`Approved swap for ticket #${ticket.ticketCode}: replaced button ${ticket.buttonId} with ${replacement.buttonId}`);
     const resultDto = WarrantyTicketResponseDto.fromEntity(updated);
+    this.emitWarrantyBroadcast('WARRANTY_TICKET_UPDATED', resultDto, updated.storeId, (updated as any).customerId);
     try {
-      this.eventsGateway?.emitToAdmin('WARRANTY_TICKET_UPDATED', resultDto);
-      this.eventsGateway?.emitToSystemStaff('WARRANTY_TICKET_UPDATED', resultDto);
-      if (updated.storeId) {
-        this.eventsGateway?.emitToStore(updated.storeId.toString(), 'WARRANTY_TICKET_UPDATED', resultDto);
-      }
       if (updated.reportedByUserId) {
         this.notificationsService?.createAndDispatchNotification({
           userId: updated.reportedByUserId,
@@ -270,7 +285,7 @@ export class WarrantyService {
         });
       }
     } catch (err: any) {
-      this.logger.warn(`Failed to broadcast WARRANTY_TICKET_UPDATED: ${err.message}`);
+      this.logger.warn(`Failed to send warranty notification: ${err.message}`);
     }
     return resultDto;
   }
@@ -284,13 +299,7 @@ export class WarrantyService {
     );
     this.logger.log(`Locked device for ticket #${ticketIdStr}`);
     const resultDto = WarrantyTicketResponseDto.fromEntity(updated);
-    try {
-      this.eventsGateway?.emitToAdmin('WARRANTY_TICKET_UPDATED', resultDto);
-      this.eventsGateway?.emitToSystemStaff('WARRANTY_TICKET_UPDATED', resultDto);
-      if (updated.storeId) {
-        this.eventsGateway?.emitToStore(updated.storeId.toString(), 'WARRANTY_TICKET_UPDATED', resultDto);
-      }
-    } catch {}
+    this.emitWarrantyBroadcast('WARRANTY_TICKET_UPDATED', resultDto, updated.storeId, (updated as any).customerId);
     return resultDto;
   }
 
@@ -305,13 +314,7 @@ export class WarrantyService {
     }
     const updated = await this.warrantyRepo.updateTicketStatus(ticketId, 'RESOLVED', dto.adminNote?.trim());
     const resultDto = WarrantyTicketResponseDto.fromEntity(updated);
-    try {
-      this.eventsGateway?.emitToAdmin('WARRANTY_TICKET_UPDATED', resultDto);
-      this.eventsGateway?.emitToSystemStaff('WARRANTY_TICKET_UPDATED', resultDto);
-      if (updated.storeId) {
-        this.eventsGateway?.emitToStore(updated.storeId.toString(), 'WARRANTY_TICKET_UPDATED', resultDto);
-      }
-    } catch {}
+    this.emitWarrantyBroadcast('WARRANTY_TICKET_UPDATED', resultDto, updated.storeId, (updated as any).customerId);
     return resultDto;
   }
 
@@ -326,13 +329,7 @@ export class WarrantyService {
     }
     const updated = await this.warrantyRepo.updateTicketStatus(ticketId, 'REJECTED', dto.adminNote?.trim());
     const resultDto = WarrantyTicketResponseDto.fromEntity(updated);
-    try {
-      this.eventsGateway?.emitToAdmin('WARRANTY_TICKET_UPDATED', resultDto);
-      this.eventsGateway?.emitToSystemStaff('WARRANTY_TICKET_UPDATED', resultDto);
-      if (updated.storeId) {
-        this.eventsGateway?.emitToStore(updated.storeId.toString(), 'WARRANTY_TICKET_UPDATED', resultDto);
-      }
-    } catch {}
+    this.emitWarrantyBroadcast('WARRANTY_TICKET_UPDATED', resultDto, updated.storeId, (updated as any).customerId);
     return resultDto;
   }
 }

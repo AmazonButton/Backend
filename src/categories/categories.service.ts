@@ -3,16 +3,46 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  Inject,
+  Optional,
 } from '@nestjs/common';
 import { CategoriesRepository } from './categories.repository';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { CategoryResponseDto } from './dto/category-response.dto';
 import { requirePositivePostgresBigInt } from '../common/utils/validation.util';
+import { EventsGateway } from '../websocket/events.gateway';
 
 @Injectable()
 export class CategoriesService {
-  constructor(private readonly repo: CategoriesRepository) {}
+  constructor(
+    private readonly repo: CategoriesRepository,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
+  ) {}
+
+  private emitCategoryEvent(action: 'CREATE' | 'UPDATE' | 'DELETE', storeId: bigint, category?: any) {
+    const eventName =
+      action === 'CREATE'
+        ? 'CATEGORY_CREATED'
+        : action === 'UPDATE'
+          ? 'CATEGORY_UPDATED'
+          : 'CATEGORY_DELETED';
+    const payload = {
+      storeId: storeId.toString(),
+      categoryId: category?.categoryId?.toString(),
+      categoryName: category?.categoryName,
+      status: category?.status,
+      action,
+    };
+    this.eventsGateway?.emitToStore?.(storeId.toString(), eventName, payload);
+    this.eventsGateway?.emitToAdmin?.(eventName, payload);
+    this.eventsGateway?.emitGlobal?.('CATALOG_UPDATED', {
+      storeId: storeId.toString(),
+      categoryId: category?.categoryId?.toString(),
+      action,
+      source: 'CATEGORY',
+    });
+  }
 
   async validateStoreAccess(user: any, storeId: bigint): Promise<void> {
     if (!user) {
@@ -108,7 +138,9 @@ export class CategoriesService {
       status: dto.status || 'ACTIVE',
     });
 
-    return CategoryResponseDto.fromEntity(created);
+    const dtoResult = CategoryResponseDto.fromEntity(created);
+    this.emitCategoryEvent('CREATE', storeId, created);
+    return dtoResult;
   }
 
   async updateCategory(
@@ -144,7 +176,9 @@ export class CategoriesService {
       },
     });
 
-    return CategoryResponseDto.fromEntity(updated);
+    const dtoResult = CategoryResponseDto.fromEntity(updated);
+    this.emitCategoryEvent('UPDATE', existing.storeId, updated);
+    return dtoResult;
   }
 
   async deleteCategory(user: any, categoryIdStr: string): Promise<void> {
@@ -159,5 +193,6 @@ export class CategoriesService {
 
     // Soft-delete to INACTIVE preserving product associations
     await this.repo.update(categoryId, { status: 'INACTIVE' });
+    this.emitCategoryEvent('DELETE', existing.storeId, { ...existing, status: 'INACTIVE' });
   }
 }

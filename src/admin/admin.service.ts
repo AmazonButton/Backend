@@ -93,7 +93,36 @@ export class AdminService {
     }
     const updated = await this.adminRepo.updateStoreById(targetStoreId, dto);
     await this.invalidateAdminAndStoreCaches(targetStoreId);
-    return this.sanitizeStoreRecord(updated);
+    const storePayload = this.sanitizeStoreRecord(updated);
+    this.emitStoreLifecycleEvent('STORE_UPDATED', storePayload, store.ownerUserId);
+    return storePayload;
+  }
+
+  private emitStoreLifecycleEvent(event: string, storePayload: any, ownerUserId?: bigint | null) {
+    const storeIdStr = storePayload?.storeId?.toString?.() || storePayload?.id?.toString?.();
+    if (storeIdStr) {
+      this.eventsGateway?.emitToStore?.(storeIdStr, event, storePayload);
+    }
+    if (ownerUserId) {
+      this.eventsGateway?.emitToUser?.(ownerUserId.toString(), event, storePayload);
+    }
+    this.eventsGateway?.emitToAdmin?.(event, storePayload);
+    this.eventsGateway?.emitGlobal?.('STORE_UPDATED', { storeId: storeIdStr, status: storePayload?.status });
+  }
+
+  private emitWithdrawalLifecycleEvent(storeId: bigint | null | undefined, payload: any, emitWallet = false) {
+    const storeIdStr = storeId ? storeId.toString() : payload?.storeId?.toString?.();
+    if (storeIdStr) {
+      this.eventsGateway?.emitToStore?.(storeIdStr, 'WITHDRAWAL_UPDATED', payload);
+      if (emitWallet) {
+        this.eventsGateway?.emitToStore?.(storeIdStr, 'WALLET_UPDATED', {
+          storeId: storeIdStr,
+          reason: 'WITHDRAWAL_STATUS_CHANGED',
+          ...payload,
+        });
+      }
+    }
+    this.eventsGateway?.emitToAdmin?.('WITHDRAWAL_UPDATED', payload);
   }
 
   async approveStore(storeId: string | number | bigint, _adminUser?: any) {
@@ -102,7 +131,9 @@ export class AdminService {
     if (!store) throw new NotFoundException('Không tìm thấy cửa hàng');
     const res = await this.adminRepo.approveStore(targetStoreId, store.ownerUserId);
     await this.invalidateAdminAndStoreCaches(targetStoreId);
-    return this.sanitizeStoreRecord(res);
+    const sanitized = this.sanitizeStoreRecord(res);
+    this.emitStoreLifecycleEvent('STORE_STATUS_CHANGED', sanitized, store.ownerUserId);
+    return sanitized;
   }
 
   async rejectStore(storeId: string | number | bigint, reason: string, _adminUser?: any) {
@@ -116,7 +147,9 @@ export class AdminService {
     }
     const res = await this.adminRepo.rejectStore(targetStoreId);
     await this.invalidateAdminAndStoreCaches(targetStoreId);
-    return this.sanitizeStoreRecord(res);
+    const sanitized = this.sanitizeStoreRecord(res);
+    this.emitStoreLifecycleEvent('STORE_STATUS_CHANGED', { ...sanitized, reason: cleanReason }, store.ownerUserId);
+    return sanitized;
   }
 
   async getSystemStats() {
@@ -233,7 +266,16 @@ export class AdminService {
     const result = await this.adminRepo.updateUserStatus(targetUserId, nextStatus);
     if (nextStatus !== 'ACTIVE') {
       await this.eventsGateway?.disconnectUserSockets(targetUserId.toString(), 'Tài khoản đã bị vô hiệu hóa');
+    } else {
+      this.eventsGateway?.emitToUser?.(targetUserId.toString(), 'USER_STATUS_CHANGED', {
+        userId: targetUserId.toString(),
+        status: nextStatus,
+      });
     }
+    this.eventsGateway?.emitToAdmin?.('USER_STATUS_CHANGED', {
+      userId: targetUserId.toString(),
+      status: nextStatus,
+    });
     await this.invalidateAdminAndStoreCaches();
     return result;
   }
@@ -297,7 +339,7 @@ export class AdminService {
     );
     await this.invalidateAdminAndStoreCaches();
 
-    return {
+    const grantedDto = {
       membershipId: created.membershipId.toString(),
       userId: created.userId.toString(),
       roleCode: created.role?.roleCode || normalized,
@@ -305,6 +347,8 @@ export class AdminService {
       grantedAt: created.grantedAt,
       reason: created.reason,
     };
+    this.eventsGateway?.emitToAdmin?.('USER_ROLE_UPDATED', grantedDto);
+    return grantedDto;
   }
 
   async revokePlatformRole(userId: string | number | bigint, adminUser?: any, reason?: string) {
@@ -338,7 +382,7 @@ export class AdminService {
     const refreshedUser = await loadSnapshot();
     const effectiveAuthority = resolveAuthority(refreshedUser || user);
 
-    return {
+    const revokedPayload = {
       userId: targetUserId.toString(),
       revokedCount: res.revokedCount,
       newEffectiveRole: effectiveAuthority.role,
@@ -346,6 +390,8 @@ export class AdminService {
       platformRole: effectiveAuthority.platformRole,
       capabilities: effectiveAuthority.capabilities,
     };
+    this.eventsGateway?.emitToAdmin?.('USER_ROLE_UPDATED', revokedPayload);
+    return revokedPayload;
   }
 
   async updateUserRole(userId: string | number | bigint, roleCode: string, adminUser?: any, reason?: string) {
@@ -397,7 +443,7 @@ export class AdminService {
       throw new BadRequestException('Mã gói cước đã tồn tại');
     }
 
-    return this.adminRepo.createSubscriptionPlan({
+    const createdPlan = await this.adminRepo.createSubscriptionPlan({
       planCode,
       planName,
       description: description || null,
@@ -406,6 +452,9 @@ export class AdminService {
       maxProducts: maxProducts ? Number(maxProducts) : 50,
       isActive: true,
     });
+    this.eventsGateway?.emitToAdmin?.('PACKAGE_CATALOG_UPDATED', { type: 'SUBSCRIPTION_PLAN', action: 'CREATE', planCode });
+    this.eventsGateway?.emitGlobal?.('PACKAGE_CATALOG_UPDATED', { type: 'SUBSCRIPTION_PLAN', action: 'CREATE', planCode });
+    return createdPlan;
   }
 
   async createPlan(body: any, _adminUser?: any) {
@@ -424,7 +473,10 @@ export class AdminService {
     const planId = BigInt(id);
     const existing = await this.adminRepo.findSubscriptionPlanById(planId);
     if (!existing) throw new NotFoundException('Không tìm thấy gói cước');
-    return this.adminRepo.updateSubscriptionPlan(planId, body);
+    const updatedPlan = await this.adminRepo.updateSubscriptionPlan(planId, body);
+    this.eventsGateway?.emitToAdmin?.('PACKAGE_CATALOG_UPDATED', { type: 'SUBSCRIPTION_PLAN', action: 'UPDATE', planId: planId.toString() });
+    this.eventsGateway?.emitGlobal?.('PACKAGE_CATALOG_UPDATED', { type: 'SUBSCRIPTION_PLAN', action: 'UPDATE', planId: planId.toString() });
+    return updatedPlan;
   }
 
   async updatePlan(id: string | number | bigint, body: any, _adminUser?: any) {
@@ -467,6 +519,8 @@ export class AdminService {
       status: 'ACTIVE',
     });
     await this.invalidateAdminAndStoreCaches();
+    this.eventsGateway?.emitToAdmin?.('PACKAGE_CATALOG_UPDATED', { type: 'RENTAL_PACKAGE', action: 'CREATE', packageCode });
+    this.eventsGateway?.emitGlobal?.('PACKAGE_CATALOG_UPDATED', { type: 'RENTAL_PACKAGE', action: 'CREATE', packageCode });
     return created;
   }
 
@@ -480,6 +534,8 @@ export class AdminService {
     if (!existing) throw new NotFoundException('Không tìm thấy gói thuê');
     const updated = await this.adminRepo.updateRentalPackage(packageId, body);
     await this.invalidateAdminAndStoreCaches();
+    this.eventsGateway?.emitToAdmin?.('PACKAGE_CATALOG_UPDATED', { type: 'RENTAL_PACKAGE', action: 'UPDATE', packageId: packageId.toString() });
+    this.eventsGateway?.emitGlobal?.('PACKAGE_CATALOG_UPDATED', { type: 'RENTAL_PACKAGE', action: 'UPDATE', packageId: packageId.toString() });
     return updated;
   }
 
@@ -537,6 +593,11 @@ export class AdminService {
       adminUser?.userId ? BigInt(adminUser.userId) : undefined,
     );
     await this.invalidateAdminAndStoreCaches(withdrawal.storeId);
+    this.emitWithdrawalLifecycleEvent(
+      withdrawal.storeId,
+      { withdrawalId: rawWithdrawalId.toString(), status: 'REJECTED', reason },
+      true,
+    );
     return res;
   }
 
@@ -751,6 +812,11 @@ export class AdminService {
       );
       const updated = await this.adminRepo.findWithdrawalById(rawWithdrawalId);
       await this.invalidateAdminAndStoreCaches(withdrawal.storeId);
+      this.emitWithdrawalLifecycleEvent(withdrawal.storeId, {
+        withdrawalId: rawWithdrawalId.toString(),
+        status: updated?.status || 'PROCESSING',
+        providerPayoutId: updated?.providerPayoutId || null,
+      });
       return updated;
     } catch (err: any) {
       if (err instanceof PayOSPayoutPreDispatchException && !options?.isRetry) {
@@ -767,6 +833,11 @@ export class AdminService {
           `.catch(() => { });
         }
         await this.invalidateAdminAndStoreCaches(withdrawal.storeId);
+        this.emitWithdrawalLifecycleEvent(withdrawal.storeId, {
+          withdrawalId: rawWithdrawalId.toString(),
+          status: 'PENDING',
+          failureReason: err.message,
+        });
         throw new BadRequestException(
           `Chưa thể gửi lệnh chi hộ PayOS (lỗi trước khi phát lệnh): ${err.message || 'Lỗi cấu hình/hạn mức PayOS'}. Yêu cầu được giữ ở trạng thái PENDING để thử lại.`,
         );
@@ -777,6 +848,11 @@ export class AdminService {
         err.message || 'Lỗi kết nối hoặc xử lý từ PayOS',
       );
       await this.invalidateAdminAndStoreCaches(withdrawal.storeId);
+      this.emitWithdrawalLifecycleEvent(withdrawal.storeId, {
+        withdrawalId: rawWithdrawalId.toString(),
+        status: 'PENDING_RECONCILIATION',
+        failureReason: err.message,
+      });
       throw new BadRequestException(
         `Xuất lệnh chi hộ PayOS chưa rõ kết quả: ${err.message || 'Lỗi cổng PayOS'}. Yêu cầu được giữ ở trạng thái PENDING_RECONCILIATION để đối soát, số dư ví không tự ý hoàn lại để chống chi kép.`,
       );
@@ -1024,6 +1100,15 @@ export class AdminService {
       );
       await this.invalidateAdminAndStoreCaches(withdrawal.storeId);
       const fresh = await this.adminRepo.findWithdrawalById(rawWithdrawalId);
+      this.emitWithdrawalLifecycleEvent(
+        withdrawal.storeId,
+        {
+          withdrawalId: rawWithdrawalId.toString(),
+          status: 'SUCCEEDED',
+          providerPayoutId: successVerif.providerPayoutId,
+        },
+        true,
+      );
       return formatResponse(
         fresh || withdrawal,
         'SUCCESS',
@@ -1041,6 +1126,15 @@ export class AdminService {
       );
       await this.invalidateAdminAndStoreCaches(withdrawal.storeId);
       const fresh = await this.adminRepo.findWithdrawalById(rawWithdrawalId);
+      this.emitWithdrawalLifecycleEvent(
+        withdrawal.storeId,
+        {
+          withdrawalId: rawWithdrawalId.toString(),
+          status: 'FAILED',
+          reason: rejectionVerif.reason || 'REJECTED',
+        },
+        true,
+      );
       return formatResponse(
         fresh || withdrawal,
         'FAILED',

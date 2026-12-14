@@ -8,6 +8,7 @@ import { CreateCustomerBankAccountDto } from './dto/create-customer-bank-account
 import { VerifyCustomerBankAccountDto } from './dto/verify-customer-bank-account.dto';
 import { CryptoVaultUtil } from '../common/utils/crypto-vault.util';
 import { requirePositivePostgresBigInt } from '../common/utils/validation.util';
+import { EventsGateway } from '../websocket/events.gateway';
 
 @Injectable()
 export class CustomersService {
@@ -16,7 +17,30 @@ export class CustomersService {
     private readonly customersRepo: CustomersRepository,
     @Optional()
     private readonly cacheService?: DashboardCacheService,
+    @Optional()
+    @Inject(EventsGateway)
+    private readonly eventsGateway?: EventsGateway,
   ) { }
+
+  private emitBankAccountEvent(
+    action: string,
+    customerId: bigint | string | null | undefined,
+    userId?: bigint | string | null,
+    accountId?: bigint | string | null,
+  ) {
+    const payload = {
+      customerId: customerId?.toString(),
+      userId: userId?.toString(),
+      accountId: accountId?.toString(),
+      action,
+    };
+    if (customerId) {
+      this.eventsGateway?.emitToCustomer?.(customerId.toString(), 'CUSTOMER_BANK_ACCOUNT_UPDATED', payload);
+    }
+    if (userId) {
+      this.eventsGateway?.emitToUser?.(userId.toString(), 'CUSTOMER_BANK_ACCOUNT_UPDATED', payload);
+    }
+  }
 
   async getDashboard(user: any) {
     const userId = BigInt(user.userId || user.id);
@@ -102,6 +126,8 @@ export class CustomersService {
       isDefault: dto.isDefault ?? true,
     });
 
+    this.emitBankAccountEvent('CREATED', profile.customerId, userId, created.id);
+
     return {
       id: created.id.toString(),
       customerId: created.customerId.toString(),
@@ -152,6 +178,7 @@ export class CustomersService {
     }
 
     const updated = await this.customersRepo.setDefaultCustomerBankAccount(profile.customerId, rawAccountId);
+    this.emitBankAccountEvent('SET_DEFAULT', profile.customerId, userId, updated.id);
     return {
       id: updated.id.toString(),
       customerId: updated.customerId.toString(),
@@ -179,6 +206,7 @@ export class CustomersService {
     }
 
     await this.customersRepo.deleteCustomerBankAccount(profile.customerId, rawAccountId);
+    this.emitBankAccountEvent('DELETED', profile.customerId, userId, rawAccountId);
     return {
       success: true,
       message: 'Xóa tài khoản ngân hàng thành công',
@@ -329,6 +357,9 @@ export class CustomersService {
     });
 
     const updated = await this.customersRepo.findCustomerBankAccountById(profile.customerId, rawAccountId);
+    if (!result.alreadyVerified) {
+      this.emitBankAccountEvent('VERIFIED', profile.customerId, userId, rawAccountId);
+    }
     return {
       id: updated!.id.toString(),
       customerId: updated!.customerId.toString(),

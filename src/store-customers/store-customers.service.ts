@@ -1,10 +1,14 @@
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException, Inject, Optional } from '@nestjs/common';
 import { StoreCustomersRepository } from './store-customers.repository';
 import { StoreCustomerResponseDto, CustomerStoreItemDto } from './dto/store-customer-response.dto';
+import { EventsGateway } from '../websocket/events.gateway';
 
 @Injectable()
 export class StoreCustomersService {
-  constructor(private readonly repo: StoreCustomersRepository) {}
+  constructor(
+    private readonly repo: StoreCustomersRepository,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
+  ) {}
 
   private checkStoreAccess(storeId: bigint, user: any) {
     if (user && user.role !== 'SUPER_ADMIN' && user.role !== 'SYSTEM_ADMIN') {
@@ -71,7 +75,21 @@ export class StoreCustomersService {
 
     const updated = await this.repo.updateStoreCustomerStatus(storeId, customerId, status);
     const stats = await this.repo.getCustomerStoreStats(storeId, customerId);
-    return StoreCustomerResponseDto.fromEntity(updated, stats);
+    const dtoResult = StoreCustomerResponseDto.fromEntity(updated, stats);
+
+    const wsPayload = {
+      storeId: storeId.toString(),
+      customerId: customerId.toString(),
+      status: updated?.status || status,
+    };
+    this.eventsGateway?.emitToStore?.(storeId.toString(), 'STORE_CUSTOMER_UPDATED', wsPayload);
+    this.eventsGateway?.emitToCustomer?.(customerId.toString(), 'STORE_CUSTOMER_UPDATED', wsPayload);
+    const targetUserId = (updated as any)?.customer?.userId || (existing as any)?.customer?.userId;
+    if (targetUserId) {
+      this.eventsGateway?.emitToUser?.(targetUserId.toString(), 'STORE_CUSTOMER_UPDATED', wsPayload);
+    }
+
+    return dtoResult;
   }
 
   async getCustomerStores(user: any, query?: any) {

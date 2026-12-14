@@ -78,7 +78,21 @@ export class StoreWalletService {
       cleanAcc,
     });
 
-    return WalletMapper.toWalletDto(updated);
+    const dtoOut = WalletMapper.toWalletDto(updated);
+    this.eventsGateway?.emitToStore?.(rawStoreId.toString(), 'STORE_BANK_ACCOUNT_UPDATED', {
+      storeId: rawStoreId.toString(),
+      action: 'UPDATED',
+    });
+    this.eventsGateway?.emitToStore?.(rawStoreId.toString(), 'WALLET_UPDATED', {
+      storeId: rawStoreId.toString(),
+      reason: 'BANK_ACCOUNT_UPDATED',
+    });
+    this.eventsGateway?.emitToAdmin?.('STORE_BANK_ACCOUNT_UPDATED', {
+      storeId: rawStoreId.toString(),
+      action: 'UPDATED',
+    });
+
+    return dtoOut;
   }
 
   async creditOrderRevenue(
@@ -97,7 +111,7 @@ export class StoreWalletService {
       return this.getOrCreateStoreWallet(rawStoreId);
     }
 
-    return runWithTransactionRetry(
+    const txResult = await runWithTransactionRetry(
       () =>
         this.prisma.$transaction(async (tx) => {
           // 1. Ensure & lock store wallet row exclusively BEFORE reading balance or checking ledger
@@ -113,9 +127,12 @@ export class StoreWalletService {
             },
           });
           if (existingTx) {
-            return tx.storeWallet.findUnique({
-              where: { walletId: lockedWallet.wallet_id },
-            });
+            return {
+              alreadyCredited: true,
+              wallet: await tx.storeWallet.findUnique({
+                where: { walletId: lockedWallet.wallet_id },
+              }),
+            };
           }
 
           const balanceBefore = new Prisma.Decimal(lockedWallet.balance);
@@ -138,10 +155,24 @@ export class StoreWalletService {
             },
           });
 
-          return updated;
+          return { alreadyCredited: false, wallet: updated };
         }),
       { operationName: 'CreditOrderRevenue' },
     );
+
+    if (!txResult.alreadyCredited) {
+      const creditPayload = {
+        storeId: rawStoreId.toString(),
+        reason: 'ORDER_REVENUE',
+        referenceId: orderCode,
+        amount: Number(creditAmount),
+        balance: txResult.wallet?.balance?.toString?.(),
+      };
+      this.eventsGateway?.emitToStore?.(rawStoreId.toString(), 'WALLET_UPDATED', creditPayload);
+      this.eventsGateway?.emitToAdmin?.('WALLET_UPDATED', creditPayload);
+    }
+
+    return txResult.wallet;
   }
 
   async listTransactions(storeId: string | number | bigint, query?: TransactionQueryDto) {
@@ -480,7 +511,13 @@ export class StoreWalletService {
       `;
 
       await this.invalidateWalletCaches(withdrawal.storeId ?? undefined);
-      return await this.prisma.storeWithdrawal.findUnique({ where: { withdrawalId: rawId } });
+      const updated = await this.prisma.storeWithdrawal.findUnique({ where: { withdrawalId: rawId } });
+      this.emitStoreWithdrawalEvent(withdrawal.storeId, {
+        withdrawalId: rawId.toString(),
+        status: updated?.status || 'PROCESSING',
+        providerPayoutId,
+      });
+      return updated;
     } catch (err: any) {
       this.logger.error(`PayOS Payout failed for withdrawal #${withdrawal.withdrawalCode}: ${err.message}`);
 
@@ -493,6 +530,11 @@ export class StoreWalletService {
         WHERE withdrawal_id = ${rawId} AND status IN ('PENDING', 'PROCESSING')
       `;
       await this.invalidateWalletCaches(withdrawal.storeId ?? undefined);
+      this.emitStoreWithdrawalEvent(withdrawal.storeId, {
+        withdrawalId: rawId.toString(),
+        status: 'PENDING_RECONCILIATION',
+        failureReason: err.message,
+      });
       throw new BadGatewayException(
         `Kết nối tới cổng chi tiền gián đoạn (${err.message}). Yêu cầu được giữ ở trạng thái chờ đối soát (PENDING_RECONCILIATION). Không hoàn tiền tự động ngay để tránh chi kép.`,
       );
@@ -592,8 +634,26 @@ export class StoreWalletService {
     });
 
     await this._invalidateWalletForWithdrawal(rawId);
+    if (result) {
+      this.emitStoreWithdrawalEvent(
+        (result as any).storeId,
+        { withdrawalId: rawId.toString(), status: (result as any).status || 'FAILED', reason },
+        true,
+      );
+    }
 
     return result;
+  }
+
+  private emitStoreWithdrawalEvent(storeId: any, payload: any, includeWallet = false) {
+    const storeIdStr = storeId ? storeId.toString() : payload?.storeId?.toString?.();
+    if (storeIdStr) {
+      this.eventsGateway?.emitToStore?.(storeIdStr, 'WITHDRAWAL_UPDATED', payload);
+      if (includeWallet) {
+        this.eventsGateway?.emitToStore?.(storeIdStr, 'WALLET_UPDATED', { storeId: storeIdStr, ...payload });
+      }
+    }
+    this.eventsGateway?.emitToAdmin?.('WITHDRAWAL_UPDATED', payload);
   }
 
   private async _invalidateWalletForWithdrawal(withdrawalId: bigint) {
@@ -672,6 +732,15 @@ export class StoreWalletService {
       await this.repo.finalizePayoutSuccessTx(withdrawal.withdrawalId, successVerif.providerPayoutId);
       this.logger.log(`Hoàn tất chi tiền thành công cho yêu cầu #${withdrawal.withdrawalCode}`);
       await this.invalidateWalletCaches(withdrawal.wallet?.storeId ?? undefined);
+      this.emitStoreWithdrawalEvent(
+        withdrawal.wallet?.storeId ?? withdrawal.storeId,
+        {
+          withdrawalId: withdrawal.withdrawalId.toString(),
+          status: 'SUCCEEDED',
+          providerPayoutId: successVerif.providerPayoutId,
+        },
+        true,
+      );
       return { success: true, message: 'Đã hoàn tất chi tiền thành công' };
     }
 
@@ -800,6 +869,11 @@ export class StoreWalletService {
     if (successVerif.isVerified) {
       await this.repo.finalizePayoutSuccessTx(rawId, successVerif.providerPayoutId);
       await this.invalidateWalletCaches(withdrawal.wallet?.storeId ?? undefined);
+      this.emitStoreWithdrawalEvent(
+        withdrawal.wallet?.storeId ?? withdrawal.storeId,
+        { withdrawalId: rawId.toString(), status: 'SUCCEEDED', providerPayoutId: successVerif.providerPayoutId },
+        true,
+      );
       return await this.prisma.storeWithdrawal.findUnique({ where: { withdrawalId: rawId } });
     }
 

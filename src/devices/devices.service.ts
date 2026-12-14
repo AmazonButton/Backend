@@ -119,6 +119,26 @@ export class DevicesService {
     if (provRepo) DevicesService.provRepoInstance = provRepo;
   }
 
+  private emitDeviceOpsEvent(event: string, button: any, extra?: Record<string, any>) {
+    const storeIdStr = button?.storeId ? button.storeId.toString() : null;
+    const custodyStoreIdStr = button?.custodyStoreId ? button.custodyStoreId.toString() : null;
+    const customerIdStr = button?.customerId ? button.customerId.toString() : null;
+    const payload = {
+      deviceId: button?.deviceId,
+      buttonId: button?.buttonId?.toString(),
+      storeId: storeIdStr,
+      custodyStoreId: custodyStoreIdStr,
+      customerId: customerIdStr,
+      status: button?.status,
+      ...extra,
+    };
+    this.eventsGateway?.emitDeviceEvent?.(storeIdStr, customerIdStr, event, payload);
+    if (custodyStoreIdStr && custodyStoreIdStr !== storeIdStr) {
+      this.eventsGateway?.emitToStore?.(custodyStoreIdStr, event, payload);
+    }
+    this.eventsGateway?.emitToHardwareOps?.(event, payload);
+  }
+
   private async invalidateDeviceCaches(
     storeId?: string | number | bigint,
     customerUserId?: string | number | bigint,
@@ -581,7 +601,9 @@ export class DevicesService {
     }
 
     await this.invalidateDeviceCaches(newButton.storeId, newButton.customer?.userId);
-    return this.getById(newButton.buttonId, user);
+    const createdDto = await this.getById(newButton.buttonId, user);
+    this.emitDeviceOpsEvent('device:created', newButton);
+    return createdDto;
   }
 
   async getById(id: string | number | bigint, user: any) {
@@ -708,6 +730,7 @@ export class DevicesService {
       result.location = body.location;
     }
     await this.invalidateDeviceCaches(button.storeId, button.customer?.userId);
+    this.emitDeviceOpsEvent('device:configured', updated);
     return result;
   }
 
@@ -726,12 +749,7 @@ export class DevicesService {
     }
     await this.devicesRepo.update(BigInt(existing.buttonId), { status: 'INACTIVE', canOrder: false });
     await this.invalidateDeviceCaches(button.storeId, button.customer?.userId);
-    this.eventsGateway?.emitDeviceEvent(
-      button.storeId ? button.storeId.toString() : null,
-      button.customerId ? button.customerId.toString() : null,
-      'device:deleted',
-      { deviceId: existing.deviceId, buttonId: existing.buttonId },
-    );
+    this.emitDeviceOpsEvent('device:deleted', { ...button, status: 'INACTIVE' });
     return { success: true, message: 'Đã hủy kích hoạt nút bấm thành công' };
   }
 
@@ -747,6 +765,7 @@ export class DevicesService {
     }
 
     await this.invalidateDeviceCaches(button.storeId, button.customer?.userId);
+    this.emitDeviceOpsEvent('device:product_changed', button, { productId: body.productId || null });
     return this.getById(existing.buttonId, user);
   }
 
@@ -818,6 +837,11 @@ export class DevicesService {
       'device:product_changed',
       { deviceId: existing.deviceId, buttonId: existing.buttonId, productId: null },
     );
+    this.eventsGateway?.emitToHardwareOps?.('device:product_changed', {
+      deviceId: existing.deviceId,
+      buttonId: existing.buttonId,
+      productId: null,
+    });
     return { success: true, message: 'Đã hủy toàn bộ sản phẩm trên nút bấm' };
   }
 
@@ -826,6 +850,7 @@ export class DevicesService {
     const existing = this.formatButton(button);
     const updated = await this.devicesRepo.update(BigInt(existing.buttonId), { status: 'INACTIVE' });
     await this.invalidateDeviceCaches(button.storeId, button.customer?.userId);
+    this.emitDeviceOpsEvent('device:status_changed', updated);
     return this.formatButton(updated);
   }
 
@@ -834,6 +859,7 @@ export class DevicesService {
     const existing = this.formatButton(button);
     const updated = await this.devicesRepo.update(BigInt(existing.buttonId), { status: 'ACTIVE' });
     await this.invalidateDeviceCaches(button.storeId, button.customer?.userId);
+    this.emitDeviceOpsEvent('device:status_changed', updated);
     return this.formatButton(updated);
   }
 
@@ -881,6 +907,7 @@ export class DevicesService {
     const button = await this.assertDeviceAccess(id, user);
     const updated = await this.devicesRepo.update(button.buttonId, { status });
     await this.invalidateDeviceCaches(button.storeId, button.customer?.userId);
+    this.emitDeviceOpsEvent('device:status_changed', updated);
     return this.formatButton(updated);
   }
 
@@ -911,6 +938,7 @@ export class DevicesService {
         await this.cacheService.invalidatePrefix('rentals:');
       } catch { /* Best effort */ }
     }
+    this.emitDeviceOpsEvent('DEVICE_PROVISIONED', claimed, { action: 'BLE_CLAIMED' });
     return this.formatButton(claimed);
   }
 
@@ -1079,6 +1107,19 @@ export class DevicesService {
         storeId: after.storeId ? after.storeId.toString() : null,
       },
     );
+    if (before.storeId && after.storeId && before.storeId.toString() !== after.storeId.toString()) {
+      this.eventsGateway?.emitToStore?.(before.storeId.toString(), 'device:configured', {
+        deviceId: after.deviceId,
+        buttonId: after.buttonId?.toString(),
+        storeId: after.storeId.toString(),
+        previousStoreId: before.storeId.toString(),
+      });
+    }
+    this.eventsGateway?.emitToHardwareOps?.('device:configured', {
+      deviceId: after.deviceId,
+      buttonId: after.buttonId?.toString(),
+      storeId: after.storeId ? after.storeId.toString() : null,
+    });
 
     return this.formatButton(after);
   }
@@ -1226,13 +1267,30 @@ export class DevicesService {
       await this.invalidateDeviceCaches(BigInt(sId), before.customer?.userId);
     }
 
+    if (after) {
+      this.emitDeviceOpsEvent('device:configured', after, {
+        activeStoreId: after.activeStoreId ? after.activeStoreId.toString() : null,
+      });
+      for (const sId of storeCache.keys()) {
+        if (sId !== after.storeId?.toString()) {
+          this.eventsGateway?.emitToStore?.(sId, 'device:configured', {
+            deviceId: after.deviceId,
+            buttonId: after.buttonId?.toString(),
+            storeId: sId,
+            activeStoreId: after.activeStoreId ? after.activeStoreId.toString() : null,
+          });
+        }
+      }
+    }
+
     return after ? this.formatButton(after) : null;
   }
 
   async updateBattery(id: string, level: number, user: any) {
     const button = await this.assertDeviceAccess(id, user);
-    await this.devicesRepo.update(button.buttonId, { batteryLevel: level });
+    const updated = await this.devicesRepo.update(button.buttonId, { batteryLevel: level });
     await this.invalidateDeviceCaches(button.storeId, button.customer?.userId);
+    this.emitDeviceOpsEvent('DEVICE_TELEMETRY', updated || button, { battery: level });
     return { success: true, buttonId: button.buttonId.toString(), batteryLevel: level };
   }
 
@@ -1241,6 +1299,7 @@ export class DevicesService {
     const months = Number(body?.months) || 12;
     const extendedUntil = new Date(Date.now() + months * 30 * 24 * 60 * 60 * 1000);
     await this.devicesRepo.update(existing.buttonId, { warrantyUntil: extendedUntil });
+    this.emitDeviceOpsEvent('device:configured', existing, { warrantyUntil: extendedUntil });
     return { success: true, buttonId: existing.buttonId.toString(), extendedUntil };
   }
 
@@ -1248,6 +1307,7 @@ export class DevicesService {
     const button = await this.assertDeviceAccess(id, user);
     const updated = await this.devicesRepo.update(button.buttonId, { status });
     await this.invalidateDeviceCaches(button.storeId, button.customer?.userId);
+    this.emitDeviceOpsEvent('device:status_changed', updated);
     return this.formatButton(updated);
   }
 
@@ -1258,6 +1318,7 @@ export class DevicesService {
     if (body.doubleClickWindowMs) updateData.doubleClickWindowMs = Number(body.doubleClickWindowMs);
     if (body.holdDurationMs) updateData.holdDurationMs = Number(body.holdDurationMs);
     const updated = await this.devicesRepo.update(existing.buttonId, updateData);
+    this.emitDeviceOpsEvent('device:configured', updated);
     return {
       success: true,
       buttonId: existing.buttonId.toString(),
@@ -1371,6 +1432,11 @@ export class DevicesService {
         timestamp: new Date().toISOString(),
       });
     }
+    this.eventsGateway?.emitToHardwareOps?.('devices:allocated', {
+      storeId: targetStoreId.toString(),
+      deviceIds: body.deviceIds,
+      timestamp: new Date().toISOString(),
+    });
 
     return {
       success: true,

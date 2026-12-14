@@ -107,7 +107,7 @@ export class DeviceTemplatesService {
       cancelWindowSeconds: dto.cancelWindowSeconds !== undefined ? Number(dto.cancelWindowSeconds) : 60,
     });
 
-    return {
+    const formatted = {
       ...created,
       id: created.templateId.toString(),
       templateId: created.templateId.toString(),
@@ -115,6 +115,17 @@ export class DeviceTemplatesService {
       defaultProductId: created.defaultProductId ? created.defaultProductId.toString() : null,
       longPressAction: created.longPressAction || 'WIFI_CONFIGURATION',
     };
+    this.emitTemplateEvent('CREATE', formatted);
+    return formatted;
+  }
+
+  private emitTemplateEvent(action: 'CREATE' | 'UPDATE' | 'DELETE' | 'DEPLOY', payload: any) {
+    const wsPayload = { ...payload, action };
+    if (payload?.storeId) {
+      this.eventsGateway?.emitToStore?.(payload.storeId.toString(), 'device:template_updated', wsPayload);
+    }
+    this.eventsGateway?.emitToHardwareOps?.('device:template_updated', wsPayload);
+    this.eventsGateway?.emitToAdmin?.('device:template_updated', wsPayload);
   }
 
   async list(user: any) {
@@ -242,7 +253,7 @@ export class DeviceTemplatesService {
       cancelWindowSeconds: dto.cancelWindowSeconds !== undefined ? Number(dto.cancelWindowSeconds) : undefined,
     });
 
-    return {
+    const formatted = {
       ...updated,
       id: updated.templateId.toString(),
       templateId: updated.templateId.toString(),
@@ -250,6 +261,8 @@ export class DeviceTemplatesService {
       defaultProductId: updated.defaultProductId ? updated.defaultProductId.toString() : null,
       longPressAction: updated.longPressAction || 'WIFI_CONFIGURATION',
     };
+    this.emitTemplateEvent('UPDATE', formatted);
+    return formatted;
   }
 
   async delete(id: string, user: any) {
@@ -269,6 +282,10 @@ export class DeviceTemplatesService {
     }
 
     await this.devicesRepo.deleteTemplate(BigInt(template.templateId));
+    this.emitTemplateEvent('DELETE', {
+      templateId: template.templateId.toString(),
+      storeId: template.storeId ? template.storeId.toString() : null,
+    });
     return { success: true, message: 'Đã xóa template mẫu thành công' };
   }
 
@@ -377,6 +394,21 @@ export class DeviceTemplatesService {
     const succeeded = results.filter((r) => r.success).length;
     const failed = results.filter((r) => !r.success).length;
     const clickBehavior = template.doublePressAction ? 'DOUBLE' : 'SINGLE';
+
+    if (succeeded > 0) {
+      const deployedIds = results.filter((r) => r.success).map((r) => r.deviceId);
+      const deployPayload = {
+        templateId: template.id,
+        storeId: template.storeId ? template.storeId.toString() : null,
+        deviceIds: deployedIds,
+        succeeded,
+      };
+      this.emitTemplateEvent('DEPLOY', deployPayload);
+      if (template.storeId) {
+        this.eventsGateway?.emitToStore?.(template.storeId.toString(), 'device:configured', deployPayload);
+      }
+      this.eventsGateway?.emitToHardwareOps?.('device:configured', deployPayload);
+    }
 
     return {
       success: succeeded > 0,

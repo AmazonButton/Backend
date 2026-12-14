@@ -216,11 +216,17 @@ export class ProvisioningService {
         addressId: dto.addressId,
       });
 
-      this.eventsGateway.emitToStore(result.storeId, 'DEVICE_PROVISIONED', {
+      const provisionedPayload = {
         deviceId: result.deviceId,
         buttonName: result.buttonName,
         customerId: result.customerId,
-      });
+        storeId: result.storeId,
+      };
+      this.eventsGateway.emitToStore(result.storeId, 'DEVICE_PROVISIONED', provisionedPayload);
+      if (result.customerId) {
+        this.eventsGateway.emitToCustomer?.(result.customerId.toString(), 'DEVICE_PROVISIONED', provisionedPayload);
+      }
+      this.eventsGateway.emitToHardwareOps?.('DEVICE_PROVISIONED', provisionedPayload);
 
       return {
         success: true,
@@ -355,6 +361,20 @@ export class ProvisioningService {
       this.rethrowProvisioningTxError(err, 'Lỗi hệ thống khi hủy sở hữu thiết bị');
     }
 
+    const unclaimPayload = {
+      deviceId: button.deviceId,
+      buttonId: button.buttonId?.toString(),
+      status: 'UNASSIGNED',
+      action: 'UNCLAIMED',
+    };
+    this.eventsGateway?.emitDeviceEvent?.(
+      button.storeId ? button.storeId.toString() : null,
+      button.customerId ? button.customerId.toString() : null,
+      'device:configured',
+      unclaimPayload,
+    );
+    this.eventsGateway?.emitToHardwareOps?.('device:configured', unclaimPayload);
+
     return {
       success: true,
       message: 'Đã hủy sở hữu và tách liên kết thiết bị thành công',
@@ -378,6 +398,19 @@ export class ProvisioningService {
     }
 
     DevicesService.setPairingTokenMemory(button.deviceId, token, tokenHash, expiresAt.getTime());
+    const transferPayload = {
+      deviceId: button.deviceId,
+      buttonId: button.buttonId?.toString(),
+      status: 'TRANSFER_PENDING',
+      action: 'TRANSFER_INITIATED',
+    };
+    this.eventsGateway?.emitDeviceEvent?.(
+      button.storeId ? button.storeId.toString() : null,
+      button.customerId ? button.customerId.toString() : null,
+      'device:configured',
+      transferPayload,
+    );
+    this.eventsGateway?.emitToHardwareOps?.('device:configured', transferPayload);
 
     return {
       success: true,
@@ -409,6 +442,24 @@ export class ProvisioningService {
       (button as any).custodyStoreId,
       (button as any).customer?.userId,
     );
+
+    const resetPayload = {
+      deviceId: button.deviceId,
+      buttonId: button.buttonId?.toString(),
+      status: isPlatformOps ? 'UNASSIGNED' : 'INACTIVE',
+      inventoryState: isPlatformOps ? 'IN_PLATFORM_WAREHOUSE' : 'ALLOCATED_TO_STORE',
+      timestamp: new Date().toISOString(),
+    };
+    if (button.storeId) {
+      this.eventsGateway?.emitToStore?.(button.storeId.toString(), 'DEVICE_FACTORY_RESET', resetPayload);
+    }
+    if ((button as any).custodyStoreId && (button as any).custodyStoreId.toString() !== button.storeId?.toString()) {
+      this.eventsGateway?.emitToStore?.((button as any).custodyStoreId.toString(), 'DEVICE_FACTORY_RESET', resetPayload);
+    }
+    if (button.customerId) {
+      this.eventsGateway?.emitToCustomer?.(button.customerId.toString(), 'DEVICE_FACTORY_RESET', resetPayload);
+    }
+    this.eventsGateway?.emitToHardwareOps?.('DEVICE_FACTORY_RESET', resetPayload);
 
     return {
       success: true,

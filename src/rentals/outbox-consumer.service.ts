@@ -702,11 +702,13 @@ export class OutboxConsumerService implements OnModuleInit, OnModuleDestroy {
           occurredAt: new Date().toISOString(),
         };
         if (refund?.customerId) {
-          this.eventsGateway?.emitToCustomer(refund.customerId.toString(), 'RENTAL_REFUNDED', wsPayload);
+          this.eventsGateway?.emitToCustomer?.(refund.customerId.toString(), 'RENTAL_REFUNDED', wsPayload);
         }
         if (refund?.rental?.fulfillmentStoreId) {
-          this.eventsGateway?.emitToStore(refund.rental.fulfillmentStoreId.toString(), 'RENTAL_REFUNDED', wsPayload);
+          this.eventsGateway?.emitToStore?.(refund.rental.fulfillmentStoreId.toString(), 'RENTAL_REFUNDED', wsPayload);
         }
+        this.eventsGateway?.emitToAdmin?.('RENTAL_REFUNDED', wsPayload);
+        this.eventsGateway?.emitToSystemStaff?.('RENTAL_REFUNDED', wsPayload);
         break;
       }
 
@@ -785,6 +787,13 @@ export class OutboxConsumerService implements OnModuleInit, OnModuleDestroy {
             idempotencyKey: `notif:${eventKey}:${ownerUserId.toString()}:IN_APP`,
           });
         }
+        if (storeIdStr) {
+          this.eventsGateway?.emitToStore?.(storeIdStr, 'RENTAL_CANCELLED', { rentalId: rentalIdStr, rentalCode, storeId: storeIdStr, refundAmount });
+        }
+        if (rental?.customerId) {
+          this.eventsGateway?.emitToCustomer?.(rental.customerId.toString(), 'RENTAL_CANCELLED', { rentalId: rentalIdStr, rentalCode, storeId: storeIdStr, refundAmount });
+        }
+        this.eventsGateway?.emitToAdmin?.('RENTAL_CANCELLED', { rentalId: rentalIdStr, rentalCode, storeId: storeIdStr, refundAmount });
         break;
       }
 
@@ -814,6 +823,27 @@ export class OutboxConsumerService implements OnModuleInit, OnModuleDestroy {
               channel: 'IN_APP',
             });
           }
+          if (rental?.customerId) {
+            this.eventsGateway?.emitToCustomer?.(rental.customerId.toString(), 'RENTAL_PAYMENT_CONFIRMED', {
+              rentalId: rental.rentalId.toString(),
+              rentalCode: rental.rentalCode,
+              purpose: payload.purpose,
+              amount: payload.totalAmount,
+            });
+          }
+          if (rental?.fulfillmentStoreId) {
+            this.eventsGateway?.emitToStore?.(rental.fulfillmentStoreId.toString(), 'RENTAL_PAYMENT_CONFIRMED', {
+              rentalId: rental.rentalId.toString(),
+              rentalCode: rental.rentalCode,
+              purpose: payload.purpose,
+              amount: payload.totalAmount,
+            });
+          }
+          this.eventsGateway?.emitToAdmin?.('RENTAL_PAYMENT_CONFIRMED', {
+            rentalId: rental?.rentalId?.toString(),
+            purpose: payload.purpose,
+            amount: payload.totalAmount,
+          });
         }
         break;
       }
@@ -833,6 +863,13 @@ export class OutboxConsumerService implements OnModuleInit, OnModuleDestroy {
             channel: 'IN_APP',
           });
         }
+        if (rental?.customerId) {
+          this.eventsGateway?.emitToCustomer?.(rental.customerId.toString(), 'RENTAL_EXPIRED', {
+            rentalId: rental.rentalId.toString(),
+            rentalCode: rental.rentalCode,
+          });
+        }
+        this.eventsGateway?.emitToAdmin?.('RENTAL_EXPIRED', { rentalId: rentalId.toString(), rentalCode: rental?.rentalCode });
         break;
       }
 
@@ -882,6 +919,21 @@ export class OutboxConsumerService implements OnModuleInit, OnModuleDestroy {
             channel: 'IN_APP',
           });
         }
+        const rrPayload = {
+          rentalId: rental?.rentalId?.toString() || payload.rentalId?.toString() || null,
+          returnId: payload.returnId?.toString() || null,
+          buttonId: payload.buttonId?.toString() || null,
+          storeId: targetStoreId?.toString() || null,
+        };
+        if (targetStoreId) {
+          this.eventsGateway?.emitToStore?.(targetStoreId.toString(), 'RENTAL_RETURN_REQUESTED', rrPayload);
+        }
+        if (rental?.customerId) {
+          this.eventsGateway?.emitToCustomer?.(rental.customerId.toString(), 'RENTAL_RETURN_REQUESTED', rrPayload);
+        }
+        this.eventsGateway?.emitToAdmin?.('RENTAL_RETURN_REQUESTED', rrPayload);
+        this.eventsGateway?.emitToSystemStaff?.('RENTAL_RETURN_REQUESTED', rrPayload);
+        this.eventsGateway?.emitToHardwareOps?.('RENTAL_RETURN_REQUESTED', rrPayload);
         break;
       }
 
@@ -905,6 +957,9 @@ export class OutboxConsumerService implements OnModuleInit, OnModuleDestroy {
               idempotencyKey: `notif:${event.id}:${store.ownerUserId}:IN_APP`,
             });
           }
+          const subExpiredPayload = { storeId: storeIdStr.toString(), status: 'EXPIRED' };
+          this.eventsGateway?.emitToStore?.(storeIdStr.toString(), 'STORE_SUBSCRIPTION_EXPIRED', subExpiredPayload);
+          this.eventsGateway?.emitToAdmin?.('STORE_SUBSCRIPTION_EXPIRED', subExpiredPayload);
         }
         break;
       }

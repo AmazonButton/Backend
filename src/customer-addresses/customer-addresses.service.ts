@@ -4,18 +4,43 @@ import {
   BadRequestException,
   ForbiddenException,
   Logger,
+  Inject,
+  Optional,
 } from '@nestjs/common';
 import { CustomerAddressesRepository } from './customer-addresses.repository';
 import { CreateCustomerAddressDto } from './dto/create-customer-address.dto';
 import { UpdateCustomerAddressDto } from './dto/update-customer-address.dto';
 import { CustomerAddressResponseDto } from './dto/customer-address-response.dto';
 import { requirePositivePostgresBigInt } from '../common/utils/validation.util';
+import { EventsGateway } from '../websocket/events.gateway';
 
 @Injectable()
 export class CustomerAddressesService {
   private readonly logger = new Logger(CustomerAddressesService.name);
 
-  constructor(private readonly addressRepo: CustomerAddressesRepository) { }
+  constructor(
+    private readonly addressRepo: CustomerAddressesRepository,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
+  ) { }
+
+  private emitAddressUpdated(
+    action: 'CREATE' | 'UPDATE' | 'DELETE',
+    customerId: bigint,
+    user: any,
+    address?: any,
+  ) {
+    const userId = user?.userId || user?.id;
+    const payload = {
+      customerId: customerId.toString(),
+      addressId: address?.addressId?.toString(),
+      isDefault: address?.isDefault,
+      action,
+    };
+    this.eventsGateway?.emitToCustomer?.(customerId.toString(), 'CUSTOMER_ADDRESS_UPDATED', payload);
+    if (userId) {
+      this.eventsGateway?.emitToUser?.(userId.toString(), 'CUSTOMER_ADDRESS_UPDATED', payload);
+    }
+  }
 
   private static parseValidCoordPair(
     latRaw: unknown,
@@ -141,6 +166,7 @@ export class CustomerAddressesService {
       latitude,
       longitude,
     });
+    this.emitAddressUpdated('CREATE', customerId, user, address);
     return CustomerAddressResponseDto.fromEntity(address);
   }
 
@@ -199,6 +225,7 @@ export class CustomerAddressesService {
         ? { latitude: nextLat, longitude: nextLng }
         : { latitude: undefined, longitude: undefined }),
     });
+    this.emitAddressUpdated('UPDATE', customerId, user, updated);
     return CustomerAddressResponseDto.fromEntity(updated);
   }
 
@@ -222,5 +249,6 @@ export class CustomerAddressesService {
     }
 
     await this.addressRepo.deleteAddress(customerId, addressId);
+    this.emitAddressUpdated('DELETE', customerId, user, existing);
   }
 }

@@ -12,13 +12,46 @@ import { UpdateProductDiscountDto } from './dto/update-product-discount.dto';
 import { ProductDiscountResponseDto } from './dto/product-discount-response.dto';
 import { requirePositivePostgresBigInt } from '../common/utils/validation.util';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
+import { EventsGateway } from '../websocket/events.gateway';
 
 @Injectable()
 export class ProductDiscountsService {
   constructor(
     private readonly repo: ProductDiscountsRepository,
     @Optional() @Inject(DashboardCacheService) private readonly cacheService?: DashboardCacheService,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
   ) {}
+
+  private emitDiscountEvent(
+    action: 'CREATE' | 'UPDATE' | 'DELETE',
+    storeId: bigint | null | undefined,
+    productId: bigint,
+    discount?: any,
+  ) {
+    const eventName =
+      action === 'CREATE'
+        ? 'DISCOUNT_CREATED'
+        : action === 'UPDATE'
+          ? 'DISCOUNT_UPDATED'
+          : 'DISCOUNT_DELETED';
+    const payload = {
+      storeId: storeId ? storeId.toString() : null,
+      productId: productId.toString(),
+      discountId: discount?.discountId?.toString(),
+      status: discount?.status,
+      action,
+    };
+    if (storeId) {
+      this.eventsGateway?.emitToStore?.(storeId.toString(), eventName, payload);
+    }
+    this.eventsGateway?.emitToAdmin?.(eventName, payload);
+    this.eventsGateway?.emitGlobal?.('CATALOG_UPDATED', {
+      storeId: storeId ? storeId.toString() : null,
+      productId: productId.toString(),
+      action,
+      source: 'DISCOUNT',
+    });
+  }
 
   private async invalidateCatalogCache() {
     if (this.cacheService && typeof this.cacheService.invalidatePrefix === 'function') {
@@ -120,6 +153,7 @@ export class ProductDiscountsService {
     });
 
     await this.invalidateCatalogCache();
+    this.emitDiscountEvent('CREATE', product.storeId, productId, created);
     return ProductDiscountResponseDto.fromEntity(created);
   }
 
@@ -181,6 +215,7 @@ export class ProductDiscountsService {
     });
 
     await this.invalidateCatalogCache();
+    this.emitDiscountEvent('UPDATE', existing.product?.storeId, existing.productId, updated);
     return ProductDiscountResponseDto.fromEntity(updated);
   }
 
@@ -196,5 +231,6 @@ export class ProductDiscountsService {
 
     await this.repo.delete(discountId);
     await this.invalidateCatalogCache();
+    this.emitDiscountEvent('DELETE', existing.product?.storeId, existing.productId, existing);
   }
 }

@@ -45,18 +45,22 @@ export class StoreCashService {
       BigInt(dto.collectingStoreId),
     );
 
+    const resData = {
+      voucherId: result.voucherId.toString(),
+      voucherToken: result.rawToken,
+      expiresAt: result.expiresAt,
+      amount: result.amount,
+      collectingStoreId: result.collectingStoreId.toString(),
+      rentalId: result.rentalId.toString(),
+      chargeId: result.chargeId.toString(),
+    };
+    this.eventsGateway?.emitToStore?.(resData.collectingStoreId, 'RENTAL_CASH_VOUCHER_ISSUED', resData);
+    this.eventsGateway?.emitToUser?.(actorUserId.toString(), 'RENTAL_CASH_VOUCHER_ISSUED', resData);
+
     return {
       success: true,
       message: 'Tạo mã xác nhận thanh toán tiền mặt thành công',
-      data: {
-        voucherId: result.voucherId.toString(),
-        voucherToken: result.rawToken,
-        expiresAt: result.expiresAt,
-        amount: result.amount,
-        collectingStoreId: result.collectingStoreId.toString(),
-        rentalId: result.rentalId.toString(),
-        chargeId: result.chargeId.toString(),
-      },
+      data: resData,
     };
   }
 
@@ -256,16 +260,18 @@ export class StoreCashService {
     });
 
     await this.invalidateAffectedCaches('0', null);
+    const overpayData = {
+      obligationId: updated.id.toString(),
+      status: updated.status,
+      resolvedAt: updated.resolvedAt,
+      resolvedByUserId: updated.resolvedByUserId?.toString() || null,
+      resolutionNote: updated.resolutionNote,
+    };
+    this.eventsGateway?.emitToAdmin?.('BILLING_OVERPAYMENT_RESOLVED', overpayData);
     return {
       success: true,
       message: `Đã xử lý nghĩa vụ tiền thừa #${obligationId} thành ${updated.status}`,
-      data: {
-        obligationId: updated.id.toString(),
-        status: updated.status,
-        resolvedAt: updated.resolvedAt,
-        resolvedByUserId: updated.resolvedByUserId?.toString() || null,
-        resolutionNote: updated.resolutionNote,
-      },
+      data: overpayData,
     };
   }
 

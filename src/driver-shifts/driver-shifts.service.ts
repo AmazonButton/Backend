@@ -1,11 +1,27 @@
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException, Inject } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException, Inject, Optional } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ConfirmHandoverDto } from './dto/confirm-handover.dto';
+import { EventsGateway } from '../websocket/events.gateway';
 import * as crypto from 'crypto';
 
 @Injectable()
 export class DriverShiftsService {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Optional() @Inject(EventsGateway) private readonly eventsGateway?: EventsGateway,
+  ) {}
+
+  private emitShiftEvent(shiftResult: any, action: string) {
+    if (!shiftResult) return;
+    const payload = { ...shiftResult, action };
+    if (shiftResult.storeId) {
+      this.eventsGateway?.emitToStore?.(shiftResult.storeId.toString(), 'DRIVER_SHIFT_UPDATED', payload);
+    }
+    if (shiftResult.driverId) {
+      this.eventsGateway?.emitToDriver?.(shiftResult.driverId.toString(), 'DRIVER_SHIFT_UPDATED', payload);
+    }
+    this.eventsGateway?.emitToAdmin?.('DRIVER_SHIFT_UPDATED', payload);
+  }
 
   async startShift(user: any) {
     if (!user) throw new ForbiddenException('Thiếu thông tin người dùng');
@@ -38,7 +54,9 @@ export class DriverShiftsService {
         },
       });
 
-      return this.formatShiftWithLiveStats(newShift);
+      const formatted = await this.formatShiftWithLiveStats(newShift);
+      this.emitShiftEvent(formatted, 'STARTED');
+      return formatted;
     } catch (err: any) {
       // Concurrency race condition protection (caught by uq_driver_open_shift unique index)
       const isUniqueConflict =
@@ -87,7 +105,7 @@ export class DriverShiftsService {
     const driverId = BigInt(user.userId || user.id);
     const isAdmin = ['SUPER_ADMIN', 'SYSTEM_ADMIN'].includes(user.role);
 
-    return this.prisma.$transaction(async (tx) => {
+    const txRes = await this.prisma.$transaction(async (tx) => {
       if (typeof (tx as any).$queryRaw === 'function') {
         await (tx as any).$queryRaw`
           SELECT shift_id, status FROM driver_shifts WHERE shift_id = ${targetShiftId} FOR UPDATE
@@ -119,7 +137,10 @@ export class DriverShiftsService {
       }
 
       if (shift.status === 'CLOSED') {
-        return this.formatShiftWithLiveStats(shift, tx);
+        return {
+          alreadyDone: true,
+          dto: await this.formatShiftWithLiveStats(shift, tx),
+        };
       }
 
       // Compute live final stats from database inside transaction
@@ -146,8 +167,15 @@ export class DriverShiftsService {
       }
 
       const closed = await tx.driverShift.findUnique({ where: { shiftId: targetShiftId } });
-      return this.formatShiftWithLiveStats(closed || { ...shift, status: 'CLOSED', endedAt, ...stats }, tx);
+      return {
+        alreadyDone: false,
+        dto: await this.formatShiftWithLiveStats(closed || { ...shift, status: 'CLOSED', endedAt, ...stats }, tx),
+      };
     });
+    if (!txRes.alreadyDone) {
+      this.emitShiftEvent(txRes.dto, 'CLOSED');
+    }
+    return txRes.dto;
   }
 
   async confirmHandover(shiftId: string | number | bigint, user: any, dto?: ConfirmHandoverDto) {
@@ -159,7 +187,7 @@ export class DriverShiftsService {
     const targetShiftId = BigInt(shiftId);
     const actorUserId = BigInt(user.userId || user.id);
 
-    return this.prisma.$transaction(async (tx) => {
+    const txRes = await this.prisma.$transaction(async (tx) => {
       if (typeof (tx as any).$queryRaw === 'function') {
         await (tx as any).$queryRaw`
           SELECT shift_id, status FROM driver_shifts WHERE shift_id = ${targetShiftId} FOR UPDATE
@@ -180,7 +208,10 @@ export class DriverShiftsService {
       }
 
       if (shift.status === 'HANDED_OVER') {
-        return this.formatShiftWithLiveStats(shift, tx);
+        return {
+          alreadyDone: true,
+          dto: await this.formatShiftWithLiveStats(shift, tx),
+        };
       }
 
       const now = new Date();
@@ -221,8 +252,19 @@ export class DriverShiftsService {
       }
 
       const handedOver = await tx.driverShift.findUnique({ where: { shiftId: targetShiftId } });
-      return this.formatShiftWithLiveStats(handedOver || { ...shift, ...finalStats, status: 'HANDED_OVER', handedOverAt: now }, tx);
+      const formatted = await this.formatShiftWithLiveStats(
+        handedOver || { ...shift, ...finalStats, status: 'HANDED_OVER', handedOverAt: now },
+        tx,
+      );
+      return {
+        alreadyDone: false,
+        dto: formatted,
+      };
     });
+    if (!txRes.alreadyDone) {
+      this.emitShiftEvent(txRes.dto, 'HANDED_OVER');
+    }
+    return txRes.dto;
   }
 
   async getShiftHistory(user: any, page: number = 1, limit: number = 20) {
@@ -459,7 +501,7 @@ export class DriverShiftsService {
     const targetStoreId = this.assertStoreHandoverAccess(storeId, user);
     const actorUserId = BigInt(user.userId || user.id);
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const store = await tx.store.findUnique({
         where: { storeId: targetStoreId },
         select: { storeId: true, ownerUserId: true },
@@ -569,6 +611,9 @@ export class DriverShiftsService {
         totalVietqrSettled,
       };
     });
+    this.eventsGateway?.emitToStore?.(result.storeId, 'DRIVER_SHIFT_UPDATED', { ...result, action: 'RECONCILED_LEGACY_SHIPPERS' });
+    this.eventsGateway?.emitToAdmin?.('DRIVER_SHIFT_UPDATED', { ...result, action: 'RECONCILED_LEGACY_SHIPPERS' });
+    return result;
   }
 
   private async formatShiftWithLiveStats(shift: any, client: any = this.prisma) {

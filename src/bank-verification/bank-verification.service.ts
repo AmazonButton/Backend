@@ -30,6 +30,7 @@ import {
   PayosPayoutExpectedCriteria,
 } from '../payments/payos-payout-verifier';
 import { signPaymentRequest, parsePayosDateTime } from '../payments/payos.helper';
+import { EventsGateway } from '../websocket/events.gateway';
 
 @Injectable()
 export class BankVerificationService implements OnModuleInit {
@@ -44,7 +45,22 @@ export class BankVerificationService implements OnModuleInit {
     @Optional()
     @Inject(PayOSPayoutService)
     private readonly payosPayoutService?: PayOSPayoutService,
+    @Optional()
+    @Inject(EventsGateway)
+    private readonly eventsGateway?: EventsGateway,
   ) {}
+
+  private emitStoreBankEvent(
+    event: 'STORE_BANK_ACCOUNT_UPDATED' | 'STORE_BANK_VERIFICATION_UPDATED',
+    storeId: bigint | string | null | undefined,
+    payload: Record<string, any>,
+  ) {
+    const storeIdStr = storeId ? storeId.toString() : null;
+    if (storeIdStr) {
+      this.eventsGateway?.emitToStore?.(storeIdStr, event, { ...payload, storeId: storeIdStr });
+    }
+    this.eventsGateway?.emitToAdmin?.(event, { ...payload, ...(storeIdStr ? { storeId: storeIdStr } : {}) });
+  }
 
   onModuleInit() {
     if (process.env.NODE_ENV === 'production') {
@@ -365,6 +381,10 @@ export class BankVerificationService implements OnModuleInit {
     }
 
     await this.repository.setDefaultBankAccount(rawStoreId, BigInt(bankAccountId));
+    this.emitStoreBankEvent('STORE_BANK_ACCOUNT_UPDATED', rawStoreId, {
+      bankAccountId: BigInt(bankAccountId).toString(),
+      action: 'SET_DEFAULT',
+    });
     return {
       success: true,
       message: 'Đặt tài khoản ngân hàng mặc định thành công',
@@ -406,6 +426,10 @@ export class BankVerificationService implements OnModuleInit {
       }
       throw err;
     }
+    this.emitStoreBankEvent('STORE_BANK_ACCOUNT_UPDATED', rawStoreId, {
+      bankAccountId: BigInt(bankAccountId).toString(),
+      action: 'DELETED',
+    });
     return {
       success: true,
       message: 'Xóa tài khoản ngân hàng thành công',
@@ -433,6 +457,10 @@ export class BankVerificationService implements OnModuleInit {
     }
 
     await this.repository.cancelVerificationTransaction(rawTxId);
+    this.emitStoreBankEvent('STORE_BANK_VERIFICATION_UPDATED', tx.bankAccount.storeId, {
+      verificationId: rawTxId.toString(),
+      status: 'EXPIRED',
+    });
     return {
       success: true,
       message: 'Hủy yêu cầu xác minh thành công',
@@ -636,6 +664,12 @@ export class BankVerificationService implements OnModuleInit {
         txResult.refundReference,
       );
     }
+
+    this.emitStoreBankEvent('STORE_BANK_VERIFICATION_UPDATED', txResult.transaction?.bankAccount?.storeId || txResult.bankAccount?.storeId, {
+      verificationId: txResult.transaction?.id?.toString?.() ?? null,
+      referenceCode,
+      status: txResult.transaction?.status || 'VERIFIED',
+    });
 
     return {
       success: true,
@@ -855,6 +889,10 @@ export class BankVerificationService implements OnModuleInit {
             const successVerif = verifyPayosPayoutEvidence(existingPayout, criteria);
             if (successVerif.isVerified) {
               await this.repository.finalizeObligationSuccessTx(obligation.id, leaseToken, successVerif.providerPayoutId);
+              this.emitStoreBankEvent('STORE_BANK_VERIFICATION_UPDATED', obligation.store_id, {
+                obligationId: obligation.id.toString(),
+                refundStatus: 'REFUNDED',
+              });
               succeeded++;
               continue;
             }
@@ -867,6 +905,10 @@ export class BankVerificationService implements OnModuleInit {
                 rejectionVerif.providerPayoutId,
                 rejectionVerif.reason || 'PayOS xác nhận chi hoàn tiền thất bại',
               );
+              this.emitStoreBankEvent('STORE_BANK_VERIFICATION_UPDATED', obligation.store_id, {
+                obligationId: obligation.id.toString(),
+                refundStatus: 'FAILED',
+              });
               failed++;
               continue;
             }
@@ -1056,6 +1098,10 @@ export class BankVerificationService implements OnModuleInit {
               )
             `;
           });
+          this.emitStoreBankEvent('STORE_BANK_VERIFICATION_UPDATED', obligation.store_id, {
+            obligationId: obligation.id.toString(),
+            refundStatus: 'REFUNDED',
+          });
           reconciled++;
           continue;
         }
@@ -1069,6 +1115,10 @@ export class BankVerificationService implements OnModuleInit {
                 updated_at = NOW()
             WHERE id = ${obligation.id}
           `;
+          this.emitStoreBankEvent('STORE_BANK_VERIFICATION_UPDATED', obligation.store_id, {
+            obligationId: obligation.id.toString(),
+            refundStatus: 'FAILED',
+          });
           reconciled++;
           continue;
         }
