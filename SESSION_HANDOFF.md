@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-20] Lean `JwtStrategy` User Query `select` Optimization
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit` & `npm run build`: exit `0`; `7/7` targeted unit/security suites passed: `tests/perf-auth-and-list-cache.spec.ts`, `tests/system-staff-auth-transition.spec.ts` `14/14`, `tests/user-avatar-profile.spec.ts`, `tests/store-rental-customer-lookup-sync.spec.ts`, `tests/websocket-coverage-audit.spec.ts`, `tests/superpower-security-unit.spec.ts` `44/44`, `tests/security-audit-p1-fixes.spec.ts` `27/27`)
+- **Changes**:
+  - **JwtStrategy ([`src/auth/jwt.strategy.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/auth/jwt.strategy.ts))**: Replaced full-row `include` (`customerProfile`, `ownedStores`, `storeStaffs { role, store }`, `platformMemberships { role }`) on `prisma.user.findUnique` with minimal `select` covering only the columns consumed by `validate`, `isTokenInvalidatedByTimestamps`, and `resolveAuthority` (including `ACTIVE`-filtered `storeStaffs`/`platformMemberships` and dropping the unused `store` join on `storeStaffs`), while keeping live `revoked_tokens` DB verification and L1 `userCache` (30s TTL) intact.
+  - **Tests ([`tests/perf-auth-and-list-cache.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/perf-auth-and-list-cache.spec.ts))**: Added assertions verifying `JwtStrategy` queries with lean `select` (no `include`, no `storeStaffs.select.store`).
+
 ### [2026-12-14] Full-Codebase WebSocket Audit, Event Coverage & Multi-Instance Pub/Sub Sync
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit` & `npm run build`: exit `0`; `12/12` offline unit/contract suites passed (`SUMMARY: PASSED=12 FAILED=0 TOTAL=12`), including new Suite 90 [`tests/websocket-coverage-audit.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/websocket-coverage-audit.spec.ts))
 - **Changes**:

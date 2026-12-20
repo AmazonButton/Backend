@@ -41,6 +41,7 @@ async function runTests() {
     JwtStrategy.clearUserCache();
     let revokedCalls = 0;
     let userCalls = 0;
+    let lastUserFindArgs: any = null;
     let shouldRevoke = false;
 
     const mockPrisma: any = {
@@ -51,8 +52,9 @@ async function runTests() {
         },
       },
       user: {
-        findUnique: async () => {
+        findUnique: async (args: any) => {
           userCalls++;
+          lastUserFindArgs = args;
           return {
             userId: BigInt(10),
             email: 'owner@example.com',
@@ -80,6 +82,9 @@ async function runTests() {
     assert.equal(u1.role, 'STORE_OWNER');
     assert.equal(revokedCalls, 1);
     assert.equal(userCalls, 1);
+    assert.equal(Boolean(lastUserFindArgs?.select), true);
+    assert.equal(lastUserFindArgs?.include, undefined);
+    assert.equal(lastUserFindArgs?.select?.storeStaffs?.select?.store, undefined);
 
     // 2nd call hits L1 user cache -> 0 extra user.findUnique calls, still checks revokedToken
     const u2 = await strategy.validate(req, payload);

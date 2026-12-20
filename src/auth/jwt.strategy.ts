@@ -75,11 +75,35 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
           revokedCheckPromise,
           this.prisma.user.findUnique({
             where: { userId: targetUserId },
-            include: {
-              customerProfile: true,
-              ownedStores: true,
-              storeStaffs: { include: { role: true, store: true } },
-              platformMemberships: { where: { status: 'ACTIVE' }, include: { role: true } },
+            select: {
+              userId: true,
+              email: true,
+              username: true,
+              fullName: true,
+              avatarUrl: true,
+              status: true,
+              passwordChangedAt: true,
+              tokensInvalidBefore: true,
+              customerProfile: {
+                select: { customerId: true },
+              },
+              ownedStores: {
+                select: { storeId: true, status: true },
+              },
+              storeStaffs: {
+                where: { status: 'ACTIVE' },
+                select: {
+                  status: true,
+                  role: { select: { roleCode: true } },
+                },
+              },
+              platformMemberships: {
+                where: { status: 'ACTIVE' },
+                select: {
+                  status: true,
+                  role: { select: { roleCode: true } },
+                },
+              },
             },
           }),
         ]);
