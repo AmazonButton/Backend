@@ -1007,7 +1007,7 @@ export class OrdersService {
 
     // Cancellation window validation (BRD-ORD-CANCEL)
     const isButtonOrder = !!(order as any).buttonId;
-    const cancelWindowSeconds = Number((order as any).button?.cancelWindowSeconds || 60);
+    const cancelWindowSeconds = Number((order as any).button?.cancelWindowSeconds ?? 120);
     const elapsedSeconds = (Date.now() - new Date(order.createdAt).getTime()) / 1000;
 
     const isPrivilegedStaff =

@@ -22,6 +22,9 @@ export enum IotEventType {
   HEARTBEAT = 'HEARTBEAT',
   CANCEL = 'CANCEL',
   FACTORY_RESET = 'FACTORY_RESET',
+  HARDWARE_FAULT = 'HARDWARE_FAULT',
+  BUTTON_STUCK = 'BUTTON_STUCK',
+  CHILD_SPAM_DETECTED = 'CHILD_SPAM_DETECTED',
 }
 
 export enum IotPaymentMethod {
@@ -88,6 +91,29 @@ export class IotEventDto {
   @IsNumber({}, { message: 'shippingFee phải là số' })
   @Min(0, { message: 'shippingFee không được âm' })
   shippingFee?: number;
+
+  @IsOptional()
+  @IsString({ message: 'faultCode phải là chuỗi ký tự' })
+  @MaxLength(128, { message: 'faultCode không được vượt quá 128 ký tự' })
+  @Matches(/^[a-zA-Z0-9_\-\.:/ ]+$/, { message: 'faultCode chứa ký tự không hợp lệ' })
+  faultCode?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'pressCount phải là số nguyên' })
+  @Min(0, { message: 'pressCount không được âm' })
+  @Max(10000, { message: 'pressCount vượt quá giới hạn' })
+  pressCount?: number;
+
+  @IsOptional()
+  @IsString({ message: 'ipAddress phải là chuỗi ký tự' })
+  @MaxLength(64, { message: 'ipAddress tối đa 64 ký tự' })
+  ipAddress?: string;
+
+  @IsOptional()
+  @IsString({ message: 'firmwareVersion phải là chuỗi ký tự' })
+  @MaxLength(100, { message: 'firmwareVersion tối đa 100 ký tự' })
+  firmwareVersion?: string;
 }
 
 /**

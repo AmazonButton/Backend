@@ -456,7 +456,11 @@ async function runTests() {
         items: [],
       }),
     };
-    const ordersSvc = new OrdersService(mockRepo);
+    const ordersSvc = new OrdersService(mockRepo, undefined, {
+      emitToStore: () => { },
+      emitToCustomer: () => { },
+      emitToDriver: () => { },
+    } as any);
     const res = await ordersSvc.handleButtonEvent(
       { deviceId: 'SOB-000068' },
       { eventType: 'SINGLE_PRESS', requestId: 'REQ-SIM-KEYMAP-1' },
@@ -668,7 +672,11 @@ async function runTests() {
       }),
     };
 
-    const ordersSvc = new OrdersService(mockRepo);
+    const ordersSvc = new OrdersService(mockRepo, undefined, {
+      emitToStore: () => { },
+      emitToCustomer: () => { },
+      emitToDriver: () => { },
+    } as any);
     const res = await ordersSvc.handleButtonEvent(
       { deviceId: 'SOB-000068' },
       { eventType: 'SINGLE_PRESS', action: 'KEY_3_QTY_5', requestId: 'REQ-ORDERS-ACT-1' },
@@ -988,6 +996,125 @@ async function runTests() {
     });
     assert.equal(pushNotifications[0].idempotencyKey, 'order_cancelled:9001');
     console.log('✓ OrdersService.cancelOrder dispatches ORDER_CANCELLED FCM push & in-app notification');
+  }
+
+  // 17. IotEventDto & IotService.handleEvent handle HARDWARE_FAULT + faultCode early without creating an order
+  {
+    const faultPayload = await pipe.transform(
+      {
+        eventType: 'HARDWARE_FAULT',
+        requestId: 'REQ-FAULT-001',
+        faultCode: 'KEY_5_STUCK',
+        battery: 92,
+        rssi: -54,
+        pressCount: 18,
+      },
+      { type: 'body', metatype: IotEventDto },
+    );
+    assert.equal(faultPayload.eventType, IotEventType.HARDWARE_FAULT);
+    assert.equal(faultPayload.faultCode, 'KEY_5_STUCK');
+
+    let orderCreatedCalled = false;
+    const faultWsEvents: Array<{ target: string; event: string; payload: any }> = [];
+    const createdNotifs: any[] = [];
+    const mockPrisma: any = {
+      store: {
+        findUnique: async () => ({ ownerUserId: 10n, name: 'Đại Lý A' }),
+      },
+      ioTButton: {
+        update: async () => ({}),
+      },
+      notification: {
+        create: async ({ data }: any) => {
+          createdNotifs.push(data);
+          return data;
+        },
+      },
+    };
+    const mockOrdersService: any = {
+      eventsGateway: {
+        emitToAdmin: (event: string, payload: any) => faultWsEvents.push({ target: 'admin', event, payload }),
+        emitToSystemStaff: (event: string, payload: any) => faultWsEvents.push({ target: 'system_staff', event, payload }),
+        emitToHardwareOps: (event: string, payload: any) => faultWsEvents.push({ target: 'hardware_ops', event, payload }),
+        emitToStore: (storeId: string, event: string, payload: any) => faultWsEvents.push({ target: `store:${storeId}`, event, payload }),
+        emitToCustomer: (customerId: string, event: string, payload: any) => faultWsEvents.push({ target: `customer:${customerId}`, event, payload }),
+      },
+      handleButtonEvent: async () => {
+        orderCreatedCalled = true;
+        return {};
+      },
+    };
+
+    const iotSvc = new IotService(mockPrisma, mockOrdersService);
+    const res = await iotSvc.handleEvent(
+      {
+        buttonId: 410n,
+        deviceId: 'SOB-000050',
+        buttonCode: 'BTN-50',
+        storeId: 384n,
+        customerId: 228n,
+      },
+      faultPayload,
+    );
+
+    assert.equal(res.success, true);
+    assert.equal(res.code, 'DEVICE_FAULT_RECORDED');
+    assert.equal((res.data as any)?.faultType, 'KEY_5_STUCK');
+    assert.equal(orderCreatedCalled, false, 'HARDWARE_FAULT must return early without creating an order');
+    assert.equal(faultWsEvents.filter((e) => e.event === 'DEVICE_FAULT_ALERT').length, 5);
+    assert.equal(createdNotifs.length, 1);
+    assert.equal(createdNotifs[0].type, 'KEY_5_STUCK');
+    console.log('✓ HARDWARE_FAULT DTO + early alert dispatch without order creation');
+  }
+
+  // 18. OrdersService.cancelOrder defaults cancelWindowSeconds fallback to 120s (not 60s)
+  {
+    let createdAt = new Date(Date.now() - 90 * 1000); // 90s elapsed (< 120s, > 60s)
+    const mockRepo: any = {
+      findOrderById: async () => ({
+        orderId: 9002n,
+        orderCode: 'ORD-20261221-9002',
+        storeId: 384n,
+        customerId: 228n,
+        buttonId: 410n,
+        orderStatus: 'PENDING',
+        paymentStatus: 'UNPAID',
+        paymentMethod: 'COD',
+        totalAmount: 150000,
+        createdAt,
+        button: { cancelWindowSeconds: null },
+        customer: { userId: 50n },
+        store: { ownerUserId: 10n },
+        items: [],
+      }),
+      cancelOrderAtomicTx: async () => ({
+        orderId: 9002n,
+        orderCode: 'ORD-20261221-9002',
+        storeId: 384n,
+        customerId: 228n,
+        buttonId: 410n,
+        orderStatus: 'CANCELLED',
+        paymentStatus: 'UNPAID',
+        paymentMethod: 'COD',
+        totalAmount: 150000,
+        items: [],
+      }),
+    };
+
+    const ordersSvc = new OrdersService(mockRepo, undefined, {
+      emitToStore: () => { },
+      emitToCustomer: () => { },
+      emitToDriver: () => { },
+    } as any);
+    const cancelledAt90s = await ordersSvc.cancelOrder(9002n, 'Hủy ở giây thứ 90');
+    assert.equal(cancelledAt90s.orderStatus, 'CANCELLED');
+
+    createdAt = new Date(Date.now() - 130 * 1000); // 130s elapsed (> 120s default)
+    await assert.rejects(
+      () => ordersSvc.cancelOrder(9002n, 'Hủy quá 120s', { id: '50', userId: '50', role: 'CUSTOMER', customerProfileId: '228' }),
+      (err: any) => err instanceof BadRequestException && /120 giây/.test(err.message),
+    );
+    console.log('✓ OrdersService.cancelOrder default cancelWindowSeconds fallback is 120s');
   }
 
   console.log('All iot-keypad-kit-multi-store tests passed!');

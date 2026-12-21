@@ -32,7 +32,17 @@ export class IotService {
     @Optional() private readonly cacheService?: DashboardCacheService,
   ) { }
 
-  async handleEvent(device: any, body: any) {
+  async handleEvent(
+    device: any,
+    body: any,
+  ): Promise<{
+    success: boolean;
+    isDuplicate?: boolean;
+    code?: string;
+    action?: string;
+    message: string;
+    data?: Record<string, any>;
+  }> {
     const parsedAction = parseKeypadActionString(body.action);
     const rawEvent = body.eventType || (parsedAction ? 'KEYPAD_ORDER' : body.action) || 'SINGLE_PRESS';
     const rawEventUpper = String(rawEvent).toUpperCase();
@@ -109,6 +119,32 @@ export class IotService {
           ...(syncedActiveStoreId ? { activeStoreId: syncedActiveStoreId } : {}),
         },
       };
+    }
+
+    // 1b. Handle standalone Hardware / Diagnostic Fault events BEFORE debounce or order creation
+    if (['HARDWARE_FAULT', 'BUTTON_STUCK', 'CHILD_SPAM_DETECTED'].includes(eventType)) {
+      await this.checkAndDispatchDeviceAlerts(device, {
+        battery,
+        eventType,
+        faultCode: body.faultCode || eventType,
+        rssi,
+        pressCount: body.pressCount,
+        ipAddress: body.ipAddress,
+        firmwareVersion: body.firmwareVersion,
+      });
+
+      const faultResult = {
+        success: true,
+        code: 'DEVICE_FAULT_RECORDED',
+        message: 'Đã ghi nhận cảnh báo sự cố phần cứng!',
+        data: {
+          deviceId: device.deviceId,
+          eventType,
+          faultType: body.faultCode || eventType,
+        },
+      };
+      processedRequests.set(reqKey, faultResult);
+      return faultResult;
     }
 
     if (

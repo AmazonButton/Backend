@@ -1,5 +1,13 @@
 # Project Handoff & Session Context
 
+### [2026-12-21] IoT `HARDWARE_FAULT` / `faultCode` Event Support & 120s Cancel Fallback Alignment
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit` & `npm run build`: exit `0`; `tests/iot-keypad-kit-multi-store.spec.ts` `18/18` passed alongside `tests/http-contract-validation.spec.ts`, `tests/iot-factory-reset-and-devices.spec.ts`, `tests/websocket-coverage-audit.spec.ts`, `tests/superpower-security-unit.spec.ts` `44/44`, `tests/perf-auth-and-list-cache.spec.ts` `5/5`, `tests/security-audit-p1-fixes.spec.ts` `27/27`)
+- **Changes**:
+  - **IoT Event DTO ([`src/iot/dto/iot-event.dto.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/iot/dto/iot-event.dto.ts))**: Added `HARDWARE_FAULT`, `BUTTON_STUCK`, `CHILD_SPAM_DETECTED` to `IotEventType` and optional validated fields `faultCode`, `pressCount`, `ipAddress`, `firmwareVersion` to `IotEventDto` so diagnostic `D 3s` fault reports pass `ValidationPipe` (`whitelist`/`forbidNonWhitelisted`) without HTTP 400.
+  - **IoT Event Handler ([`src/iot/iot.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/iot/iot.service.ts))**: Added early standalone fault-event branch in `handleEvent` (returning `{ success: true, code: 'DEVICE_FAULT_RECORDED', ... }` right after `checkAndDispatchDeviceAlerts` and recording `processedRequests`), preventing hardware fault alerts from falling through into order creation; added explicit return type on `handleEvent`.
+  - **Orders Cancel Window ([`src/orders/orders.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/orders/orders.service.ts))**: Updated `OrdersService.cancelOrder` fallback from `|| 60` to `?? 120` seconds to match `IotService` and firmware defaults.
+  - **Tests ([`tests/iot-keypad-kit-multi-store.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/iot-keypad-kit-multi-store.spec.ts))**: Added checks #17 (`HARDWARE_FAULT` DTO + early alert dispatch without order creation) and #18 (`OrdersService.cancelOrder` 120s default fallback verification).
+
 ### [2026-12-21] Cloudflare Worker `GET`/`HEAD` Fast Failover Timeout (`6.5s` Read vs `12s` Mutation)
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit`, `npm run build`, `wrangler deploy --dry-run`: exit `0`; `3/3` suites passed: `tests/perf-auth-and-list-cache.spec.ts` `5/5`, `tests/security-audit-p1-fixes.spec.ts` `27/27`, `tests/websocket-coverage-audit.spec.ts`)
 - **Changes**:
