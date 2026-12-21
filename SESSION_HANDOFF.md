@@ -1,5 +1,11 @@
 # Project Handoff & Session Context
 
+### [2026-12-21] Cloudflare Worker `GET`/`HEAD` Fast Failover Timeout (`6.5s` Read vs `12s` Mutation)
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit`, `npm run build`, `wrangler deploy --dry-run`: exit `0`; `3/3` suites passed: `tests/perf-auth-and-list-cache.spec.ts` `5/5`, `tests/security-audit-p1-fixes.spec.ts` `27/27`, `tests/websocket-coverage-audit.spec.ts`)
+- **Changes**:
+  - **Cloudflare Worker ([`cloudflare-worker/worker.js`](file:///f:/Learning/SEM9-FPTu/backend/cloudflare-worker/worker.js))**: Split upstream failover timeout into `READ_FAILOVER_TIMEOUT_MS = 6500` for idempotent `GET`/`HEAD` requests and `MUTATION_FAILOVER_TIMEOUT_MS = 12000` for `POST`/`PUT`/`PATCH`/`DELETE` mutations. *(Note: Cloudflare CLI `wrangler` requires manual login/deploy via `npx wrangler deploy` or Cloudflare Dashboard to publish edge Worker changes; EC2 `#9` HTTPS stays unchanged until EC2 has a domain + Nginx/port-443 TLS cert).*
+  - **Tests ([`tests/perf-auth-and-list-cache.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/perf-auth-and-list-cache.spec.ts))**: Added check #5 asserting `READ_FAILOVER_TIMEOUT_MS = 6500` and `MUTATION_FAILOVER_TIMEOUT_MS = 12000` split in `worker.js`.
+
 ### [2026-12-20] Lean `JwtStrategy` User Query `select` Optimization
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit` & `npm run build`: exit `0`; `7/7` targeted unit/security suites passed: `tests/perf-auth-and-list-cache.spec.ts`, `tests/system-staff-auth-transition.spec.ts` `14/14`, `tests/user-avatar-profile.spec.ts`, `tests/store-rental-customer-lookup-sync.spec.ts`, `tests/websocket-coverage-audit.spec.ts`, `tests/superpower-security-unit.spec.ts` `44/44`, `tests/security-audit-p1-fixes.spec.ts` `27/27`)
 - **Changes**:

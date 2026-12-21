@@ -78,6 +78,8 @@ const EXACT_CACHEABLE_ROUTES = [
 let lastNode2PingTimestamp = 0;
 const NODE2_PING_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes
 const UNHEALTHY_COOLDOWN_MS = 30 * 1000; // 30s isolate cooldown for hibernating/failing nodes
+const READ_FAILOVER_TIMEOUT_MS = 6500; // Fast 6.5s failover for idempotent GET/HEAD reads
+const MUTATION_FAILOVER_TIMEOUT_MS = 12000; // Preserve 12s window for POST/PUT/PATCH/DELETE (PayOS/Didit/DB)
 const unhealthyOriginUntil = new Map();
 
 function extractOriginatingClientIp(request) {
@@ -240,9 +242,13 @@ export default {
       }
 
       try {
+        const upstreamTimeoutMs =
+          request.method === 'GET' || request.method === 'HEAD'
+            ? READ_FAILOVER_TIMEOUT_MS
+            : MUTATION_FAILOVER_TIMEOUT_MS;
         const response = await fetch(targetUrl.toString(), {
           ...requestInit,
-          signal: AbortSignal.timeout(12000),
+          signal: AbortSignal.timeout(upstreamTimeoutMs),
         });
 
         const cfMitigated = (response.headers.get('cf-mitigated') || '').toLowerCase();

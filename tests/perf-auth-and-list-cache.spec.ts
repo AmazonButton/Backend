@@ -1,5 +1,7 @@
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { UnauthorizedException } from '@nestjs/common';
 import { JwtStrategy } from '../src/auth/jwt.strategy';
 import { ProductsService } from '../src/products/products.service';
@@ -179,6 +181,17 @@ async function runTests() {
     await svc.list({ userId: '11', role: 'STORE_OWNER', storeId: '99' }, { page: 1, pageSize: 20 });
     assert.equal(repoCalls, 2);
     console.log('✓ DevicesService.list cache hit + tenant isolation');
+  }
+
+  // 5. Cloudflare Worker failover splits fast read timeout (6.5s) vs safe mutation timeout (12s)
+  {
+    const workerPath = path.resolve(__dirname, '../cloudflare-worker/worker.js');
+    const workerSource = fs.readFileSync(workerPath, 'utf8');
+    assert.match(workerSource, /READ_FAILOVER_TIMEOUT_MS\s*=\s*6500\b/);
+    assert.match(workerSource, /MUTATION_FAILOVER_TIMEOUT_MS\s*=\s*12000\b/);
+    assert.match(workerSource, /request\.method\s*===\s*'GET'\s*\|\|\s*request\.method\s*===\s*'HEAD'/);
+    assert.match(workerSource, /AbortSignal\.timeout\(upstreamTimeoutMs\)/);
+    console.log('✓ Cloudflare Worker separates 6.5s GET/HEAD vs 12s mutation failover timeout');
   }
 
   console.log('All perf-auth-and-list-cache tests passed!');
