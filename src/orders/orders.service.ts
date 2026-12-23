@@ -1129,23 +1129,28 @@ export class OrdersService {
 
   private async notifyStoreOwnerRefundRequired(order: any, updated: any, formattedOrder: any) {
     const storeOwnerUserId = updated?.store?.ownerUserId || order?.store?.ownerUserId;
+    const statusUpper = String(formattedOrder?.orderStatus || '').toUpperCase();
     if (
-      formattedOrder?.orderStatus === 'CANCELLED' &&
+      ['CANCELLED', 'REJECTED'].includes(statusUpper) &&
       formattedOrder?.paymentStatus === 'REFUND_PENDING' &&
       storeOwnerUserId &&
       this.notificationsService
     ) {
+      const isRejected = statusUpper === 'REJECTED';
+      const actionVerb = isRejected ? 'từ chối' : 'hủy';
+      const amountText = Number(formattedOrder.totalAmount || 0).toLocaleString('vi-VN');
       await this.notificationsService
         .createAndDispatchNotification({
           userId: BigInt(storeOwnerUserId),
           type: 'ORDER_REFUND_REQUIRED',
-          title: 'Đơn hàng đã thanh toán bị hủy — cần hoàn tiền',
-          body: `Đơn hàng #${formattedOrder.orderCode || order.orderId} (${Number(formattedOrder.totalAmount || 0).toLocaleString('vi-VN')}đ) đã bị hủy và cần chủ cửa hàng xác nhận hoàn tiền cho khách.`,
+          title: `Đơn hàng đã thanh toán bị ${actionVerb} — cần hoàn tiền`,
+          body: `Đơn hàng #${formattedOrder.orderCode || order.orderId} (${amountText}đ) đã bị ${actionVerb} và cần chủ cửa hàng xác nhận hoàn tiền cho khách.`,
           data: {
             orderId: order.orderId.toString(),
             orderCode: formattedOrder.orderCode,
             storeId: order.storeId.toString(),
             refundAmount: Number(formattedOrder.totalAmount || 0),
+            orderStatus: statusUpper,
             paymentStatus: 'REFUND_PENDING',
           },
           idempotencyKey: `order_refund_required:${order.orderId.toString()}`,
@@ -1157,7 +1162,7 @@ export class OrdersService {
         orderCode: formattedOrder.orderCode,
         storeId: order.storeId.toString(),
         refundAmount: Number(formattedOrder.totalAmount || 0),
-        orderStatus: 'CANCELLED',
+        orderStatus: statusUpper,
         paymentStatus: 'REFUND_PENDING',
       });
     }
@@ -1421,7 +1426,8 @@ export class OrdersService {
     const updated = await this.ordersRepo.claimOrderAtomicTx(targetOrderId, storeId, driverId);
     const formatted = toOrderResponseDto(updated);
 
-    const customerUserId = order.customer?.userId || (order.customer as any)?.user?.userId;
+    const customerUserId =
+      order.customer?.userId || (order.customer as any)?.user?.userId || (updated as any)?.customer?.userId;
     await this.invalidateDashboardCaches(storeId, customerUserId);
 
     // Emit socket events after cache invalidation
@@ -1432,6 +1438,10 @@ export class OrdersService {
     if (order.customerId) {
       this.eventsGateway.emitToCustomer(order.customerId.toString(), 'ORDER_CLAIMED', payload);
       this.eventsGateway.emitToCustomer(order.customerId.toString(), 'ORDER_STATUS_CHANGED', payload);
+    }
+
+    if (customerUserId && this.notificationsService?.sendOrderStatusChanged) {
+      await this.notificationsService.sendOrderStatusChanged(formatted, customerUserId, 'SHIPPING').catch(() => {});
     }
 
     return formatted;
@@ -1458,7 +1468,8 @@ export class OrdersService {
       isAdmin,
     );
     const formatted = toOrderResponseDto(updated);
-    await this.invalidateDashboardCaches(updated.storeId, updated.customerId ? (updated as any).customer?.userId : undefined);
+    const takeoverCustomerUserId = updated.customerId ? (updated as any).customer?.userId : undefined;
+    await this.invalidateDashboardCaches(updated.storeId, takeoverCustomerUserId);
     const takeoverPayload = {
       order: formatted,
       storeId: updated.storeId.toString(),
@@ -1470,6 +1481,11 @@ export class OrdersService {
     if (updated.customerId) {
       this.eventsGateway?.emitToCustomer?.(updated.customerId.toString(), 'ORDER_CLAIMED', takeoverPayload);
       this.eventsGateway?.emitToCustomer?.(updated.customerId.toString(), 'ORDER_STATUS_CHANGED', takeoverPayload);
+    }
+    if (takeoverCustomerUserId && this.notificationsService?.sendOrderStatusChanged) {
+      await this.notificationsService
+        .sendOrderStatusChanged(formatted, takeoverCustomerUserId, 'SHIPPING')
+        .catch(() => {});
     }
     return formatted;
   }
@@ -1501,7 +1517,8 @@ export class OrdersService {
 
     const formatted = toOrderResponseDto(updated);
 
-    await this.invalidateDashboardCaches(updated.storeId, updated.customerId ? updated.customer?.userId : undefined);
+    const deliveredCustomerUserId = updated.customerId ? updated.customer?.userId : undefined;
+    await this.invalidateDashboardCaches(updated.storeId, deliveredCustomerUserId);
 
     const targetDriverId = ((updated as any).assignedDriverId || user.userId || user.id)?.toString();
     const payload = { order: formatted, storeId: updated.storeId.toString(), driverId: targetDriverId };
@@ -1519,6 +1536,12 @@ export class OrdersService {
       this.logger.warn(
         `Failed post-commit websocket emit in completeDelivery for order ${orderId}: ${emitErr?.message || emitErr}`,
       );
+    }
+
+    if (deliveredCustomerUserId && this.notificationsService?.sendOrderStatusChanged) {
+      await this.notificationsService
+        .sendOrderStatusChanged(formatted, deliveredCustomerUserId, 'DELIVERED')
+        .catch(() => {});
     }
 
     return formatted;

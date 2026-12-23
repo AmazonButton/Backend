@@ -3,6 +3,7 @@ import { Injectable, BadRequestException, InternalServerErrorException, NotFound
 import { PrismaService } from '../prisma/prisma.service';
 import { OrdersService } from '../orders/orders.service';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { calculateHaversineDistanceMeters, toValidCoordinates } from '../common/utils/geo.util';
 import { parseKeypadActionString } from './dto/iot-event.dto';
 import { UpdateIotConfigDto } from './dto/update-iot-config.dto';
@@ -30,6 +31,7 @@ export class IotService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(OrdersService) private readonly ordersService: OrdersService,
     @Optional() private readonly cacheService?: DashboardCacheService,
+    @Optional() @Inject(NotificationsService) private readonly notificationsService?: NotificationsService,
   ) { }
 
   async handleEvent(
@@ -614,7 +616,31 @@ export class IotService {
         }
       }
 
-      // Persist Notification to DB for store owner
+      const notifTitle = isLowBattery
+        ? `[Cảnh báo] Nút bấm ${device.buttonCode || device.deviceId} pin yếu (${numBattery}%)`
+        : `[Cảnh báo sự cố] Nút bấm ${device.buttonCode || device.deviceId}: ${faultType}`;
+      const bucket = Math.floor(Date.now() / 300000);
+      const dispatchNotif = async (userId: bigint | number | string, scope: string, bodyText: string) => {
+        const payload = {
+          userId: BigInt(userId),
+          type: faultType,
+          title: notifTitle,
+          body: bodyText,
+          data: {
+            ...alertData,
+            type: 'DEVICE_FAULT_ALERT',
+            faultType,
+          },
+          idempotencyKey: `alert:${device.deviceId || device.buttonId}:${faultType}:${scope}:${bucket}`,
+        };
+        if (typeof this.notificationsService?.createAndDispatchNotification === 'function') {
+          await this.notificationsService.createAndDispatchNotification(payload).catch(() => {});
+        } else {
+          await this.prisma.notification.create({ data: payload }).catch(() => {});
+        }
+      };
+
+      // Persist In-App Notification + dispatch FCM Push to Store Owner
       if (device?.storeId) {
         const store = await this.prisma.store.findUnique({
           where: { storeId: BigInt(device.storeId) },
@@ -622,23 +648,31 @@ export class IotService {
         });
 
         if (store?.ownerUserId) {
-          const notifTitle = isLowBattery
-            ? `[Cảnh báo] Nút bấm ${device.buttonCode || device.deviceId} pin yếu (${numBattery}%)`
-            : `[Cảnh báo sự cố] Nút bấm ${device.buttonCode || device.deviceId}: ${faultType}`;
-          const notifBody = isLowBattery
+          const storeBody = isLowBattery
             ? `Nút bấm tại cửa hàng ${store.name || ''} sắp hết pin (${numBattery}% < 20%). Vui lòng kiểm tra sạc hoặc gửi bảo hành.`
             : `Phát hiện sự cố trên nút bấm: ${faultType}. Vui lòng kiểm tra tình trạng thiết bị.`;
+          await dispatchNotif(store.ownerUserId, 'store', storeBody);
+        }
+      }
 
-          await this.prisma.notification.create({
-            data: {
-              userId: store.ownerUserId,
-              type: faultType,
-              title: notifTitle,
-              body: notifBody,
-              data: alertData,
-              idempotencyKey: `alert:${device.deviceId || device.buttonId}:${faultType}:${Math.floor(Date.now() / 300000)}`,
-            },
-          }).catch(() => { });
+      // Persist In-App Notification + dispatch FCM Push to bound Customer (when device is claimed)
+      if (device?.customerId) {
+        const existingCustomerUserId = device?.customer?.userId;
+        const customerUserId = existingCustomerUserId
+          ? existingCustomerUserId
+          : (
+              await this.prisma.customerProfile
+                ?.findUnique?.({
+                  where: { customerId: BigInt(device.customerId) },
+                  select: { userId: true },
+                })
+                .catch(() => null)
+            )?.userId;
+        if (customerUserId) {
+          const customerBody = isLowBattery
+            ? `Nút bấm ${device.buttonCode || device.deviceId} của bạn sắp hết pin (${numBattery}%). Vui lòng kiểm tra sạc thiết bị.`
+            : `Thiết bị ${device.buttonCode || device.deviceId} vừa gửi cảnh báo sự cố (${faultType}). Vui lòng kiểm tra nút bấm.`;
+          await dispatchNotif(customerUserId, 'customer', customerBody);
         }
       }
     } catch (err: any) {

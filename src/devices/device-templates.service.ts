@@ -21,7 +21,7 @@ const inMemoryTemplates: any[] = [
     doublePressAction: 'CANCEL_ORDER',
     longPressAction: 'WIFI_CONFIGURATION',
     defaultQuantity: 1,
-    cancelWindowSeconds: 60,
+    cancelWindowSeconds: 120,
     createdAt: new Date(),
   },
   {
@@ -34,7 +34,7 @@ const inMemoryTemplates: any[] = [
     doublePressAction: 'CANCEL_ORDER',
     longPressAction: 'WIFI_CONFIGURATION',
     defaultQuantity: 1,
-    cancelWindowSeconds: 60,
+    cancelWindowSeconds: 120,
     createdAt: new Date(),
   },
 ];
@@ -104,7 +104,7 @@ export class DeviceTemplatesService {
       doublePressAction: dto.doublePressAction || 'CANCEL_ORDER',
       longPressAction: dto.longPressAction || 'WIFI_CONFIGURATION',
       defaultQuantity: dto.defaultQuantity ? Number(dto.defaultQuantity) : 1,
-      cancelWindowSeconds: dto.cancelWindowSeconds !== undefined ? Number(dto.cancelWindowSeconds) : 60,
+      cancelWindowSeconds: dto.cancelWindowSeconds !== undefined ? Number(dto.cancelWindowSeconds) : 120,
     });
 
     const formatted = {

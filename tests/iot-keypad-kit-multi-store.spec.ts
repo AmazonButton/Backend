@@ -13,6 +13,7 @@ import { OrdersService } from '../src/orders/orders.service';
 import { ProvisioningController } from '../src/devices/provisioning.controller';
 import { RentalsRepository } from '../src/rentals/rentals.repository';
 import { DevicesService } from '../src/devices/devices.service';
+import { DeviceTemplatesService } from '../src/devices/device-templates.service';
 import { WarrantyRepository } from '../src/warranty/warranty.repository';
 
 async function runTests() {
@@ -1115,6 +1116,210 @@ async function runTests() {
       (err: any) => err instanceof BadRequestException && /120 giây/.test(err.message),
     );
     console.log('✓ OrdersService.cancelOrder default cancelWindowSeconds fallback is 120s');
+  }
+
+  // 19. DeviceTemplatesService defaults cancelWindowSeconds to 120s (fallback & create)
+  {
+    let capturedTemplateInput: any = null;
+    const mockDevicesRepo: any = {
+      findTemplateByIdOrCode: async () => null,
+      createTemplate: async (data: any) => {
+        capturedTemplateInput = data;
+        return {
+          templateId: 77n,
+          ...data,
+          defaultProduct: null,
+        };
+      },
+    };
+    const mockGateway: any = {
+      emitToStore: () => {},
+      emitToAdmin: () => {},
+    };
+    const tmplSvc = new DeviceTemplatesService(mockDevicesRepo, mockGateway, {} as any);
+    const tmplWater = await tmplSvc.getById('tmpl_water_20l', { role: 'SUPER_ADMIN', userId: '1' });
+    const tmplGas = await tmplSvc.getById('tmpl_gas_12kg', { role: 'SUPER_ADMIN', userId: '1' });
+    assert.equal(tmplWater.cancelWindowSeconds, 120);
+    assert.equal(tmplGas.cancelWindowSeconds, 120);
+
+    const created = await tmplSvc.create(
+      { name: 'Template 120s Test' } as any,
+      { role: 'STORE_OWNER', userId: '10', storeId: '384' },
+    );
+    assert.equal(capturedTemplateInput?.cancelWindowSeconds, 120);
+    assert.equal(created.cancelWindowSeconds, 120);
+    console.log('✓ DeviceTemplatesService defaults cancelWindowSeconds to 120s');
+  }
+
+  // 20. OrdersService dispatches FCM Push on claimOrder (SHIPPING) & completeDelivery (DELIVERED)
+  {
+    const pushCalls: Array<{ orderId: string; userId: string; status: string }> = [];
+    const baseOrder = {
+      orderId: 9003n,
+      orderCode: 'ORD-20261224-9003',
+      storeId: 384n,
+      customerId: 228n,
+      buttonId: 410n,
+      orderStatus: 'READY_FOR_DELIVERY',
+      paymentStatus: 'UNPAID',
+      paymentMethod: 'COD',
+      totalAmount: 120000,
+      customer: { userId: 50n },
+      store: { ownerUserId: 10n },
+      items: [],
+    };
+    const mockRepo: any = {
+      findOrderById: async () => baseOrder,
+      claimOrderAtomicTx: async () => ({ ...baseOrder, orderStatus: 'SHIPPING', assignedDriverId: 10n }),
+      completeDeliveryAtomicTx: async () => ({ ...baseOrder, orderStatus: 'DELIVERED', assignedDriverId: 10n }),
+    };
+    const mockGateway: any = {
+      emitToStore: () => {},
+      emitToCustomer: () => {},
+      emitToDriver: () => {},
+    };
+    const mockNotifSvc: any = {
+      sendOrderStatusChanged: async (formatted: any, userId: any, status: string) => {
+        pushCalls.push({ orderId: String(formatted.orderId), userId: String(userId), status });
+      },
+    };
+    const ordersSvc = new OrdersService(
+      mockRepo,
+      undefined,
+      mockGateway,
+      undefined,
+      mockNotifSvc,
+    );
+    const storeUser = { id: '10', userId: '10', role: 'STORE_OWNER', storeId: '384' };
+    await ordersSvc.claimOrder('9003', storeUser);
+    await ordersSvc.completeDelivery('9003', { notes: 'Đã giao' } as any, storeUser);
+
+    assert.equal(pushCalls.length, 2);
+    assert.deepEqual(pushCalls[0], { orderId: '9003', userId: '50', status: 'SHIPPING' });
+    assert.deepEqual(pushCalls[1], { orderId: '9003', userId: '50', status: 'DELIVERED' });
+    console.log('✓ OrdersService dispatches FCM Push on claimOrder (SHIPPING) and completeDelivery (DELIVERED)');
+  }
+
+  // 21. OrdersService notifies Store Owner with ORDER_REFUND_REQUIRED when REJECTED order has REFUND_PENDING
+  {
+    const notifDispatched: any[] = [];
+    const wsEvents: Array<{ storeId: string; event: string; payload: any }> = [];
+    const paidPendingOrder = {
+      orderId: 9004n,
+      orderCode: 'ORD-20261224-9004',
+      storeId: 384n,
+      customerId: 228n,
+      orderStatus: 'PENDING',
+      paymentStatus: 'PAID',
+      paymentMethod: 'PAYOS',
+      totalAmount: 250000,
+      customer: { userId: 50n },
+      store: { ownerUserId: 10n },
+      items: [],
+    };
+    const rejectedOrder = {
+      ...paidPendingOrder,
+      orderStatus: 'REJECTED',
+      paymentStatus: 'REFUND_PENDING',
+      failureNote: 'Hết bình nước tạm thời',
+    };
+    const mockRepo: any = {
+      findOrderById: async () => paidPendingOrder,
+      cancelOrderAtomicTx: async () => rejectedOrder,
+    };
+    const mockGateway: any = {
+      emitToStore: (storeId: string, event: string, payload: any) => {
+        wsEvents.push({ storeId, event, payload });
+      },
+      emitToCustomer: () => {},
+    };
+    const mockNotifSvc: any = {
+      sendOrderStatusChanged: async () => {},
+      createAndDispatchNotification: async (payload: any) => {
+        notifDispatched.push(payload);
+      },
+    };
+    const ordersSvc = new OrdersService(
+      mockRepo,
+      undefined,
+      mockGateway,
+      undefined,
+      mockNotifSvc,
+    );
+    await ordersSvc.updateOrderStatus(
+      '9004',
+      'REJECTED' as any,
+      { id: '10', userId: '10', role: 'STORE_OWNER', storeId: '384' },
+      'Hết bình nước tạm thời',
+    );
+
+    assert.equal(notifDispatched.length, 1);
+    assert.equal(notifDispatched[0].userId, 10n);
+    assert.equal(notifDispatched[0].type, 'ORDER_REFUND_REQUIRED');
+    assert.equal(notifDispatched[0].data.orderStatus, 'REJECTED');
+    assert.equal(notifDispatched[0].data.paymentStatus, 'REFUND_PENDING');
+    assert.match(notifDispatched[0].title, /từ chối/);
+
+    const refundWs = wsEvents.find((e) => e.event === 'ORDER_REFUND_REQUIRED');
+    assert.ok(refundWs, 'Expected ORDER_REFUND_REQUIRED WebSocket emit');
+    assert.equal(refundWs!.payload.orderStatus, 'REJECTED');
+    assert.equal(refundWs!.payload.paymentStatus, 'REFUND_PENDING');
+    console.log('✓ OrdersService dispatches ORDER_REFUND_REQUIRED notification & WS on REJECTED REFUND_PENDING');
+  }
+
+  // 22. IotService.checkAndDispatchDeviceAlerts dispatches FCM Push via NotificationsService to Store & Customer
+  {
+    const fcmAlerts: any[] = [];
+    const mockPrisma: any = {
+      ioTButton: { update: async () => ({}) },
+      store: {
+        findUnique: async () => ({ ownerUserId: 10n, name: 'Đại Lý Nước A' }),
+      },
+      customerProfile: {
+        findUnique: async () => ({ userId: 50n }),
+      },
+      notification: {
+        create: async () => {
+          throw new Error('Should use notificationsService.createAndDispatchNotification when injected');
+        },
+      },
+    };
+    const mockOrdersSvc: any = {
+      eventsGateway: {
+        emitToAdmin: () => {},
+        emitToSystemStaff: () => {},
+        emitToHardwareOps: () => {},
+        emitToStore: () => {},
+        emitToCustomer: () => {},
+      },
+    };
+    const mockNotifSvc: any = {
+      createAndDispatchNotification: async (payload: any) => {
+        fcmAlerts.push(payload);
+      },
+    };
+    const iotSvc = new IotService(mockPrisma, mockOrdersSvc, undefined, mockNotifSvc);
+    await iotSvc.checkAndDispatchDeviceAlerts(
+      {
+        buttonId: 410n,
+        deviceId: 'SOB-000410',
+        buttonCode: 'SOB-000410',
+        storeId: 384n,
+        customerId: 228n,
+      },
+      {
+        battery: 15,
+        eventType: 'HARDWARE_FAULT',
+        faultCode: 'KEY_STUCK',
+      },
+    );
+
+    assert.equal(fcmAlerts.length, 2);
+    assert.equal(fcmAlerts[0].userId, 10n);
+    assert.equal(fcmAlerts[1].userId, 50n);
+    assert.equal(fcmAlerts[0].data.type, 'DEVICE_FAULT_ALERT');
+    assert.equal(fcmAlerts[1].data.type, 'DEVICE_FAULT_ALERT');
+    console.log('✓ IotService.checkAndDispatchDeviceAlerts dispatches FCM Push to Store & Customer');
   }
 
   console.log('All iot-keypad-kit-multi-store tests passed!');
