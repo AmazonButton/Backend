@@ -141,6 +141,14 @@ export class RentalsService {
       if (!store || store.status !== 'ACTIVE') {
         throw new BadRequestException('Cửa hàng nhận nút không tồn tại hoặc đang tạm dừng hoạt động');
       }
+      if (typeof this.rentalsRepo.countAvailableStoreButtonsForRental === 'function') {
+        const availableButtons = await this.rentalsRepo.countAvailableStoreButtonsForRental(parsedStoreId);
+        if (availableButtons < buttonQuantity) {
+          throw new BadRequestException(
+            `Cửa hàng nhận nút hiện chỉ còn ${availableButtons} nút khả dụng (cần ${buttonQuantity} nút). Vui lòng chọn cửa hàng khác.`,
+          );
+        }
+      }
       fulfillmentStoreId = parsedStoreId;
     }
 
@@ -361,6 +369,12 @@ export class RentalsService {
   async createRentalPaymentRequest(rentalIdStr: string | bigint, user: any, returnUrl?: string, cancelUrl?: string) {
     const rentalId = BigInt(rentalIdStr);
     const rental = await this.verifyRentalOwnership(rentalId, user);
+
+    if (rental.paymentMethod === 'CASH_STORE') {
+      throw new BadRequestException(
+        'Hợp đồng thanh toán tiền mặt tại quầy (CASH_STORE) không sử dụng liên kết PayOS',
+      );
+    }
 
     if (rental.status !== 'PENDING_PAYMENT') {
       throw new BadRequestException(

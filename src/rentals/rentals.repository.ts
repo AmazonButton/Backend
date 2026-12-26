@@ -1805,6 +1805,19 @@ export class RentalsRepository {
     });
   }
 
+  async countAvailableStoreButtonsForRental(storeId: bigint): Promise<number> {
+    if (!this.prisma?.ioTButton?.count) return 0;
+    return this.prisma.ioTButton.count({
+      where: {
+        custodyStoreId: storeId,
+        inventoryState: 'ALLOCATED_TO_STORE',
+        rentalId: null,
+        customerId: null,
+        status: { not: 'DISABLED' },
+      },
+    });
+  }
+
   async createStoreRentalExtensionObligation(rentalId: bigint, months: number, actorStoreId: bigint, actorUserId?: bigint) {
     return runWithTransactionRetry(() => this.prisma.$transaction(async tx => {
       await tx.$queryRawUnsafe('SELECT button_id FROM iot_button WHERE rental_id = $1 ORDER BY button_id ASC FOR UPDATE', rentalId);

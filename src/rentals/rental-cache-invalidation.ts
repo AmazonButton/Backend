@@ -17,5 +17,6 @@ export async function invalidateRentalMutationCaches(
   for (const prefix of ['admin:dashboard:', 'admin:operations', 'admin:revenue:', 'admin:stores-leaderboard:', 'admin:growth:']) {
     operations.push(Promise.resolve().then(() => cache.invalidatePrefix(prefix)));
   }
+  operations.push(Promise.resolve().then(() => cache.invalidateKey('stores:active_page1_20')));
   await Promise.allSettled(operations);
 }

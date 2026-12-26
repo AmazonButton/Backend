@@ -150,6 +150,7 @@ export class DevicesService {
         this.cacheService.invalidatePrefix('devices:stats:'),
         this.cacheService.invalidatePrefix('admin:dashboard:'),
         this.cacheService.invalidatePrefix('admin:operations'),
+        this.cacheService.invalidateKey('stores:active_page1_20'),
       ];
       if (storeId != null) {
         promises.push(this.cacheService.invalidatePrefix(`dash:store:${storeId.toString()}:`));

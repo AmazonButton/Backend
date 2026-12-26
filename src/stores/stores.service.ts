@@ -324,6 +324,27 @@ export class StoresService {
       }),
     ]);
 
+    const storeIds = stores.map((s) => s.storeId);
+    const availableButtonCountByStore = new Map<string, number>();
+    if (storeIds.length > 0 && typeof (this.prisma as any).ioTButton?.groupBy === 'function') {
+      const grouped = await (this.prisma as any).ioTButton.groupBy({
+        by: ['custodyStoreId'],
+        where: {
+          custodyStoreId: { in: storeIds },
+          inventoryState: 'ALLOCATED_TO_STORE',
+          rentalId: null,
+          customerId: null,
+          status: { not: 'DISABLED' },
+        },
+        _count: { _all: true },
+      });
+      for (const row of grouped || []) {
+        if (row.custodyStoreId != null) {
+          availableButtonCountByStore.set(String(row.custodyStoreId), Number(row._count?._all || 0));
+        }
+      }
+    }
+
     const result = {
       items: stores.map((s) => ({
         storeId: s.storeId.toString(),
@@ -338,6 +359,7 @@ export class StoresService {
         commissionRate: s.commissionRate ? Number(s.commissionRate) : 1.0,
         status: s.status,
         productCount: s._count.products,
+        availableRentalButtonsCount: availableButtonCountByStore.get(s.storeId.toString()) ?? 0,
         createdAt: s.createdAt,
       })),
       total,
@@ -393,6 +415,19 @@ export class StoresService {
       throw new NotFoundException('Cửa hàng không tồn tại hoặc đã ngừng hoạt động');
     }
 
+    const availableRentalButtonsCount =
+      typeof (this.prisma as any).ioTButton?.count === 'function'
+        ? await (this.prisma as any).ioTButton.count({
+            where: {
+              custodyStoreId: rawId,
+              inventoryState: 'ALLOCATED_TO_STORE',
+              rentalId: null,
+              customerId: null,
+              status: { not: 'DISABLED' },
+            },
+          })
+        : 0;
+
     return {
       storeId: store.storeId.toString(),
       name: store.name,
@@ -403,6 +438,7 @@ export class StoresService {
       logoUrl: store.logoUrl || null,
       commissionRate: store.commissionRate ? Number(store.commissionRate) : 1.0,
       status: store.status,
+      availableRentalButtonsCount,
       createdAt: store.createdAt,
       categories: store.categories.map((c) => ({
         categoryId: c.categoryId.toString(),

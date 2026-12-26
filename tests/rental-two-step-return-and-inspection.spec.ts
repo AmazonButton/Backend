@@ -8,6 +8,8 @@ import { RentalsController } from '../src/rentals/rentals.controller';
 import { AdminRentalsController } from '../src/rentals/admin-rentals.controller';
 import { StoreCashReceiptsController } from '../src/store-cash/store-cash.controller';
 import { StoreCashRepository } from '../src/store-cash/store-cash.repository';
+import { StoresService } from '../src/stores/stores.service';
+import { invalidateRentalMutationCaches } from '../src/rentals/rental-cache-invalidation';
 import { RentalResponseDto } from '../src/rentals/dto/rental-response.dto';
 import { autoLinkPendingHandoverRentalInTx } from '../src/devices/auto-link-pending-rental.helper';
 
@@ -755,6 +757,123 @@ async function runTests() {
     assert.equal(adminEmits[0].ev, 'RENTAL_CANCELLED');
     assert.equal(adminEmits[0].payload.refundStatus, 'PENDING_APPROVAL');
     console.log('✓ Remote PayOS rental routes reopened with PENDING_PAYMENT guard & Admin WS cancel emit');
+  }
+
+  // 10. StoresService.listActiveStores exposes availableRentalButtonsCount & cache invalidation clears stores:active_page1_20
+  {
+    const mockPrismaStores: any = {
+      store: {
+        count: async () => 1,
+        findMany: async () => [{
+          storeId: BigInt(10),
+          name: 'Cửa hàng A',
+          code: 'STA',
+          email: 'a@test.local',
+          phone: '0901112222',
+          address: '123 Lê Lợi',
+          logoUrl: null,
+          latitude: 10.77,
+          longitude: 106.7,
+          commissionRate: 1.0,
+          status: 'ACTIVE',
+          createdAt: new Date(),
+          _count: { products: 5 },
+        }],
+      },
+      ioTButton: {
+        groupBy: async () => [{ custodyStoreId: BigInt(10), _count: { _all: 4 } }],
+      },
+    };
+    const invalidatedKeys: string[] = [];
+    const mockCache: any = {
+      get: async () => null,
+      set: async () => {},
+      invalidateKey: async (k: string) => { invalidatedKeys.push(k); },
+      invalidatePrefix: async () => {},
+    };
+    const storesSvc = new StoresService(mockPrismaStores, {} as any, mockCache);
+    const listRes = await storesSvc.listActiveStores({ page: 1, pageSize: 20 });
+    assert.equal(listRes.items[0].availableRentalButtonsCount, 4);
+
+    await invalidateRentalMutationCaches(mockCache, '50', ['10']);
+    assert.ok(invalidatedKeys.includes('stores:active_page1_20'), 'stores:active_page1_20 must be invalidated');
+    console.log('✓ StoresService.listActiveStores exposes availableRentalButtonsCount & cache invalidates cleanly');
+  }
+
+  // 11. RentalsService.createRentalContract verifies store availableRentalButtonsCount & blocks CASH_STORE from PayOS link
+  {
+    let availableInStore = 0;
+    const mockRepoStock: any = {
+      findPackageById: async () => ({ packageId: BigInt(1), packageCode: 'KIT_9', packageName: 'Gói Kit', buttonQuantity: 1, monthlyPrice: 0, depositFee: 250000, isActive: true }),
+      findActiveStoreById: async () => ({ storeId: BigInt(10), status: 'ACTIVE' }),
+      countAvailableStoreButtonsForRental: async () => availableInStore,
+      createRental: async (data: any) => ({
+        rentalId: BigInt(888),
+        ...data,
+        customer: { userId: BigInt(50) },
+        package: { packageId: BigInt(1), packageName: 'Gói Kit', buttonQuantity: 1, depositFee: 250000, monthlyPrice: 0 },
+      }),
+      findRentalById: async () => ({
+        rentalId: BigInt(888),
+        rentalCode: 'RNT-888',
+        customerId: BigInt(77),
+        paymentMethod: 'CASH_STORE',
+        status: 'PENDING_PAYMENT',
+        customer: { userId: BigInt(50) },
+      }),
+    };
+    const rntStockSvc = new RentalsService(mockRepoStock);
+    await assert.rejects(
+      () => rntStockSvc.createRentalContract('77', { packageId: '1', pickupStoreId: '10', paymentMethod: 'PAYOS' }),
+      (err: any) => err instanceof BadRequestException && /0 nút khả dụng/.test(err.message),
+    );
+    availableInStore = 2;
+    const createdOk = await rntStockSvc.createRentalContract('77', { packageId: '1', pickupStoreId: '10', paymentMethod: 'PAYOS' });
+    assert.equal(createdOk.rentalId, '888');
+    await assert.rejects(
+      () => rntStockSvc.createRentalPaymentRequest('888', { userId: '50', role: 'CUSTOMER', customerProfileId: '77' }),
+      (err: any) => err instanceof BadRequestException && /CASH_STORE/.test(err.message),
+    );
+    console.log('✓ createRentalContract enforces pickupStoreId button stock & createRentalPaymentRequest blocks CASH_STORE');
+  }
+
+  // 12. StoreCashRepository blocks issuing voucher when BillingCharge already has an active PAYOS payment_link_id
+  {
+    const prevFlag = process.env.STORE_CASH_COLLECTION_ENABLED;
+    process.env.STORE_CASH_COLLECTION_ENABLED = 'true';
+    try {
+      const mockCashPrisma: any = {
+        $transaction: async (fn: any) => fn({
+          $queryRawUnsafe: async (sql: string) => {
+            if (sql.includes('FROM users')) return [{ user_id: BigInt(50) }];
+            if (sql.includes('FROM customer_profile')) return [{ customer_id: BigInt(77) }];
+            if (sql.includes('FROM store ')) return [{ store_id: BigInt(10) }];
+            if (sql.includes('FROM billing_charges')) {
+              return [{
+                charge_id: BigInt(90),
+                target_id: BigInt(888),
+                target_type: 'RENTAL',
+                purpose: 'RENTAL_INITIAL',
+                currency: 'VND',
+                status: 'PENDING',
+                payment_method: 'PAYOS',
+                payment_link_id: 'pl_active_123',
+              }];
+            }
+            return [];
+          },
+        }),
+      };
+      const cashRepo = new StoreCashRepository(mockCashPrisma);
+      await assert.rejects(
+        () => cashRepo.issueVoucher(BigInt(50), BigInt(888), BigInt(90), BigInt(10)),
+        (err: any) => err?.getResponse?.()?.errorCode === 'CHARGE_HAS_ACTIVE_PAYOS_LINK',
+      );
+      console.log('✓ StoreCashRepository blocks cash voucher when active PAYOS payment link exists');
+    } finally {
+      if (prevFlag === undefined) delete process.env.STORE_CASH_COLLECTION_ENABLED;
+      else process.env.STORE_CASH_COLLECTION_ENABLED = prevFlag;
+    }
   }
 
   console.log('All rental-two-step-return-and-inspection tests passed!');
