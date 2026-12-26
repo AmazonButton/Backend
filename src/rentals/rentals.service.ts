@@ -275,7 +275,7 @@ export class RentalsService {
     }
 
     const role = user?.role || user?.roleCode;
-    const isAdmin = ['ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN'].includes(role);
+    const isAdmin = ['ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN', 'SYSTEM_STAFF'].includes(role);
     if (!isAdmin) {
       const userStoreId = user?.storeId ? BigInt(user.storeId) : null;
       if (!userStoreId || userStoreId !== storeId) {
@@ -361,6 +361,12 @@ export class RentalsService {
   async createRentalPaymentRequest(rentalIdStr: string | bigint, user: any, returnUrl?: string, cancelUrl?: string) {
     const rentalId = BigInt(rentalIdStr);
     const rental = await this.verifyRentalOwnership(rentalId, user);
+
+    if (rental.status !== 'PENDING_PAYMENT') {
+      throw new BadRequestException(
+        `Chỉ có thể tạo yêu cầu thanh toán PayOS khi hợp đồng đang chờ thanh toán (trạng thái hiện tại: ${rental.status})`,
+      );
+    }
 
     if (this.billingChargesService) {
       const initialCharge = await this.rentalsRepo.findInitialChargeByRentalId(rentalId);
@@ -615,6 +621,7 @@ export class RentalsService {
       if (res.rental.fulfillmentStoreId) {
         this.eventsGateway?.emitToStore(res.rental.fulfillmentStoreId.toString(), 'RENTAL_CANCELLED', cancelPayload);
       }
+      this.eventsGateway?.emitToAdmin?.('RENTAL_CANCELLED', cancelPayload);
       if (res.rental?.customer?.userId && this.notificationsService && finalDepositRefund) {
         await this.notificationsService
           .dispatchRentalEventNotification({
@@ -815,7 +822,7 @@ export class RentalsService {
       await this.rentalsRepo.createDeviceReturnRequestTx(deviceIdentifier, BigInt(rawUserId));
     await this.invalidateRentalCaches(customerUserId, targetStoreId);
     if (this.cacheService && customerUserId) {
-      await this.cacheService.invalidateKey(`customer:devices:${customerUserId.toString()}`).catch(() => {});
+      await this.cacheService.invalidateKey(`customer:devices:${customerUserId.toString()}`).catch(() => { });
     }
     const dto = {
       returnId: String(createdReturn.returnId),
@@ -887,24 +894,24 @@ export class RentalsService {
         depositAmount: r.rental?.depositPerButton !== undefined ? Number(r.rental.depositPerButton) : null,
         depositRefund: refund
           ? (() => {
-              const refundAmt = Number(refund.amount || 0);
-              const dedAmt = Number(refund.deductionAmount || 0);
-              const gross = refundAmt + dedAmt;
-              const deductionPercent = gross > 0 ? Math.round((dedAmt * 100) / gross) : 0;
-              const refundPercent = gross > 0 ? Math.max(0, 100 - deductionPercent) : 100;
-              const damageCondition =
-                deductionPercent === 0 ? 'GOOD' : deductionPercent <= 30 ? 'MINOR_DAMAGE' : 'SEVERE_DAMAGE';
-              return {
-                refundId: String(refund.refundId),
-                refundCode: refund.refundCode,
-                status: refund.status,
-                refundAmount: refundAmt,
-                deductionAmount: dedAmt,
-                deductionPercent,
-                refundPercent,
-                damageCondition,
-              };
-            })()
+            const refundAmt = Number(refund.amount || 0);
+            const dedAmt = Number(refund.deductionAmount || 0);
+            const gross = refundAmt + dedAmt;
+            const deductionPercent = gross > 0 ? Math.round((dedAmt * 100) / gross) : 0;
+            const refundPercent = gross > 0 ? Math.max(0, 100 - deductionPercent) : 100;
+            const damageCondition =
+              deductionPercent === 0 ? 'GOOD' : deductionPercent <= 30 ? 'MINOR_DAMAGE' : 'SEVERE_DAMAGE';
+            return {
+              refundId: String(refund.refundId),
+              refundCode: refund.refundCode,
+              status: refund.status,
+              refundAmount: refundAmt,
+              deductionAmount: dedAmt,
+              deductionPercent,
+              refundPercent,
+              damageCondition,
+            };
+          })()
           : null,
       };
     });
@@ -1417,7 +1424,7 @@ export class RentalsService {
           eventId,
           channel: 'IN_APP',
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     return RentalResponseDto.fromEntity(updated);
@@ -1433,7 +1440,11 @@ export class RentalsService {
     if (!user?.userId) {
       throw new ForbiddenException('Tài khoản nhân viên không hợp lệ');
     }
-    await this.rentalsRepo.verifyStoreRentalActorAccess(storeId, BigInt(user.userId));
+    const actorRole = user?.role || user?.roleCode;
+    await this.rentalsRepo.verifyStoreRentalActorAccess(storeId, BigInt(user.userId), {
+      allowSystemStaffRead: true,
+      actorRole,
+    });
 
     const trimmed = String(query || '').trim();
     if (!trimmed) {
@@ -1471,7 +1482,11 @@ export class RentalsService {
     if (!user?.userId) {
       throw new ForbiddenException('Tài khoản nhân viên không hợp lệ');
     }
-    await this.rentalsRepo.verifyStoreRentalActorAccess(storeId, BigInt(user.userId));
+    const actorRole = user?.role || user?.roleCode;
+    await this.rentalsRepo.verifyStoreRentalActorAccess(storeId, BigInt(user.userId), {
+      allowSystemStaffRead: true,
+      actorRole,
+    });
 
     const result = await this.rentalsRepo.searchActiveCustomerProfiles({
       search: query?.search,

@@ -32,6 +32,7 @@ async function runRentalsLifecycleSuite() {
 
   let adminUser: any = null;
   let adminToken = '';
+  let remoteRentalId: string | null = null;
 
   let rentalPkg: any = null;
   let rentalA: any = null;
@@ -206,16 +207,40 @@ async function runRentalsLifecycleSuite() {
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${tokenA}`,
-          'x-idempotency-key': `IDEMP-RENTAL-REMOTE-BLOCK-${Date.now()}`,
+          'x-idempotency-key': `IDEMP-RENTAL-REMOTE-OPEN-${Date.now()}`,
         },
         body: JSON.stringify({
           packageId: rentalPkg.packageId.toString(),
           monthsRented: 1,
         }),
       });
-      if (remoteRes.status !== 400) {
-        logTest('POST /rentals/order rejects remote customer rental creation (400)', false, `Got status ${remoteRes.status}`);
+      const remoteBody = await remoteRes.json();
+      if (remoteRes.status !== 201 || !remoteBody?.success || !remoteBody?.data?.rentalId) {
+        logTest('POST /rentals/order creates remote PayOS rental contract (201)', false, `Got status ${remoteRes.status} ${JSON.stringify(remoteBody)}`);
         failed++;
+      } else {
+        remoteRentalId = String(remoteBody.data.rentalId);
+        const payReqRes = await fetch(`${BASE_URL}/rentals/${remoteRentalId}/payment-requests`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${tokenA}`,
+            'x-idempotency-key': `IDEMP-RENTAL-REMOTE-PAY-${Date.now()}`,
+          },
+        });
+        const payReqBody = await payReqRes.json().catch(() => ({}));
+        if ((payReqRes.status !== 200 && payReqRes.status !== 201) || !payReqBody?.success) {
+          logTest('POST /rentals/:id/payment-requests creates PayOS link for PENDING_PAYMENT rental', false, `Got ${payReqRes.status} ${JSON.stringify(payReqBody)}`);
+          failed++;
+        } else {
+          await fetch(`${BASE_URL}/rentals/${remoteBody.data.rentalId}/cancel`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${tokenA}`,
+            },
+            body: JSON.stringify({ reason: 'E2E test cleanup cancel before handover' }),
+          });
+        }
       }
 
       const res = await fetch(`${BASE_URL}/stores/${testStore.storeId.toString()}/rentals`, {
@@ -241,7 +266,7 @@ async function runRentalsLifecycleSuite() {
         Number(body.data.depositAmount) === 100000
       ) {
         rentalA = body.data;
-        logTest('POST /rentals/order returns 400 & POST /stores/:storeId/rentals creates CASH_STORE deposit contract', true);
+        logTest('POST /rentals/order (201) & POST /stores/:storeId/rentals creates CASH_STORE deposit contract', true);
         passed++;
       } else {
         logTest('POST /stores/:storeId/rentals creates CASH_STORE deposit contract', false, JSON.stringify(body));
@@ -277,7 +302,7 @@ async function runRentalsLifecycleSuite() {
         failed++;
       }
 
-      // Test 4: POST /rentals/:id/payment-requests rejects pre-store PayOS deposit initiation (400)
+      // Test 4: POST /rentals/:id/payment-requests rejects non-PENDING_PAYMENT rental (already paid CASH_STORE -> 400)
       try {
         const res = await fetch(`${BASE_URL}/rentals/${rentalA.rentalId}/payment-requests`, {
           method: 'POST',
@@ -287,15 +312,15 @@ async function runRentalsLifecycleSuite() {
           },
         });
         if (res.status === 400) {
-          logTest('POST /rentals/:id/payment-requests rejects PayOS deposit initiation (400)', true);
+          logTest('POST /rentals/:id/payment-requests rejects non-PENDING_PAYMENT rental (400)', true);
           passed++;
         } else {
           const body = await res.json().catch(() => ({}));
-          logTest('POST /rentals/:id/payment-requests rejects PayOS deposit initiation (400)', false, `status=${res.status} ${JSON.stringify(body)}`);
+          logTest('POST /rentals/:id/payment-requests rejects non-PENDING_PAYMENT rental (400)', false, `status=${res.status} ${JSON.stringify(body)}`);
           failed++;
         }
       } catch (err: any) {
-        logTest('POST /rentals/:id/payment-requests rejects PayOS deposit initiation (400)', false, err.message);
+        logTest('POST /rentals/:id/payment-requests rejects non-PENDING_PAYMENT rental (400)', false, err.message);
         failed++;
       }
 
@@ -364,24 +389,38 @@ async function runRentalsLifecycleSuite() {
         failed++;
       }
 
-      // Test 6: POST /rentals/:id/return-requests requests return
+      // Test 6: POST /rentals/:id/return-requests enforces 72h minimum usage then requests return
       try {
-        const res = await fetch(`${BASE_URL}/rentals/${rentalA.rentalId}/return-requests`, {
+        const earlyRes = await fetch(`${BASE_URL}/rentals/${rentalA.rentalId}/return-requests`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${tokenA}` },
         });
-        const body = await res.json();
-
-        if (
-          res.status === 201 &&
-          body.success === true &&
-          (body.data.status === 'RETURN_REQUESTED' || body.data.status === 'PENDING_RECEIPT')
-        ) {
-          logTest('POST /rentals/:id/return-requests transitions status to RETURN_REQUESTED / PENDING_RECEIPT', true);
-          passed++;
-        } else {
-          logTest('POST /rentals/:id/return-requests transitions status to RETURN_REQUESTED / PENDING_RECEIPT', false, JSON.stringify(body));
+        if (earlyRes.status !== 400) {
+          const earlyBody = await earlyRes.json().catch(() => ({}));
+          logTest('POST /rentals/:id/return-requests rejects return before 72h minimum usage', false, `Expected 400, got ${earlyRes.status} ${JSON.stringify(earlyBody)}`);
           failed++;
+        } else {
+          await prisma.buttonRental.update({
+            where: { rentalId: BigInt(rentalA.rentalId) },
+            data: { startDate: new Date(Date.now() - 4 * 86_400_000) },
+          });
+          const res = await fetch(`${BASE_URL}/rentals/${rentalA.rentalId}/return-requests`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${tokenA}` },
+          });
+          const body = await res.json();
+
+          if (
+            res.status === 201 &&
+            body.success === true &&
+            (body.data.status === 'RETURN_REQUESTED' || body.data.status === 'PENDING_RECEIPT')
+          ) {
+            logTest('POST /rentals/:id/return-requests enforces 72h rule and transitions status to PENDING_RECEIPT', true);
+            passed++;
+          } else {
+            logTest('POST /rentals/:id/return-requests transitions status to RETURN_REQUESTED / PENDING_RECEIPT', false, JSON.stringify(body));
+            failed++;
+          }
         }
       } catch (err: any) {
         logTest('POST /rentals/:id/return-requests transitions status to RETURN_REQUESTED', false, err.message);
@@ -463,12 +502,16 @@ async function runRentalsLifecycleSuite() {
 
   } finally {
     // Cleanup
-    if (rentalA) {
-      await prisma.rentalReturn.deleteMany({ where: { rentalId: BigInt(rentalA.rentalId) } }).catch(() => {});
-      await prisma.ioTButton.deleteMany({ where: { rentalId: BigInt(rentalA.rentalId) } }).catch(() => {});
-      await prisma.billingCharge.deleteMany({ where: { targetType: 'RENTAL', targetId: BigInt(rentalA.rentalId) } }).catch(() => {});
-      await prisma.paymentTransaction.deleteMany({ where: { rentalId: BigInt(rentalA.rentalId) } }).catch(() => {});
-      await prisma.buttonRental.delete({ where: { rentalId: BigInt(rentalA.rentalId) } }).catch(() => {});
+    for (const rid of [rentalA?.rentalId, remoteRentalId].filter(Boolean)) {
+      const cleanupId = BigInt(rid as string);
+      await prisma.rentalAuditLog.deleteMany({ where: { targetType: 'RENTAL', targetId: cleanupId } }).catch(() => {});
+      await prisma.rentalDeposit.deleteMany({ where: { rentalId: cleanupId } }).catch(() => {});
+      await prisma.depositRefund.deleteMany({ where: { rentalId: cleanupId } }).catch(() => {});
+      await prisma.rentalReturn.deleteMany({ where: { rentalId: cleanupId } }).catch(() => {});
+      await prisma.ioTButton.deleteMany({ where: { rentalId: cleanupId } }).catch(() => {});
+      await prisma.billingCharge.deleteMany({ where: { targetType: 'RENTAL', targetId: cleanupId } }).catch(() => {});
+      await prisma.paymentTransaction.deleteMany({ where: { rentalId: cleanupId } }).catch(() => {});
+      await prisma.buttonRental.delete({ where: { rentalId: cleanupId } }).catch(() => {});
     }
     if (profileA) {
       await prisma.customerProfile.delete({ where: { customerId: profileA.customerId } }).catch(() => {});

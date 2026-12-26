@@ -1,7 +1,13 @@
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import { ROLES_KEY } from '../src/common/decorators/roles.decorator';
 import { RentalsService } from '../src/rentals/rentals.service';
 import { RentalsRepository } from '../src/rentals/rentals.repository';
+import { RentalsController } from '../src/rentals/rentals.controller';
+import { AdminRentalsController } from '../src/rentals/admin-rentals.controller';
+import { StoreCashReceiptsController } from '../src/store-cash/store-cash.controller';
+import { StoreCashRepository } from '../src/store-cash/store-cash.repository';
 import { RentalResponseDto } from '../src/rentals/dto/rental-response.dto';
 import { autoLinkPendingHandoverRentalInTx } from '../src/devices/auto-link-pending-rental.helper';
 
@@ -306,6 +312,7 @@ async function runTests() {
             store_id: BigInt(8),
             custody_store_id: null,
             rental_id: null,
+            installed_at: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
             inventory_state: 'IN_CUSTOMER_CUSTODY',
             status: 'ACTIVE',
           }];
@@ -545,6 +552,209 @@ async function runTests() {
     assert.equal(secondClaim?.activated, true);
     assert.equal(multiLogs.length, 1);
     console.log('✓ autoLinkPendingHandoverRentalInTx binds PENDING_HANDOVER rental cleanly & preserves standalone pairing');
+  }
+
+  // 7. SYSTEM_STAFF read/lookup/preview allowed, while wallet-debiting createStoreRental & handover remain STORE_OWNER-only
+  {
+    const reflector = Reflect;
+    const getRoles = (target: any) => reflector.getMetadata(ROLES_KEY, target) || [];
+
+    for (const methodName of [
+      'listStoreRentals',
+      'searchStoreRentalCustomers',
+      'lookupStoreCustomer',
+      'getHandoverPreview',
+    ] as const) {
+      const roles = getRoles((StoreCashReceiptsController.prototype as any)[methodName]);
+      assert.ok(roles.includes('SYSTEM_STAFF'), `${methodName} must allow SYSTEM_STAFF`);
+    }
+    for (const writeMethod of ['createStoreRental', 'handoverAndActivateStoreRental', 'refundStoreDeposit'] as const) {
+      const roles = getRoles((StoreCashReceiptsController.prototype as any)[writeMethod]);
+      assert.deepEqual(roles, ['STORE_OWNER'], `${writeMethod} must remain strictly STORE_OWNER-only`);
+    }
+
+    const adminClassRoles = getRoles(AdminRentalsController);
+    assert.ok(!adminClassRoles.includes('SYSTEM_STAFF'), 'AdminRentalsController class-level must NOT expose mutations to SYSTEM_STAFF');
+    const adminListRoles = getRoles(AdminRentalsController.prototype.listAllRentals);
+    assert.ok(adminListRoles.includes('SYSTEM_STAFF'), 'GET /admin/rentals must allow SYSTEM_STAFF');
+
+    const mockAccessPrisma: any = {
+      $queryRawUnsafe: async (sql: string) => {
+        if (sql.includes('FROM users')) return [{ user_id: BigInt(9) }];
+        if (sql.includes('FROM store')) return [{ store_id: BigInt(384), owner_user_id: BigInt(10), status: 'ACTIVE' }];
+        if (sql.includes('FROM platform_memberships')) return [{ membership_id: BigInt(1), role_code: 'SYSTEM_STAFF' }];
+        return [];
+      },
+      buttonRental: {
+        findUnique: async () => ({
+          rentalId: BigInt(42),
+          fulfillmentStoreId: BigInt(384),
+          customerId: BigInt(228),
+          buttonQuantity: 1,
+          depositAmount: 250000,
+          totalRentAmount: 0,
+          status: 'PENDING_HANDOVER',
+          package: {},
+        }),
+      },
+      ioTButton: {
+        findMany: async () => [],
+        count: async () => 0,
+      },
+    };
+    const accessRepo = new RentalsRepository(mockAccessPrisma);
+    const readRes = await accessRepo.verifyStoreRentalActorAccess(BigInt(384), BigInt(9), {
+      allowSystemStaffRead: true,
+      actorRole: 'SYSTEM_STAFF',
+    });
+    assert.equal(readRes.actorRole, 'SYSTEM_STAFF');
+
+    await assert.rejects(
+      () => accessRepo.verifyStoreRentalActorAccess(BigInt(384), BigInt(9)),
+      ForbiddenException,
+    );
+
+    const previewRepo = new StoreCashRepository(mockAccessPrisma);
+    const preview = await previewRepo.getHandoverPreview(BigInt(384), BigInt(42), BigInt(9), ['SYSTEM_STAFF']);
+    assert.equal(preview.rentalId, '42');
+    console.log('✓ SYSTEM_STAFF read/lookup/preview & GET /admin/rentals isolated cleanly from store wallet writes');
+  }
+
+  // 8. Return requests strictly require >= 72 hours (3 days) usage on both rental & standalone device flows
+  {
+    const seventyOneHoursAgo = new Date(Date.now() - 71 * 60 * 60 * 1000);
+    const seventyThreeHoursAgo = new Date(Date.now() - 73 * 60 * 60 * 1000);
+    let rentalStartDate = seventyOneHoursAgo;
+    let standaloneInstalledAt = seventyOneHoursAgo;
+
+    const mock72hTx: any = {
+      customerProfile: {
+        findUnique: async () => ({ customerId: BigInt(77), userId: BigInt(501) }),
+      },
+      $queryRawUnsafe: async (sql: string) => {
+        if (sql.includes('FROM iot_button') && sql.includes('FOR UPDATE')) {
+          return [{
+            button_id: BigInt(91),
+            device_id: 'SOB-000091',
+            button_code: 'SOB-000091',
+            customer_id: BigInt(77),
+            store_id: BigInt(8),
+            custody_store_id: null,
+            rental_id: sql.includes('button_id = $1') ? BigInt(300) : null,
+            installed_at: standaloneInstalledAt,
+            created_at: standaloneInstalledAt,
+            inventory_state: 'IN_CUSTOMER_CUSTODY',
+          }];
+        }
+        if (sql.includes('FROM button_rentals')) {
+          return [{
+            rental_id: BigInt(300),
+            customer_id: BigInt(77),
+            fulfillment_store_id: BigInt(8),
+            status: 'ACTIVE',
+            start_date: rentalStartDate,
+            created_at: rentalStartDate,
+          }];
+        }
+        return [];
+      },
+      rentalReturn: {
+        findFirst: async () => null,
+        create: async ({ data }: any) => ({ returnId: BigInt(999), returnCode: 'RET-72H', ...data }),
+      },
+      ioTButton: { update: async () => ({}) },
+      buttonProduct: { deleteMany: async () => ({ count: 0 }) },
+      outboxEvent: { create: async () => ({}) },
+      deviceMovement: { create: async () => ({}) },
+      rentalAuditLog: { create: async () => ({}) },
+    };
+    const repo72h = new RentalsRepository({ $transaction: async (fn: any) => fn(mock72hTx) } as any);
+
+    await assert.rejects(
+      () => repo72h.createReturnRequestTx(BigInt(300), BigInt(91)),
+      (err: any) => err instanceof BadRequestException && /tối thiểu 3 ngày/i.test(err.message),
+    );
+    await assert.rejects(
+      () => repo72h.createDeviceReturnRequestTx('SOB-000091', BigInt(501)),
+      (err: any) => err instanceof BadRequestException && /tối thiểu 3 ngày/i.test(err.message),
+    );
+
+    rentalStartDate = seventyThreeHoursAgo;
+    standaloneInstalledAt = seventyThreeHoursAgo;
+    const allowedRentalRet = await repo72h.createReturnRequestTx(BigInt(300), BigInt(91));
+    assert.equal(allowedRentalRet.status, 'PENDING_RECEIPT');
+    const allowedDeviceRet = await repo72h.createDeviceReturnRequestTx('SOB-000091', BigInt(501));
+    assert.equal(allowedDeviceRet.createdReturn.status, 'PENDING_RECEIPT');
+    console.log('✓ 72-hour minimum usage enforced cleanly on both rental and device return flows');
+  }
+
+  // 9. Remote PayOS rental endpoints (POST /rentals/order, POST /rentals/:id/payment-requests) & Admin cancel emit
+  {
+    const adminEmits: any[] = [];
+    const mockRentalsRepo: any = {
+      findRentalById: async (id: bigint) => ({
+        rentalId: id,
+        rentalCode: 'RNT-REMOTE-1',
+        customerId: BigInt(77),
+        paymentMethod: 'PAYOS',
+        depositAmount: 250000,
+        totalRentAmount: 0,
+        status: id === BigInt(101) ? 'PENDING_PAYMENT' : 'PENDING_HANDOVER',
+        customer: { userId: BigInt(501) },
+      }),
+      findInitialChargeByRentalId: async () => null,
+      createRentalPaymentTransaction: async (data: any) => ({ paymentTransactionId: BigInt(55), ...data }),
+      cancelRentalBeforeHandoverTx: async () => ({
+        alreadyCancelled: false,
+        cancelledLinkIds: [],
+        depositRefund: { refundId: BigInt(77), amount: 250000, status: 'PENDING_APPROVAL' },
+        rental: {
+          rentalId: BigInt(102),
+          rentalCode: 'RNT-REMOTE-2',
+          customerId: BigInt(77),
+          fulfillmentStoreId: null,
+          paymentMethod: 'PAYOS',
+          totalRentAmount: 0,
+          status: 'CANCELLED',
+          customer: { userId: BigInt(501), user: {} },
+          package: { name: 'Gói Kit', code: 'KIT_9', monthlyPrice: 0, depositFee: 250000, buttonQuantity: 1 },
+        },
+      }),
+    };
+    const mockSvcForCtrl: any = {
+      createRentalContract: async (cid: any, dto: any) => ({ rentalId: '101', customerId: String(cid), packageId: dto.packageId, status: 'PENDING_PAYMENT' }),
+      createRentalPaymentRequest: async (rid: any) => ({ rentalId: String(rid), paymentTransactionId: '55', checkoutUrl: 'https://pay.payos.vn/web/pl_test' }),
+    };
+    const ctrl = new RentalsController(mockSvcForCtrl);
+    const createdOrder = await ctrl.createRentalOrder({ user: { customerProfileId: '77' } }, { packageId: '1' } as any);
+    assert.equal(createdOrder.success, true);
+    assert.equal(createdOrder.data.rentalId, '101');
+    const createdPayReq = await ctrl.createPaymentRequest('101', { user: { userId: '501' } });
+    assert.equal(createdPayReq.success, true);
+
+    const realSvc = new RentalsService(
+      mockRentalsRepo,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      {
+        emitToCustomer: () => {},
+        emitToStore: () => {},
+        emitToAdmin: (ev: string, payload: any) => adminEmits.push({ ev, payload }),
+      } as any,
+    );
+    const payRes = await realSvc.createRentalPaymentRequest('101', { userId: '501', role: 'CUSTOMER', customerProfileId: '77' });
+    assert.equal(payRes.status, 'PENDING');
+    await assert.rejects(
+      () => realSvc.createRentalPaymentRequest('102', { userId: '501', role: 'CUSTOMER', customerProfileId: '77' }),
+      BadRequestException,
+    );
+    await realSvc.cancelRentalBeforeHandover('102', { userId: '501', role: 'CUSTOMER', customerProfileId: '77' }, 'Đổi ý');
+    assert.equal(adminEmits.length, 1);
+    assert.equal(adminEmits[0].ev, 'RENTAL_CANCELLED');
+    assert.equal(adminEmits[0].payload.refundStatus, 'PENDING_APPROVAL');
+    console.log('✓ Remote PayOS rental routes reopened with PENDING_PAYMENT guard & Admin WS cancel emit');
   }
 
   console.log('All rental-two-step-return-and-inspection tests passed!');

@@ -240,6 +240,7 @@ async function runPhase6OutboxAndNotificationsSuite() {
           return [{
             rental_id: BigInt(10),
             status: 'ACTIVE',
+            start_date: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
           }];
         }
         return [];

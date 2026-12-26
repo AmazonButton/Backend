@@ -35,10 +35,13 @@ export class RentalsController {
   @UseGuards(JwtAuthGuard)
   @Post('order')
   @Idempotent({ required: true, ttlSeconds: 86400 })
-  async createRentalOrder(@Request() _req: any, @Body() _body: CreateRentalOrderDto) {
-    throw new BadRequestException(
-      'Chức năng khách hàng tự đặt thuê nút từ xa đã đóng. Vui lòng đến trực tiếp cửa hàng để đăng ký thuê nút và nộp cọc tiền mặt.',
-    );
+  async createRentalOrder(@Request() req: any, @Body() body: CreateRentalOrderDto) {
+    const customerProfileId = req.user.customerProfileId;
+    if (!customerProfileId) {
+      throw new ForbiddenException('Chỉ tài khoản khách hàng mới có thể tạo hợp đồng thuê nút');
+    }
+    const data = await this.rentalsService.createRentalContract(customerProfileId, body);
+    return { success: true, message: 'Đăng ký thuê nút IoT thành công!', data };
   }
 
   @UseGuards(JwtAuthGuard)
@@ -77,10 +80,13 @@ export class RentalsController {
   @UseGuards(JwtAuthGuard)
   @Post(':id/payment-requests')
   @Idempotent({ required: true, ttlSeconds: 86400 })
-  async createPaymentRequest(@Param('id') _id: string, @Request() _req: any) {
-    throw new BadRequestException(
-      'Không hỗ trợ thanh toán đặt cọc thuê nút qua PayOS trước khi ra cửa hàng. Vui lòng đến trực tiếp cửa hàng để nộp cọc tiền mặt.',
-    );
+  async createPaymentRequest(@Param('id') id: string, @Request() req: any) {
+    const data = await this.rentalsService.createRentalPaymentRequest(id, req.user);
+    return {
+      success: true,
+      message: 'Tạo yêu cầu thanh toán hợp đồng thuê thành công',
+      data,
+    };
   }
 
   @UseGuards(JwtAuthGuard)

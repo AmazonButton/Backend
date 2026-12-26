@@ -29,6 +29,7 @@ export class AdminRentalsController {
     private readonly outboxConsumerService: OutboxConsumerService,
   ) {}
 
+  @Roles('SYSTEM_STAFF', 'ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
   @Get()
   async listAllRentals(
     @Query('page') page?: string,

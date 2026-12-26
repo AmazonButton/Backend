@@ -71,7 +71,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Danh sách hợp đồng thuê nút bấm gắn với cửa hàng (phân trang)' })
-  @Roles('STORE_OWNER', 'ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
+  @Roles('STORE_OWNER', 'SYSTEM_STAFF', 'ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
   @Get('rentals')
   async listStoreRentals(
     @Param('storeId') storeId: string,
@@ -146,7 +146,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cửa hàng tìm kiếm tài khoản khách hàng đăng ký trên hệ thống để tạo hợp đồng thuê nút' })
-  @Roles('STORE_OWNER')
+  @Roles('STORE_OWNER', 'SYSTEM_STAFF', 'ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
   @Get('rental-customers')
   async searchStoreRentalCustomers(
     @Param('storeId') storeId: string,
@@ -176,7 +176,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Cửa hàng tra cứu tài khoản khách hàng theo SĐT hoặc Email trước khi tạo hợp đồng thuê nút' })
-  @Roles('STORE_OWNER')
+  @Roles('STORE_OWNER', 'SYSTEM_STAFF', 'ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
   @Get('customers/lookup')
   async lookupStoreCustomer(
     @Param('storeId') storeId: string,
@@ -253,7 +253,7 @@ export class StoreCashReceiptsController {
 
   @ApiBearerAuth('JWT-auth')
   @ApiOperation({ summary: 'Kiểm tra thông tin hợp đồng và danh sách nút khả dụng tại kho cửa hàng trước khi bàn giao' })
-  @Roles('STORE_OWNER')
+  @Roles('STORE_OWNER', 'SYSTEM_STAFF', 'ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
   @Get('rentals/:rentalId/handover-preview')
   async getHandoverPreview(
     @Param('storeId') storeId: string,

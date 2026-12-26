@@ -419,7 +419,20 @@ export class StoreCashRepository {
     cashResourceIdSchema.parse(String(rentalId));
     cashResourceIdSchema.parse(String(actorUserId));
 
-    const isAdmin = actorRoles.some((r) => ['ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN'].includes(r));
+    const isStrictAdmin = actorRoles.some((r) => ['ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN'].includes(r));
+    let isPlatformStaff = false;
+    if (!isStrictAdmin && actorRoles.includes('SYSTEM_STAFF')) {
+      const memberships = await this.prisma.$queryRawUnsafe<any[]>(
+        `SELECT pm.membership_id FROM platform_memberships pm
+         JOIN roles r ON r.role_id = pm.role_id
+         WHERE pm.user_id = $1 AND pm.status = 'ACTIVE'
+           AND r.role_code IN ('SYSTEM_STAFF', 'ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
+         LIMIT 1`,
+        actorUserId,
+      );
+      isPlatformStaff = memberships.length > 0;
+    }
+    const isAdmin = isStrictAdmin || isPlatformStaff;
     if (!isAdmin) {
       const stores = await this.prisma.$queryRawUnsafe<any[]>(
         'SELECT owner_user_id FROM store WHERE store_id = $1 AND status = \'ACTIVE\'',

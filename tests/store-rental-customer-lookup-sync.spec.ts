@@ -107,18 +107,21 @@ async function runTests() {
     );
     console.log('✓ CreateStoreRentalDto accepts optional customerId and rejects PAYOS');
 
-    const rentalsCtrl = new RentalsController({} as any);
+    const rentalsCtrl = new RentalsController({
+      createRentalContract: async (cid: any, dto: any) => ({ rentalId: '1', customerId: String(cid), packageId: dto.packageId, status: 'PENDING_PAYMENT' }),
+      createRentalPaymentRequest: async (id: any) => ({ rentalId: String(id), status: 'PENDING' }),
+    } as any);
     await assert.rejects(
-      () => rentalsCtrl.createRentalOrder({ user: { customerProfileId: '1' } }, { packageId: '1' }),
-      (err: any) => err instanceof BadRequestException,
+      () => rentalsCtrl.createRentalOrder({ user: {} }, { packageId: '1' }),
+      /Chỉ tài khoản khách hàng/,
     );
-    await assert.rejects(
-      () => rentalsCtrl.createPaymentRequest('1', { user: { customerProfileId: '1' } }),
-      (err: any) => err instanceof BadRequestException,
-    );
+    const createdOrderRes = await rentalsCtrl.createRentalOrder({ user: { customerProfileId: '1' } }, { packageId: '1' });
+    assert.equal(createdOrderRes.success, true);
+    const createdPayRes = await rentalsCtrl.createPaymentRequest('1', { user: { customerProfileId: '1' } });
+    assert.equal(createdPayRes.success, true);
     const createStoreRoles: string[] = Reflect.getMetadata(ROLES_KEY, StoreCashReceiptsController.prototype.createStoreRental) || [];
     assert.deepEqual(createStoreRoles, ['STORE_OWNER']);
-    console.log('✓ Remote customer rental order & pre-store PayOS deposit endpoints reject with 400; StoreCashReceiptsController restricted to STORE_OWNER');
+    console.log('✓ Remote customer rental order & pre-store PayOS deposit endpoints delegate cleanly; StoreCashReceiptsController writes restricted to STORE_OWNER');
   }
 
   // 4. resolveStoreRentalAccount prioritizes customerId > customerEmail > phone variants, excludes admin/test, blocks self-rental & store-blocked, never upserts on GET

@@ -854,6 +854,22 @@ export class RentalsRepository {
     return updatedButton;
   }
 
+  private static readonly MIN_RETURN_USAGE_MS = 3 * 24 * 60 * 60 * 1000;
+
+  private assertMinimumReturnUsage(activatedAtRaw: Date | string | null | undefined) {
+    const activatedAt = activatedAtRaw ? new Date(activatedAtRaw as any) : null;
+    if (!activatedAt || Number.isNaN(activatedAt.getTime())) {
+      throw new BadRequestException(
+        'Chính sách yêu cầu sử dụng tối thiểu 3 ngày kể từ khi kích hoạt mới được gửi yêu cầu trả nút',
+      );
+    }
+    if (Date.now() - activatedAt.getTime() < RentalsRepository.MIN_RETURN_USAGE_MS) {
+      throw new BadRequestException(
+        'Chính sách yêu cầu sử dụng tối thiểu 3 ngày kể từ khi kích hoạt mới được gửi yêu cầu trả nút',
+      );
+    }
+  }
+
   async createReturnRequestTx(rentalId: bigint, buttonId: bigint) {
     return this.prisma.$transaction(async (tx) => {
       // 1. Kiểm tra và khóa bi quan thiết bị
@@ -893,6 +909,8 @@ export class RentalsRepository {
           `Thiết bị chưa được bàn giao cho khách hàng (trạng thái kho hiện tại: ${button.inventory_state}), không thể gửi yêu cầu trả nút`,
         );
       }
+
+      this.assertMinimumReturnUsage(rental.start_date ?? rental.created_at);
 
       // 2. Chặn duplicate return request đang PENDING_RECEIPT dưới khóa
       const existingPending = await tx.rentalReturn.findFirst({
@@ -994,7 +1012,10 @@ export class RentalsRepository {
             `Chỉ có thể gửi yêu cầu trả nút sau khi đã nhận bàn giao thiết bị (trạng thái hợp đồng hiện tại: ${rental.status})`,
           );
         }
+        this.assertMinimumReturnUsage(rental.start_date ?? rental.created_at);
         targetStoreId = rental.fulfillment_store_id || targetStoreId;
+      } else {
+        this.assertMinimumReturnUsage(button.installed_at ?? button.created_at);
       }
 
       const createdReturn = await this.insertReturnRequestAndOutboxTx(tx, {
@@ -2359,7 +2380,12 @@ export class RentalsRepository {
     });
   }
 
-  private async verifyStoreRentalActorAccessInTx(tx: any, storeId: bigint, actorUserId: bigint) {
+  private async verifyStoreRentalActorAccessInTx(
+    tx: any,
+    storeId: bigint,
+    actorUserId: bigint,
+    options?: { allowSystemStaffRead?: boolean; actorRole?: string },
+  ) {
     const users: any[] = await tx.$queryRawUnsafe(
       `SELECT user_id FROM users WHERE user_id = $1 AND status = 'ACTIVE' FOR SHARE`,
       actorUserId,
@@ -2377,14 +2403,39 @@ export class RentalsRepository {
     }
 
     if (BigInt(stores[0].owner_user_id) !== actorUserId) {
+      const normalizedRole = String(options?.actorRole || '').toUpperCase();
+      if (
+        options?.allowSystemStaffRead &&
+        ['SYSTEM_STAFF', 'ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN'].includes(normalizedRole)
+      ) {
+        const memberships: any[] = await tx.$queryRawUnsafe(
+          `SELECT pm.membership_id, r.role_code
+           FROM platform_memberships pm
+           JOIN roles r ON r.role_id = pm.role_id
+           WHERE pm.user_id = $1 AND pm.status = 'ACTIVE'
+             AND r.role_code IN ('SYSTEM_STAFF', 'ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
+           LIMIT 1`,
+          actorUserId,
+        );
+        if (memberships.length > 0) {
+          return {
+            actorRole: memberships[0].role_code || normalizedRole,
+            ownerUserId: BigInt(stores[0].owner_user_id),
+          };
+        }
+      }
       throw new ForbiddenException('Chỉ chủ cửa hàng (STORE_OWNER) mới có quyền thao tác hợp đồng thuê nút của cửa hàng này');
     }
 
     return { actorRole: 'STORE_OWNER', ownerUserId: BigInt(stores[0].owner_user_id) };
   }
 
-  async verifyStoreRentalActorAccess(storeId: bigint, actorUserId: bigint) {
-    return this.verifyStoreRentalActorAccessInTx(this.prisma, storeId, actorUserId);
+  async verifyStoreRentalActorAccess(
+    storeId: bigint,
+    actorUserId: bigint,
+    options?: { allowSystemStaffRead?: boolean; actorRole?: string },
+  ) {
+    return this.verifyStoreRentalActorAccessInTx(this.prisma, storeId, actorUserId, options);
   }
 
   private buildEligibleRentalUserWhere(excludeStoreId?: bigint) {

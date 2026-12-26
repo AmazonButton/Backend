@@ -268,7 +268,17 @@ async function main() {
     assert.equal(await a.deviceMovement.count({ where: { rentalId: fullCycle.rental.rentalId, destType: 'CUSTOMER' } }), 3);
     assert.equal((await a.rentalDeposit.findUniqueOrThrow({ where: { rentalId: fullCycle.rental.rentalId } })).heldAmount.toNumber(), 600000);
 
-    // Customer requests return of 1 button (btn1)
+    // Customer cannot request return before 72 hours minimum usage
+    await assert.rejects(
+      () => new RentalsRepository(a as any).createReturnRequestTx(fullCycle.rental.rentalId, btn1.buttonId),
+      /tối thiểu 3 ngày/i,
+    );
+
+    // Simulate > 72h elapsed since activation, then customer requests return of 1 button (btn1)
+    await a.buttonRental.update({
+      where: { rentalId: fullCycle.rental.rentalId },
+      data: { startDate: new Date(Date.now() - 4 * 86_400_000) },
+    });
     const returnReq = await new RentalsRepository(a as any).createReturnRequestTx(fullCycle.rental.rentalId, btn1.buttonId);
     const btn1Transit = await a.ioTButton.findUniqueOrThrow({ where: { buttonId: btn1.buttonId } });
     assert.equal(btn1Transit.inventoryState, 'RETURN_IN_TRANSIT');
