@@ -63,7 +63,7 @@ export class StoreCashRepository {
       if (charge.status !== 'PENDING') {
         cashConflict('CHARGE_NOT_PENDING', 'Charge is already paid or cancelled');
       }
-      if (charge.payment_method === 'PAYOS' && charge.payment_link_id) {
+      if (charge.payment_method === 'PAYOS' && charge.payment_link_id && charge.checkout_url) {
         cashConflict(
           'CHARGE_HAS_ACTIVE_PAYOS_LINK',
           'Khoản thu đã khởi tạo mã thanh toán PayOS online. Vui lòng hoàn tất thanh toán PayOS hoặc hủy hợp đồng để chọn hình thức khác.',
@@ -195,7 +195,7 @@ export class StoreCashRepository {
       if (charge.status === 'PAID') cashConflict('CHARGE_ALREADY_PAID_ONLINE',
         'Khoản thu đã thanh toán online. Không cấn trừ ví; vui lòng trả lại tiền mặt nếu đã nhận tại quầy.');
       if (charge.status !== 'PENDING') cashConflict('CHARGE_NOT_PENDING', 'Charge is not awaiting payment');
-      if (charge.payment_method === 'PAYOS' && charge.payment_link_id) {
+      if (charge.payment_method === 'PAYOS' && charge.payment_link_id && charge.checkout_url) {
         cashConflict(
           'CHARGE_HAS_ACTIVE_PAYOS_LINK',
           'Khoản thu đã khởi tạo mã thanh toán PayOS online. Vui lòng hoàn tất thanh toán PayOS hoặc hủy hợp đồng để chọn hình thức khác.',

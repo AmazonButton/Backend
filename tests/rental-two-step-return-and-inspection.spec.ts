@@ -858,6 +858,7 @@ async function runTests() {
                 status: 'PENDING',
                 payment_method: 'PAYOS',
                 payment_link_id: 'pl_active_123',
+                checkout_url: 'https://pay.payos.vn/web/pl_active_123',
               }];
             }
             return [];

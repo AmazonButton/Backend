@@ -78,7 +78,7 @@ Khôi phục và hoàn thiện trọn vẹn luồng **Khách hàng đặt thuê 
   - Chuyển nút sang `IN_CUSTOMER_CUSTODY` (`ACTIVE`, `canOrder = true`), cập nhật `ButtonRental.status = 'ACTIVE'`, `startDate = now` (bắt đầu tính mốc 72h). **Không đụng `StoreWallet`**.
 
 ### 3.6. Chặn chéo kênh tại Store Cash (`StoreCashRepository`) & Hoàn cọc
-- Trong `StoreCashRepository.issueCashVoucher` và `StoreCashRepository.collect`: ngoài chặn `charge.status === 'PAID'` (`CHARGE_ALREADY_PAID_ONLINE`), chặn thêm khi `charge.payment_method === 'PAYOS' && charge.payment_link_id` đã khởi tạo QR PayOS (`CHARGE_HAS_ACTIVE_PAYOS_LINK`), đảm bảo Store không phát hành voucher/thu tiền mặt đè lên phiên thanh toán QR PayOS đang mở.
+- Trong `StoreCashRepository.issueCashVoucher` và `StoreCashRepository.collect`: ngoài chặn `charge.status === 'PAID'` (`CHARGE_ALREADY_PAID_ONLINE`), chặn thêm khi `charge.payment_method === 'PAYOS' && charge.payment_link_id && charge.checkout_url` đã khởi tạo QR PayOS (`CHARGE_HAS_ACTIVE_PAYOS_LINK`), đảm bảo Store không phát hành voucher/thu tiền mặt đè lên phiên thanh toán QR PayOS đang mở.
 - Trong `RentalsRepository.refundStoreDepositTx`: giữ nguyên tách nhánh hiện có — `CASH_STORE` hoàn tiền mặt ngay (`REFUNDED`), còn `PAYOS` đi theo luồng trích STK nguồn `resolveRentalRefundTargetInTx` → `PENDING_PAYOUT` không chạm `StoreWallet`.
 - Trong `RentalsService.createRentalPaymentRequest`: chặn `400` nếu `rental.paymentMethod === 'CASH_STORE'` hoặc `rental.status !== 'PENDING_PAYMENT'`.
 
