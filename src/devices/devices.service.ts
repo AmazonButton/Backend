@@ -183,6 +183,10 @@ export class DevicesService {
     let remainingSeconds = 0;
 
     if (b.rental) {
+      const expiryRef = b.rental.effectiveExpiresAt || b.rental.endDate;
+      if (expiryRef) {
+        remainingSeconds = Math.max(0, Math.floor((new Date(expiryRef).getTime() - Date.now()) / 1000));
+      }
       if (b.rental.status !== 'ACTIVE') {
         isRentalActive = false;
         rentalReason = `Hợp đồng thuê đang ở trạng thái ${b.rental.status}`;
@@ -888,6 +892,235 @@ export class DevicesService {
         user: { fullName: user?.fullName || 'Store Owner' },
       },
     ];
+  }
+
+  /**
+   * Trả về vòng đời đầy đủ của nút bấm: các lượt khách đã thuê, thời gian sử dụng và lịch sử điều chuyển kho.
+   */
+  async getDeviceLifecycleHistory(id: string | number | bigint, user: any) {
+    if (!user) {
+      throw new ForbiddenException('Thiếu thông tin người thực hiện');
+    }
+    const button = await this.devicesRepo.findByIdentifier(id.toString());
+    if (!button) {
+      throw new NotFoundException('Không tìm thấy thiết bị');
+    }
+
+    const role = String(user.role || '').toUpperCase();
+    const isPlatformOperator = ['SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN', 'SYSTEM_STAFF'].includes(role);
+    const userStoreId = user.storeId != null ? user.storeId.toString() : null;
+
+    if (!isPlatformOperator && role !== 'STORE_OWNER') {
+      throw new ForbiddenException('Bạn không có quyền xem lịch sử vòng đời thiết bị này');
+    }
+
+    const raw = await this.devicesRepo.findLifecycleHistory(button.buttonId);
+
+    if (role === 'STORE_OWNER') {
+      if (!userStoreId) {
+        throw new ForbiddenException('Tài khoản chưa gắn với cửa hàng nào');
+      }
+      const hasCurrentAccess =
+        button.storeId?.toString() === userStoreId ||
+        button.custodyStoreId?.toString() === userStoreId;
+      const hasHistoricalMovement = raw.movements.some(
+        (m: any) => m.sourceStoreId?.toString() === userStoreId || m.destStoreId?.toString() === userStoreId,
+      );
+      const hasHistoricalRental = raw.rentals.some(
+        (r: any) => r.fulfillmentStoreId?.toString() === userStoreId,
+      );
+      if (!hasCurrentAccess && !hasHistoricalMovement && !hasHistoricalRental) {
+        throw new ForbiddenException('Thiết bị không có lịch sử thuộc phạm vi cửa hàng của bạn');
+      }
+    }
+
+    const storeMap = new Map<string, any>();
+    for (const s of raw.stores) storeMap.set(s.storeId.toString(), s);
+    if (button.store) storeMap.set(button.store.storeId.toString(), button.store);
+    if (button.custodyStore) storeMap.set(button.custodyStore.storeId.toString(), button.custodyStore);
+
+    const userMap = new Map<string, any>();
+    for (const u of raw.users) userMap.set(u.userId.toString(), u);
+
+    const rentalMap = new Map<string, any>();
+    for (const r of raw.rentals) rentalMap.set(r.rentalId.toString(), r);
+    for (const ret of raw.returns) {
+      if (ret.rental) rentalMap.set(ret.rental.rentalId.toString(), ret.rental);
+    }
+
+    const isVisibleRental = (r: any) =>
+      isPlatformOperator || (userStoreId != null && r?.fulfillmentStoreId?.toString() === userStoreId);
+
+    const movementsDesc = raw.movements
+      .filter((m: any) => {
+        if (isPlatformOperator) return true;
+        if (!userStoreId) return false;
+        if (m.sourceStoreId?.toString() === userStoreId || m.destStoreId?.toString() === userStoreId) return true;
+        const linked = m.rentalId != null ? rentalMap.get(m.rentalId.toString()) : null;
+        return Boolean(linked && isVisibleRental(linked));
+      })
+      .map((m: any) => {
+        const srcStore = m.sourceStoreId != null ? storeMap.get(m.sourceStoreId.toString()) : null;
+        const dstStore = m.destStoreId != null ? storeMap.get(m.destStoreId.toString()) : null;
+        const linkedRental = m.rentalId != null ? rentalMap.get(m.rentalId.toString()) : null;
+        const actor = m.actorUserId != null ? userMap.get(m.actorUserId.toString()) : null;
+        return {
+          movementId: m.movementId.toString(),
+          sourceType: m.sourceType,
+          sourceStoreId: m.sourceStoreId ? m.sourceStoreId.toString() : null,
+          sourceStoreName: srcStore?.name || null,
+          destType: m.destType,
+          destStoreId: m.destStoreId ? m.destStoreId.toString() : null,
+          destStoreName: dstStore?.name || null,
+          rentalId: m.rentalId ? m.rentalId.toString() : null,
+          rentalCode: linkedRental?.rentalCode || null,
+          customerName: linkedRental?.customer?.user?.fullName || null,
+          actorName: actor?.fullName || null,
+          reason: m.reason || null,
+          createdAt: m.createdAt,
+        };
+      });
+
+    // Build chronological rental usage sessions per customer
+    const rentalIdsForSessions = new Set<string>();
+    for (const m of raw.movements) {
+      if (m.rentalId != null && (m.destType === 'CUSTOMER' || m.sourceType === 'RENTAL' || m.sourceType === 'CUSTOMER')) {
+        rentalIdsForSessions.add(m.rentalId.toString());
+      }
+    }
+    for (const ret of raw.returns) {
+      if (ret.rentalId != null) rentalIdsForSessions.add(ret.rentalId.toString());
+    }
+    if (button.rentalId != null) {
+      rentalIdsForSessions.add(button.rentalId.toString());
+    }
+
+    const nowMs = Date.now();
+    const usageSessions = Array.from(rentalIdsForSessions)
+      .map((rid) => {
+        const rental = rentalMap.get(rid);
+        if (!rental || !isVisibleRental(rental)) return null;
+
+        const rentalMovementsAsc = raw.movements
+          .filter((m: any) => m.rentalId?.toString() === rid)
+          .slice()
+          .sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+
+        const handoverMove = rentalMovementsAsc.find((m: any) => m.destType === 'CUSTOMER');
+        const returnMove = rentalMovementsAsc
+          .slice()
+          .reverse()
+          .find((m: any) => m.sourceType === 'CUSTOMER' || (m.sourceType === 'RENTAL' && m.destType === 'PLATFORM'));
+        const retRecord = raw.returns.find((ret: any) => ret.rentalId?.toString() === rid);
+
+        const handedOverAt = handoverMove?.createdAt || rental.startDate || rental.createdAt || null;
+        const returnedAt =
+          retRecord?.receivedAt ||
+          retRecord?.inspectedAt ||
+          retRecord?.createdAt ||
+          rental.returnedAt ||
+          returnMove?.createdAt ||
+          null;
+
+        const isOngoing =
+          !returnedAt &&
+          button.rentalId?.toString() === rid &&
+          ['ACTIVE', 'RETURN_REQUESTED'].includes(String(rental.status || '').toUpperCase());
+
+        const endMs = returnedAt
+          ? new Date(returnedAt).getTime()
+          : isOngoing
+            ? nowMs
+            : rental.endDate
+              ? new Date(rental.endDate).getTime()
+              : handedOverAt
+                ? new Date(handedOverAt).getTime()
+                : 0;
+        const startMs = handedOverAt ? new Date(handedOverAt).getTime() : 0;
+        const durationSeconds =
+          startMs > 0 && endMs >= startMs ? Math.floor((endMs - startMs) / 1000) : 0;
+
+        const store =
+          rental.fulfillmentStore ||
+          (handoverMove?.sourceStoreId != null ? storeMap.get(handoverMove.sourceStoreId.toString()) : null);
+
+        return {
+          rentalId: rid,
+          rentalCode: rental.rentalCode || `#${rid}`,
+          rentalStatus: rental.status,
+          packageName: rental.package?.packageName || null,
+          customerId: rental.customerId ? rental.customerId.toString() : null,
+          customerName: rental.customer?.user?.fullName || rental.recipientName || 'Khách hàng',
+          customerPhone: rental.customer?.phone || rental.customer?.user?.phone || rental.recipientPhone || null,
+          storeId: store?.storeId ? store.storeId.toString() : null,
+          storeName: store?.name || null,
+          handedOverAt,
+          returnedAt,
+          isOngoing,
+          durationSeconds,
+          returnCode: retRecord?.returnCode || null,
+          returnStatus: retRecord?.status || null,
+          inspectionNote: retRecord?.inspectionNote || null,
+        };
+      })
+      .filter((s): s is NonNullable<typeof s> => Boolean(s))
+      .sort((a, b) => {
+        const ta = a.handedOverAt ? new Date(a.handedOverAt).getTime() : 0;
+        const tb = b.handedOverAt ? new Date(b.handedOverAt).getTime() : 0;
+        return tb - ta;
+      });
+
+    const uniqueCustomerIds = new Set(
+      usageSessions.map((s) => s.customerId || s.customerPhone || s.customerName).filter(Boolean),
+    );
+    const totalUsageSeconds = usageSessions.reduce((acc, s) => acc + (s.durationSeconds || 0), 0);
+
+    return {
+      button: {
+        buttonId: button.buttonId.toString(),
+        deviceId: button.deviceId,
+        buttonCode: button.buttonCode,
+        buttonName: button.buttonName || 'Smart Order Button',
+        inventoryState: button.inventoryState || 'IN_PLATFORM_WAREHOUSE',
+        status: button.status,
+        currentStoreName: button.custodyStore?.name || button.store?.name || null,
+        currentCustomerName: button.customer?.user?.fullName || null,
+        createdAt: button.createdAt,
+      },
+      summary: {
+        totalUsageSessions: usageSessions.length,
+        uniqueCustomersCount: uniqueCustomerIds.size,
+        totalUsageSeconds,
+        totalMovements: movementsDesc.length,
+        totalReturns: raw.returns.length,
+      },
+      usageSessions,
+      movements: movementsDesc,
+      returns: raw.returns
+        .filter((ret: any) => isPlatformOperator || !ret.rental || isVisibleRental(ret.rental))
+        .map((ret: any) => ({
+          returnId: ret.returnId.toString(),
+          returnCode: ret.returnCode,
+          rentalId: ret.rentalId ? ret.rentalId.toString() : null,
+          rentalCode: ret.rental?.rentalCode || null,
+          status: ret.status,
+          inspectionNote: ret.inspectionNote || null,
+          receivedAt: ret.receivedAt || null,
+          inspectedAt: ret.inspectedAt || null,
+          createdAt: ret.createdAt,
+        })),
+      warrantyTickets: isPlatformOperator
+        ? raw.warrantyTickets.map((wt: any) => ({
+            ticketId: wt.ticketId.toString(),
+            ticketCode: wt.ticketCode,
+            faultGroup: wt.faultGroup,
+            faultCode: wt.faultCode,
+            status: wt.status,
+            createdAt: wt.createdAt,
+            updatedAt: wt.updatedAt || null,
+          }))
+        : [],
+    };
   }
 
   async claim(deviceId: string, claimCode: string, storeId: string, user: any) {

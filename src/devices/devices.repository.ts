@@ -934,4 +934,96 @@ export class DevicesRepository {
       totalCustody,
     };
   }
+
+  async findLifecycleHistory(buttonId: bigint) {
+    const [movements, returns, warrantyTickets] = await Promise.all([
+      this.prisma.deviceMovement.findMany({
+        where: { buttonId },
+        orderBy: [{ createdAt: 'desc' }, { movementId: 'desc' }],
+      }),
+      this.prisma.rentalReturn.findMany({
+        where: { buttonId },
+        include: {
+          rental: {
+            include: {
+              package: { select: { packageId: true, packageName: true } },
+              customer: {
+                include: {
+                  user: { select: { userId: true, fullName: true, phone: true, email: true } },
+                },
+              },
+              fulfillmentStore: { select: { storeId: true, name: true, code: true } },
+            },
+          },
+        },
+        orderBy: [{ createdAt: 'desc' }, { returnId: 'desc' }],
+      }),
+      this.prisma.warrantyTicket.findMany({
+        where: { buttonId },
+        select: {
+          ticketId: true,
+          ticketCode: true,
+          storeId: true,
+          faultGroup: true,
+          faultCode: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+        orderBy: [{ createdAt: 'desc' }],
+      }),
+    ]);
+
+    const rentalIdSet = new Set<string>();
+    const storeIdSet = new Set<string>();
+    const userIdSet = new Set<string>();
+
+    for (const m of movements) {
+      if (m.rentalId != null) rentalIdSet.add(m.rentalId.toString());
+      if (m.sourceStoreId != null) storeIdSet.add(m.sourceStoreId.toString());
+      if (m.destStoreId != null) storeIdSet.add(m.destStoreId.toString());
+      if (m.actorUserId != null) userIdSet.add(m.actorUserId.toString());
+    }
+    for (const ret of returns) {
+      if (ret.rentalId != null) rentalIdSet.add(ret.rentalId.toString());
+      if (ret.receivedByUserId != null) userIdSet.add(ret.receivedByUserId.toString());
+      if (ret.inspectedByUserId != null) userIdSet.add(ret.inspectedByUserId.toString());
+      if (ret.rental?.fulfillmentStoreId != null) storeIdSet.add(ret.rental.fulfillmentStoreId.toString());
+    }
+
+    const rentalIds = Array.from(rentalIdSet).map(id => BigInt(id));
+    const storeIds = Array.from(storeIdSet).map(id => BigInt(id));
+    const userIds = Array.from(userIdSet).map(id => BigInt(id));
+
+    const [rentals, stores, users] = await Promise.all([
+      rentalIds.length > 0
+        ? this.prisma.buttonRental.findMany({
+            where: { rentalId: { in: rentalIds } },
+            include: {
+              package: { select: { packageId: true, packageName: true } },
+              customer: {
+                include: {
+                  user: { select: { userId: true, fullName: true, phone: true, email: true } },
+                },
+              },
+              fulfillmentStore: { select: { storeId: true, name: true, code: true } },
+            },
+          })
+        : Promise.resolve([]),
+      storeIds.length > 0
+        ? this.prisma.store.findMany({
+            where: { storeId: { in: storeIds } },
+            select: { storeId: true, name: true, code: true },
+          })
+        : Promise.resolve([]),
+      userIds.length > 0
+        ? this.prisma.user.findMany({
+            where: { userId: { in: userIds } },
+            select: { userId: true, fullName: true },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    return { movements, returns, warrantyTickets, rentals, stores, users };
+  }
 }

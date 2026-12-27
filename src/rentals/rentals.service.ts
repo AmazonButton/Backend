@@ -303,14 +303,14 @@ export class RentalsService {
     };
   }
 
-  private async authorizeRentalAccess(rentalId: bigint, user: any) {
+  private async authorizeRentalAccess(rentalId: bigint, user: any, allowSystemStaffRead = false) {
     const rental = await this.rentalsRepo.findRentalById(rentalId);
     if (!rental) {
       throw new NotFoundException('Hợp đồng thuê không tồn tại');
     }
 
     const role = user?.role || user?.roleCode;
-    const isAdmin = ['ADMIN', 'SUPER_ADMIN', 'SYSTEM_ADMIN'].includes(role);
+    const isAdmin = ['ADMIN', 'SUPER_ADMIN', 'SYSTEM_ADMIN'].includes(role) || (allowSystemStaffRead && role === 'SYSTEM_STAFF');
     if (isAdmin) {
       return { rental, actorType: 'ADMIN' as const, storeId: null };
     }
@@ -362,7 +362,7 @@ export class RentalsService {
 
   async getRentalDetail(rentalIdStr: string | bigint, user: any): Promise<RentalResponseDto> {
     const rentalId = BigInt(rentalIdStr);
-    const rental = await this.verifyRentalOwnership(rentalId, user);
+    const { rental } = await this.authorizeRentalAccess(rentalId, user, true);
     return RentalResponseDto.fromEntity(rental);
   }
 

@@ -222,6 +222,13 @@ export class DevicesController {
     return { success: true, data };
   }
 
+  @Get(':id/history')
+  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN', 'SYSTEM_STAFF', 'STORE_OWNER')
+  async getLifecycleHistory(@Param('id') id: string, @Request() req: any) {
+    const data = await this.devicesService.getDeviceLifecycleHistory(id, req.user);
+    return { success: true, data };
+  }
+
   // --- Backward Compatibility Endpoints ---
   @Roles('STORE_OWNER', 'SYSTEM_STAFF', 'ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
   @Post('claim')

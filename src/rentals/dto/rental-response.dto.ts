@@ -103,6 +103,7 @@ export class RentalResponseDto {
   note: string | null;
   startDate: Date;
   endDate: Date;
+  returnedAt?: Date | null;
   status: string;
   payments: Array<{
     paymentTransactionId: string;
@@ -308,6 +309,7 @@ export class RentalResponseDto {
       note: r.note || null,
       startDate: r.startDate,
       endDate: r.endDate,
+      returnedAt: r.returnedAt || null,
       effectiveExpiresAt: effectiveExpiry || null,
       paidThrough: handedOver ? (r.paidThrough || null) : null,
       monthlyRentPerButtonSnapshot: r.monthlyRentPerButtonSnapshot == null ? null : Number(r.monthlyRentPerButtonSnapshot),

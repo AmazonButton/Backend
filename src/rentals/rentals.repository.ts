@@ -564,6 +564,9 @@ export class RentalsRepository {
         include: {
           package: true,
           buttons: true,
+          fulfillmentStore: {
+            select: { storeId: true, name: true, code: true, phone: true, address: true },
+          },
           customer: {
             include: { user: true },
           },
