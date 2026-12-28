@@ -74,7 +74,8 @@ async function run() {
     // Financial isolation: SYSTEM_STAFF MUST NEVER approve deposit refunds or confirm payouts
     const approveRefundRoles: string[] = reflector.get(ROLES_KEY, RentalsController.prototype.approveDepositRefund) || [];
     assert.ok(!approveRefundRoles.includes('SYSTEM_STAFF'), 'SYSTEM_STAFF must NOT approve deposit refunds');
-    assert.deepStrictEqual(approveRefundRoles.sort(), ['ADMIN', 'SUPER_ADMIN', 'SYSTEM_ADMIN'].sort());
+    // Cập nhật theo yêu cầu bảo mật: chỉ SUPER_ADMIN được duyệt hoàn cọc (AGENTS.md Rule 16)
+    assert.deepStrictEqual(approveRefundRoles.sort(), ['SUPER_ADMIN']);
 
     const confirmPayoutRoles: string[] =
       reflector.get(ROLES_KEY, AdminRentalsController.prototype.confirmPayout) ||

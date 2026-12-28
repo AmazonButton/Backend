@@ -173,7 +173,7 @@ export class RentalsController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
+  @Roles('SUPER_ADMIN')
   @Post('refunds/:refundId/approve')
   async approveDepositRefund(
     @Param('refundId') refundId: string,
@@ -188,7 +188,7 @@ export class RentalsController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'SYSTEM_ADMIN', 'SUPER_ADMIN')
+  @Roles('SUPER_ADMIN')
   @Post(':id/activate')
   async activateRental(@Param('id') id: string) {
     const data = await this.rentalsService.activateRental(BigInt(id));

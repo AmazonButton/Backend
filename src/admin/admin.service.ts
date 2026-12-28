@@ -3,6 +3,7 @@ import { UpdateAdminStoreDto } from './dto/update-admin-store.dto';
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException, Optional, Inject, Logger } from '@nestjs/common';
 import { PayOSPayoutService, PayOSPayoutPreDispatchException } from '../payments/payos-payout.service';
 import { AdminRepository } from './admin.repository';
+import { JwtStrategy } from '../auth/jwt.strategy';
 import { CryptoVaultUtil } from '../common/utils/crypto-vault.util';
 import {
   verifyPayosPayoutEvidence,
@@ -264,6 +265,7 @@ export class AdminService {
     }
 
     const result = await this.adminRepo.updateUserStatus(targetUserId, nextStatus);
+    JwtStrategy.invalidateUserCache(targetUserId);
     if (nextStatus !== 'ACTIVE') {
       await this.eventsGateway?.disconnectUserSockets(targetUserId.toString(), 'Tài khoản đã bị vô hiệu hóa');
     } else {
@@ -337,6 +339,7 @@ export class AdminService {
       targetUserId.toString(),
       `Quyền hệ thống đã được cập nhật sang ${normalized}`,
     );
+    JwtStrategy.invalidateUserCache(targetUserId);
     await this.invalidateAdminAndStoreCaches();
 
     const grantedDto = {
@@ -377,6 +380,7 @@ export class AdminService {
     });
 
     await this.eventsGateway?.disconnectUserSockets(targetUserId.toString(), 'Vai trò hệ thống đã bị thu hồi');
+    JwtStrategy.invalidateUserCache(targetUserId);
     await this.invalidateAdminAndStoreCaches();
 
     const refreshedUser = await loadSnapshot();

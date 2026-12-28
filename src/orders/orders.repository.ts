@@ -107,7 +107,7 @@ export class OrdersRepository {
   }
 
   async findButtonByIdentifier(identifier: string) {
-    const isNum = !isNaN(Number(identifier));
+    const isNum = /^\d+$/.test(identifier);
     return this.prisma.ioTButton.findFirst({
       where: {
         OR: [

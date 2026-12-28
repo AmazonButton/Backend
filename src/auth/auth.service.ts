@@ -23,6 +23,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import { AuthRepository } from './auth.repository';
+import { JwtStrategy } from './jwt.strategy';
 import { MailService } from '../mail/mail.service';
 import { MediaService } from '../media/media.service';
 import {
@@ -1197,6 +1198,7 @@ export class AuthService {
 
     // Invalidate local session cache & disconnect active WS sockets
     TokenBlacklist.revokeUser(targetUserId);
+    JwtStrategy.invalidateUserCache(targetUserId);
     await this.eventsGateway?.disconnectUserSockets?.(
       targetUserId.toString(),
       'Mật khẩu đã được đặt lại. Vui lòng đăng nhập lại.',
@@ -1244,6 +1246,7 @@ export class AuthService {
     const passwordChangedAt = new Date();
 
     await this.authRepo.updatePasswordTx(targetUserId, newPasswordHash, passwordChangedAt);
+    JwtStrategy.invalidateUserCache(targetUserId);
 
     // Invalidate token in blacklist and invalidate session cache
     if (rawAccessToken) {

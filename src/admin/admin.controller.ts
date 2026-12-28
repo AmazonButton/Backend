@@ -70,7 +70,7 @@ export class AdminController {
     );
   }
 
-  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Roles('SUPER_ADMIN')
   @Patch('stores/:id')
   async updateStore(
     @Param('id') id: string,
@@ -81,14 +81,14 @@ export class AdminController {
     return { success: true, message: 'Cập nhật thông tin cửa hàng thành công', data };
   }
 
-  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Roles('SUPER_ADMIN')
   @Post('stores/:id/approve')
   async approveStore(@Param('id') id: string, @Request() req: any) {
     const data = await this.adminService.approveStore(id, req.user);
     return { success: true, message: 'Đã phê duyệt cửa hàng thành công!', data };
   }
 
-  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Roles('SUPER_ADMIN')
   @Post('stores/:id/reject')
   async rejectStore(@Param('id') id: string, @Body('reason') reason: string, @Request() req: any) {
     const data = await this.adminService.rejectStore(id, reason, req.user);
@@ -196,7 +196,7 @@ export class AdminController {
   }
 
   // Plans
-  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Roles('SUPER_ADMIN')
   @Post('plans')
   async createPlan(@Body() body: CreateSubscriptionPlanDto) {
     const data = await this.adminService.createSubscriptionPlan(body);
@@ -210,7 +210,7 @@ export class AdminController {
     return { success: true, data };
   }
 
-  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Roles('SUPER_ADMIN')
   @Put('plans/:id')
   async updatePlan(@Param('id') id: string, @Body() body: UpdateSubscriptionPlanDto) {
     const data = await this.adminService.updateSubscriptionPlan(id, body);
@@ -218,7 +218,7 @@ export class AdminController {
   }
 
   // Rental Packages
-  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Roles('SUPER_ADMIN')
   @Post('rentals/packages')
   async createRentalPackage(@Body() body: CreateRentalPackageDto) {
     const data = await this.adminService.createRentalPackage(body);
@@ -232,7 +232,7 @@ export class AdminController {
     return { success: true, data };
   }
 
-  @Roles('SUPER_ADMIN', 'SYSTEM_ADMIN', 'ADMIN')
+  @Roles('SUPER_ADMIN')
   @Put('rentals/packages/:id')
   async updateRentalPackage(@Param('id') id: string, @Body() body: UpdateRentalPackageDto) {
     const data = await this.adminService.updateRentalPackage(id, body);

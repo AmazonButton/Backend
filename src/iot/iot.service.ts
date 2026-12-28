@@ -1,5 +1,5 @@
 import * as crypto from 'crypto';
-import { Injectable, BadRequestException, InternalServerErrorException, NotFoundException, Inject, Logger, Optional } from '@nestjs/common';
+import { Injectable, BadRequestException, ConflictException, InternalServerErrorException, NotFoundException, Inject, Logger, Optional } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { OrdersService } from '../orders/orders.service';
 import { DashboardCacheService } from '../common/cache/dashboard-cache.service';
@@ -220,6 +220,26 @@ export class IotService {
 
       // 3b. Handle physical FACTORY_RESET (10s button hold)
       if (eventType === 'FACTORY_RESET') {
+        // Nút đang thuê hoặc đang chờ thu hồi phải đi qua quy trình hợp đồng/trả nút (72h, kiểm tra), không reset vật lý
+        if (device.rentalId != null) {
+          throw new ConflictException({
+            statusCode: 409,
+            code: 'DEVICE_BOUND_TO_RENTAL',
+            message: 'Nút đang thuộc hợp đồng thuê. Vui lòng trả nút qua ứng dụng trước khi khôi phục cài đặt gốc.',
+          });
+        }
+        const pendingReturnCount = (this.prisma as any).rentalReturn?.count
+          ? await this.prisma.rentalReturn.count({
+              where: { buttonId: device.buttonId, status: 'PENDING_RECEIPT' },
+            })
+          : 0;
+        if (pendingReturnCount > 0) {
+          throw new ConflictException({
+            statusCode: 409,
+            code: 'DEVICE_RETURN_PENDING',
+            message: 'Nút đang có yêu cầu trả đang chờ tiếp nhận. Không thể khôi phục cài đặt gốc lúc này.',
+          });
+        }
         const prevCustomerId = device.customerId ? device.customerId.toString() : null;
         const targetState = device.custodyStoreId ? 'ALLOCATED_TO_STORE' : 'IN_PLATFORM_WAREHOUSE';
 
@@ -351,7 +371,8 @@ export class IotService {
           action: body.action,
           requestId,
           paymentMethod: body.paymentMethod || 'COD',
-          shippingFee: body.shippingFee || 0,
+          // Phí giao hàng do server tính (delivery eligibility), không tin giá trị từ thiết bị
+          shippingFee: 0,
           battery,
           rssi,
           storeId: body.storeId,

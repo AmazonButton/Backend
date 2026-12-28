@@ -59,6 +59,8 @@ export class RentalsService {
       const promises: Promise<void>[] = [
         this.cacheService.invalidatePrefix('admin:dashboard:'),
         this.cacheService.invalidatePrefix('admin:operations'),
+        // Danh sách cửa hàng hiển thị số nút khả dụng (availableRentalButtonsCount) phải làm mới ngay
+        this.cacheService.invalidateKey('stores:active_page1_20'),
       ];
       if (customerUserId != null) {
         const id = customerUserId.toString();
@@ -400,11 +402,19 @@ export class RentalsService {
       }
     }
 
+    // Fallback legacy (hợp đồng không có billing charge). Không bao giờ tạo QR thanh toán giả trên production.
+    if (process.env.NODE_ENV === 'production') {
+      throw new BadRequestException(
+        'Hợp đồng chưa có yêu cầu thanh toán hợp lệ. Vui lòng liên hệ hỗ trợ để được tạo lại.',
+      );
+    }
+
     const amount = Number(rental.depositAmount || rental.totalRentAmount);
     const txCode = `PAY-RNT-${rental.rentalCode}-${Date.now().toString().slice(-4)}`;
     const paymentLinkId = `pl_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
     const checkoutUrl = `https://pay.payos.vn/web/${paymentLinkId}`;
-    const qrCode = `vietqr://pay?bin=970422&acc=1029384756&amount=${amount}&desc=${txCode}`;
+    // Số tài khoản giả chỉ dùng cho môi trường dev/test (không phải tài khoản thật)
+    const qrCode = `vietqr://pay?bin=970422&acc=0000000000&amount=${amount}&desc=${txCode}`;
 
     const tx = await this.rentalsRepo.createRentalPaymentTransaction({
       rentalId,

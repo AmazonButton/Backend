@@ -973,8 +973,9 @@ export class DevicesService {
           destStoreId: m.destStoreId ? m.destStoreId.toString() : null,
           destStoreName: dstStore?.name || null,
           rentalId: m.rentalId ? m.rentalId.toString() : null,
-          rentalCode: linkedRental?.rentalCode || null,
-          customerName: linkedRental?.customer?.user?.fullName || null,
+          // Chỉ lộ thông tin hợp đồng/khách khi hợp đồng thuộc phạm vi xem của người gọi
+          rentalCode: linkedRental && isVisibleRental(linkedRental) ? linkedRental.rentalCode || null : null,
+          customerName: linkedRental && isVisibleRental(linkedRental) ? linkedRental.customer?.user?.fullName || null : null,
           actorName: actor?.fullName || null,
           reason: m.reason || null,
           createdAt: m.createdAt,
@@ -1075,6 +1076,14 @@ export class DevicesService {
     );
     const totalUsageSeconds = usageSessions.reduce((acc, s) => acc + (s.durationSeconds || 0), 0);
 
+    // Phiếu trả: chỉ hiển thị phiếu thuộc phạm vi người gọi (phiếu standalone không có hợp đồng chỉ dành cho nhân sự nền tảng)
+    const visibleReturns = raw.returns.filter(
+      (ret: any) => isPlatformOperator || (ret.rental != null && isVisibleRental(ret.rental)),
+    );
+    // Thông tin khách/cửa hàng đang giữ nút: chỉ cho nhân sự nền tảng hoặc cửa hàng đang giữ nút
+    const canSeeCurrentHolder =
+      isPlatformOperator || (userStoreId != null && button.custodyStoreId?.toString() === userStoreId);
+
     return {
       button: {
         buttonId: button.buttonId.toString(),
@@ -1083,8 +1092,8 @@ export class DevicesService {
         buttonName: button.buttonName || 'Smart Order Button',
         inventoryState: button.inventoryState || 'IN_PLATFORM_WAREHOUSE',
         status: button.status,
-        currentStoreName: button.custodyStore?.name || button.store?.name || null,
-        currentCustomerName: button.customer?.user?.fullName || null,
+        currentStoreName: canSeeCurrentHolder ? button.custodyStore?.name || button.store?.name || null : null,
+        currentCustomerName: canSeeCurrentHolder ? button.customer?.user?.fullName || null : null,
         createdAt: button.createdAt,
       },
       summary: {
@@ -1092,12 +1101,11 @@ export class DevicesService {
         uniqueCustomersCount: uniqueCustomerIds.size,
         totalUsageSeconds,
         totalMovements: movementsDesc.length,
-        totalReturns: raw.returns.length,
+        totalReturns: visibleReturns.length,
       },
       usageSessions,
       movements: movementsDesc,
-      returns: raw.returns
-        .filter((ret: any) => isPlatformOperator || !ret.rental || isVisibleRental(ret.rental))
+      returns: visibleReturns
         .map((ret: any) => ({
           returnId: ret.returnId.toString(),
           returnCode: ret.returnCode,

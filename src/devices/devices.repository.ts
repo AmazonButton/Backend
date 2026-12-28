@@ -117,7 +117,8 @@ export class DevicesRepository {
   }
 
   async findByIdentifier(identifier: string) {
-    const isNum = !isNaN(Number(identifier));
+    // Chỉ coi là buttonId khi là chuỗi số nguyên dương thuần (tránh BigInt("1.5") gây 500)
+    const isNum = /^\d+$/.test(identifier);
     return this.prisma.ioTButton.findFirst({
       where: {
         OR: [
@@ -526,7 +527,7 @@ export class DevicesRepository {
   async consumeDeviceNonce(deviceId: string, nonce: string): Promise<boolean> {
     const rows: any[] = await this.prisma.$queryRawUnsafe(
       `INSERT INTO device_nonces (device_id, nonce, expires_at)
-       VALUES ($1, $2, NOW() + INTERVAL '5 minutes')
+       VALUES ($1, $2, NOW() + INTERVAL '10 minutes')
        ON CONFLICT (device_id, nonce)
        DO UPDATE SET
          expires_at = EXCLUDED.expires_at,

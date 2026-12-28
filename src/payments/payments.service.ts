@@ -155,7 +155,7 @@ export class PaymentsService {
         );
 
         // Support local test mock
-        if (process.env.PAYOS_MOCK_PAYMENT === 'true' || clientId === 'mock_client_id' || clientId?.startsWith('ci_test_')) {
+        if (this.isPayosMockAllowed(clientId)) {
             const mockPaymentLinkId = `mock_link_${orderCode}`;
             const mockCheckoutUrl = `https://pay.payos.vn/web/mock-${orderCode}`;
             const mockQrCode = `00020101021238540010A000000727012600069704220112${orderCode}`;
@@ -991,6 +991,18 @@ export class PaymentsService {
         }
     }
 
+    /**
+     * Mock PayOS chỉ được kích hoạt ở môi trường test/dev/local. Trên production, cờ PAYOS_MOCK_PAYMENT
+     * hoặc client id giả không được phép tạo link/trạng thái PAID giả.
+     */
+    private isPayosMockAllowed(clientId?: string | null): boolean {
+        const mockRequested =
+            process.env.PAYOS_MOCK_PAYMENT === 'true' ||
+            clientId === 'mock_client_id' ||
+            Boolean(clientId?.startsWith('ci_test_'));
+        return mockRequested && ['test', 'development', 'local'].includes(process.env.NODE_ENV || '');
+    }
+
     async getPaymentLinkInformation(orderCodeOrId: number | string, user?: any) {
         if (user) {
             await this.verifyPaymentRequestOwnership(orderCodeOrId, user);
@@ -1001,7 +1013,7 @@ export class PaymentsService {
             throw new InternalServerErrorException('PAYOS_CLIENT_ID or PAYOS_API_KEY missing');
         }
 
-        if (process.env.PAYOS_MOCK_PAYMENT === 'true' || clientId === 'mock_client_id' || clientId?.startsWith('ci_test_')) {
+        if (this.isPayosMockAllowed(clientId)) {
             return {
                 code: '00',
                 desc: 'success',
@@ -1148,7 +1160,7 @@ export class PaymentsService {
             throw new InternalServerErrorException('PAYOS_CLIENT_ID or PAYOS_API_KEY missing');
         }
 
-        if (process.env.PAYOS_MOCK_PAYMENT === 'true' || clientId === 'mock_client_id' || clientId?.startsWith('ci_test_')) {
+        if (this.isPayosMockAllowed(clientId)) {
             await this.markLocalPaymentLinkCancelled(orderCodeOrId);
             return {
                 code: '00',

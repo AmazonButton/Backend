@@ -3,10 +3,30 @@ import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
-async function main() {
+const LOCAL_DB_HOSTS = new Set(['localhost', '127.0.0.1', '::1', 'postgres', 'db']);
+
+function assertSeedTargetIsSafe(): void {
   if (process.env.NODE_ENV === 'production') {
     throw new Error('❌ Seeding is strictly prohibited in PRODUCTION environment!');
   }
+  // Seed đặt lại mật khẩu admin cố định: chỉ cho phép chạy trên DB local/CI, trừ khi chủ động bật cờ.
+  const rawUrl = process.env.DATABASE_URL || '';
+  let host = '';
+  try {
+    host = new URL(rawUrl).hostname.toLowerCase();
+  } catch {
+    throw new Error('❌ DATABASE_URL không hợp lệ, từ chối chạy seed.');
+  }
+  if (!LOCAL_DB_HOSTS.has(host) && process.env.SEED_ALLOW_REMOTE !== 'true') {
+    throw new Error(
+      `❌ Từ chối seed: DATABASE_URL trỏ tới host "${host}" (không phải local). Chỉ chạy seed trên DB test/local.`,
+    );
+  }
+}
+
+async function main() {
+  assertSeedTargetIsSafe();
+  console.log('🌱 Seeding Multi-Store IoT Button Platform (BRD V2.1) data...');
   console.log('🌱 Seeding Multi-Store IoT Button Platform (BRD V2.1) data...');
   const passwordHash = await bcrypt.hash('Password123!', 12);
 

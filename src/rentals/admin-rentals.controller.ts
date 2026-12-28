@@ -58,6 +58,7 @@ export class AdminRentalsController {
     );
   }
 
+  @Roles('SUPER_ADMIN')
   @Patch(':id/status')
   async updateRentalStatus(
     @Param('id') id: string,
@@ -71,6 +72,7 @@ export class AdminRentalsController {
     };
   }
 
+  @Roles('SUPER_ADMIN')
   @Post(':id/assign-fulfillment')
   async assignFulfillment(
     @Param('id') id: string,
@@ -85,6 +87,7 @@ export class AdminRentalsController {
     };
   }
 
+  @Roles('SUPER_ADMIN')
   @Post(':id/handover')
   async handoverRental(
     @Param('id') id: string,
@@ -117,6 +120,7 @@ export class AdminRentalsController {
     };
   }
 
+  @Roles('SUPER_ADMIN')
   @Post(':id/adjust-duration')
   async adjustDuration(
     @Param('id') id: string,
@@ -136,6 +140,7 @@ export class AdminRentalsController {
     };
   }
 
+  @Roles('SUPER_ADMIN')
   @Post('outbox/process')
   async processOutbox(
     @Query('batchSize') batchSize?: string,
