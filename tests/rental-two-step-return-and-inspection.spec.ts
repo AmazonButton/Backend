@@ -877,6 +877,42 @@ async function runTests() {
     }
   }
 
+  // 13. PENDING_HANDOVER reservations reduce available store rental button count & PAYOS rejects < 1000đ deposit
+  {
+    const mockRepoReserve = new RentalsRepository({
+      ioTButton: { count: async () => 2 },
+      buttonRental: { aggregate: async () => ({ _sum: { buttonQuantity: 1 } }) },
+    } as any);
+    assert.equal(await mockRepoReserve.countAvailableStoreButtonsForRental(BigInt(10)), 1);
+
+    const mockPrismaReservedStores: any = {
+      store: {
+        count: async () => 1,
+        findMany: async () => [{
+          storeId: BigInt(10), name: 'Cửa hàng B', code: 'STB',
+          email: 'b@test.local', phone: '0901112223', address: '456 Nguyễn Huệ',
+          logoUrl: null, latitude: 10.77, longitude: 106.7, commissionRate: 1.0,
+          status: 'ACTIVE', createdAt: new Date(), _count: { products: 2 },
+        }],
+      },
+      ioTButton: { groupBy: async () => [{ custodyStoreId: BigInt(10), _count: { _all: 1 } }] },
+      buttonRental: { groupBy: async () => [{ fulfillmentStoreId: BigInt(10), _sum: { buttonQuantity: 1 } }] },
+    };
+    const reservedStoresSvc = new StoresService(mockPrismaReservedStores, {} as any);
+    const storesList = await reservedStoresSvc.listActiveStores({ page: 1, pageSize: 20 });
+    assert.equal(storesList.items[0].availableRentalButtonsCount, 0);
+
+    const rntZeroDepSvc = new RentalsService({
+      listAvailablePackages: async () => [],
+      findPackageById: async () => ({ packageId: BigInt(44), packageCode: 'GGFGB', packageName: 'vffdv', buttonQuantity: 1, monthlyPrice: 0, depositFee: 0, isActive: true }),
+    } as any);
+    await assert.rejects(
+      () => rntZeroDepSvc.createRentalContract('77', { packageId: '44', paymentMethod: 'PAYOS' }),
+      (err: any) => err instanceof BadRequestException && /1\.000đ/.test(err.message),
+    );
+    console.log('✓ PENDING_HANDOVER reservations deducted from stock & <1000đ PAYOS package rejected cleanly');
+  }
+
   console.log('All rental-two-step-return-and-inspection tests passed!');
 }
 

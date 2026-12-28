@@ -343,6 +343,23 @@ export class StoresService {
           availableButtonCountByStore.set(String(row.custodyStoreId), Number(row._count?._all || 0));
         }
       }
+      if (typeof (this.prisma as any).buttonRental?.groupBy === 'function') {
+        const reservedGrouped = await (this.prisma as any).buttonRental.groupBy({
+          by: ['fulfillmentStoreId'],
+          where: {
+            fulfillmentStoreId: { in: storeIds },
+            status: 'PENDING_HANDOVER',
+          },
+          _sum: { buttonQuantity: true },
+        });
+        for (const r of reservedGrouped || []) {
+          if (r.fulfillmentStoreId != null) {
+            const sid = String(r.fulfillmentStoreId);
+            const cur = availableButtonCountByStore.get(sid) ?? 0;
+            availableButtonCountByStore.set(sid, Math.max(0, cur - Number(r._sum?.buttonQuantity || 0)));
+          }
+        }
+      }
     }
 
     const result = {
@@ -415,7 +432,7 @@ export class StoresService {
       throw new NotFoundException('Cửa hàng không tồn tại hoặc đã ngừng hoạt động');
     }
 
-    const availableRentalButtonsCount =
+    const physicalAvailableButtons =
       typeof (this.prisma as any).ioTButton?.count === 'function'
         ? await (this.prisma as any).ioTButton.count({
             where: {
@@ -427,6 +444,20 @@ export class StoresService {
             },
           })
         : 0;
+    const reservedPendingHandover =
+      typeof (this.prisma as any).buttonRental?.aggregate === 'function'
+        ? await (this.prisma as any).buttonRental.aggregate({
+            where: {
+              fulfillmentStoreId: rawId,
+              status: 'PENDING_HANDOVER',
+            },
+            _sum: { buttonQuantity: true },
+          })
+        : null;
+    const availableRentalButtonsCount = Math.max(
+      0,
+      physicalAvailableButtons - Number(reservedPendingHandover?._sum?.buttonQuantity || 0),
+    );
 
     return {
       storeId: store.storeId.toString(),

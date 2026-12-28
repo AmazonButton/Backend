@@ -1,5 +1,12 @@
 # Project Handoff & Session Context
 
+### [2026-12-28] PayOS Deposit Rental Reliability Fixes (`PENDING_HANDOVER` Stock Reservation, `<1000 VND` Guard & FE Sync/WS/Return Routes)
+- **Status**: VERIFIED LOCALLY (`npx tsc --noEmit`, `npm run build`: exit `0`; `7/7` Backend suites passed: `tests/rental-two-step-return-and-inspection.spec.ts` `14/14`, `tests/http-contract-validation.spec.ts` `20/20`, `tests/platform-button-rental-task3-lifecycle-and-expiry.spec.ts` `5/5`, `tests/platform-button-rental-task4-return-and-deposit-refund.spec.ts` `5/5`, `tests/platform-button-rental-phase6-outbox-and-notifications.spec.ts` `8/8`, `tests/rental-closeout-regression.spec.ts` `7/7`, `tests/device-lifecycle-history.spec.ts` `5/5`)
+- **Changes**:
+  - **`PENDING_HANDOVER` Button Stock Reservation ([`src/rentals/rentals.repository.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/rentals/rentals.repository.ts), [`src/stores/stores.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/stores/stores.service.ts))**: Subtracted `PENDING_HANDOVER` `buttonQuantity` sums at `fulfillmentStoreId` in `RentalsRepository.countAvailableStoreButtonsForRental`, `StoresService.listActiveStores`, and `StoresService.getStoreById` so paid PayOS rentals awaiting pickup hold their store button slot and prevent overbooking the last button.
+  - **Minimum Deposit Validation ([`src/rentals/rentals.service.ts`](file:///f:/Learning/SEM9-FPTu/backend/src/rentals/rentals.service.ts))**: Guarded `RentalsService.createRentalContract` to reject `PAYOS` contracts when `contractDepositFee < 1000` VND (`400 BadRequestException`) instead of failing later at QR generation.
+  - **Tests ([`tests/rental-two-step-return-and-inspection.spec.ts`](file:///f:/Learning/SEM9-FPTu/backend/tests/rental-two-step-return-and-inspection.spec.ts))**: Added check #13 verifying `PENDING_HANDOVER` deduction and `< 1000` VND `PAYOS` package rejection.
+
 ### [2026-12-27] Per-Button Customer Lifecycle History (`GET /api/v1/devices/:id/history`) & Multi-Role Dashboard Readiness
 - **Status**: VERIFIED LOCALLY (`npx tsc --noEmit`, `npm run build`: exit `0`; `tests/device-lifecycle-history.spec.ts` `5/5`, `tests/rental-two-step-return-and-inspection.spec.ts` `13/13`, `tests/rental-closeout-regression.spec.ts`, `tests/rental-closeout-http.spec.ts` all passed)
 - **Changes**:

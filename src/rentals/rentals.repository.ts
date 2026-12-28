@@ -1810,7 +1810,7 @@ export class RentalsRepository {
 
   async countAvailableStoreButtonsForRental(storeId: bigint): Promise<number> {
     if (!this.prisma?.ioTButton?.count) return 0;
-    return this.prisma.ioTButton.count({
+    const physicalAvailable = await this.prisma.ioTButton.count({
       where: {
         custodyStoreId: storeId,
         inventoryState: 'ALLOCATED_TO_STORE',
@@ -1819,6 +1819,18 @@ export class RentalsRepository {
         status: { not: 'DISABLED' },
       },
     });
+    const pendingHandoverAgg =
+      typeof (this.prisma as any)?.buttonRental?.aggregate === 'function'
+        ? await (this.prisma as any).buttonRental.aggregate({
+            where: {
+              fulfillmentStoreId: storeId,
+              status: 'PENDING_HANDOVER',
+            },
+            _sum: { buttonQuantity: true },
+          })
+        : null;
+    const reservedQty = Number(pendingHandoverAgg?._sum?.buttonQuantity ?? 0);
+    return Math.max(0, physicalAvailable - reservedQty);
   }
 
   async createStoreRentalExtensionObligation(rentalId: bigint, months: number, actorStoreId: bigint, actorUserId?: bigint) {

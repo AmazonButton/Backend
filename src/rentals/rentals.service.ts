@@ -155,6 +155,12 @@ export class RentalsService {
     const paymentMethod: 'PAYOS' | 'CASH_STORE' =
       dto.paymentMethod === 'CASH_STORE' ? 'CASH_STORE' : 'PAYOS';
 
+    if (paymentMethod === 'PAYOS' && contractDepositFee.lt(1000)) {
+      throw new BadRequestException(
+        'Gói thuê chưa có mức tiền cọc hợp lệ (tối thiểu 1.000đ) để thanh toán chuyển khoản PayOS',
+      );
+    }
+
     const startDate = new Date();
     const endDate = null;
     const rentalCode = `RNT-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
